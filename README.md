@@ -1176,7 +1176,16 @@ The README does not present unfinished integration as a shipped feature. The nex
 
 ### License and Attribution
 
-No root-level `LICENSE` file was present in the checked-in repository tree at the audited commit. Until a license is added, reuse and redistribution terms should be confirmed with the project owner rather than inferred from the README or asset pack.
+This repository is licensed under the **NexOra Public Attribution Non-Commercial License v1.1** ([LICENSE](./LICENSE); identifier `LicenseRef-NexOra-PANC-1.1`).
+
+- **Non-commercial use only:** viewing, studying, copying, modifying, building, running, deploying, and sharing are permitted only for a Non-Commercial Purpose, subject to the full license.
+- **Attribution required:** retain the NexOra-SMS-Reader project identity, original copyright and author notices, this complete license, and the official repository link; clearly identify modifications.
+- **Commercial use prohibited:** business or commercial deployment, monetization, paid services, resale, or use for commercial advantage requires prior written permission.
+- **AI/ML training prohibited:** training, fine-tuning, distillation, or model improvement using Covered Materials requires prior written permission. Non-commercial AI-assisted coding is permitted only under the conditions in the LICENSE.
+- **Data and privacy boundary:** this license does not grant rights to read, collect, transmit, or use a person's SMS, OTP/PIN/authentication messages, payment records, transaction details, credentials, Reader Keys, databases, or other User Data. Any permitted SMS processing must be lawful, user-authorized, and limited to supported payment notifications; unrelated or uncertain messages must not be treated as payment data.
+- **Third-party components and assets:** remain under their own licenses and terms.
+
+The license is source-available and non-commercial; **it is not an OSI-approved Open Source license**. Read the complete [LICENSE](./LICENSE) before copying, modifying, deploying, or redistributing.
 
 - **Project:** NexOra-SMS-Reader
 - **Founder & Builder:** Shajeduzzaman Enan
