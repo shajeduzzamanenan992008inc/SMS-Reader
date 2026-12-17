@@ -138,7 +138,7 @@ export function stripKotlinCommentsPreserveLines(source) {
 const FORBIDDEN_EXECUTABLE_PATTERNS = [
   {
     name: 'raw_sms_body_member_access',
-    regex: /\b(?:sms|record|entity|smsRecord|parsedSms|rawSms)\s*\.\s*body\b/g,
+    regex: /\b(?:s|sms|record|entity|smsRecord|parsedSms|rawSms)\s*\.\s*body\b/g,
   },
   {
     name: 'putIfMapped_smsBody',

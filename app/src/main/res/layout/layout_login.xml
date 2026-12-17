@@ -20,14 +20,14 @@
         <ImageView
             android:layout_width="88dp"
             android:layout_height="88dp"
-            android:contentDescription="NexOra-SMS-Reader"
+            android:contentDescription="@string/login_logo_desc"
             android:src="@drawable/ic_logo" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="NexOra-SMS-Reader"
+            android:text="@string/app_name"
             android:textColor="@color/ink"
             android:textSize="30sp"
             android:textStyle="bold" />
@@ -38,7 +38,7 @@
             android:layout_marginTop="8dp"
             android:gravity="center"
             android:lineSpacingExtra="2dp"
-            android:text="শুরু করতে অ্যাডমিন প্যানেলের Key দিয়ে\nপ্রথম প্রজেক্ট যোগ করুন"
+            android:text="@string/login_subtitle"
             android:textColor="@color/muted"
             android:textSize="16sp" />
 
@@ -48,7 +48,7 @@
             android:layout_height="54dp"
             android:layout_marginTop="36dp"
             android:backgroundTint="@color/ios_blue"
-            android:text="প্রজেক্ট যোগ করুন"
+            android:text="@string/btn_add_project_first"
             android:textAllCaps="false"
             android:textSize="17sp"
             android:textStyle="bold"

@@ -18,10 +18,11 @@
             android:layout_height="48dp"
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_input"
-            android:hint="প্রজেক্টের নাম (যেমন: আমার দোকান)"
+            android:hint="@string/hint_project_name"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
             android:singleLine="true"
+            android:textAlignment="viewStart"
             android:textColor="@color/ink"
             android:textColorHint="#8AA0C0"
             android:textSize="15sp" />
@@ -38,10 +39,11 @@
             android:layout_height="48dp"
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_input"
-            android:hint="Database URL (https://xxxx.firebaseio.com)"
+            android:hint="@string/hint_db_url"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
             android:singleLine="true"
+            android:textAlignment="viewStart"
             android:textColor="@color/ink"
             android:textColorHint="#8AA0C0"
             android:textSize="15sp"
@@ -53,10 +55,11 @@
             android:layout_height="48dp"
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_input"
-            android:hint="Reader Key (RH-XXXXX-...)"
+            android:hint="@string/hint_reader_key"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
             android:singleLine="true"
+            android:textAlignment="viewStart"
             android:textColor="@color/ink"
             android:textColorHint="#8AA0C0"
             android:textSize="15sp"
@@ -68,7 +71,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="কোন SIM-এর SMS এই প্রজেক্টে যাবে?"
+            android:text="@string/label_sim_filter"
             android:textColor="@color/muted"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -84,26 +87,26 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="যেকোনো" />
+                android:text="@string/sim_option_any" />
 
             <RadioButton
                 android:id="@+id/rbSim1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="SIM 1" />
+                android:text="@string/sim_option_1" />
 
             <RadioButton
                 android:id="@+id/rbSim2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="SIM 2" />
+                android:text="@string/sim_option_2" />
         </RadioGroup>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="কোন মেথড? (কিছু না বাছলে সব মেথড)"
+            android:text="@string/label_method_filter"
             android:textColor="@color/muted"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -117,19 +120,19 @@
                 android:id="@+id/cbBkash"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="bKash" />
+                android:text="@string/method_bkash" />
 
             <CheckBox
                 android:id="@+id/cbNagad"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Nagad" />
+                android:text="@string/method_nagad" />
 
             <CheckBox
                 android:id="@+id/cbRocket"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Rocket" />
+                android:text="@string/method_rocket" />
         </LinearLayout>
 
         <TextView

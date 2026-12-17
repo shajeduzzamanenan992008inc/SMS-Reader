@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Bengali (bn-BD / bn) complete UI localization -->
+<resources>
+    <!-- Navigation -->
+    <string name="nav_home">হোম</string>
+    <string name="nav_sms">লেনদেন</string>
+    <string name="nav_settings">সেটিংস</string>
+
+    <!-- Onboarding / Login -->
+    <string name="login_logo_desc">NexOra-SMS-Reader লোগো</string>
+    <string name="login_subtitle">শুরু করতে অ্যাডমিন প্যানেলের Key দিয়ে\nপ্রথম প্রজেক্ট যোগ করুন</string>
+    <string name="btn_add_project_first">প্রজেক্ট যোগ করুন</string>
+
+    <!-- Home Dashboard -->
+    <string name="greeting_morning">শুভ সকাল</string>
+    <string name="greeting_afternoon">শুভ দুপুর</string>
+    <string name="greeting_evening">শুভ বিকাল</string>
+    <string name="greeting_night">শুভ সন্ধ্যা</string>
+    <string name="greeting_late_night">শুভ রাত্রি</string>
+    <string name="status_online">NexOra-SMS-Reader • Online</string>
+    <string name="status_offline">NexOra-SMS-Reader • Offline</string>
+    <string name="btn_sync">সিঙ্ক</string>
+    <string name="cd_sync_button">এখনই লেনদেন সিঙ্ক করুন</string>
+    <string name="cd_status_indicator">সংযোগ অবস্থা</string>
+    <string name="label_today_transactions">আজকের লেনদেন</string>
+    <string name="label_usage_rate">ব্যবহারের হার</string>
+    <string name="label_unused_sms">অব্যবহৃত SMS</string>
+    <string name="label_used_sms">ব্যবহৃত SMS</string>
+    <string name="label_this_week">এই সপ্তাহ</string>
+    <string name="label_today_amount">আজকের টাকা</string>
+    <string name="label_pending_on_phone">ফোনে জমা (আপলোড বাকি)</string>
+    <string name="currency_amount_fmt">৳ %1$s</string>
+    <string name="banner_sms_permission_missing">SMS পারমিশন দেওয়া হয়নি। সেটিংসে গিয়ে পারমিশন দিন।</string>
+    <string name="banner_storage_integrity_failed">লোকাল এনক্রিপ্টেড স্টোরেজ যাচাই ব্যর্থ হয়েছে।</string>
+    <string name="sync_never">এখনও সিঙ্ক হয়নি</string>
+    <string name="sync_last_at_fmt">সর্বশেষ সিঙ্ক: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • সক্রিয় প্রজেক্ট: %2$d</string>
+
+    <!-- Weekday short labels (Sun..Sat) -->
+    <string name="weekday_sun">র</string>
+    <string name="weekday_mon">সো</string>
+    <string name="weekday_tue">ম</string>
+    <string name="weekday_wed">বু</string>
+    <string name="weekday_thu">বৃ</string>
+    <string name="weekday_fri">শু</string>
+    <string name="weekday_sat">শ</string>
+
+    <!-- Transactions Screen -->
+    <string name="title_transactions">লেনদেন</string>
+    <string name="hint_search_sms">TrxID বা পরিমাণ খুঁজুন</string>
+    <string name="chip_all">সব</string>
+    <string name="chip_unused">অব্যবহৃত</string>
+    <string name="chip_used">ব্যবহৃত</string>
+    <string name="chip_pending">আপলোড বাকি</string>
+    <string name="sms_count_fmt">মোট %1$d টি</string>
+    <string name="empty_sms">কোনো SMS নেই</string>
+    <string name="sms_trx_fmt">TrxID: %1$s</string>
+
+    <!-- SMS Ownership & Sync States -->
+    <string name="state_unassigned">প্রজেক্ট মেলেনি</string>
+    <string name="state_ambiguous">অনিশ্চিত মালিকানা</string>
+    <string name="state_legacy_unverified">লিগ্যাসি অযাচাইকৃত</string>
+    <string name="state_pending_upload">আপলোড বাকি</string>
+    <string name="state_unused">অব্যবহৃত</string>
+    <string name="state_used">ব্যবহৃত</string>
+    <string name="state_auth_blocked">অথোরাইজেশন ব্লকড</string>
+    <string name="state_upload_disabled">আপলোড বন্ধ</string>
+    <string name="sms_proj_assigned_fmt">%1$s: %2$s</string>
+    <string name="sms_proj_ambiguous_fmt">একাধিক প্রজেক্ট মিলেছে (%1$d) — সিঙ্ক বন্ধ</string>
+    <string name="sms_proj_legacy_unverified">লিগ্যাসি রেকর্ড যাচাই করা যায়নি — সিঙ্ক বন্ধ</string>
+    <string name="sms_proj_unassigned">কোনো প্রজেক্টের ফিল্টারে মেলেনি</string>
+    <string name="project_deleted_fallback">মুছে ফেলা প্রজেক্ট</string>
+
+    <!-- Transaction Details Dialog -->
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">পরিমাণ: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">সময়: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">মালিকানা: %1$s\n</string>
+    <string name="detail_status_line_fmt">অবস্থা: %1$s\n</string>
+    <string name="detail_project_line_fmt">প্রজেক্ট: %1$s\n</string>
+    <string name="ownership_assigned">নির্ধারিত</string>
+    <string name="ownership_unassigned">অনির্ধারিত</string>
+    <string name="ownership_ambiguous">অনিশ্চিত</string>
+    <string name="ownership_legacy_unverified">লিগ্যাসি অযাচাইকৃত</string>
+    <string name="sim_unknown">অজানা</string>
+    <string name="sim_slot_fmt">SIM %1$d</string>
+    <string name="btn_close">বন্ধ</string>
+    <string name="btn_copy_trx">TrxID কপি</string>
+    <string name="toast_copied">কপি হয়েছে</string>
+
+    <!-- Settings Screen -->
+    <string name="title_settings">সেটিংস</string>
+    <string name="section_projects">প্রজেক্টসমূহ</string>
+    <string name="btn_add_project">+ নতুন প্রজেক্ট যোগ করুন</string>
+    <string name="section_language">ভাষা</string>
+    <string name="row_language_title">অ্যাপের ভাষা</string>
+    <string name="row_language_sub">বাংলা ও ইংরেজির মধ্যে পরিবর্তন করুন</string>
+    <string name="lang_dialog_title">ভাষা নির্বাচন করুন</string>
+    <string name="lang_bn_native">বাংলা (বাংলাদেশ)</string>
+    <string name="lang_en_native">English</string>
+    <string name="lang_system_default">ফোনের সিস্টেম ভাষা</string>
+    <string name="toast_language_updated">ভাষা পরিবর্তন হয়েছে</string>
+
+    <string name="section_permissions">পারমিশন</string>
+    <string name="perm_sms_title">SMS পারমিশন</string>
+    <string name="perm_sms_sub">bKash / Nagad / Rocket SMS পড়ার জন্য</string>
+    <string name="perm_battery_title">ব্যাটারি অপটিমাইজেশন বন্ধ</string>
+    <string name="perm_battery_sub">অ্যাপ ব্যাকগ্রাউন্ডে সচল রাখতে</string>
+    <string name="perm_notif_title">নোটিফিকেশন</string>
+    <string name="perm_notif_sub">চালু থাকার নোটিফিকেশন দেখাতে</string>
+    <string name="perm_keep_alive_title">সবসময় চালু থাকুক</string>
+    <string name="perm_keep_alive_sub">Foreground service (Xiaomi/Oppo/Vivo/Infinix/Samsung-এ জরুরি)</string>
+    <string name="perm_autostart_title">Autostart / অ্যাপ সেটিংস</string>
+    <string name="perm_autostart_sub">কিছু ফোনে আলাদা Autostart চালু করতে হয়</string>
+    <string name="btn_grant_all_perms">সব পারমিশন একসাথে দিন</string>
+
+    <string name="perm_badge_on">চালু</string>
+    <string name="perm_badge_allow">দিন</string>
+    <string name="perm_badge_unrestricted">Unrestricted</string>
+    <string name="perm_badge_restricted">Restricted</string>
+
+    <string name="section_actions">অ্যাকশন</string>
+    <string name="btn_sync_now">এখনই সিঙ্ক করুন</string>
+    <string name="btn_clear_history">লোকাল হিস্টোরি মুছুন</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nশুধু bKash / Nagad / Rocket-এর পেমেন্ট SMS এনক্রিপ্টেড অবস্থায় সংরক্ষণ করা হয়।</string>
+
+    <!-- Project Card & Filter Labels -->
+    <string name="project_state_off">বন্ধ</string>
+    <string name="project_state_reauth">Re-auth</string>
+    <string name="project_state_connected">সংযুক্ত</string>
+    <string name="project_state_verifying">যাচাই হচ্ছে</string>
+    <string name="project_endpoint_reauth">পুনরায় যাচাই প্রয়োজন</string>
+    <string name="project_endpoint_encrypted">এনক্রিপ্টেড এন্ডপয়েন্ট</string>
+    <string name="sim_any">যেকোনো SIM</string>
+    <string name="methods_all">সব মেথড</string>
+    <string name="project_filter_fmt">%1$s • %2$s</string>
+
+    <!-- Add / Edit Project Dialog -->
+    <string name="dialog_project_add_title">নতুন প্রজেক্ট</string>
+    <string name="dialog_project_reauth_title">প্রজেক্ট পুনরায় যাচাই</string>
+    <string name="dialog_project_edit_title">প্রজেক্ট সম্পাদনা</string>
+    <string name="hint_project_name">প্রজেক্টের নাম (যেমন: আমার দোকান)</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="label_sim_filter">কোন SIM-এর SMS এই প্রজেক্টে যাবে?</string>
+    <string name="sim_option_any">যেকোনো</string>
+    <string name="sim_option_1">SIM 1</string>
+    <string name="sim_option_2">SIM 2</string>
+    <string name="label_method_filter">কোন মেথড? (কিছু না বাছলে সব মেথড)</string>
+    <string name="btn_save">সংরক্ষণ</string>
+    <string name="btn_cancel">বাতিল</string>
+
+    <string name="err_project_name_empty">প্রজেক্টের নাম লিখুন</string>
+    <string name="err_invalid_db_url">https:// দিয়ে শুরু হওয়া সঠিক Database URL দিন</string>
+    <string name="err_reader_key_empty">Reader Key লিখুন</string>
+    <string name="err_project_duplicate">এই প্রজেক্ট আগেই যোগ করা আছে</string>
+    <string name="status_verifying">যাচাই করা হচ্ছে...</string>
+    <string name="err_reader_key_not_found">ভুল Key (এই ডাটাবেসে পাওয়া যায়নি)</string>
+    <string name="err_reader_key_disabled">এই Key বন্ধ করা আছে</string>
+    <string name="err_verification_failed">যাচাই ব্যর্থ হয়েছে</string>
+
+    <!-- Project Options & Confirmations -->
+    <string name="project_opt_edit">সম্পাদনা (নাম / SIM / মেথড)</string>
+    <string name="project_opt_pause">সাময়িক বন্ধ করুন</string>
+    <string name="project_opt_resume">চালু করুন</string>
+    <string name="project_opt_delete">ডিলিট</string>
+    <string name="confirm_delete_title_fmt">\"%1$s\" ডিলিট করবেন?</string>
+    <string name="confirm_delete_message">এই প্রজেক্টে আর SMS আপলোড হবে না। সার্ভারের ডাটা অপরিবর্তিত থাকবে।</string>
+    <string name="confirm_clear_title">লোকাল হিস্টোরি মুছবেন?</string>
+    <string name="confirm_clear_message">শুধু এই ফোনের তালিকা মুছবে। সার্ভারের ডাটা ও ইউজারদের ব্যালেন্স অপরিবর্তিত থাকবে।\n\nআপলোড বাকি SMS থাকলে সেগুলোও হারিয়ে যাবে।</string>
+    <string name="btn_clear_confirm">মুছুন</string>
+
+    <!-- Permission Toasts & Autostart Dialog -->
+    <string name="toast_grant_sms_in_settings">সেটিংস থেকে SMS পারমিশন দিন</string>
+    <string name="toast_sms_already_granted">SMS পারমিশন দেওয়া আছে</string>
+    <string name="toast_notif_already_granted">নোটিফিকেশন পারমিশন দেওয়া আছে</string>
+    <string name="toast_battery_already_unrestricted">ব্যাটারি অপটিমাইজেশন আগেই বন্ধ আছে</string>
+    <string name="toast_all_perms_granted">সব পারমিশন দেওয়া আছে</string>
+    <string name="autostart_title">Autostart চালু করুন</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: Security → Permissions → Autostart → NexOra-SMS-Reader চালু\n\nOppo / Realme / Vivo: Settings → Battery → App battery management → NexOra-SMS-Reader → Allow background activity / Autostart\n\nSamsung: Settings → Battery → Background usage limits → \"Never sleeping apps\"-এ NexOra-SMS-Reader যোগ করুন\n\nInfinix / Tecno / itel: Phone Master → Auto-start management → NexOra-SMS-Reader চালু; Settings → Battery → App launch → Manual → Auto-launch, Secondary launch ও Run in background চালু\n\nএছাড়া Recent Apps-এ অ্যাপটি লক (🔒) করে রাখুন।</string>
+    <string name="btn_open_app_settings">অ্যাপ সেটিংস খুলুন</string>
+
+    <!-- Integrity & Security Dialogs -->
+    <string name="tamper_title">অ্যাপ পরিবর্তিত</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: রিলিজ সার্টিফিকেট পিনিং কনফিগার করা হয়নি। রিলিজ যাচাই বন্ধ রাখা হয়েছে।</string>
+    <string name="tamper_modified_msg">এই অ্যাপের অফিসিয়াল ক্রেডিট বা সিকিউরিটি পরিবর্তন করা হয়েছে। অনুগ্রহ করে অফিসিয়াল সংস্করণ ইনস্টল করুন।</string>
+    <string name="btn_ok">ঠিক আছে</string>
+
+    <!-- Background Service Notification -->
+    <string name="notif_channel_name">NexOra-SMS-Reader</string>
+    <string name="notif_service_title">NexOra-SMS-Reader চালু আছে</string>
+    <string name="notif_service_text">bKash / Nagad / Rocket SMS পর্যবেক্ষণ করা হচ্ছে</string>
+
+    <!-- Sync & Backend Messages -->
+    <string name="sync_err_invalid_app">অ্যাপ বৈধ নয় — অফিসিয়াল সংস্করণ ইনস্টল করুন</string>
+    <string name="sync_err_storage_integrity">লোকাল এনক্রিপ্টেড স্টোরেজ যাচাই ব্যর্থ — সিঙ্ক বন্ধ রাখা হয়েছে</string>
+    <string name="sync_err_no_active_projects">কোনো সক্রিয় প্রজেক্ট নেই</string>
+    <string name="sync_success_fmt">সিঙ্ক সফল • আপলোড %1$d</string>
+    <string name="sync_err_prefix_fmt">ত্রুটি: %1$s</string>
+    <string name="err_http_server_fmt">সার্ভার এরর (%1$d)</string>
+    <string name="err_key_disabled">Key বন্ধ বা ডিলিট করা হয়েছে</string>
+    <string name="err_no_internet">ইন্টারনেট সংযোগ নেই</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_search_icon">খুঁজুন</string>
+    <string name="cd_chevron_next">বিস্তারিত দেখুন</string>
+    <string name="cd_keep_alive_switch">অ্যাপ সবসময় চালু রাখুন</string>
+</resources>

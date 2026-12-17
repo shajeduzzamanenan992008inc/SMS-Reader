@@ -19,13 +19,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="20dp"
-            android:text="সেটিংস" />
+            android:text="@string/title_settings" />
 
         <TextView
             style="@style/IosSectionHeader"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="প্রজেক্টসমূহ" />
+            android:text="@string/section_projects" />
 
         <com.google.android.material.card.MaterialCardView
             style="@style/IosCard"
@@ -55,7 +55,8 @@
                 android:gravity="center_vertical"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:text="+ নতুন প্রজেক্ট যোগ করুন"
+                android:text="@string/btn_add_project"
+                android:textAlignment="viewStart"
                 android:textColor="@color/ios_blue"
                 android:textSize="17sp" />
 
@@ -66,7 +67,72 @@
             style="@style/IosSectionHeader"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="পারমিশন" />
+            android:text="@string/section_language" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/IosCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp">
+
+            <LinearLayout
+                android:id="@+id/rowLanguage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="10dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/IosRowTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/row_language_title" />
+
+                    <TextView
+                        style="@style/IosRowSub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/row_language_sub" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvLanguageValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:textColor="@color/ios_blue"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="@string/cd_chevron_next"
+                    android:src="@drawable/ic_chevron" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/IosSectionHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/section_permissions" />
 
         <com.google.android.material.card.MaterialCardView
             style="@style/IosCard"
@@ -106,13 +172,13 @@
                         style="@style/IosRowTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="SMS পারমিশন" />
+                        android:text="@string/perm_sms_title" />
 
                     <TextView
                         style="@style/IosRowSub"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="bKash / Nagad / Rocket SMS পড়ার জন্য" />
+                        android:text="@string/perm_sms_sub" />
                 </LinearLayout>
 
                 <TextView
@@ -160,13 +226,13 @@
                         style="@style/IosRowTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="ব্যাটারি অপটিমাইজেশন বন্ধ" />
+                        android:text="@string/perm_battery_title" />
 
                     <TextView
                         style="@style/IosRowSub"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="অ্যাপ ব্যাকগ্রাউন্ডে সচল রাখতে" />
+                        android:text="@string/perm_battery_sub" />
                 </LinearLayout>
 
                 <TextView
@@ -214,13 +280,13 @@
                         style="@style/IosRowTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="নোটিফিকেশন" />
+                        android:text="@string/perm_notif_title" />
 
                     <TextView
                         style="@style/IosRowSub"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="চালু থাকার নোটিফিকেশন দেখাতে" />
+                        android:text="@string/perm_notif_sub" />
                 </LinearLayout>
 
                 <TextView
@@ -268,19 +334,20 @@
                         style="@style/IosRowTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="সবসময় চালু থাকুক" />
+                        android:text="@string/perm_keep_alive_title" />
 
                     <TextView
                         style="@style/IosRowSub"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Foreground service (Xiaomi/Oppo/Vivo/Infinix/Samsung-এ জরুরি)" />
+                        android:text="@string/perm_keep_alive_sub" />
                 </LinearLayout>
 
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/swKeepAlive"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:contentDescription="@string/cd_keep_alive_switch"
                     android:thumbTint="#FFFFFF"
                     app:trackTint="@color/ios_switch_track" />
             </LinearLayout>
@@ -317,19 +384,19 @@
                         style="@style/IosRowTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Autostart / অ্যাপ সেটিংস" />
+                        android:text="@string/perm_autostart_title" />
 
                     <TextView
                         style="@style/IosRowSub"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="কিছু ফোনে আলাদা Autostart চালু করতে হয়" />
+                        android:text="@string/perm_autostart_sub" />
                 </LinearLayout>
 
                 <ImageView
                     android:layout_width="18dp"
                     android:layout_height="18dp"
-                    android:importantForAccessibility="no"
+                    android:contentDescription="@string/cd_chevron_next"
                     android:src="@drawable/ic_chevron" />
             </LinearLayout>
 
@@ -349,7 +416,8 @@
                 android:gravity="center_vertical"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:text="সব পারমিশন একসাথে দিন"
+                android:text="@string/btn_grant_all_perms"
+                android:textAlignment="viewStart"
                 android:textColor="#22D3EE"
                 android:textSize="17sp" />
 
@@ -360,7 +428,7 @@
             style="@style/IosSectionHeader"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="অ্যাকশন" />
+            android:text="@string/section_actions" />
 
         <com.google.android.material.card.MaterialCardView
             style="@style/IosCard"
@@ -384,7 +452,8 @@
                 android:gravity="center_vertical"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:text="এখনই সিঙ্ক করুন"
+                android:text="@string/btn_sync_now"
+                android:textAlignment="viewStart"
                 android:textColor="#22D3EE"
                 android:textSize="17sp" />
 
@@ -404,7 +473,8 @@
                 android:gravity="center_vertical"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:text="লোকাল হিস্টোরি মুছুন"
+                android:text="@string/btn_clear_history"
+                android:textAlignment="viewStart"
                 android:textColor="#FB7185"
                 android:textSize="17sp" />
 

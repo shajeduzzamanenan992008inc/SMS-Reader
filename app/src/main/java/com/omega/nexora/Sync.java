@@ -2,59 +2,105 @@ package com.omega.nexora;
 
 import android.content.Context;
 
-import org.json.JSONException;
-import org.json.JSONObject;
-
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
+import java.util.concurrent.locks.ReentrantLock;
 
+/**
+ * Single-owner SMS ingestion and fail-closed project synchronization.
+ *
+ * Guarantees:
+ * - Each SMS has at most one authoritative owner project (ASSIGNED), or no owner
+ *   (UNASSIGNED, AMBIGUOUS, LEGACY_UNVERIFIED).
+ * - Only validated incoming CREDIT payments with ASSIGNED ownership may enter upload queue.
+ * - Cross-project writes, used/usedBy propagation, and duplicate sharing are eliminated.
+ * - Without an authenticated, project-scoped backend authorization contract, uploads fail
+ *   closed with SYNC_AUTHORIZATION_BLOCKED and perform zero unauthorized DB writes.
+ */
 public final class Sync {
     private Sync() {}
 
-    /** Called for every incoming SMS (on a background thread). Stores it first, uploads best-effort. */
+    private static final ReentrantLock LOCK = new ReentrantLock();
+
+    /** Called for every incoming SMS (on a background thread). Stores locally first, syncs best-effort. */
     public static void handle(Context ctx, String address, String body, int slot) {
         ingest(ctx, address, body, System.currentTimeMillis(), slot);
-        if (LOCK.tryLock()) {           // never block the receiver behind a long running sync
+        if (LOCK.tryLock()) {
             LOCK.unlock();
             try { flush(ctx); } catch (Exception ignored) { }
         }
     }
 
-    /** Stores one SMS (from broadcast or inbox scan). false = ignored or already stored. */
+    /**
+     * Parses and routes one SMS using strict single-owner rules.
+     * Rejects non-provider senders, OTP/PIN/login alerts, debits, failed, and promotional SMS.
+     */
     public static boolean ingest(Context ctx, String address, String body, long time, int slot) {
         String provider = SmsParser.provider(address);
-        if (provider == null) return false;   // other senders are never stored
+        if (provider == null) return false;
+
         SmsParser.Payment pay = SmsParser.parse(body);
-        Sms sms = new Sms(time + "_" + (int) (Math.random() * 100000),
-                address, body, time, provider,
-                pay != null ? pay.trx : "", pay != null ? pay.amount : 0.0, pay != null ? pay.from : "", slot);
-        if (pay != null) {
-            for (Project p : Projects.all(ctx)) if (p.accepts(provider, slot)) sms.targets.put(p.id, 0);
+        if (!SmsParser.isValidForQueue(provider, pay)) {
+            return false;
         }
+
+        ProjectRouter.RoutingDecision decision = ProjectRouter.route(provider, slot, Projects.all(ctx));
+        Sms sms = new Sms(
+                time + "_" + (int) (Math.random() * 100000),
+                address,
+                body,
+                time,
+                provider,
+                pay.trx,
+                pay.amount,
+                pay.from,
+                slot,
+                decision.state,
+                decision.ownerProjectId,
+                Sms.SYNC_PENDING,
+                decision.matchingCount
+        );
         return Store.add(ctx, sms);
     }
 
-    private static final java.util.concurrent.locks.ReentrantLock LOCK = new java.util.concurrent.locks.ReentrantLock();
-
-    /** Upload to every project, refresh "used" status, block duplicates, send heartbeats. */
+    /** Synchronize each active project independently within its own strict isolation boundary. */
     public static SyncResult flush(Context ctx) {
         LOCK.lock();
         try { return flushLocked(ctx); } finally { LOCK.unlock(); }
     }
 
     private static SyncResult flushLocked(Context ctx) {
+        Context loc = LocaleManager.wrap(ctx);
         try { SmsInbox.scan(ctx); } catch (Exception ignored) { }
-        if (!Brand.valid(ctx)) return new SyncResult(false, "অ্যাপ বৈধ নয় — অফিসিয়াল সংস্করণ ইনস্টল করুন");
+
+        Brand.IntegrityStatus brandStatus = Brand.status(ctx);
+        if (brandStatus == Brand.IntegrityStatus.RELEASE_CERTIFICATE_NOT_CONFIGURED) {
+            String m = Brand.CODE_RELEASE_CERT_MISSING;
+            Prefs.setError(ctx, m);
+            return new SyncResult(false, m);
+        }
+        if (!Brand.valid(ctx)) {
+            return new SyncResult(false, loc.getString(R.string.sync_err_invalid_app));
+        }
+
+        // Load store and fail closed if encrypted storage or legacy migration integrity failed
+        List<Sms> snapshot = Store.all(ctx);
+        if (Store.isIntegrityFailed()) {
+            String m = loc.getString(R.string.sync_err_storage_integrity);
+            Prefs.setError(ctx, m);
+            return new SyncResult(false, m);
+        }
+
         List<Project> projects = new ArrayList<>();
-        for (Project p : Projects.all(ctx)) if (p.active) projects.add(p);
+        for (Project p : Projects.all(ctx)) {
+            if (p.active) projects.add(p);
+        }
         if (projects.isEmpty()) {
-            String m = "কোনো সক্রিয় প্রজেক্ট নেই";
+            String m = loc.getString(R.string.sync_err_no_active_projects);
             Prefs.setError(ctx, m);
             return new SyncResult(false, m);
         }
@@ -62,100 +108,84 @@ public final class Sync {
         int sent = 0;
         List<String> errors = new ArrayList<>();
         for (final Project p : projects) {
+            BackendAuthorization.AuthStatus authStatus = BackendAuthorization.evaluate(p);
+            if (authStatus == BackendAuthorization.AuthStatus.REAUTH_REQUIRED) {
+                Projects.update(ctx, p.id, x -> x.lastError = BackendAuthorization.CODE_REAUTH_REQUIRED);
+                errors.add(p.name + ": " + BackendAuthorization.CODE_REAUTH_REQUIRED);
+                continue;
+            }
+            if (authStatus == BackendAuthorization.AuthStatus.SYNC_AUTHORIZATION_BLOCKED) {
+                Projects.update(ctx, p.id, x -> x.lastError = BackendAuthorization.CODE_BLOCKED);
+                errors.add(p.name + ": " + BackendAuthorization.CODE_BLOCKED);
+                continue;
+            }
+
             try {
-                sent += syncProject(ctx, p);
-                Projects.update(ctx, p.id, new Projects.Mut() {
-                    @Override public void apply(Project x) { x.lastOk = System.currentTimeMillis(); x.lastError = ""; }
+                sent += syncAuthorizedProject(ctx, p, snapshot);
+                Projects.update(ctx, p.id, x -> {
+                    x.lastOk = System.currentTimeMillis();
+                    x.lastError = "";
                 });
             } catch (IOException e) {
-                final String m = errorText(e);
-                Projects.update(ctx, p.id, new Projects.Mut() {
-                    @Override public void apply(Project x) { x.lastError = m; }
-                });
+                final String m = errorText(loc, e);
+                Projects.update(ctx, p.id, x -> x.lastError = m);
                 errors.add(p.name + ": " + m);
             }
         }
-        try { crossBlock(ctx); } catch (IOException ignored) { }
 
         if (errors.isEmpty()) {
             Prefs.setOk(ctx);
-            return new SyncResult(true, "সিঙ্ক সফল • আপলোড " + sent);
+            return new SyncResult(true, loc.getString(R.string.sync_success_fmt, sent));
         }
         StringBuilder sb = new StringBuilder();
-        for (String e : errors) { if (sb.length() > 0) sb.append("\n"); sb.append(e); }
+        for (String e : errors) {
+            if (sb.length() > 0) sb.append("\n");
+            sb.append(e);
+        }
         Prefs.setError(ctx, sb.toString());
         return new SyncResult(false, sb.toString().replace("\n", "; "));
     }
 
-    private static int syncProject(Context ctx, final Project p) throws IOException {
-        if (!Api.isReaderActive(p.dbUrl, p.key)) throw new KeyDisabled();
-
+    /**
+     * Executes strictly project-scoped sync ONLY when BackendAuthorization confirms
+     * an authenticated project-scoped contract. Never writes to another project.
+     */
+    static int syncAuthorizedProject(Context ctx, final Project p, List<Sms> snapshot) throws IOException {
+        if (!BackendAuthorization.canUploadSms(p)) {
+            throw new IOException(BackendAuthorization.CODE_BLOCKED);
+        }
         int sent = 0;
-        for (Sms s : Store.all(ctx)) {
-            if (!s.isPayment()) continue;
-            Integer st = s.targets.get(p.id);
-            if (st == null || st != 0) continue;
-            JSONObject json = new JSONObject();
-            try {
-                json.put("method", s.method).put("amount", s.amount).put("sender", s.from)
-                        .put("time", fmt(s.time)).put("receivedAt", s.time)
-                        .put("used", false).put("trx", s.trx);
-            } catch (JSONException ignored) { }
-            Api.putIfAbsent(p.dbUrl, "sms_inbox/" + s.trx, json.toString());
-            Store.update(ctx, s.id, new Store.Mut() {
-                @Override public void apply(Sms x) { x.targets.put(p.id, 1); }
-            });
+        for (Sms s : snapshot) {
+            if (!s.isAssignedTo(p.id) || !s.canEnterUploadQueue()) continue;
+            String seal = IntegritySeal.compute(p.backendProjectId, s.trx, s.method, s.amount, s.time);
+            Api.putProjectScopedPayment(p, s, seal);
+            Store.updateForOwner(ctx, s.id, p.id, x -> x.markUploadedForOwner(p.id));
             sent++;
         }
 
         int checked = 0;
         for (Sms s : Store.all(ctx)) {
             if (checked >= 40) break;
-            if (!s.isPayment()) continue;
-            Integer st = s.targets.get(p.id);
-            if (st == null || st != 1) continue;
+            if (!s.isAssignedTo(p.id) || s.syncState != Sms.SYNC_UPLOADED) continue;
             checked++;
-            if ("true".equals(Api.get(p.dbUrl, "sms_inbox/" + s.trx + "/used"))) {
-                Store.update(ctx, s.id, new Store.Mut() {
-                    @Override public void apply(Sms x) { x.targets.put(p.id, 2); }
-                });
+            String usedVal = Api.get(p.dbUrl, "projects/" + p.backendProjectId + "/payments/" + s.trx + "/used", p.authToken);
+            if ("true".equals(usedVal)) {
+                Store.updateForOwner(ctx, s.id, p.id, x -> x.markUsedForOwner(p.id));
             }
         }
 
-        Api.put(p.dbUrl, "readers/" + p.key + "/lastSeen", "\"" + fmt(System.currentTimeMillis()) + "\"");
+        Api.put(p.dbUrl,
+                "projects/" + p.backendProjectId + "/readers/" + p.key + "/lastSeen",
+                "\"" + fmt(System.currentTimeMillis()) + "\"",
+                p.authToken);
         return sent;
     }
 
-    /**
-     * If a TrxID was used in one project, close it in every other project that also received it,
-     * so the same payment cannot be credited twice. (Not instant: runs on each sync.)
-     */
-    private static void crossBlock(Context ctx) throws IOException {
-        Map<String, Project> projects = new HashMap<>();
-        for (Project p : Projects.all(ctx)) projects.put(p.id, p);
-        for (Sms s : Store.all(ctx)) {
-            if (!s.isPayment() || !s.isUsed()) continue;
-            for (Map.Entry<String, Integer> e : new HashMap<>(s.targets).entrySet()) {
-                final String pid = e.getKey();
-                int st = e.getValue();
-                if (st == 2 || st == 3) continue;
-                if (st == 0) {
-                    Store.update(ctx, s.id, new Store.Mut() { @Override public void apply(Sms x) { x.targets.put(pid, 3); } });
-                    continue;
-                }
-                Project p = projects.get(pid);
-                if (p == null) continue;
-                Api.put(p.dbUrl, "sms_inbox/" + s.trx + "/used", "true");
-                Api.put(p.dbUrl, "sms_inbox/" + s.trx + "/usedBy", "\"other-project\"");
-                Store.update(ctx, s.id, new Store.Mut() { @Override public void apply(Sms x) { x.targets.put(pid, 3); } });
-            }
-        }
-    }
-
-    public static String errorText(Exception e) {
-        if (e instanceof HttpError) return "সার্ভার এরর (" + ((HttpError) e).code + ")";
-        if (e instanceof KeyDisabled) return "Key বন্ধ বা ডিলিট করা হয়েছে";
-        return "ইন্টারনেট সংযোগ নেই";
+    public static String errorText(Context ctx, Exception e) {
+        Context loc = LocaleManager.wrap(ctx);
+        if (e instanceof HttpError) return loc.getString(R.string.err_http_server_fmt, ((HttpError) e).code);
+        if (e instanceof KeyDisabled) return loc.getString(R.string.err_key_disabled);
+        return loc.getString(R.string.err_no_internet);
     }
 
     private static String fmt(long ms) {

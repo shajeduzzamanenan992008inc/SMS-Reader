@@ -34,8 +34,17 @@ AAPT2_BIN=""
 if [[ -d "$SDK_ROOT/build-tools" ]]; then
   LATEST_BT="$(ls -1 "$SDK_ROOT/build-tools" | sort -V | tail -n 1)"
   if [[ -n "$LATEST_BT" ]]; then
-    [[ -x "$SDK_ROOT/build-tools/$LATEST_BT/apksigner" ]] && APKSIGNER_BIN="$SDK_ROOT/build-tools/$LATEST_BT/apksigner"
-    [[ -x "$SDK_ROOT/build-tools/$LATEST_BT/aapt2" ]] && AAPT2_BIN="$SDK_ROOT/build-tools/$LATEST_BT/aapt2"
+    BT_DIR="$SDK_ROOT/build-tools/$LATEST_BT"
+    if [[ -x "$BT_DIR/apksigner" ]]; then
+      APKSIGNER_BIN="$BT_DIR/apksigner"
+    elif [[ -f "$BT_DIR/apksigner.bat" ]]; then
+      APKSIGNER_BIN="$BT_DIR/apksigner.bat"
+    fi
+    if [[ -x "$BT_DIR/aapt2" ]]; then
+      AAPT2_BIN="$BT_DIR/aapt2"
+    elif [[ -f "$BT_DIR/aapt2.exe" ]]; then
+      AAPT2_BIN="$BT_DIR/aapt2.exe"
+    fi
   fi
 fi
 
@@ -99,13 +108,13 @@ if [[ -n "$APK_PATH" ]]; then
   fi
 
   SIGN_INFO="$("$APKSIGNER_BIN" verify --verbose --print-certs "$APK_PATH")"
-  echo "$SIGN_INFO" | grep -E "Verifies|Verified using|Signer #1 certificate (DN|SHA-256)"
+  echo "$SIGN_INFO" | grep -E "Verifies|Verified using|(Signer #1|V[0-9]+ Signer:) certificate (DN|SHA-256)"
   if [[ "$ALLOW_DEBUG" != "true" ]] && echo "$SIGN_INFO" | grep -qi "CN=Android Debug"; then
     echo "ERROR: Release APK appears to be signed with the Android Debug certificate!" >&2
     exit 1
   fi
 
-  APK_CERT_SHA256="$(printf '%s\n' "$SIGN_INFO" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {print tolower($2); exit}' | tr -d ':[:space:]')"
+  APK_CERT_SHA256="$(printf '%s\n' "$SIGN_INFO" | awk -F'certificate SHA-256 digest: ' '/certificate SHA-256 digest:/ {print tolower($2); exit}' | tr -d ':[:space:]')"
   if [[ ! "$APK_CERT_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
     echo "ERROR: Failed to extract APK Signer #1 SHA-256 fingerprint from $APK_PATH" >&2
     exit 1

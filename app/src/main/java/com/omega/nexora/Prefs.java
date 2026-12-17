@@ -20,4 +20,12 @@ public final class Prefs {
         sp(c).edit().putLong("lastOk", System.currentTimeMillis()).putString("lastError", "").apply();
     }
     public static void setError(Context c, String msg) { sp(c).edit().putString("lastError", msg).apply(); }
+
+    public static String languageTag(Context c) {
+        return sp(c).getString("app_language", LocaleManager.TAG_BENGALI);
+    }
+
+    public static void setLanguageTag(Context c, String tag) {
+        sp(c).edit().putString("app_language", tag).commit();
+    }
 }

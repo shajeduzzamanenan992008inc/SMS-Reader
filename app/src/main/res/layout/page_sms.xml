@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
         android:layout_marginTop="16dp"
-        android:text="লেনদেন" />
+        android:text="@string/title_transactions" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -30,7 +30,7 @@
         <ImageView
             android:layout_width="18dp"
             android:layout_height="18dp"
-            android:importantForAccessibility="no"
+            android:contentDescription="@string/cd_search_icon"
             android:src="@drawable/ic_search"
             app:tint="#8AA0C0" />
 
@@ -40,10 +40,11 @@
             android:layout_height="match_parent"
             android:layout_marginStart="6dp"
             android:background="@null"
-            android:hint="TrxID বা পরিমাণ খুঁজুন"
+            android:hint="@string/hint_search_sms"
             android:imeOptions="actionSearch"
             android:inputType="text"
             android:singleLine="true"
+            android:textAlignment="viewStart"
             android:textColor="@color/ink"
             android:textColorHint="#8AA0C0"
             android:textSize="16sp" />
@@ -73,7 +74,7 @@
                 android:layout_height="wrap_content"
                 android:checkable="true"
                 android:checked="true"
-                android:text="সব" />
+                android:text="@string/chip_all" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipUnused"
@@ -81,7 +82,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"
-                android:text="অব্যবহৃত" />
+                android:text="@string/chip_unused" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipUsed"
@@ -89,7 +90,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"
-                android:text="ব্যবহৃত" />
+                android:text="@string/chip_used" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipPending"
@@ -97,7 +98,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"
-                android:text="আপলোড বাকি" />
+                android:text="@string/chip_pending" />
 
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
@@ -137,7 +138,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:text="কোনো SMS নেই"
+            android:text="@string/empty_sms"
             android:textColor="@color/muted"
             android:textSize="16sp"
             android:visibility="gone" />

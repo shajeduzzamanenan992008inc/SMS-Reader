@@ -34,7 +34,7 @@
                     style="@style/IosLargeTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="শুভ সকাল" />
+                    android:text="@string/greeting_morning" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -47,6 +47,7 @@
                         android:id="@+id/dotStatus"
                         android:layout_width="8dp"
                         android:layout_height="8dp"
+                        android:contentDescription="@string/cd_status_indicator"
                         android:background="@drawable/bg_dot" />
 
                     <TextView
@@ -54,7 +55,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
-                        android:text="NexOra-SMS-Reader • Offline"
+                        android:text="@string/status_offline"
                         android:textColor="@color/muted"
                         android:textSize="14sp" />
                 </LinearLayout>
@@ -66,6 +67,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:clickable="true"
+                android:contentDescription="@string/cd_sync_button"
                 android:focusable="true"
                 app:cardBackgroundColor="@color/ios_blue"
                 app:cardCornerRadius="18dp">
@@ -77,7 +79,7 @@
                     android:paddingTop="9dp"
                     android:paddingEnd="18dp"
                     android:paddingBottom="9dp"
-                    android:text="সিঙ্ক"
+                    android:text="@string/btn_sync"
                     android:textColor="#FFFFFF"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -115,7 +117,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="আজকের লেনদেন"
+                    android:text="@string/label_today_transactions"
                     android:textColor="#CCFFFFFF"
                     android:textSize="14sp" />
 
@@ -136,7 +138,7 @@
                     android:paddingTop="3dp"
                     android:paddingEnd="10dp"
                     android:paddingBottom="3dp"
-                    android:text="ব্যবহারের হার"
+                    android:text="@string/label_usage_rate"
                     android:textColor="#FFFFFF"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -169,7 +171,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="অব্যবহৃত SMS"
+                        android:text="@string/label_unused_sms"
                         android:textColor="@color/muted"
                         android:textSize="13sp" />
 
@@ -201,7 +203,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="ব্যবহৃত SMS"
+                        android:text="@string/label_used_sms"
                         android:textColor="@color/muted"
                         android:textSize="13sp" />
 
@@ -233,7 +235,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="এই সপ্তাহ"
+                    android:text="@string/label_this_week"
                     android:textColor="@color/ink"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -268,7 +270,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="আজকের টাকা"
+                        android:text="@string/label_today_amount"
                         android:textColor="@color/muted"
                         android:textSize="13sp" />
 
@@ -300,7 +302,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="ফোনে জমা (আপলোড বাকি)"
+                        android:text="@string/label_pending_on_phone"
                         android:textColor="@color/muted"
                         android:textSize="13sp" />
 

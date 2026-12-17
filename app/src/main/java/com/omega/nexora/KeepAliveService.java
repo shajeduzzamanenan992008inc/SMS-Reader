@@ -74,18 +74,23 @@ public class KeepAliveService extends Service {
 
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "NexOra-SMS-Reader", NotificationManager.IMPORTANCE_LOW);
+            Context loc = LocaleManager.wrap(this);
+            NotificationChannel ch = new NotificationChannel(
+                    CHANNEL,
+                    loc.getString(R.string.notif_channel_name),
+                    NotificationManager.IMPORTANCE_LOW);
             getSystemService(NotificationManager.class).createNotificationChannel(ch);
         }
     }
 
     private Notification buildNotification() {
+        Context loc = LocaleManager.wrap(this);
         PendingIntent pi = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         return new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_sms)
-                .setContentTitle("NexOra-SMS-Reader চালু আছে")
-                .setContentText("bKash / Nagad / Rocket SMS পর্যবেক্ষণ করা হচ্ছে")
+                .setContentTitle(loc.getString(R.string.notif_service_title))
+                .setContentText(loc.getString(R.string.notif_service_text))
                 .setOngoing(true)
                 .setContentIntent(pi)
                 .setPriority(NotificationCompat.PRIORITY_LOW)

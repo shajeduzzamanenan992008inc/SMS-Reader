@@ -29,6 +29,7 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
@@ -56,9 +57,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MainActivity extends AppCompatActivity {
 
+    private static final String STATE_PAGE = "selected_page";
+
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final AtomicBoolean syncing = new AtomicBoolean(false);
     private int tick = 0;
+    private int selectedPage = 0;
     private boolean chainBattery = false;
     private String lastListSig = "";
     private String lastProjSig = "";
@@ -78,7 +82,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvCount, tvEmpty;
     private RecyclerView rvSms;
     private LinearLayout projectList;
-    private TextView stSms, stBattery, stNotif, tvAbout;
+    private TextView stSms, stBattery, stNotif, tvAbout, tvLanguageValue;
     private SwitchCompat swKeepAlive;
 
     private final CompoundButton.OnCheckedChangeListener keepListener = new CompoundButton.OnCheckedChangeListener() {
@@ -93,7 +97,7 @@ public class MainActivity extends AppCompatActivity {
     private final ActivityResultLauncher<String[]> permLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), result -> {
                 if (!hasSms() && !shouldShowRequestPermissionRationale(Manifest.permission.RECEIVE_SMS)) {
-                    Toast.makeText(this, "সেটিংস থেকে SMS পারমিশন দিন", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, R.string.toast_grant_sms_in_settings, Toast.LENGTH_LONG).show();
                     openAppSettings();
                 } else if (chainBattery && !batteryOk()) {
                     requestBattery();
@@ -116,10 +120,18 @@ public class MainActivity extends AppCompatActivity {
         }
     };
 
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(LocaleManager.wrap(newBase));
+    }
+
     // =====================================================================
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            selectedPage = savedInstanceState.getInt(STATE_PAGE, 0);
+        }
         setContentView(R.layout.activity_main);
         if (!Brand.valid(this)) { tamper(); return; }
 
@@ -153,6 +165,7 @@ public class MainActivity extends AppCompatActivity {
         tvEmpty = findViewById(R.id.tvEmpty);
 
         projectList = findViewById(R.id.projectList);
+        tvLanguageValue = findViewById(R.id.tvLanguageValue);
         stSms = findViewById(R.id.stSms);
         stBattery = findViewById(R.id.stBattery);
         stNotif = findViewById(R.id.stNotif);
@@ -183,6 +196,7 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnSyncNow).setOnClickListener(v -> syncAsync(true));
         findViewById(R.id.btnClear).setOnClickListener(v -> confirmClear());
         findViewById(R.id.btnAllPerm).setOnClickListener(v -> requestAllPermissions());
+        findViewById(R.id.rowLanguage).setOnClickListener(v -> showLanguageDialog());
         findViewById(R.id.rowSms).setOnClickListener(v -> requestSms());
         findViewById(R.id.rowBattery).setOnClickListener(v -> requestBattery());
         findViewById(R.id.rowNotif).setOnClickListener(v -> requestNotif());
@@ -197,7 +211,23 @@ public class MainActivity extends AppCompatActivity {
         });
         chipGroup.setOnCheckedStateChangeListener((group, ids) -> { lastListSig = ""; renderList(); });
 
+        if (selectedPage == 1) {
+            bottomNav.setSelectedItemId(R.id.nav_sms);
+            showPage(1);
+        } else if (selectedPage == 2) {
+            bottomNav.setSelectedItemId(R.id.nav_settings);
+            showPage(2);
+        } else {
+            showPage(0);
+        }
+
         refreshScreen();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_PAGE, selectedPage);
     }
 
     @Override
@@ -233,11 +263,15 @@ public class MainActivity extends AppCompatActivity {
         if (tampered) return;
         tampered = true;
         KeepAliveService.stop(this);
+        Brand.IntegrityStatus st = Brand.status(this);
+        String msg = st == Brand.IntegrityStatus.RELEASE_CERTIFICATE_NOT_CONFIGURED
+                ? getString(R.string.tamper_release_cert_msg_fmt, Brand.CODE_RELEASE_CERT_MISSING)
+                : getString(R.string.tamper_modified_msg);
         new MaterialAlertDialogBuilder(this)
-                .setTitle("অ্যাপ পরিবর্তিত")
-                .setMessage("এই অ্যাপের অফিসিয়াল ক্রেডিট বা সিকিউরিটি পরিবর্তন করা হয়েছে। অনুগ্রহ করে অফিসিয়াল সংস্করণ ইনস্টল করুন।")
+                .setTitle(R.string.tamper_title)
+                .setMessage(msg)
                 .setCancelable(false)
-                .setPositiveButton("ঠিক আছে", (d, w) -> finishAffinity())
+                .setPositiveButton(R.string.btn_ok, (d, w) -> finishAffinity())
                 .show();
     }
 
@@ -251,10 +285,50 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showPage(int i) {
+        selectedPage = i;
         pageHome.setVisibility(i == 0 ? View.VISIBLE : View.GONE);
         pageSms.setVisibility(i == 1 ? View.VISIBLE : View.GONE);
         pageSettings.setVisibility(i == 2 ? View.VISIBLE : View.GONE);
         renderAll();
+    }
+
+    // =====================================================================
+    // Language Selection
+    private void showLanguageDialog() {
+        final String[] tags = {
+                LocaleManager.TAG_BENGALI,
+                LocaleManager.TAG_ENGLISH,
+                LocaleManager.TAG_SYSTEM
+        };
+        final String[] labels = {
+                getString(R.string.lang_bn_native),
+                getString(R.string.lang_en_native),
+                getString(R.string.lang_system_default)
+        };
+        String current = LocaleManager.getStoredSelection(this);
+        int checked = 0;
+        for (int i = 0; i < tags.length; i++) {
+            if (tags[i].equals(current)) {
+                checked = i;
+                break;
+            }
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.lang_dialog_title)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    String chosen = tags[which];
+                    dialog.dismiss();
+                    if (!chosen.equals(current)) {
+                        LocaleManager.setLanguageAndApply(MainActivity.this, chosen);
+                        Context wrapped = LocaleManager.wrap(MainActivity.this);
+                        Toast.makeText(MainActivity.this,
+                                wrapped.getString(R.string.toast_language_updated),
+                                Toast.LENGTH_SHORT).show();
+                        recreate();
+                    }
+                })
+                .setNegativeButton(R.string.btn_cancel, null)
+                .show();
     }
 
     // =====================================================================
@@ -281,7 +355,7 @@ public class MainActivity extends AppCompatActivity {
 
         if (existing != null) {
             etName.setText(existing.name);
-            v.findViewById(R.id.boxConn).setVisibility(View.GONE);
+            v.findViewById(R.id.boxConn).setVisibility(existing.requiresReauth ? View.VISIBLE : View.GONE);
             rgSim.check(existing.slot == 1 ? R.id.rbSim1 : existing.slot == 2 ? R.id.rbSim2 : R.id.rbAny);
             List<String> ms = java.util.Arrays.asList(existing.methods.split(","));
             cbB.setChecked(ms.contains("bkash"));
@@ -290,10 +364,11 @@ public class MainActivity extends AppCompatActivity {
         }
 
         final AlertDialog dlg = new MaterialAlertDialogBuilder(this)
-                .setTitle(existing == null ? "নতুন প্রজেক্ট" : "প্রজেক্ট সম্পাদনা")
+                .setTitle(existing == null ? R.string.dialog_project_add_title
+                        : (existing.requiresReauth ? R.string.dialog_project_reauth_title : R.string.dialog_project_edit_title))
                 .setView(v)
-                .setPositiveButton("সংরক্ষণ", null)
-                .setNegativeButton("বাতিল", null)
+                .setPositiveButton(R.string.btn_save, null)
+                .setNegativeButton(R.string.btn_cancel, null)
                 .create();
 
         dlg.setOnShowListener(d -> {
@@ -309,9 +384,9 @@ public class MainActivity extends AppCompatActivity {
                 final String methods = android.text.TextUtils.join(",", ml);
                 tvMsg.setTextColor(Color.parseColor("#FB7185"));
 
-                if (name.isEmpty()) { tvMsg.setText("প্রজেক্টের নাম লিখুন"); return; }
+                if (name.isEmpty()) { tvMsg.setText(R.string.err_project_name_empty); return; }
 
-                if (existing != null) {
+                if (existing != null && !existing.requiresReauth) {
                     Projects.update(this, existing.id, p -> { p.name = name; p.slot = slot; p.methods = methods; });
                     lastProjSig = ""; lastListSig = "";
                     renderAll();
@@ -320,37 +395,50 @@ public class MainActivity extends AppCompatActivity {
                 }
 
                 final String url = normalizeUrl(etUrl.getText().toString());
-                if (url == null) { tvMsg.setText("https:// দিয়ে শুরু হওয়া সঠিক Database URL দিন"); return; }
+                if (url == null) { tvMsg.setText(R.string.err_invalid_db_url); return; }
                 final String key = etKey.getText().toString().trim().toUpperCase(Locale.ROOT);
-                if (key.isEmpty()) { tvMsg.setText("Reader Key লিখুন"); return; }
+                if (key.isEmpty()) { tvMsg.setText(R.string.err_reader_key_empty); return; }
                 for (Project p : Projects.all(this)) {
-                    if (p.dbUrl.equals(url) && p.key.equals(key)) { tvMsg.setText("এই প্রজেক্ট আগেই যোগ করা আছে"); return; }
+                    if ((existing == null || !p.id.equals(existing.id))
+                            && p.dbUrl.equals(url) && p.key.equals(key)) {
+                        tvMsg.setText(R.string.err_project_duplicate);
+                        return;
+                    }
                 }
 
                 btn.setEnabled(false);
                 tvMsg.setTextColor(Color.parseColor("#8AA0C0"));
-                tvMsg.setText("যাচাই করা হচ্ছে...");
+                tvMsg.setText(R.string.status_verifying);
                 new Thread(() -> {
                     boolean ok = false;
                     String msg = "";
                     try {
                         String raw = Api.get(url, "readers/" + key);
-                        if ("null".equals(raw)) msg = "ভুল Key (এই ডাটাবেসে পাওয়া যায়নি)";
-                        else if (!new JSONObject(raw).optBoolean("active", false)) msg = "এই Key বন্ধ করা আছে";
+                        if ("null".equals(raw)) msg = getString(R.string.err_reader_key_not_found);
+                        else if (!new JSONObject(raw).optBoolean("active", false)) msg = getString(R.string.err_reader_key_disabled);
                         else ok = true;
                     } catch (IOException e) {
-                        msg = Sync.errorText(e);
+                        msg = Sync.errorText(MainActivity.this, e);
                     } catch (Exception e) {
-                        msg = "ত্রুটি: " + e.getMessage();
+                        msg = getString(R.string.err_verification_failed);
                     }
                     final boolean fok = ok;
                     final String fmsg = msg;
                     runOnUiThread(() -> {
                         if (fok) {
-                            boolean first = !Projects.hasAny(this);
-                            Projects.add(this, new Project(String.valueOf(System.currentTimeMillis()), name, url, key, slot, methods));
-                            dlg.dismiss();
-                            afterProjectAdded(first);
+                            if (existing != null) {
+                                Projects.update(this, existing.id, p -> { p.name = name; p.slot = slot; p.methods = methods; });
+                                Projects.updateCredentials(this, existing.id, url, key);
+                                lastProjSig = ""; lastListSig = "";
+                                renderAll();
+                                dlg.dismiss();
+                                syncAsync(false);
+                            } else {
+                                boolean first = !Projects.hasAny(this);
+                                Projects.add(this, new Project(String.valueOf(System.currentTimeMillis()), name, url, key, slot, methods));
+                                dlg.dismiss();
+                                afterProjectAdded(first);
+                            }
                         } else {
                             btn.setEnabled(true);
                             tvMsg.setTextColor(Color.parseColor("#FB7185"));
@@ -376,7 +464,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void projectOptions(final Project p) {
-        String[] items = {"সম্পাদনা (নাম / SIM / মেথড)", p.active ? "সাময়িক বন্ধ করুন" : "চালু করুন", "ডিলিট"};
+        String[] items = {
+                getString(R.string.project_opt_edit),
+                getString(p.active ? R.string.project_opt_pause : R.string.project_opt_resume),
+                getString(R.string.project_opt_delete)
+        };
         new MaterialAlertDialogBuilder(this)
                 .setTitle(p.name)
                 .setItems(items, (d, i) -> {
@@ -392,24 +484,24 @@ public class MainActivity extends AppCompatActivity {
 
     private void confirmDelete(final Project p) {
         new MaterialAlertDialogBuilder(this)
-                .setTitle("\"" + p.name + "\" ডিলিট করবেন?")
-                .setMessage("এই প্রজেক্টে আর SMS আপলোড হবে না। সার্ভারের ডাটা অপরিবর্তিত থাকবে।")
-                .setPositiveButton("ডিলিট", (d, w) -> {
+                .setTitle(getString(R.string.confirm_delete_title_fmt, p.name))
+                .setMessage(R.string.confirm_delete_message)
+                .setPositiveButton(R.string.project_opt_delete, (d, w) -> {
                     Projects.remove(this, p.id);
                     lastProjSig = ""; lastListSig = "";
                     if (!Projects.hasAny(this)) KeepAliveService.stop(this);
                     refreshScreen();
                 })
-                .setNegativeButton("বাতিল", null)
+                .setNegativeButton(R.string.btn_cancel, null)
                 .show();
     }
 
     private void confirmClear() {
         new MaterialAlertDialogBuilder(this)
-                .setTitle("লোকাল হিস্টোরি মুছবেন?")
-                .setMessage("শুধু এই ফোনের তালিকা মুছবে। সার্ভারের ডাটা ও ইউজারদের ব্যালেন্স অপরিবর্তিত থাকবে।\n\nআপলোড বাকি SMS থাকলে সেগুলোও হারিয়ে যাবে।")
-                .setPositiveButton("মুছুন", (d, w) -> { Store.clear(this); lastListSig = ""; renderAll(); })
-                .setNegativeButton("বাতিল", null)
+                .setTitle(R.string.confirm_clear_title)
+                .setMessage(R.string.confirm_clear_message)
+                .setPositiveButton(R.string.btn_clear_confirm, (d, w) -> { Store.clear(this); lastListSig = ""; renderAll(); })
+                .setNegativeButton(R.string.btn_cancel, null)
                 .show();
     }
 
@@ -420,8 +512,8 @@ public class MainActivity extends AppCompatActivity {
         if (!syncing.compareAndSet(false, true)) return;
         new Thread(() -> {
             SyncResult r;
-            try { r = Sync.flush(getApplicationContext()); }
-            catch (Exception e) { r = new SyncResult(false, "ত্রুটি: " + e.getMessage()); }
+            try { r = Sync.flush(LocaleManager.wrap(getApplicationContext())); }
+            catch (Exception e) { r = new SyncResult(false, getString(R.string.sync_err_prefix_fmt, e.getMessage())); }
             syncing.set(false);
             final SyncResult fr = r;
             runOnUiThread(() -> {
@@ -442,11 +534,11 @@ public class MainActivity extends AppCompatActivity {
 
     private String greeting() {
         int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        if (h >= 5 && h <= 11) return "শুভ সকাল";
-        if (h >= 12 && h <= 14) return "শুভ দুপুর";
-        if (h >= 15 && h <= 17) return "শুভ বিকাল";
-        if (h >= 18 && h <= 19) return "শুভ সন্ধ্যা";
-        return "শুভ রাত্রি";
+        if (h >= 5 && h <= 11) return getString(R.string.greeting_morning);
+        if (h >= 12 && h <= 14) return getString(R.string.greeting_afternoon);
+        if (h >= 15 && h <= 17) return getString(R.string.greeting_evening);
+        if (h >= 18 && h <= 19) return getString(R.string.greeting_night);
+        return getString(R.string.greeting_late_night);
     }
 
     private long startOfToday() {
@@ -466,7 +558,7 @@ public class MainActivity extends AppCompatActivity {
         double todayTaka = 0;
         for (Sms s : pays) {
             if (s.time >= t0) { todayCount++; todayTaka += s.amount; if (s.isUsed()) todayUsed++; }
-            if (s.isUsed()) used++; else { unused++; if (!s.isUploaded()) pending++; }
+            if (s.isUsed()) used++; else { unused++; if (s.canEnterUploadQueue()) pending++; }
         }
 
         tvGreeting.setText(greeting());
@@ -474,10 +566,18 @@ public class MainActivity extends AppCompatActivity {
         ring.setPercent(todayCount == 0 ? 0 : todayUsed * 100 / todayCount);
         tvUnused.setText(String.valueOf(unused));
         tvUsed.setText(String.valueOf(used));
-        tvTaka.setText("৳ " + Ui.money(todayTaka));
+        tvTaka.setText(getString(R.string.currency_amount_fmt, Ui.money(todayTaka)));
         tvPending.setText(String.valueOf(pending));
 
-        String[] names = {"র", "সো", "ম", "বু", "বৃ", "শু", "শ"};   // Sun..Sat
+        String[] names = {
+                getString(R.string.weekday_sun),
+                getString(R.string.weekday_mon),
+                getString(R.string.weekday_tue),
+                getString(R.string.weekday_wed),
+                getString(R.string.weekday_thu),
+                getString(R.string.weekday_fri),
+                getString(R.string.weekday_sat)
+        };   // Sun..Sat
         int[] vals = new int[7];
         String[] labs = new String[7];
         for (int i = 0; i < 7; i++) {
@@ -494,10 +594,11 @@ public class MainActivity extends AppCompatActivity {
         String err = Prefs.lastError(this);
         boolean online = err.isEmpty() && System.currentTimeMillis() - Prefs.lastOk(this) < 180000;
         dotStatus.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(online ? "#34D399" : "#FB7185")));
-        tvStatus.setText("NexOra-SMS-Reader • " + (online ? "Online" : "Offline"));
+        tvStatus.setText(getString(online ? R.string.status_online : R.string.status_offline));
 
         String banner = "";
-        if (!hasSms()) banner = "SMS পারমিশন দেওয়া হয়নি। সেটিংসে গিয়ে পারমিশন দিন।";
+        if (!hasSms()) banner = getString(R.string.banner_sms_permission_missing);
+        else if (Store.isIntegrityFailed()) banner = getString(R.string.banner_storage_integrity_failed);
         else if (!err.isEmpty()) banner = err;
         tvError.setVisibility(banner.isEmpty() ? View.GONE : View.VISIBLE);
         tvError.setText(banner);
@@ -505,7 +606,8 @@ public class MainActivity extends AppCompatActivity {
         long ok = Prefs.lastOk(this);
         int n = 0;
         for (Project p : Projects.all(this)) if (p.active) n++;
-        tvLastSync.setText((ok == 0L ? "এখনও সিঙ্ক হয়নি" : "সর্বশেষ সিঙ্ক: " + Ui.time(ok)) + " • সক্রিয় প্রজেক্ট: " + n);
+        String syncPart = ok == 0L ? getString(R.string.sync_never) : getString(R.string.sync_last_at_fmt, Ui.time(ok));
+        tvLastSync.setText(getString(R.string.sync_summary_fmt, syncPart, n));
     }
 
     private List<Sms> filteredList() {
@@ -513,11 +615,11 @@ public class MainActivity extends AppCompatActivity {
         int chip = chipGroup.getCheckedChipId();
         List<Sms> out = new ArrayList<>();
         for (Sms s : Store.all(this)) {
-            if (!s.isPayment()) continue;      // only transactions are listed
+            if (!s.isPayment()) continue;
             boolean pass;
             if (chip == R.id.chipUnused) pass = s.isPayment() && !s.isUsed();
             else if (chip == R.id.chipUsed) pass = s.isUsed();
-            else if (chip == R.id.chipPending) pass = s.isPayment() && !s.isUploaded() && !s.isUsed();
+            else if (chip == R.id.chipPending) pass = s.canEnterUploadQueue();
             else pass = true;
             if (!pass) continue;
             if (!q.isEmpty()) {
@@ -534,29 +636,35 @@ public class MainActivity extends AppCompatActivity {
         for (Project p : Projects.all(this)) names.put(p.id, p.name);
         List<Sms> list = filteredList();
         StringBuilder sig = new StringBuilder();
-        for (Sms s : list) sig.append(s.id).append(s.targets.toString()).append('|');
+        for (Sms s : list) {
+            sig.append(s.id).append(':').append(s.ownershipState).append(':')
+                    .append(s.ownerProjectId).append(':').append(s.syncState).append('|');
+        }
         sig.append(names.toString());
         String sg = sig.toString();
         if (sg.equals(lastListSig)) return;
         lastListSig = sg;
         adapter.setNames(names);
         adapter.submit(list);
-        tvCount.setText("মোট " + list.size() + " টি");
+        tvCount.setText(getString(R.string.sms_count_fmt, list.size()));
         tvEmpty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private void renderSettings() {
         renderProjects();
-        setPerm(stSms, hasSms(), "চালু", "দিন");
-        setPerm(stBattery, batteryOk(), "Unrestricted", "Restricted");
-        setPerm(stNotif, notifOk(), "চালু", "দিন");
+        if (tvLanguageValue != null) {
+            tvLanguageValue.setText(LocaleManager.nativeLabel(this, LocaleManager.getStoredSelection(this)));
+        }
+        setPerm(stSms, hasSms(), getString(R.string.perm_badge_on), getString(R.string.perm_badge_allow));
+        setPerm(stBattery, batteryOk(), getString(R.string.perm_badge_unrestricted), getString(R.string.perm_badge_restricted));
+        setPerm(stNotif, notifOk(), getString(R.string.perm_badge_on), getString(R.string.perm_badge_allow));
 
         if (swKeepAlive.isChecked() != Prefs.keepAlive(this)) {
             swKeepAlive.setOnCheckedChangeListener(null);
             swKeepAlive.setChecked(Prefs.keepAlive(this));
             swKeepAlive.setOnCheckedChangeListener(keepListener);
         }
-        tvAbout.setText("NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nশুধু bKash / Nagad / Rocket-এর SMS সংরক্ষণ করা হয়, অন্য কোনো SMS পড়া বা সংরক্ষণ করা হয় না।");
+        tvAbout.setText(R.string.about_text);
     }
 
     private void renderProjects() {
@@ -564,7 +672,7 @@ public class MainActivity extends AppCompatActivity {
         StringBuilder sig = new StringBuilder();
         for (Project p : list) {
             sig.append(p.id).append(p.name).append(p.active).append(p.lastError)
-                    .append(p.slot).append(p.methods).append(p.lastOk > 0).append('|');
+                    .append(p.requiresReauth).append(p.slot).append(p.methods).append(p.lastOk > 0).append('|');
         }
         String sg = sig.toString();
         if (sg.equals(lastProjSig)) return;
@@ -573,14 +681,14 @@ public class MainActivity extends AppCompatActivity {
         for (final Project p : list) {
             View row = getLayoutInflater().inflate(R.layout.item_project, projectList, false);
             ((TextView) row.findViewById(R.id.tvPrjName)).setText(p.name);
-            String host = Uri.parse(p.dbUrl).getHost();
-            ((TextView) row.findViewById(R.id.tvPrjHost)).setText(host != null ? host : p.dbUrl);
-            ((TextView) row.findViewById(R.id.tvPrjFilter)).setText(p.filterText());
+            ((TextView) row.findViewById(R.id.tvPrjHost)).setText(p.maskedEndpoint(this));
+            ((TextView) row.findViewById(R.id.tvPrjFilter)).setText(p.filterText(this));
             TextView st = row.findViewById(R.id.tvPrjState);
-            if (!p.active) { st.setText("বন্ধ"); Ui.pill(st, "#8AA0C0", "#EFEFF4"); }
+            if (!p.active) { st.setText(R.string.project_state_off); Ui.pill(st, "#8AA0C0", "#EFEFF4"); }
+            else if (p.requiresReauth) { st.setText(R.string.project_state_reauth); Ui.pill(st, "#FB7185", "#FFE5E3"); }
             else if (!p.lastError.isEmpty()) { st.setText(p.lastError); Ui.pill(st, "#FB7185", "#FFE5E3"); }
-            else if (p.lastOk > 0) { st.setText("সংযুক্ত"); Ui.pill(st, "#248A3D", "#DFF7E6"); }
-            else { st.setText("যাচাই হচ্ছে"); Ui.pill(st, "#C93400", "#FFEFD6"); }
+            else if (p.lastOk > 0) { st.setText(R.string.project_state_connected); Ui.pill(st, "#248A3D", "#DFF7E6"); }
+            else { st.setText(R.string.project_state_verifying); Ui.pill(st, "#C93400", "#FFEFD6"); }
             row.setOnClickListener(v -> projectOptions(p));
             projectList.addView(row);
         }
@@ -591,41 +699,44 @@ public class MainActivity extends AppCompatActivity {
         if (ok) Ui.pill(tv, "#248A3D", "#DFF7E6"); else Ui.pill(tv, "#FB7185", "#FFE5E3");
     }
 
+    private String ownershipLabel(Sms.OwnershipState state) {
+        if (state == Sms.OwnershipState.ASSIGNED) return getString(R.string.ownership_assigned);
+        if (state == Sms.OwnershipState.AMBIGUOUS) return getString(R.string.ownership_ambiguous);
+        if (state == Sms.OwnershipState.LEGACY_UNVERIFIED) return getString(R.string.ownership_legacy_unverified);
+        return getString(R.string.ownership_unassigned);
+    }
+
     private void showDetails(final Sms s) {
-        String status;
-        if (!s.isPayment()) status = "অন্যান্য SMS (পেমেন্ট নয়)";
-        else if (s.targets.isEmpty()) status = "কোনো প্রজেক্টের ফিল্টারে মেলেনি";
-        else if (s.isUsed()) status = "ব্যবহৃত";
-        else if (!s.isUploaded()) status = "আপলোড বাকি";
-        else status = "অব্যবহৃত";
+        String status = SmsAdapter.stateLabel(this, s);
 
         Map<String, String> names = new HashMap<>();
         for (Project p : Projects.all(this)) names.put(p.id, p.name);
 
         StringBuilder sb = new StringBuilder();
         if (s.isPayment()) {
-            sb.append("TrxID: ").append(s.trx).append("\n");
-            sb.append("পরিমাণ: ৳ ").append(Ui.money(s.amount)).append("\n");
+            sb.append(getString(R.string.detail_trx_line_fmt, s.trx));
+            sb.append(getString(R.string.detail_amount_line_fmt, Ui.money(s.amount)));
         }
-        sb.append("সময়: ").append(Ui.time(s.time)).append("\n");
-        sb.append("SIM: ").append(s.slot == 0 ? "অজানা" : "SIM " + s.slot).append("\n");
-        sb.append("অবস্থা: ").append(status).append("\n");
-        for (Map.Entry<String, Integer> e : s.targets.entrySet()) {
-            String n = names.get(e.getKey());
-            sb.append("  • ").append(n != null ? n : "মুছে ফেলা প্রজেক্ট").append(": ")
-                    .append(SmsAdapter.stateLabel(e.getValue())).append("\n");
+        sb.append(getString(R.string.detail_time_line_fmt, Ui.time(s.time)));
+        String simLabel = s.slot == 0 ? getString(R.string.sim_unknown) : getString(R.string.sim_slot_fmt, s.slot);
+        sb.append(getString(R.string.detail_sim_line_fmt, simLabel));
+        sb.append(getString(R.string.detail_ownership_line_fmt, ownershipLabel(s.ownershipState)));
+        sb.append(getString(R.string.detail_status_line_fmt, status));
+        if (s.ownershipState == Sms.OwnershipState.ASSIGNED) {
+            String n = names.get(s.ownerProjectId);
+            sb.append(getString(R.string.detail_project_line_fmt,
+                    n != null ? n : getString(R.string.project_deleted_fallback)));
         }
-        if (!s.isPayment()) sb.append("\nSMS:\n").append(s.body);
 
         MaterialAlertDialogBuilder b = new MaterialAlertDialogBuilder(this)
                 .setTitle(Ui.methodName(s.method))
                 .setMessage(sb.toString())
-                .setNegativeButton("বন্ধ", null);
+                .setNegativeButton(R.string.btn_close, null);
         if (s.isPayment()) {
-            b.setPositiveButton("TrxID কপি", (d, w) -> {
+            b.setPositiveButton(R.string.btn_copy_trx, (d, w) -> {
                 ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                 cm.setPrimaryClip(ClipData.newPlainText("trx", s.trx));
-                Toast.makeText(this, "কপি হয়েছে", Toast.LENGTH_SHORT).show();
+                toast(getString(R.string.toast_copied));
             });
         }
         b.show();
@@ -648,17 +759,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void requestSms() {
-        if (hasSms()) toast("SMS পারমিশন দেওয়া আছে");
+        if (hasSms()) toast(getString(R.string.toast_sms_already_granted));
         else permLauncher.launch(new String[]{Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS, Manifest.permission.READ_PHONE_STATE});
     }
 
     private void requestNotif() {
-        if (notifOk()) toast("নোটিফিকেশন পারমিশন দেওয়া আছে");
+        if (notifOk()) toast(getString(R.string.toast_notif_already_granted));
         else permLauncher.launch(new String[]{Manifest.permission.POST_NOTIFICATIONS});
     }
 
     private void requestBattery() {
-        if (batteryOk()) { toast("ব্যাটারি অপটিমাইজেশন আগেই বন্ধ আছে"); return; }
+        if (batteryOk()) { toast(getString(R.string.toast_battery_already_unrestricted)); return; }
         try {
             startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
         } catch (Exception e) {
@@ -680,20 +791,16 @@ public class MainActivity extends AppCompatActivity {
         } else if (!batteryOk()) {
             requestBattery();
         } else {
-            toast("সব পারমিশন দেওয়া আছে");
+            toast(getString(R.string.toast_all_perms_granted));
         }
     }
 
     private void showAutostartHelp() {
         new MaterialAlertDialogBuilder(this)
-                .setTitle("Autostart চালু করুন")
-                .setMessage("Xiaomi / Redmi / Poco: Security → Permissions → Autostart → NexOra-SMS-Reader চালু\n\n"
-                        + "Oppo / Realme / Vivo: Settings → Battery → App battery management → NexOra-SMS-Reader → Allow background activity / Autostart\n\n"
-                        + "Samsung: Settings → Battery → Background usage limits → \"Never sleeping apps\"-এ NexOra-SMS-Reader যোগ করুন\n\n"
-                        + "Infinix / Tecno / itel: Phone Master → Auto-start management → NexOra-SMS-Reader চালু; Settings → Battery → App launch → Manual → Auto-launch, Secondary launch ও Run in background চালু\n\n"
-                        + "এছাড়া Recent Apps-এ অ্যাপটি লক (🔒) করে রাখুন।")
-                .setPositiveButton("অ্যাপ সেটিংস খুলুন", (d, w) -> openAppSettings())
-                .setNegativeButton("বন্ধ", null)
+                .setTitle(R.string.autostart_title)
+                .setMessage(R.string.autostart_message)
+                .setPositiveButton(R.string.btn_open_app_settings, (d, w) -> openAppSettings())
+                .setNegativeButton(R.string.btn_close, null)
                 .show();
     }
 
