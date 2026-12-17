@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">تھیم موڈ</string>
     <string name="cd_language_icon">زبان کی ترتیبات</string>
     <string name="cd_empty_inbox">کوئی لین دین نہ ہونے کی تصویر</string>
+    <string name="row_reduced_motion_title">حرکت کم کریں</string>
+    <string name="row_reduced_motion_sub">پس منظر کی اینیمیشنز اور ٹرانزیشنز کم کریں</string>
+    <string name="cd_reduced_motion_switch">کم حرکت اینیمیشن ٹوگل کریں</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s لین دین</item>

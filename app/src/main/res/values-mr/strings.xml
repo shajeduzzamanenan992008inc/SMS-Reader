@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">थीम मोड</string>
     <string name="cd_language_icon">भाषा सेटिंग्ज</string>
     <string name="cd_empty_inbox">कोणताही व्यवहार नाही चित्र</string>
+    <string name="row_reduced_motion_title">मोशन कमी करा</string>
+    <string name="row_reduced_motion_sub">पार्श्वभूमी ॲनिमेशन आणि संक्रमण कमी करा</string>
+    <string name="cd_reduced_motion_switch">कमी मोशन ॲनिमेशन टॉगल करा</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s व्यवहार</item>

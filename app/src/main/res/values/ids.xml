@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<resources>
+    <item name="tag_counter_anim" type="id" />
+    <item name="tag_last_int_val" type="id" />
+    <item name="tag_last_double_val" type="id" />
+    <item name="tag_stat_layout_listener" type="id" />
+    <item name="tag_stat_shader_key" type="id" />
+</resources>

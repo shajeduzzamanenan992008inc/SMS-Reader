@@ -55,9 +55,9 @@
 <table align="center">
   <tr>
     <td align="center"><h3>67</h3><sub>root design &amp;<br />icon assets</sub></td>
-    <td align="center"><h3>33</h3><sub>production Java<br />classes</sub></td>
-    <td align="center"><h3>11</h3><sub>Java test<br />classes</sub></td>
-    <td align="center"><h3>71</h3><sub>engineering<br />documents</sub></td>
+    <td align="center"><h3>37</h3><sub>production Java<br />classes</sub></td>
+    <td align="center"><h3>13</h3><sub>Java test<br />classes</sub></td>
+    <td align="center"><h3>93</h3><sub>engineering<br />documents</sub></td>
     <td align="center"><h3>4</h3><sub>Supabase SQL<br />migrations</sub></td>
     <td align="center"><h3>30</h3><sub>implemented<br />UI languages</sub></td>
   </tr>
@@ -161,13 +161,14 @@ The redesigned app contains a non-blocking cold-start splash overlay, onboarding
 
 | Screen | Capabilities present in source |
 |---|---|
-| **Home** | Greeting header + Sync CTA, animated status beacon, Abyssal gradient overview card (`Today’s Transactions` + `RingView` usage gauge), 7-day `BarChartView`, Today's Amount, pending local queue count, last-sync status, and error banners. |
-| **Transactions** | Search by TrxID or amount; All, Unused, Used, and Pending chips; outlined transaction rows with semantic pills; empty-inbox vector state; detail modal; copy TrxID action. |
-| **Settings** | Project list, 3-field add/re-auth/edit dialog with verification spinner, Appearance selector (Dark / Light / System), searchable 30-language picker, SMS/battery/notification permissions, keep-alive switch, Sync Now, Clear History, and interactive About card. |
+| **Onboarding** | Animated emblem card on **CosmicBackgroundView**, glowing primary CTA button, and visible header **Language pill** (`btnLangLogin`) opening the searchable 30-language selector immediately on first launch. |
+| **Home** | Greeting header in Orbitron/script-safe display type + visible **Language pill** (`btnLangHome`) + spinning **Sync** CTA, animated status beacon, glowing cosmic overview card (`Today’s Transactions` + `RingView` gauge), animated KPI counters, 7-day `BarChartView`, Today's Amount, pending local queue count, last-sync status, and error banners. |
+| **Transactions** | Visible header **Language pill** (`btnLangSms`), glow-focused search by TrxID or amount, All/Unused/Used/Pending chips, staggered outlined transaction rows with semantic pills, empty-inbox vector state, glow detail modal, and copy TrxID action. |
+| **Settings** | Project list, 3-field add/re-auth/edit dialog with verification spinner, Appearance selector (Dark / Light / System), searchable 30-language picker, **Reduce Motion** toggle (`swReducedMotion`), SMS/battery/notification permissions, keep-alive switch, Sync Now, Clear History, and interactive About card. |
 
 <p align="center"><img src="./assets/sms-stream.svg" alt="Illustrative payment SMS filtering animation; sample values are not live data" width="100%" /></p>
 
-> **Illustration & screenshot notice:** `assets/app-preview.svg` and `assets/sms-stream.svg` are conceptual vector illustrations whose sample numbers and masked phone numbers are illustrative placeholders. Live hardware/emulator screenshots are not captured in the headless build container (marked `NOT VERIFIED` in `docs/design-system/VISUAL-QA-REPORT.md`).
+> **Illustration & screenshot notice:** `assets/app-preview.svg` and `assets/sms-stream.svg` are conceptual vector illustrations whose sample numbers and masked phone numbers are illustrative placeholders. Live hardware/emulator screenshots are not captured in the headless build container (marked `NOT VERIFIED` in `docs/phase-2.3.2/VISUAL-QA-REPORT.md`).
 
 ---
 
@@ -634,15 +635,15 @@ flowchart TD
     class f10e02,f10e06 nxStaticAmber;
 ```
 
-### Flowchart 11: Bengali / English Runtime Language Switching
+### Flowchart 11: 30-Language Runtime Switching
 
-*Bengali (bn-BD) is the first-launch default. English and System Default are available; future languages remain disabled until translated.*
+*All 30 languages are selectable anytime from Onboarding (`btnLangLogin`), Home Dashboard (`btnLangHome`), Transactions (`btnLangSms`), and Settings (`rowLanguage`), preserving active screen state and encrypted data.*
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"darkMode":true,"background":"#07111f","primaryColor":"#102744","primaryTextColor":"#e8f7ff","primaryBorderColor":"#00d9ff","lineColor":"#7297c8","secondaryColor":"#261d45","secondaryTextColor":"#f3eaff","secondaryBorderColor":"#a78bfa","tertiaryColor":"#12332b","tertiaryTextColor":"#e0fff1","tertiaryBorderColor":"#41e6a2","fontFamily":"Inter, Segoe UI, sans-serif","edgeLabelBackground":"#101d34"},"flowchart":{"curve":"basis","htmlLabels":true,"nodeSpacing":44,"rankSpacing":56}}}%%
 flowchart TD
-    BOOT["First launch"] f11e01@--> DEFAULT["Select Bengali bn-BD"]
-    SETTINGS["Settings → Language"] f11e02@--> CHOOSE{"User choice?"}
+    BOOT["First launch"] f11e01@--> DEFAULT["Resolve system locale<br/>(fallback: en)"]
+    SETTINGS["Language pill /<br/>Settings → Language"] f11e02@--> CHOOSE{"User choice?"}
     CHOOSE f11e03@-->|"বাংলা"| BN["Apply bn-BD resources"]
     CHOOSE f11e04@-->|"English"| EN["Apply en resources"]
     CHOOSE f11e05@-->|"System"| SYS["Resolve Android system locale"]
@@ -902,7 +903,7 @@ All **30 target languages** are implemented with 100% resource parity (validated
 
 ### Test Coverage in the Repository
 
-The Phase 2.3 repository includes **58 unit and Robolectric tests** across **11 test classes**:
+The Phase 2.3.2 repository includes **66 unit and Robolectric tests** across **12 test classes**:
 
 | Test class | Tests | Coverage |
 |---|---:|---|
@@ -916,8 +917,9 @@ The Phase 2.3 repository includes **58 unit and Robolectric tests** across **11 
 | `MultilingualAndLocaleRobolectricTest` | 4 | Multilingual parity, system fallback, RTL and safe language switching |
 | `ReaderActivationAndDialogTest` | 6 | Project-scoped `ReaderActivation` fail-closed contract & 3-field dialog enforcement |
 | `ThirtyLanguageLocalizationTest` | 8 | Full 30-language resource parity, RTL/LTR behavior, and plurals |
-| `DesignSystemAndThemeTest` | 5 | `ThemeManager` Light/Dark/System tokens, `MotionHelper`, and Phase 2.3 UI state tests |
-| **Total** | **58** | **Verified locally via Gradle + Robolectric (`@Config(sdk = 36)`)** |
+| `DesignSystemAndThemeTest` | 7 | `ThemeManager` Light/Dark/System tokens, `MotionHelper`, and UI state tests |
+| `Phase232UiAndAnimationTest` | 6 | Visible Language pills across screens, `CosmicBackgroundView` touch/lifecycle & Reduce Motion toggle, script-safe `Orbitron`/`Inter` fallback, Light/Dark glow tokens, RTL & KPI counters |
+| **Total** | **66** | **Verified locally via Gradle + Robolectric (`@Config(sdk = 36)`)** |
 
 ### Local Verification Commands
 
@@ -954,10 +956,10 @@ node scripts/test-supabase-pglite.mjs
 
 | Domain | Status |
 |---|---|
-| 30-language resource validator (`validate-localization.mjs`) | Verified locally (`0` errors across `30` locales and `178` keys). |
-| Unit + Robolectric (`58/58`) | Verified locally in Phase 2.3 workspace (`compileSdk 36`, Robolectric SDK 36). |
+| 30-language resource validator (`validate-localization.mjs`) | Verified locally (`0` errors across `30` locales and `187` keys). |
+| Unit + Robolectric (`66/66`) | Verified locally (`compileSdk 36`, Robolectric SDK 36). |
 | Android lint & debug APK build | Verified locally (`assembleDebug` + `lintDebug`). |
-| Visual rendering on live Android Emulator / OEM hardware | **NOT VERIFIED** in container environment (no emulator/ADB available; see [Visual QA Report](docs/design-system/VISUAL-QA-REPORT.md)). |
+| Visual rendering on live Android Emulator / OEM hardware | **NOT VERIFIED** in container environment (no emulator/ADB available; see [Phase 2.3.2 Visual QA Report](docs/phase-2.3.2/VISUAL-QA-REPORT.md)). |
 | Firebase rule validation / Supabase migrations | Automated local checks; live production backend deployment is not verified here. |
 | Physical dual-SIM OEM QA, `Brand.CERT`, & release keystore signing | Owner-side configuration and physical-device QA required prior to distribution. |
 
@@ -1007,9 +1009,9 @@ Legacy root `/readers/{readerKey}` has `.read: false` and `.write: false` in `fi
 ```text
 SMS-Reader/
 ├── app/
-│   ├── src/main/java/com/omega/nexora/   # Java Android application (33 classes)
-│   ├── src/main/res/                    # Redesigned layouts, Light/Dark themes, vectors, anims, 30 locales
-│   ├── src/test/java/com/omega/nexora/  # JUnit + Robolectric tests (11 suites)
+│   ├── src/main/java/com/omega/nexora/   # Java Android application (36 classes)
+│   ├── src/main/res/                    # Cosmic UI layouts, Day/Night tokens, Orbitron/Inter fonts, 30 locales
+│   ├── src/test/java/com/omega/nexora/  # JUnit + Robolectric tests (12 suites)
 │   └── build.gradle
 ├── assets/                              # 35 root brand & README SVG/PNG/Web assets + assets/headers/
 ├── android/                             # Play Store icon, adaptive mipmap layers, themed icons & SVG sources
@@ -1020,7 +1022,8 @@ SMS-Reader/
 │   ├── phase-2/                         # Security reconstruction reports
 │   ├── phase-2.1/                       # Phase 2.1 acceptance reports
 │   ├── phase-2.2/                       # Firebase Reader Activation & Dialog hardening reports
-│   └── phase-2.3/                       # 30-Language globalization & QA reports
+│   ├── phase-2.3/                       # 30-Language globalization & QA reports
+│   └── phase-2.3.2/                     # Cosmic animated UI, Glow system, Typography & Language repair reports
 ├── firebase/
 │   ├── database.rules.json
 │   └── bootstrap/provisionProjectOwner.mjs
@@ -1037,6 +1040,20 @@ SMS-Reader/
 ---
 
 ## Documentation
+
+### Phase 2.3.2 Cosmic Animated UI, Typography & Language Control
+
+- [Phase 2.3.2 Final Acceptance](docs/phase-2.3.2/FINAL-ACCEPTANCE.md)
+- [Baseline UI Audit](docs/phase-2.3.2/BASELINE-UI-AUDIT.md)
+- [Global Animation Implementation](docs/phase-2.3.2/GLOBAL-ANIMATION-IMPLEMENTATION.md)
+- [Glow Component System](docs/phase-2.3.2/GLOW-EFFECT-IMPLEMENTATION.md)
+- [Typography & Script-Safe Fonts](docs/phase-2.3.2/TYPOGRAPHY-AND-FONT-REPORT.md)
+- [Animated Background System](docs/phase-2.3.2/BACKGROUND-EFFECT-REPORT.md)
+- [Dashboard Redesign Report](docs/phase-2.3.2/DASHBOARD-REDESIGN-REPORT.md)
+- [Visible Language Button Repair](docs/phase-2.3.2/LANGUAGE-BUTTON-REPAIR.md)
+- [30-Language Regression Report](docs/phase-2.3.2/30-LANGUAGE-REGRESSION-REPORT.md)
+- [Performance & Lifecycle Report](docs/phase-2.3.2/PERFORMANCE-AND-LIFECYCLE-REPORT.md)
+- [Visual QA Report](docs/phase-2.3.2/VISUAL-QA-REPORT.md)
 
 ### Design System & Visual Redesign (Phase 2.3)
 
@@ -1092,9 +1109,9 @@ SMS-Reader/
 
 The entire NexOra visual identity is derived from the checked-in asset archives under [`assets/`](./assets/), [`android/`](./android/), and [`README-usage.md`](./README-usage.md). Original source assets remain untouched in place while adaptive Android icons and vector emblems are integrated into `app/src/main/res/`.
 
-- **Core Color Tokens**: Dark Canvas `#030A0D` / Light Canvas `#F2F8FA`; Dark Card `#0A1F29` / Light Card `#FFFFFF`; Strokes `#17414F` (Dark) & `#CBE0E8` (Light); Electric Cyan `#22D3EE` (Dark) / `#0284A8` (Light); Verified Mint `#2DF5B0` (Dark) / `#047857` (Light); Payment Gold `#FFC247` (Dark) / `#B45309` (Light).
-- **Theming & Motion**: Supports **System Default**, **Dark**, and **Light** via `ThemeManager` (`Theme.Material3.DayNight.NoActionBar`), plus lifecycle-safe transitions using `cubic-bezier(0.16, 1.0, 0.3, 1.0)` in `MotionHelper` with `ANIMATOR_DURATION_SCALE` reduced-motion compliance.
-- **Full Documentation**: See [Design System](docs/design-system/DESIGN-SYSTEM.md), [Asset Inventory](docs/design-system/ASSET-INVENTORY.md), [Design Reference Catalog](docs/design-system/DESIGN-REFERENCE-CATALOG.md), [Asset Usage Map](docs/design-system/ASSET-USAGE-MAP.md), [Animation Spec](docs/design-system/ANIMATION-SPECIFICATION.md), [Theme Spec](docs/design-system/THEME-SPECIFICATION.md), and [Visual QA Report](docs/design-system/VISUAL-QA-REPORT.md).
+- **Core Color Tokens**: Cosmic Deep Dark `#060913` / Dark Navy `#0D1426` / Light Canvas `#F2F8FA`; Electric Cyan `#00E5FF` (Dark) / `#0284C7` (Light); Neon Blue `#4D7CFF` (Dark) / `#2563EB` (Light); Aqua Glow `#00FFD1` / Verified Mint `#2DF5B0`; Purple Accent `#9B5CFF`; Soft White `#EAF7FF`.
+- **Cosmic Motion, Glow & Typography**: Shared `CosmicBackgroundView` canvas behind all screens, unified `GlowStyleHelper` components, script-safe `NexoraTypography` (`Orbitron` + `Inter` with automatic non-Latin system sans-serif fallback), System/Dark/Light theming via `ThemeManager`, and Reduce Motion compliance (`ANIMATOR_DURATION_SCALE` + Settings `swReducedMotion`).
+- **Full Documentation**: See [Phase 2.3.2 Final Acceptance](docs/phase-2.3.2/FINAL-ACCEPTANCE.md), [Design System](docs/design-system/DESIGN-SYSTEM.md), [Asset Inventory](docs/design-system/ASSET-INVENTORY.md), [Animation Spec](docs/design-system/ANIMATION-SPECIFICATION.md), [Theme Spec](docs/design-system/THEME-SPECIFICATION.md), and [Phase 2.3.2 Visual QA Report](docs/phase-2.3.2/VISUAL-QA-REPORT.md).
 
 ## Visual Identity and Assets
 

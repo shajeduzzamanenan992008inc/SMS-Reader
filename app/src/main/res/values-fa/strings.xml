@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">حالت پوسته</string>
     <string name="cd_language_icon">تنظیمات زبان</string>
     <string name="cd_empty_inbox">تصویر نبود تراکنش</string>
+    <string name="row_reduced_motion_title">کاهش حرکت</string>
+    <string name="row_reduced_motion_sub">کاهش انیمیشن‌های محیطی و انتقال‌ها</string>
+    <string name="cd_reduced_motion_switch">تغییر وضعیت کاهش حرکت</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s تراکنش</item>

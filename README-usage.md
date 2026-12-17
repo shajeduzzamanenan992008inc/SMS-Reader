@@ -76,3 +76,5 @@
 - Sample content: the messages, amounts and masked numbers in `sms-stream.svg`, the numbers in `app-preview.svg`, feature copy and
   architecture labels are placeholders. Plain text can be edited in the SVG; the title letters and banner text come from the generator.
 - Regenerate: `python tools/build_assets.py out` (SVGs need only the standard library; PNG/ICO/Android export needs Playwright with Chromium and Pillow).
+- In-app Android UI styling builds on these cosmic brand assets with `CosmicBackgroundView`, `GlowStyleHelper`, locally bundled `app/src/main/res/font/orbitron.ttf` + `inter.ttf` (`NexoraTypography`), and visible Language switcher pills across Onboarding (`btnLangLogin`), Dashboard (`btnLangHome`), Transactions (`btnLangSms`), and Settings (`rowLanguage`).
+

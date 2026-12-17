@@ -38,4 +38,13 @@ public final class Prefs {
     public static void setThemeMode(Context c, String mode) {
         sp(c).edit().putString("app_theme_mode", mode).commit();
     }
+
+    /** Optional in-app Reduced Motion override (in addition to Android Animator duration scale). */
+    public static boolean reducedMotion(Context c) {
+        return sp(c).getBoolean("app_reduced_motion", false);
+    }
+
+    public static void setReducedMotion(Context c, boolean enabled) {
+        sp(c).edit().putBoolean("app_reduced_motion", enabled).commit();
+    }
 }

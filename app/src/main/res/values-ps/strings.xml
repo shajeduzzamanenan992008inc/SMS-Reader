@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">د تیم حالت</string>
     <string name="cd_language_icon">د ژبې تنظیمات</string>
     <string name="cd_empty_inbox">د معاملې نشتوالي انځور</string>
+    <string name="row_reduced_motion_title">حرکت کم کړئ</string>
+    <string name="row_reduced_motion_sub">د شالید انیمیشنونه او لیږدونه کم کړئ</string>
+    <string name="cd_reduced_motion_switch">د کم حرکت حالت بدل کړئ</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s معامله</item>

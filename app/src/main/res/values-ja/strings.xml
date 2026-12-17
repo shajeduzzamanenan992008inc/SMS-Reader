@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">テーマモード</string>
     <string name="cd_language_icon">言語設定</string>
     <string name="cd_empty_inbox">取引なしのイラスト</string>
+    <string name="row_reduced_motion_title">視差効果を減らす</string>
+    <string name="row_reduced_motion_sub">背景のアニメーションや画面遷移を最小限に抑えます</string>
+    <string name="cd_reduced_motion_switch">モーション軽減を切り替える</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="other">合計 %1$s 件の取引</item>

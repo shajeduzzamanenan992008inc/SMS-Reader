@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">Modalità tema</string>
     <string name="cd_language_icon">Impostazioni lingua</string>
     <string name="cd_empty_inbox">Illustrazione nessuna transazione</string>
+    <string name="row_reduced_motion_title">Riduci movimento</string>
+    <string name="row_reduced_motion_sub">Riduci al minimo animazioni ambientali e transizioni</string>
+    <string name="cd_reduced_motion_switch">Attiva o disattiva la riduzione del movimento</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s transazione</item>

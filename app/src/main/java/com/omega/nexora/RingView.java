@@ -10,14 +10,18 @@ import android.graphics.SweepGradient;
 import android.util.AttributeSet;
 import android.view.View;
 
+import androidx.core.content.ContextCompat;
+
 /**
- * Animated usage-rate ring gauge styled after the NexOra cyan-to-mint shield spectrum.
+ * Animated usage-rate ring gauge styled after the NexOra cyan-aqua-gold spectrum
+ * with controlled outer neon glow and script-safe typography.
  */
 public class RingView extends View {
     private int targetPercent = 0;
     private float animatedPercent = 0f;
     private ValueAnimator animator;
     private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint glowArc = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint arc = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint txt = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
@@ -31,15 +35,22 @@ public class RingView extends View {
         float d = getResources().getDisplayMetrics().density;
         track.setStyle(Paint.Style.STROKE);
         track.setStrokeWidth(10 * d);
-        track.setColor(Color.parseColor("#3322D3EE"));
+        track.setColor(ContextCompat.getColor(ctx, R.color.nx_hero_ring_track));
+
+        glowArc.setStyle(Paint.Style.STROKE);
+        glowArc.setStrokeWidth(15 * d);
+        glowArc.setStrokeCap(Paint.Cap.ROUND);
+        glowArc.setColor(Color.parseColor("#3800E5FF"));
+
         arc.setStyle(Paint.Style.STROKE);
         arc.setStrokeWidth(10 * d);
         arc.setStrokeCap(Paint.Cap.ROUND);
-        arc.setColor(Color.parseColor("#22D3EE"));
+        arc.setColor(Color.parseColor("#00E5FF"));
+
         txt.setTextAlign(Paint.Align.CENTER);
-        txt.setTextSize(19 * d);
+        txt.setTextSize(17.5f * d);
         txt.setFakeBoldText(true);
-        txt.setColor(Color.parseColor("#E9FBFF"));
+        txt.setColor(Color.parseColor("#EAF7FF"));
     }
 
     public void setPercent(int v) {
@@ -80,17 +91,22 @@ public class RingView extends View {
             cachedW = w;
             cachedH = h;
             arc.setShader(new SweepGradient(w / 2f, h / 2f,
-                    new int[]{Color.parseColor("#22D3EE"), Color.parseColor("#2DF5B0"), Color.parseColor("#FFC247"), Color.parseColor("#22D3EE")},
-                    new float[]{0f, 0.45f, 0.8f, 1f}));
+                    new int[]{Color.parseColor("#00E5FF"), Color.parseColor("#00FFD1"),
+                            Color.parseColor("#FFC247"), Color.parseColor("#4D7CFF"),
+                            Color.parseColor("#00E5FF")},
+                    new float[]{0f, 0.35f, 0.65f, 0.85f, 1f}));
         }
 
-        float pad = track.getStrokeWidth() / 2f;
+        float pad = glowArc.getStrokeWidth() / 2f;
         rect.set(pad, pad, w - pad, h - pad);
         c.drawArc(rect, 0f, 360f, false, track);
         if (animatedPercent > 0f) {
-            c.drawArc(rect, -90f, 360f * animatedPercent / 100f, false, arc);
+            float sweep = 360f * animatedPercent / 100f;
+            c.drawArc(rect, -90f, sweep, false, glowArc);
+            c.drawArc(rect, -90f, sweep, false, arc);
         }
-        c.drawText(Ui.percent(getContext(), Math.round(animatedPercent)),
-                w / 2f, h / 2f + txt.getTextSize() / 3f, txt);
+        String label = Ui.percent(getContext(), Math.round(animatedPercent));
+        txt.setTypeface(NexoraTypography.resolveStatTypeface(getContext(), label));
+        c.drawText(label, w / 2f, h / 2f + txt.getTextSize() / 3f, txt);
     }
 }

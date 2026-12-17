@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">테마 모드</string>
     <string name="cd_language_icon">언어 설정</string>
     <string name="cd_empty_inbox">거래 없음 일러스트</string>
+    <string name="row_reduced_motion_title">동작 줄이기</string>
+    <string name="row_reduced_motion_sub">배경 애니메이션 및 전환 효과 최소화</string>
+    <string name="cd_reduced_motion_switch">동작 줄이기 전환</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="other">총 %1$s건의 거래</item>

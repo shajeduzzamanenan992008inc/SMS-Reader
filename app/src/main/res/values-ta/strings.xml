@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">தீம் பயன்முறை</string>
     <string name="cd_language_icon">மொழி அமைப்புகள்</string>
     <string name="cd_empty_inbox">பரிவர்த்தனைகள் இல்லை விளக்கப்படம்</string>
+    <string name="row_reduced_motion_title">இயக்கத்தைக் குறை</string>
+    <string name="row_reduced_motion_sub">பின்னணி அனிமேஷன்கள் மற்றும் மாற்றங்களைக் குறைக்கவும்</string>
+    <string name="cd_reduced_motion_switch">குறைந்த இயக்க அனிமேஷனை மாற்று</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s பரிவர்த்தனை</item>

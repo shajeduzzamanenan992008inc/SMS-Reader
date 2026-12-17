@@ -42,6 +42,7 @@ public final class MotionHelper {
     }
 
     public static boolean isReducedMotion(Context ctx) {
+        if (ctx != null && Prefs.reducedMotion(ctx)) return true;
         if (reducedMotionOverrideForTesting != null) {
             return reducedMotionOverrideForTesting;
         }
@@ -117,6 +118,79 @@ public final class MotionHelper {
                 .setDuration(300L)
                 .setInterpolator(easeOutExpo())
                 .start();
+    }
+
+    /** Animates an integer KPI TextView smoothly from its previous real value to {@code target}. */
+    public static void animateIntCounter(android.widget.TextView tv, int target, Context ctx) {
+        if (tv == null || ctx == null) return;
+        Object prevAnim = tv.getTag(R.id.tag_counter_anim);
+        if (prevAnim instanceof ValueAnimator) {
+            ((ValueAnimator) prevAnim).cancel();
+        }
+        Object prevValObj = tv.getTag(R.id.tag_last_int_val);
+        int from = prevValObj instanceof Integer ? (Integer) prevValObj : target;
+        tv.setTag(R.id.tag_last_int_val, target);
+
+        if (from == target || isReducedMotion(ctx) || !tv.isAttachedToWindow()) {
+            tv.setText(Ui.count(ctx, target));
+            tv.setTypeface(NexoraTypography.resolveStatTypeface(ctx, tv.getText()));
+            return;
+        }
+        ValueAnimator anim = ValueAnimator.ofInt(from, target);
+        anim.setDuration(DURATION_CHART_MS);
+        anim.setInterpolator(easeOutExpo());
+        anim.addUpdateListener(a -> {
+            int val = (Integer) a.getAnimatedValue();
+            tv.setText(Ui.count(ctx, val));
+        });
+        tv.setTag(R.id.tag_counter_anim, anim);
+        tv.setTypeface(NexoraTypography.resolveStatTypeface(ctx, Ui.count(ctx, target)));
+        anim.start();
+    }
+
+    /** Animates a currency amount KPI TextView smoothly from its previous real value to {@code target}. */
+    public static void animateAmountCounter(android.widget.TextView tv, double target, Context ctx) {
+        if (tv == null || ctx == null) return;
+        Object prevAnim = tv.getTag(R.id.tag_counter_anim);
+        if (prevAnim instanceof ValueAnimator) {
+            ((ValueAnimator) prevAnim).cancel();
+        }
+        Object prevValObj = tv.getTag(R.id.tag_last_double_val);
+        double from = prevValObj instanceof Double ? (Double) prevValObj : target;
+        tv.setTag(R.id.tag_last_double_val, target);
+
+        String finalFormatted = Ui.ltr(ctx, ctx.getString(R.string.currency_amount_fmt, Ui.money(ctx, target)));
+        if (Math.abs(from - target) < 0.005 || isReducedMotion(ctx) || !tv.isAttachedToWindow()) {
+            tv.setText(finalFormatted);
+            tv.setTypeface(NexoraTypography.resolveStatTypeface(ctx, finalFormatted));
+            return;
+        }
+        ValueAnimator anim = ValueAnimator.ofFloat((float) from, (float) target);
+        anim.setDuration(DURATION_CHART_MS);
+        anim.setInterpolator(easeOutExpo());
+        anim.addUpdateListener(a -> {
+            double val = (Float) a.getAnimatedValue();
+            tv.setText(Ui.ltr(ctx, ctx.getString(R.string.currency_amount_fmt, Ui.money(ctx, val))));
+        });
+        tv.setTag(R.id.tag_counter_anim, anim);
+        tv.setTypeface(NexoraTypography.resolveStatTypeface(ctx, finalFormatted));
+        anim.start();
+    }
+
+    /** Starts continuous rotation on a Sync button icon while sync is running. */
+    public static ObjectAnimator startSyncSpin(View icon) {
+        if (icon == null || isReducedMotion(icon.getContext())) return null;
+        ObjectAnimator anim = ObjectAnimator.ofFloat(icon, View.ROTATION, 0f, 360f);
+        anim.setDuration(900L);
+        anim.setRepeatCount(ValueAnimator.INFINITE);
+        anim.setInterpolator(new LinearInterpolator());
+        anim.start();
+        return anim;
+    }
+
+    public static void stopSyncSpin(ObjectAnimator anim, View icon) {
+        if (anim != null) anim.cancel();
+        if (icon != null) icon.setRotation(0f);
     }
 
     public static ObjectAnimator startBeaconPulse(View dot) {

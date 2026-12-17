@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">Chế độ chủ đề</string>
     <string name="cd_language_icon">Cài đặt ngôn ngữ</string>
     <string name="cd_empty_inbox">Hình minh họa không có giao dịch</string>
+    <string name="row_reduced_motion_title">Giảm chuyển động</string>
+    <string name="row_reduced_motion_sub">Giảm thiểu hiệu ứng nền và chuyển cảnh</string>
+    <string name="cd_reduced_motion_switch">Bật hoặc tắt chế độ giảm chuyển động</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="other">Tổng %1$s giao dịch</item>

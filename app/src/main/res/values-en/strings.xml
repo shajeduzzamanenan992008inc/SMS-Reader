@@ -228,6 +228,10 @@
     <string name="footer_svg_subtitle">SMS &amp; payment intelligence</string>
 
     <!-- Plurals -->
+    <string name="row_reduced_motion_title">Reduce Motion</string>
+    <string name="row_reduced_motion_sub">Minimize ambient animations and transitions</string>
+    <string name="cd_reduced_motion_switch">Toggle reduced motion animations</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s transaction</item>
         <item quantity="other">Total %1$s transactions</item>

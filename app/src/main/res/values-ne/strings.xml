@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">थिम मोड</string>
     <string name="cd_language_icon">भाषा सेटिङहरू</string>
     <string name="cd_empty_inbox">कुनै कारोबार नभएको चित्र</string>
+    <string name="row_reduced_motion_title">मोसन कम गर्नुहोस्</string>
+    <string name="row_reduced_motion_sub">पृष्ठभूमि एनिमेसन र ट्रान्जिसनहरू कम गर्नुहोस्</string>
+    <string name="cd_reduced_motion_switch">कम मोसन एनिमेसन टगल गर्नुहोस्</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s कारोबार</item>

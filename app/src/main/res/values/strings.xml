@@ -221,6 +221,9 @@
     <string name="section_appearance">Appearance</string>
     <string name="row_theme_title">Theme</string>
     <string name="row_theme_sub">Switch between Dark, Light, or System</string>
+    <string name="row_reduced_motion_title">Reduce Motion</string>
+    <string name="row_reduced_motion_sub">Minimize ambient animations and transitions</string>
+    <string name="cd_reduced_motion_switch">Toggle reduced motion animations</string>
     <string name="theme_dialog_title">Choose Theme</string>
     <string name="theme_system">System Default</string>
     <string name="theme_dark">Dark</string>

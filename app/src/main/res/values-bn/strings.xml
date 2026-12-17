@@ -227,6 +227,10 @@
     <string name="footer_svg_subtitle">এসএমএস ও পেমেন্ট বিশ্লেষণ</string>
 
     <!-- Plurals -->
+    <string name="row_reduced_motion_title">গতি কমান</string>
+    <string name="row_reduced_motion_sub">পটভূমির অ্যানিমেশন ও ট্রানজিশন কমান</string>
+    <string name="cd_reduced_motion_switch">কম অ্যানিমেশন মোড চালু বা বন্ধ করুন</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$sটি লেনদেন</item>
         <item quantity="other">মোট %1$sটি লেনদেন</item>

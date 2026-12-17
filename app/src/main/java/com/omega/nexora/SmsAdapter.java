@@ -69,10 +69,8 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
         }
     }
 
-    private static void pillColor(TextView tv, @ColorRes int fgRes) {
-        tv.setTextColor(ContextCompat.getColor(tv.getContext(), fgRes));
-        tv.setBackground(null);
-        tv.setPadding(0, 0, 0, 0);
+    private static void pillColor(TextView tv, @ColorRes int fgRes, @ColorRes int bgRes) {
+        GlowStyleHelper.styleGlowPill(tv, fgRes, bgRes);
     }
 
     @Override
@@ -81,16 +79,22 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
         final Context ctx = h.itemView.getContext();
         String mn = Ui.methodName(s.method);
         h.methodName.setText(mn);
+        h.methodName.setTypeface(NexoraTypography.resolveUiTypeface(ctx, mn, true));
         h.method.setText(mn.isEmpty() ? "" : mn.substring(0, 1).toUpperCase(Locale.ROOT));
+        h.method.setTypeface(NexoraTypography.getOrbitron(ctx, true));
         GradientDrawable circle = new GradientDrawable();
         circle.setShape(GradientDrawable.OVAL);
-        circle.setColor(Color.parseColor(Ui.methodColor(s.method)));
+        int mColor = Color.parseColor(Ui.methodColor(s.method));
+        circle.setColor(mColor);
+        circle.setStroke(Math.max(1, Ui.dp(ctx, 1)), (mColor & 0x00FFFFFF) | 0x88FFFFFF);
         h.method.setBackground(circle);
         h.method.setPadding(0, 0, 0, 0);
         h.time.setText(Ui.ltr(ctx, Ui.time(ctx, s.time)));
+        h.time.setTypeface(NexoraTypography.resolveUiTypeface(ctx, h.time.getText(), false));
 
         if (s.isPayment()) {
             h.amount.setText(Ui.ltr(ctx, ctx.getString(R.string.currency_amount_fmt, Ui.money(ctx, s.amount))));
+            h.amount.setTypeface(NexoraTypography.resolveStatTypeface(ctx, h.amount.getText()));
             h.trx.setText(ctx.getString(R.string.sms_trx_fmt, Ui.ltr(ctx, s.trx)));
             h.proj.setVisibility(View.VISIBLE);
 
@@ -107,21 +111,24 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
             } else {
                 h.proj.setText(R.string.sms_proj_unassigned);
             }
+            h.proj.setTypeface(NexoraTypography.resolveUiTypeface(ctx, h.proj.getText(), true));
 
             if (s.ownershipState != Sms.OwnershipState.ASSIGNED) {
                 h.state.setText(label);
-                pillColor(h.state, R.color.nx_error);
+                pillColor(h.state, R.color.nx_error, R.color.nx_error_surface);
             } else if (s.isUsed()) {
                 h.state.setText(R.string.state_used);
-                pillColor(h.state, R.color.nx_mint);
+                pillColor(h.state, R.color.nx_mint, R.color.nx_mint_surface);
             } else if (!s.isUploaded()) {
                 h.state.setText(R.string.state_pending_upload);
-                pillColor(h.state, R.color.nx_gold);
+                pillColor(h.state, R.color.nx_gold, R.color.nx_gold_surface);
             } else {
                 h.state.setText(R.string.state_unused);
-                pillColor(h.state, R.color.nx_primary_cyan);
+                pillColor(h.state, R.color.nx_primary_cyan, R.color.nx_cyan_surface);
             }
+            h.state.setTypeface(NexoraTypography.resolveUiTypeface(ctx, h.state.getText(), true));
         }
         h.itemView.setOnClickListener(v -> onClick.onClick(s));
+        GlowStyleHelper.attachPressFeedback(h.itemView);
     }
 }

@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">Mod tema</string>
     <string name="cd_language_icon">Tetapan bahasa</string>
     <string name="cd_empty_inbox">Ilustrasi tiada transaksi</string>
+    <string name="row_reduced_motion_title">Kurangkan Pergerakan</string>
+    <string name="row_reduced_motion_sub">Minimumkan animasi ambien dan peralihan</string>
+    <string name="cd_reduced_motion_switch">Togol animasi pergerakan terkurang</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="other">Jumlah %1$s transaksi</item>

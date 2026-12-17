@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">主题模式</string>
     <string name="cd_language_icon">语言设置</string>
     <string name="cd_empty_inbox">无交易插图</string>
+    <string name="row_reduced_motion_title">减弱动态效果</string>
+    <string name="row_reduced_motion_sub">减少背景动画与过渡效果</string>
+    <string name="cd_reduced_motion_switch">切换减弱动态效果</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="other">共 %1$s 条交易</item>

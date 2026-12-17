@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">થીમ મોડ</string>
     <string name="cd_language_icon">ભાષા સેટિંગ્સ</string>
     <string name="cd_empty_inbox">કોઈ વ્યવહાર નથીનું ચિત્ર</string>
+    <string name="row_reduced_motion_title">મોશન ઘટાડો</string>
+    <string name="row_reduced_motion_sub">બેકગ્રાઉન્ડ એનિમેશન અને ટ્રાન્ઝિશન ઓછાં કરો</string>
+    <string name="cd_reduced_motion_switch">ઓછું મોશન એનિમેશન ટૉગલ કરો</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s વ્યવહાર</item>

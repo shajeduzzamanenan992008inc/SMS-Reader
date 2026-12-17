@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">Режим темы</string>
     <string name="cd_language_icon">Настройки языка</string>
     <string name="cd_empty_inbox">Иллюстрация отсутствия транзакций</string>
+    <string name="row_reduced_motion_title">Уменьшение движения</string>
+    <string name="row_reduced_motion_sub">Свести к минимуму фоновую анимацию и переходы</string>
+    <string name="cd_reduced_motion_switch">Переключить уменьшение движения</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s транзакция</item>

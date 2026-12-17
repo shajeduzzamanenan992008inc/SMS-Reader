@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">Hali ya mandhari</string>
     <string name="cd_language_icon">Mipangilio ya lugha</string>
     <string name="cd_empty_inbox">Mchoro wa hakuna miamala</string>
+    <string name="row_reduced_motion_title">Punguza Mwendo</string>
+    <string name="row_reduced_motion_sub">Punguza uhuishaji wa mandhari na mabadiliko</string>
+    <string name="cd_reduced_motion_switch">Washa au zima mwendo uliopunguzwa</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="one">Muamala %1$s</item>

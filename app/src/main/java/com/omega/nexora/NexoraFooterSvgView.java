@@ -67,6 +67,17 @@ public class NexoraFooterSvgView extends View {
     private int colorSubText;
     private int colorDivider;
 
+    private int cachedW = -1;
+    private int cachedH = -1;
+    private int cachedCyan = 0;
+    private int cachedMint = 0;
+    private int cachedGold = 0;
+    private LinearGradient shieldStrokeShader;
+    private LinearGradient titleShader;
+    private LinearGradient waveShaderCyan;
+    private LinearGradient waveShaderMint;
+    private LinearGradient waveShaderGold;
+
     public NexoraFooterSvgView(Context context) {
         this(context, null);
     }
@@ -96,16 +107,24 @@ public class NexoraFooterSvgView extends View {
         shieldLinePaint.setStyle(Paint.Style.STROKE);
         shieldLinePaint.setStrokeCap(Paint.Cap.ROUND);
 
-        titlePaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        titlePaint.setTypeface(NexoraTypography.getOrbitron(getContext(), true));
         titlePaint.setTextAlign(Paint.Align.CENTER);
-        titlePaint.setLetterSpacing(0.24f);
+        titlePaint.setLetterSpacing(0.20f);
 
-        subPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL));
-        subPaint.setTextAlign(Paint.Align.CENTER);
-        subPaint.setLetterSpacing(0.05f);
-
+        updateSubtitleTypography();
         resolveColors();
-        subtitleText = getContext().getString(R.string.footer_svg_subtitle);
+    }
+
+    private void updateSubtitleTypography() {
+        Context ctx = getContext();
+        subtitleText = ctx.getString(R.string.footer_svg_subtitle);
+        Typeface subTf = NexoraTypography.resolveUiTypeface(ctx, subtitleText, false);
+        subPaint.setTypeface(subTf);
+        subPaint.setTextAlign(Paint.Align.CENTER);
+        // Never add positive letterSpacing on Arabic cursive ligatures or Indic conjuncts
+        boolean safeSpacing = NexoraTypography.isLatinLocale(ctx)
+                && NexoraTypography.canRenderCleanly(subTf, subtitleText);
+        subPaint.setLetterSpacing(safeSpacing ? 0.04f : 0f);
     }
 
     public void resolveColors() {
@@ -119,11 +138,15 @@ public class NexoraFooterSvgView extends View {
         colorDivider = ContextCompat.getColor(ctx, R.color.nx_surface_stroke);
     }
 
+    public boolean isAnimating() {
+        return animator != null && (animator.isRunning() || animator.isStarted());
+    }
+
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         resolveColors();
-        subtitleText = getContext().getString(R.string.footer_svg_subtitle);
+        updateSubtitleTypography();
         syncAnimationState();
     }
 
@@ -177,6 +200,59 @@ public class NexoraFooterSvgView extends View {
         }
     }
 
+    private void rebuildShadersIfNeeded(int w, int h, float d) {
+        if (w == cachedW && h == cachedH
+                && cachedCyan == colorCyan && cachedMint == colorMint && cachedGold == colorGold
+                && shieldStrokeShader != null) {
+            return;
+        }
+        cachedW = w;
+        cachedH = h;
+        cachedCyan = colorCyan;
+        cachedMint = colorMint;
+        cachedGold = colorGold;
+
+        float cx = w * 0.5f;
+        float shieldCy = h * 0.31f;
+        float shieldHalfW = Math.min(h * 0.19f, 14f * d);
+        float shieldHalfH = shieldHalfW * 1.15f;
+        shieldStrokeShader = new LinearGradient(
+                cx - shieldHalfW, shieldCy - shieldHalfH,
+                cx + shieldHalfW, shieldCy + shieldHalfH,
+                new int[]{colorCyan, colorMint, colorGold},
+                new float[]{0f, 0.5f, 1f},
+                Shader.TileMode.CLAMP);
+
+        float titleSize = Math.min(12.5f * d, h * 0.18f);
+        titlePaint.setTextSize(titleSize);
+        float titleHalfSpan = Math.max(80f * d, titlePaint.measureText("NEX-ORA SMS READER") * 0.55f);
+        titleShader = new LinearGradient(
+                cx - titleHalfSpan, 0f,
+                cx + titleHalfSpan, 0f,
+                new int[]{colorCyan, colorMint, colorGold},
+                new float[]{0f, 0.5f, 1f},
+                Shader.TileMode.CLAMP);
+
+        waveShaderCyan = new LinearGradient(
+                0f, h * 0.48f - h * 0.085f,
+                0f, h,
+                withAlpha(colorCyan, 72),
+                withAlpha(colorCyan, 0),
+                Shader.TileMode.CLAMP);
+        waveShaderMint = new LinearGradient(
+                0f, h * 0.56f - h * 0.075f,
+                0f, h,
+                withAlpha(colorMint, 72),
+                withAlpha(colorMint, 0),
+                Shader.TileMode.CLAMP);
+        waveShaderGold = new LinearGradient(
+                0f, h * 0.65f - h * 0.060f,
+                0f, h,
+                withAlpha(colorGold, 72),
+                withAlpha(colorGold, 0),
+                Shader.TileMode.CLAMP);
+    }
+
     @Override
     protected void onDraw(@NonNull Canvas canvas) {
         super.onDraw(canvas);
@@ -185,16 +261,17 @@ public class NexoraFooterSvgView extends View {
         if (w <= 0 || h <= 0) return;
 
         float d = getResources().getDisplayMetrics().density;
+        rebuildShadersIfNeeded(w, h, d);
 
         // Top hairline separator matching design system borders
         dividerPaint.setColor(colorDivider);
         dividerPaint.setStrokeWidth(Math.max(1f, d * 0.75f));
         canvas.drawLine(0f, 0f, w, 0f, dividerPaint);
 
-        // Draw the 3 flowing waves from assets/footer.svg
-        drawWave(canvas, w, h, d, colorCyan, 0.48f, h * 0.085f, 2.0f, phase * 1.0f);
-        drawWave(canvas, w, h, d, colorMint, 0.56f, h * 0.075f, 2.5f, phase * 1.36f + 0.35f);
-        drawWave(canvas, w, h, d, colorGold, 0.65f, h * 0.060f, 3.0f, phase * 1.88f + 0.7f);
+        // Draw the 3 flowing waves from assets/footer.svg using cached gradients
+        drawWave(canvas, w, h, d, colorCyan, waveShaderCyan, 0.48f, h * 0.085f, 2.0f, phase * 1.0f);
+        drawWave(canvas, w, h, d, colorMint, waveShaderMint, 0.56f, h * 0.075f, 2.5f, phase * 1.36f + 0.35f);
+        drawWave(canvas, w, h, d, colorGold, waveShaderGold, 0.65f, h * 0.060f, 3.0f, phase * 1.88f + 0.7f);
 
         // Rising floating particles (matching assets/footer.svg accents)
         for (float[] p : particles) {
@@ -232,12 +309,7 @@ public class NexoraFooterSvgView extends View {
         canvas.drawPath(shieldPath, shieldFillPaint);
 
         shieldStrokePaint.setStrokeWidth(Math.max(1.5f, 1.8f * d));
-        shieldStrokePaint.setShader(new LinearGradient(
-                cx - shieldHalfW, shieldCy - shieldHalfH,
-                cx + shieldHalfW, shieldCy + shieldHalfH,
-                new int[]{colorCyan, colorMint, colorGold},
-                new float[]{0f, 0.5f, 1f},
-                Shader.TileMode.CLAMP));
+        shieldStrokePaint.setShader(shieldStrokeShader);
         canvas.drawPath(shieldPath, shieldStrokePaint);
 
         // 3 SMS bars inside shield
@@ -262,13 +334,12 @@ public class NexoraFooterSvgView extends View {
         // Gradient Wordmark ("NEX-ORA SMS READER") + subtitle
         float titleSize = Math.min(12.5f * d, h * 0.18f);
         titlePaint.setTextSize(titleSize);
-        float titleHalfSpan = Math.max(80f * d, titlePaint.measureText("NEX-ORA SMS READER") * 0.55f);
-        titlePaint.setShader(new LinearGradient(
-                cx - titleHalfSpan, 0f,
-                cx + titleHalfSpan, 0f,
-                new int[]{colorCyan, colorMint, colorGold},
-                new float[]{0f, 0.5f, 1f},
-                Shader.TileMode.CLAMP));
+        float maxTitleW = w * 0.90f;
+        float measuredTitleW = titlePaint.measureText("NEX-ORA SMS READER");
+        if (measuredTitleW > maxTitleW && measuredTitleW > 0f) {
+            titlePaint.setTextSize(titleSize * (maxTitleW / measuredTitleW));
+        }
+        titlePaint.setShader(titleShader);
         float titleY = h * 0.74f;
         canvas.drawText("NEX-ORA SMS READER", cx, titleY, titlePaint);
 
@@ -276,12 +347,13 @@ public class NexoraFooterSvgView extends View {
         subPaint.setColor(colorSubText);
         String sub = subtitleText != null && !subtitleText.isEmpty()
                 ? subtitleText
-                : "SMS & payment intelligence";
+                : getContext().getString(R.string.footer_svg_subtitle);
         canvas.drawText(sub, cx, h * 0.92f, subPaint);
     }
 
     private void drawWave(Canvas canvas, int w, int h, float d,
-                          int baseColor, float centerYRatio, float amp, float cycles, float offsetPhase) {
+                          int baseColor, LinearGradient fillShader,
+                          float centerYRatio, float amp, float cycles, float offsetPhase) {
         waveAreaPath.reset();
         waveLinePath.reset();
 
@@ -304,12 +376,7 @@ public class NexoraFooterSvgView extends View {
         waveAreaPath.lineTo(w, h);
         waveAreaPath.close();
 
-        waveFillPaint.setShader(new LinearGradient(
-                0f, centerY - amp,
-                0f, h,
-                withAlpha(baseColor, 72),
-                withAlpha(baseColor, 0),
-                Shader.TileMode.CLAMP));
+        waveFillPaint.setShader(fillShader);
         canvas.drawPath(waveAreaPath, waveFillPaint);
 
         waveStrokePaint.setColor(withAlpha(baseColor, 200));

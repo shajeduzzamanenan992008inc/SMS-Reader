@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">โหมดธีม</string>
     <string name="cd_language_icon">การตั้งค่าภาษา</string>
     <string name="cd_empty_inbox">ภาพประกอบไม่มีธุรกรรม</string>
+    <string name="row_reduced_motion_title">ลดการเคลื่อนไหว</string>
+    <string name="row_reduced_motion_sub">ลดภาพเคลื่อนไหวพื้นหลังและเอฟเฟกต์การเปลี่ยนหน้า</string>
+    <string name="cd_reduced_motion_switch">สลับโหมดลดการเคลื่อนไหว</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="other">รวม %1$s ธุรกรรม</item>

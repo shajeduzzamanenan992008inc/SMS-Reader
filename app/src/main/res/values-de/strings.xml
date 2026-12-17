@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">Designmodus</string>
     <string name="cd_language_icon">Spracheinstellungen</string>
     <string name="cd_empty_inbox">Illustration keine Transaktionen</string>
+    <string name="row_reduced_motion_title">Bewegung reduzieren</string>
+    <string name="row_reduced_motion_sub">Umgebungsanimationen und Übergänge minimieren</string>
+    <string name="cd_reduced_motion_switch">Reduzierte Bewegung umschalten</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s Transaktion</item>

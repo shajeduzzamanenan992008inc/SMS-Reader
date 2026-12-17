@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">थीम मोड</string>
     <string name="cd_language_icon">भाषा सेटिंग्स</string>
     <string name="cd_empty_inbox">कोई लेनदेन नहीं का चित्र</string>
+    <string name="row_reduced_motion_title">मोशन कम करें</string>
+    <string name="row_reduced_motion_sub">एम्बिएंट एनीमेशन और ट्रांज़िशन कम करें</string>
+    <string name="cd_reduced_motion_switch">कम मोशन एनीमेशन टॉगल करें</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s लेनदेन</item>

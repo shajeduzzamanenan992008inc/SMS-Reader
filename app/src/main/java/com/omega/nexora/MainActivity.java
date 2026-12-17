@@ -2,6 +2,7 @@ package com.omega.nexora;
 
 import android.Manifest;
 import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -19,6 +20,7 @@ import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -68,16 +70,23 @@ public class MainActivity extends AppCompatActivity {
     private boolean shuttingDown = false;
     private SmsAdapter adapter;
     private ObjectAnimator beaconAnim;
+    private ObjectAnimator syncSpinAnim;
+    private ValueAnimator heroPulseAnim;
+    private ValueAnimator loginCardPulseAnim;
     private boolean wasOnline = false;
 
     // views
+    private CosmicBackgroundView cosmicBackground;
+    private NexoraFooterSvgView footerSvgView;
     private View root, loginRoot, mainRoot, pageHome, pageSms, pageSettings, dotStatus;
+    private View heroCard, ivSyncIcon;
     private View splashOverlay, splashEmblem, footerContainer, shutdownOverlay, shutdownEmblem;
     private View emptyStateContainer, ivLoginLogo;
     private ProgressBar startupProgress, shutdownProgress;
     private BrandFooterView brandLogin, brandMain;
     private BottomNavigationView bottomNav;
     private TextView tvGreeting, tvStatus, tvError, tvToday, tvUnused, tvUsed, tvTaka, tvPending, tvLastSync;
+    private TextView tvLangLogin, tvLangHome, tvLangSms;
     private RingView ring;
     private BarChartView chart;
     private EditText etSearch;
@@ -86,7 +95,7 @@ public class MainActivity extends AppCompatActivity {
     private RecyclerView rvSms;
     private LinearLayout projectList;
     private TextView stSms, stBattery, stNotif, tvAbout, tvLanguageValue, tvThemeValue;
-    private SwitchCompat swKeepAlive;
+    private SwitchCompat swKeepAlive, swReducedMotion;
 
     private final CompoundButton.OnCheckedChangeListener keepListener = new CompoundButton.OnCheckedChangeListener() {
         @Override
@@ -94,6 +103,16 @@ public class MainActivity extends AppCompatActivity {
             Prefs.setKeepAlive(MainActivity.this, on);
             if (on && Projects.hasAny(MainActivity.this)) KeepAliveService.start(MainActivity.this);
             else KeepAliveService.stop(MainActivity.this);
+        }
+    };
+
+    private final CompoundButton.OnCheckedChangeListener reducedMotionListener = new CompoundButton.OnCheckedChangeListener() {
+        @Override
+        public void onCheckedChanged(CompoundButton b, boolean on) {
+            Prefs.setReducedMotion(MainActivity.this, on);
+            if (cosmicBackground != null) cosmicBackground.syncAnimationState();
+            if (footerSvgView != null) footerSvgView.syncAnimationState();
+            syncAmbientVisuals();
         }
     };
 
@@ -141,6 +160,8 @@ public class MainActivity extends AppCompatActivity {
         if (!Brand.valid(this)) { tamper(); return; }
 
         root = findViewById(R.id.root);
+        cosmicBackground = findViewById(R.id.cosmicBackground);
+        footerSvgView = findViewById(R.id.footerSvgView);
         brandLogin = findViewById(R.id.brandLogin);
         brandMain = findViewById(R.id.brandMain);
         loginRoot = findViewById(R.id.loginRoot);
@@ -158,6 +179,8 @@ public class MainActivity extends AppCompatActivity {
         shutdownProgress = findViewById(R.id.shutdownProgress);
         ivLoginLogo = findViewById(R.id.ivLoginLogo);
 
+        heroCard = findViewById(R.id.heroCard);
+        ivSyncIcon = findViewById(R.id.ivSyncIcon);
         tvGreeting = findViewById(R.id.tvGreeting);
         dotStatus = findViewById(R.id.dotStatus);
         tvStatus = findViewById(R.id.tvStatus);
@@ -170,6 +193,9 @@ public class MainActivity extends AppCompatActivity {
         tvTaka = findViewById(R.id.tvTaka);
         tvPending = findViewById(R.id.tvPending);
         tvLastSync = findViewById(R.id.tvLastSync);
+        tvLangLogin = findViewById(R.id.tvLangLogin);
+        tvLangHome = findViewById(R.id.tvLangHome);
+        tvLangSms = findViewById(R.id.tvLangSms);
 
         etSearch = findViewById(R.id.etSearch);
         chipGroup = findViewById(R.id.chipGroup);
@@ -185,6 +211,7 @@ public class MainActivity extends AppCompatActivity {
         stBattery = findViewById(R.id.stBattery);
         stNotif = findViewById(R.id.stNotif);
         swKeepAlive = findViewById(R.id.swKeepAlive);
+        swReducedMotion = findViewById(R.id.swReducedMotion);
         tvAbout = findViewById(R.id.tvAbout);
 
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
@@ -205,15 +232,29 @@ public class MainActivity extends AppCompatActivity {
             return true;
         });
 
-        findViewById(R.id.btnAddFirst).setOnClickListener(v -> showProjectDialog(null));
+        View btnAddFirst = findViewById(R.id.btnAddFirst);
+        View btnSync = findViewById(R.id.btnSync);
+        View btnLangLogin = findViewById(R.id.btnLangLogin);
+        View btnLangHome = findViewById(R.id.btnLangHome);
+        View btnLangSms = findViewById(R.id.btnLangSms);
+        View rowLanguage = findViewById(R.id.rowLanguage);
+
+        btnAddFirst.setOnClickListener(v -> showProjectDialog(null));
         findViewById(R.id.btnAddProject).setOnClickListener(v -> showProjectDialog(null));
-        findViewById(R.id.btnSync).setOnClickListener(v -> syncAsync(true));
+        btnSync.setOnClickListener(v -> syncAsync(true));
         findViewById(R.id.btnSyncNow).setOnClickListener(v -> syncAsync(true));
         findViewById(R.id.btnClear).setOnClickListener(v -> confirmClear());
         findViewById(R.id.btnAllPerm).setOnClickListener(v -> requestAllPermissions());
         View rowTheme = findViewById(R.id.rowTheme);
         if (rowTheme != null) rowTheme.setOnClickListener(v -> showThemeDialog());
-        findViewById(R.id.rowLanguage).setOnClickListener(v -> showLanguageDialog());
+        View rowReducedMotion = findViewById(R.id.rowReducedMotion);
+        if (rowReducedMotion != null && swReducedMotion != null) {
+            rowReducedMotion.setOnClickListener(v -> swReducedMotion.toggle());
+        }
+        if (btnLangLogin != null) btnLangLogin.setOnClickListener(v -> showLanguageDialog());
+        if (btnLangHome != null) btnLangHome.setOnClickListener(v -> showLanguageDialog());
+        if (btnLangSms != null) btnLangSms.setOnClickListener(v -> showLanguageDialog());
+        rowLanguage.setOnClickListener(v -> showLanguageDialog());
         findViewById(R.id.rowSms).setOnClickListener(v -> requestSms());
         findViewById(R.id.rowBattery).setOnClickListener(v -> requestBattery());
         findViewById(R.id.rowNotif).setOnClickListener(v -> requestNotif());
@@ -224,6 +265,20 @@ public class MainActivity extends AppCompatActivity {
         View btnShutdown = findViewById(R.id.btnShutdown);
         if (btnShutdown != null) btnShutdown.setOnClickListener(v -> triggerShutdown());
         swKeepAlive.setOnCheckedChangeListener(keepListener);
+        if (swReducedMotion != null) {
+            swReducedMotion.setChecked(Prefs.reducedMotion(this));
+            swReducedMotion.setOnCheckedChangeListener(reducedMotionListener);
+        }
+
+        // Apply Phase 2.3.2 cosmic glow cards, tactile feedback, input focus halos & multilingual-safe typography
+        applyPhase232Styling(
+                btnAddFirst, btnSync, btnLangLogin, btnLangHome, btnLangSms,
+                rowLanguage, rowTheme, rowReducedMotion, rowAbout, btnShutdown,
+                findViewById(R.id.btnAddProject), findViewById(R.id.btnAllPerm),
+                findViewById(R.id.btnSyncNow), findViewById(R.id.btnClear),
+                findViewById(R.id.rowSms), findViewById(R.id.rowBattery),
+                findViewById(R.id.rowNotif), findViewById(R.id.rowKeep),
+                findViewById(R.id.rowAuto));
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -262,6 +317,8 @@ public class MainActivity extends AppCompatActivity {
                     splashOverlay, splashEmblem, startupProgress, footerContainer, null);
             if (!Projects.hasAny(this)) {
                 MotionHelper.animateEmblemPop(ivLoginLogo);
+                MotionHelper.animateRowEntrance(findViewById(R.id.tvLoginTitle), 0);
+                MotionHelper.animateRowEntrance(findViewById(R.id.btnAddFirst), 2);
             }
         } else if (footerContainer != null) {
             footerContainer.setVisibility(View.VISIBLE);
@@ -273,8 +330,7 @@ public class MainActivity extends AppCompatActivity {
         if (shuttingDown || isFinishing()) return;
         shuttingDown = true;
         handler.removeCallbacks(loop);
-        MotionHelper.stopBeaconPulse(beaconAnim, dotStatus);
-        beaconAnim = null;
+        stopAmbientAnimators();
         MotionHelper.playShutdownAnimation(
                 shutdownOverlay, shutdownEmblem, shutdownProgress, footerContainer, () -> {
                     if (!isFinishing()) finish();
@@ -291,6 +347,14 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (tampered || !Brand.valid(this)) { tamper(); return; }
+        if (cosmicBackground != null) {
+            cosmicBackground.resolveThemeTokens();
+            cosmicBackground.syncAnimationState();
+        }
+        if (footerSvgView != null) {
+            footerSvgView.syncAnimationState();
+        }
+        syncAmbientVisuals();
         refreshScreen();
         handler.removeCallbacks(loop);
         handler.post(loop);
@@ -303,8 +367,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         handler.removeCallbacks(loop);
-        MotionHelper.stopBeaconPulse(beaconAnim, dotStatus);
-        beaconAnim = null;
+        stopAmbientAnimators();
         wasOnline = false;
         super.onPause();
     }
@@ -312,10 +375,110 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         handler.removeCallbacks(loop);
+        stopAmbientAnimators();
         MotionHelper.cancelSequence(splashOverlay);
         MotionHelper.cancelSequence(footerContainer);
         MotionHelper.cancelSequence(shutdownOverlay);
         super.onDestroy();
+    }
+
+    private void applyPhase232Styling(View... interactiveViews) {
+        int[] strongCardIds = {R.id.cardLogin};
+        for (int id : strongCardIds) {
+            View c = findViewById(id);
+            if (c instanceof com.google.android.material.card.MaterialCardView) {
+                GlowStyleHelper.applyGlowCard((com.google.android.material.card.MaterialCardView) c, true);
+            }
+        }
+        int[] standardCardIds = {
+                R.id.cardUnused, R.id.cardUsed, R.id.cardWeekly, R.id.cardAmount, R.id.cardPending,
+                R.id.cardSmsList, R.id.cardProjects, R.id.cardAppearance, R.id.cardLanguage,
+                R.id.cardPermissions, R.id.cardActions, R.id.cardAbout
+        };
+        for (int id : standardCardIds) {
+            View c = findViewById(id);
+            if (c instanceof com.google.android.material.card.MaterialCardView) {
+                GlowStyleHelper.applyGlowCard((com.google.android.material.card.MaterialCardView) c, false);
+            }
+        }
+        for (View v : interactiveViews) {
+            GlowStyleHelper.attachPressFeedback(v);
+        }
+        GlowStyleHelper.attachInputFocusGlow(etSearch, findViewById(R.id.searchBox));
+        NexoraTypography.applyToTree(root);
+        renderLanguageBadges();
+    }
+
+    private void syncAmbientVisuals() {
+        if (MotionHelper.isReducedMotion(this)) {
+            if (heroPulseAnim != null) {
+                heroPulseAnim.cancel();
+                heroPulseAnim = null;
+            }
+            if (loginCardPulseAnim != null) {
+                loginCardPulseAnim.cancel();
+                loginCardPulseAnim = null;
+            }
+            if (heroCard != null) heroCard.setBackgroundResource(R.drawable.bg_hero);
+            View loginCard = findViewById(R.id.cardLogin);
+            if (loginCard instanceof com.google.android.material.card.MaterialCardView) {
+                GlowStyleHelper.applyGlowCard((com.google.android.material.card.MaterialCardView) loginCard, true);
+            }
+            MotionHelper.stopBeaconPulse(beaconAnim, dotStatus);
+            beaconAnim = null;
+            MotionHelper.stopSyncSpin(syncSpinAnim, ivSyncIcon);
+            syncSpinAnim = null;
+            wasOnline = false;
+            return;
+        }
+        if (heroCard != null && (heroPulseAnim == null || !heroPulseAnim.isRunning())) {
+            heroPulseAnim = GlowStyleHelper.startCardBorderGlowPulse(heroCard);
+        }
+        View loginCard = findViewById(R.id.cardLogin);
+        if (!Projects.hasAny(this) && loginCard instanceof com.google.android.material.card.MaterialCardView) {
+            if (loginCardPulseAnim == null || !loginCardPulseAnim.isRunning()) {
+                loginCardPulseAnim = GlowStyleHelper.startMaterialCardStrokePulse(
+                        (com.google.android.material.card.MaterialCardView) loginCard);
+            }
+        } else if (loginCardPulseAnim != null) {
+            loginCardPulseAnim.cancel();
+            loginCardPulseAnim = null;
+        }
+    }
+
+    private void stopAmbientAnimators() {
+        MotionHelper.stopBeaconPulse(beaconAnim, dotStatus);
+        beaconAnim = null;
+        MotionHelper.stopSyncSpin(syncSpinAnim, ivSyncIcon);
+        syncSpinAnim = null;
+        if (heroPulseAnim != null) {
+            heroPulseAnim.cancel();
+            heroPulseAnim = null;
+        }
+        if (loginCardPulseAnim != null) {
+            loginCardPulseAnim.cancel();
+            loginCardPulseAnim = null;
+        }
+    }
+
+    private void renderLanguageBadges() {
+        String label = LocaleManager.nativeLabel(this, LocaleManager.getStoredSelection(this));
+        if (tvLangLogin != null) {
+            tvLangLogin.setText(label);
+            tvLangLogin.setTypeface(NexoraTypography.resolveUiTypeface(this, label, true));
+        }
+        if (tvLangHome != null) {
+            tvLangHome.setText(label);
+            tvLangHome.setTypeface(NexoraTypography.resolveUiTypeface(this, label, true));
+        }
+        if (tvLangSms != null) {
+            tvLangSms.setText(label);
+            tvLangSms.setTypeface(NexoraTypography.resolveUiTypeface(this, label, true));
+        }
+        if (tvLanguageValue != null) {
+            tvLanguageValue.setText(label);
+            tvLanguageValue.setTypeface(NexoraTypography.resolveUiTypeface(this, label, true));
+        }
     }
 
     // =====================================================================
@@ -343,12 +506,13 @@ public class MainActivity extends AppCompatActivity {
         } else {
             msg = getString(R.string.tamper_modified_msg);
         }
-        new MaterialAlertDialogBuilder(this)
+        AlertDialog dlg = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.tamper_title)
                 .setMessage(msg)
                 .setCancelable(false)
                 .setPositiveButton(R.string.btn_ok, (d, w) -> finishAffinity())
                 .show();
+        GlowStyleHelper.styleDialog(dlg);
     }
 
     // =====================================================================
@@ -358,10 +522,18 @@ public class MainActivity extends AppCompatActivity {
         boolean loginWasVisible = loginRoot.getVisibility() == View.VISIBLE;
         loginRoot.setVisibility(has ? View.GONE : View.VISIBLE);
         mainRoot.setVisibility(has ? View.VISIBLE : View.GONE);
+        renderLanguageBadges();
+        if (cosmicBackground != null) {
+            cosmicBackground.setScreenOffset(has ? selectedPage * 0.5f : 0f);
+        }
         if (has) {
             renderAll();
             if (loginWasVisible) MotionHelper.animatePageReveal(mainRoot);
+        } else if (!loginWasVisible) {
+            MotionHelper.animatePageReveal(loginRoot);
+            MotionHelper.animateEmblemPop(ivLoginLogo);
         }
+        syncAmbientVisuals();
     }
 
     private void showPage(int i, boolean animate) {
@@ -370,11 +542,22 @@ public class MainActivity extends AppCompatActivity {
         pageHome.setVisibility(i == 0 ? View.VISIBLE : View.GONE);
         pageSms.setVisibility(i == 1 ? View.VISIBLE : View.GONE);
         pageSettings.setVisibility(i == 2 ? View.VISIBLE : View.GONE);
+        if (cosmicBackground != null) {
+            cosmicBackground.setScreenOffset(Projects.hasAny(this) ? i * 0.5f : 0f);
+        }
         if (animate && changed) {
             View target = i == 0 ? pageHome : (i == 1 ? pageSms : pageSettings);
             MotionHelper.animatePageReveal(target);
+            if (i == 0) animateDashboardEntrance();
         }
         renderAll();
+    }
+
+    private void animateDashboardEntrance() {
+        int[] cardIds = {R.id.heroCard, R.id.cardUnused, R.id.cardUsed, R.id.cardWeekly, R.id.cardAmount, R.id.cardPending};
+        for (int idx = 0; idx < cardIds.length; idx++) {
+            MotionHelper.animateRowEntrance(findViewById(cardIds[idx]), idx);
+        }
     }
 
     // =====================================================================
@@ -394,7 +577,7 @@ public class MainActivity extends AppCompatActivity {
                 break;
             }
         }
-        new MaterialAlertDialogBuilder(this)
+        AlertDialog themeDlg = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.theme_dialog_title)
                 .setSingleChoiceItems(labels, checked, (d, which) -> {
                     String chosen = modes[which];
@@ -407,15 +590,17 @@ public class MainActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(R.string.btn_cancel, null)
                 .show();
+        GlowStyleHelper.styleDialog(themeDlg);
     }
 
     private void showAboutDialog() {
-        new MaterialAlertDialogBuilder(this)
+        AlertDialog aboutDlg = new MaterialAlertDialogBuilder(this)
                 .setIcon(R.drawable.ic_logo)
                 .setTitle(R.string.about_dialog_title)
                 .setMessage(R.string.about_text)
                 .setPositiveButton(R.string.btn_close, null)
                 .show();
+        GlowStyleHelper.styleDialog(aboutDlg);
     }
 
     // =====================================================================
@@ -438,10 +623,12 @@ public class MainActivity extends AppCompatActivity {
         etSearchLang.setBackgroundResource(R.drawable.bg_input);
         etSearchLang.setTextColor(ContextCompat.getColor(this, R.color.nx_text_primary));
         etSearchLang.setHintTextColor(ContextCompat.getColor(this, R.color.nx_text_muted));
+        GlowStyleHelper.attachInputFocusGlow(etSearchLang, null);
         container.addView(etSearchLang);
 
         final android.widget.ListView listView = new android.widget.ListView(this);
         listView.setChoiceMode(android.widget.ListView.CHOICE_MODE_SINGLE);
+        listView.setDividerHeight(Ui.dp(this, 1));
         LinearLayout.LayoutParams lvParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 340));
         lvParams.topMargin = Ui.dp(this, 10);
@@ -467,8 +654,25 @@ public class MainActivity extends AppCompatActivity {
 
         final List<String> visibleTags = new ArrayList<>(allTags);
         final List<String> visibleLabels = new ArrayList<>(allLabels);
-        final android.widget.ArrayAdapter<String> listAdapter = new android.widget.ArrayAdapter<>(
-                this, android.R.layout.simple_list_item_single_choice, visibleLabels);
+        final android.widget.ArrayAdapter<String> listAdapter = new android.widget.ArrayAdapter<String>(
+                this, android.R.layout.simple_list_item_single_choice, visibleLabels) {
+            @NonNull
+            @Override
+            public View getView(int position, View convertView, @NonNull ViewGroup parent) {
+                View row = super.getView(position, convertView, parent);
+                if (row instanceof TextView) {
+                    TextView tv = (TextView) row;
+                    String labelText = position >= 0 && position < visibleLabels.size() ? visibleLabels.get(position) : "";
+                    boolean selected = position >= 0 && position < visibleTags.size()
+                            && visibleTags.get(position).equals(current);
+                    tv.setMinHeight(Ui.dp(MainActivity.this, 48));
+                    tv.setTextColor(ContextCompat.getColor(MainActivity.this,
+                            selected ? R.color.nx_primary_cyan : R.color.nx_text_primary));
+                    tv.setTypeface(NexoraTypography.resolveUiTypeface(MainActivity.this, labelText, selected));
+                }
+                return row;
+            }
+        };
         listView.setAdapter(listAdapter);
 
         Runnable syncChecked = () -> {
@@ -524,6 +728,8 @@ public class MainActivity extends AppCompatActivity {
         });
 
         dlg.show();
+        GlowStyleHelper.styleDialog(dlg);
+        NexoraTypography.applyToTree(container);
     }
 
     // =====================================================================
@@ -545,9 +751,22 @@ public class MainActivity extends AppCompatActivity {
         final TextView tvMsg = v.findViewById(R.id.tvPMsg);
         final View pbVerifying = v.findViewById(R.id.pbVerifying);
 
+        View boxName = v.findViewById(R.id.boxPName);
+        View boxUrl = v.findViewById(R.id.boxPUrl);
+        View boxKey = v.findViewById(R.id.boxPKey);
         if (existing != null) {
             etName.setText(existing.name);
             v.findViewById(R.id.boxConn).setVisibility(existing.requiresReauth ? View.VISIBLE : View.GONE);
+        }
+        GlowStyleHelper.attachInputFocusGlow(etName, boxName);
+        GlowStyleHelper.attachInputFocusGlow(etUrl, boxUrl);
+        GlowStyleHelper.attachInputFocusGlow(etKey, boxKey);
+        NexoraTypography.applyToTree(v);
+        MotionHelper.animateRowEntrance(v.findViewById(R.id.projectDialogAccent), 0);
+        MotionHelper.animateRowEntrance(boxName, 1);
+        if (existing == null || existing.requiresReauth) {
+            MotionHelper.animateRowEntrance(boxUrl, 2);
+            MotionHelper.animateRowEntrance(boxKey, 3);
         }
 
         final AlertDialog dlg = new MaterialAlertDialogBuilder(this)
@@ -645,6 +864,7 @@ public class MainActivity extends AppCompatActivity {
             });
         });
         dlg.show();
+        GlowStyleHelper.styleDialog(dlg);
     }
 
     private void afterProjectAdded(boolean first) {
@@ -665,7 +885,7 @@ public class MainActivity extends AppCompatActivity {
                 getString(p.active ? R.string.project_opt_pause : R.string.project_opt_resume),
                 getString(R.string.project_opt_delete)
         };
-        new MaterialAlertDialogBuilder(this)
+        AlertDialog dlg = new MaterialAlertDialogBuilder(this)
                 .setTitle(p.name)
                 .setItems(items, (d, i) -> {
                     if (i == 0) showProjectDialog(p);
@@ -676,10 +896,11 @@ public class MainActivity extends AppCompatActivity {
                     } else confirmDelete(p);
                 })
                 .show();
+        GlowStyleHelper.styleDialog(dlg);
     }
 
     private void confirmDelete(final Project p) {
-        new MaterialAlertDialogBuilder(this)
+        AlertDialog dlg = new MaterialAlertDialogBuilder(this)
                 .setTitle(getString(R.string.confirm_delete_title_fmt, p.name))
                 .setMessage(R.string.confirm_delete_message)
                 .setPositiveButton(R.string.project_opt_delete, (d, w) -> {
@@ -690,15 +911,17 @@ public class MainActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(R.string.btn_cancel, null)
                 .show();
+        GlowStyleHelper.styleDialog(dlg);
     }
 
     private void confirmClear() {
-        new MaterialAlertDialogBuilder(this)
+        AlertDialog dlg = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.confirm_clear_title)
                 .setMessage(R.string.confirm_clear_message)
                 .setPositiveButton(R.string.btn_clear_confirm, (d, w) -> { Store.clear(this); lastListSig = ""; renderAll(); })
                 .setNegativeButton(R.string.btn_cancel, null)
                 .show();
+        GlowStyleHelper.styleDialog(dlg);
     }
 
     // =====================================================================
@@ -706,6 +929,9 @@ public class MainActivity extends AppCompatActivity {
     private void syncAsync(final boolean toast) {
         if (!Projects.hasAny(this)) return;
         if (!syncing.compareAndSet(false, true)) return;
+        if (ivSyncIcon != null && (syncSpinAnim == null || !syncSpinAnim.isRunning())) {
+            syncSpinAnim = MotionHelper.startSyncSpin(ivSyncIcon);
+        }
         new Thread(() -> {
             SyncResult r;
             try { r = Sync.flush(LocaleManager.wrap(getApplicationContext())); }
@@ -717,6 +943,8 @@ public class MainActivity extends AppCompatActivity {
             syncing.set(false);
             final SyncResult fr = r;
             runOnUiThread(() -> {
+                MotionHelper.stopSyncSpin(syncSpinAnim, ivSyncIcon);
+                syncSpinAnim = null;
                 renderAll();
                 if (toast) Toast.makeText(this, fr.message, Toast.LENGTH_SHORT).show();
             });
@@ -762,12 +990,13 @@ public class MainActivity extends AppCompatActivity {
         }
 
         tvGreeting.setText(greeting());
-        tvToday.setText(Ui.count(this, todayCount));
+        NexoraTypography.applyDisplayTitle(tvGreeting, true);
+        MotionHelper.animateIntCounter(tvToday, todayCount, this);
         ring.setPercent(todayCount == 0 ? 0 : todayUsed * 100 / todayCount);
-        tvUnused.setText(Ui.count(this, unused));
-        tvUsed.setText(Ui.count(this, used));
-        tvTaka.setText(Ui.ltr(this, getString(R.string.currency_amount_fmt, Ui.money(this, todayTaka))));
-        tvPending.setText(Ui.count(this, pending));
+        MotionHelper.animateIntCounter(tvUnused, unused, this);
+        MotionHelper.animateIntCounter(tvUsed, used, this);
+        MotionHelper.animateAmountCounter(tvTaka, todayTaka, this);
+        MotionHelper.animateIntCounter(tvPending, pending, this);
 
         String[] names = {
                 getString(R.string.weekday_sun),
@@ -878,8 +1107,11 @@ public class MainActivity extends AppCompatActivity {
         if (tvThemeValue != null) {
             tvThemeValue.setText(ThemeManager.label(this, ThemeManager.getStoredMode(this)));
         }
-        if (tvLanguageValue != null) {
-            tvLanguageValue.setText(LocaleManager.nativeLabel(this, LocaleManager.getStoredSelection(this)));
+        renderLanguageBadges();
+        if (swReducedMotion != null && swReducedMotion.isChecked() != Prefs.reducedMotion(this)) {
+            swReducedMotion.setOnCheckedChangeListener(null);
+            swReducedMotion.setChecked(Prefs.reducedMotion(this));
+            swReducedMotion.setOnCheckedChangeListener(reducedMotionListener);
         }
         setPerm(stSms, hasSms(), getString(R.string.perm_badge_on), getString(R.string.perm_badge_allow));
         setPerm(stBattery, batteryOk(), getString(R.string.perm_badge_unrestricted), getString(R.string.perm_badge_restricted));
@@ -928,6 +1160,8 @@ public class MainActivity extends AppCompatActivity {
                 Ui.pillRes(st, R.color.nx_gold, R.color.nx_gold_surface);
             }
             row.setOnClickListener(v -> projectOptions(p));
+            GlowStyleHelper.attachPressFeedback(row);
+            NexoraTypography.applyToTree(row);
             projectList.addView(row);
             MotionHelper.animateRowEntrance(row, idx++);
         }
@@ -935,8 +1169,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void setPerm(TextView tv, boolean ok, String yes, String no) {
         tv.setText(ok ? yes : no);
-        if (ok) Ui.pillRes(tv, R.color.nx_mint, R.color.nx_mint_surface);
-        else Ui.pillRes(tv, R.color.nx_error, R.color.nx_error_surface);
+        if (ok) GlowStyleHelper.styleGlowPill(tv, R.color.nx_mint, R.color.nx_mint_surface);
+        else GlowStyleHelper.styleGlowPill(tv, R.color.nx_error, R.color.nx_error_surface);
     }
 
     private String ownershipLabel(Sms.OwnershipState state) {
@@ -980,7 +1214,8 @@ public class MainActivity extends AppCompatActivity {
                 toast(getString(R.string.toast_copied));
             });
         }
-        b.show();
+        AlertDialog dlg = b.show();
+        GlowStyleHelper.styleDialog(dlg);
     }
 
     // =====================================================================
@@ -1037,12 +1272,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showAutostartHelp() {
-        new MaterialAlertDialogBuilder(this)
+        AlertDialog dlg = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.autostart_title)
                 .setMessage(R.string.autostart_message)
                 .setPositiveButton(R.string.btn_open_app_settings, (d, w) -> openAppSettings())
                 .setNegativeButton(R.string.btn_close, null)
                 .show();
+        GlowStyleHelper.styleDialog(dlg);
     }
 
     private void openAppSettings() {

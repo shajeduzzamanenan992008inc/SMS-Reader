@@ -50,6 +50,22 @@
     <color name="nx_cta_bg">#0284A8</color>
     <color name="nx_cta_text">#FFFFFF</color>
 
+    <!-- Phase 2.3.2 Cosmic & Controlled Glow Tokens (Light Mode) -->
+    <color name="nx_cosmic_deep">#EAF4F9</color>
+    <color name="nx_cosmic_navy">#DCECF5</color>
+    <color name="nx_electric_cyan">#0284A8</color>
+    <color name="nx_neon_blue">#2563EB</color>
+    <color name="nx_aqua_glow">#059669</color>
+    <color name="nx_purple_accent">#7C3AED</color>
+    <color name="nx_soft_white">#FFFFFF</color>
+    <color name="nx_glow_stroke">#550284A8</color>
+    <color name="nx_glow_stroke_strong">#AA0284A8</color>
+    <color name="nx_glow_aura">#1A0284A8</color>
+    <color name="nx_dialog_glow_stroke">#660284A8</color>
+    <color name="nx_scrim_cosmic">#EBEDF6FA</color>
+    <color name="nx_grid_line">#120284A8</color>
+    <color name="nx_cta_end">#2563EB</color>
+
     <!-- Backward-compatible semantic aliases -->
     <color name="bg">@color/nx_canvas_bg</color>
     <color name="ink">@color/nx_text_primary</color>

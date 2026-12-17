@@ -19,6 +19,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="20dp"
+            android:tag="nx_display_glow"
             android:text="@string/title_settings" />
 
         <!-- Projects Section -->
@@ -26,9 +27,11 @@
             style="@style/IosSectionHeader"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:tag="nx_display"
             android:text="@string/section_projects" />
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardProjects"
             style="@style/IosCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -72,9 +75,11 @@
             style="@style/IosSectionHeader"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:tag="nx_display"
             android:text="@string/section_appearance" />
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardAppearance"
             style="@style/IosCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -82,64 +87,130 @@
             android:layout_marginEnd="16dp">
 
             <LinearLayout
-                android:id="@+id/rowTheme"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="start|center_vertical"
-                android:minHeight="60dp"
-                android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingTop="10dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="10dp">
-
-                <ImageView
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:layout_marginEnd="12dp"
-                    android:background="@drawable/bg_icon_tile"
-                    android:contentDescription="@string/cd_theme_icon"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_palette"
-                    app:tint="@color/nx_primary_cyan" />
+                android:orientation="vertical">
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:id="@+id/rowTheme"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="10dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="start|center_vertical"
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="10dp">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="12dp"
+                        android:background="@drawable/bg_icon_tile"
+                        android:contentDescription="@string/cd_theme_icon"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_palette"
+                        app:tint="@color/nx_primary_cyan" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/IosRowTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/row_theme_title" />
+
+                        <TextView
+                            style="@style/IosRowSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/row_theme_sub" />
+                    </LinearLayout>
 
                     <TextView
-                        style="@style/IosRowTitle"
+                        android:id="@+id/tvThemeValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/row_theme_title" />
+                        android:layout_marginEnd="6dp"
+                        android:textColor="@color/nx_primary_cyan"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
 
-                    <TextView
-                        style="@style/IosRowSub"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/row_theme_sub" />
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@string/cd_chevron_next"
+                        android:src="@drawable/ic_chevron" />
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/tvThemeValue"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:textColor="@color/nx_primary_cyan"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="16dp"
+                    android:background="@drawable/bg_glow_divider" />
 
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:contentDescription="@string/cd_chevron_next"
-                    android:src="@drawable/ic_chevron" />
+                <LinearLayout
+                    android:id="@+id/rowReducedMotion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="start|center_vertical"
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="10dp">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="12dp"
+                        android:background="@drawable/bg_icon_tile"
+                        android:contentDescription="@string/cd_reduced_motion_switch"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_bolt"
+                        app:tint="@color/nx_electric_cyan" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/IosRowTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/row_reduced_motion_title" />
+
+                        <TextView
+                            style="@style/IosRowSub"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/row_reduced_motion_sub" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/swReducedMotion"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/cd_reduced_motion_switch"
+                        android:thumbTint="#FFFFFF"
+                        app:trackTint="@color/ios_switch_track" />
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -148,9 +219,11 @@
             style="@style/IosSectionHeader"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:tag="nx_display"
             android:text="@string/section_language" />
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardLanguage"
             style="@style/IosCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -224,9 +297,11 @@
             style="@style/IosSectionHeader"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:tag="nx_display"
             android:text="@string/section_permissions" />
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardPermissions"
             style="@style/IosCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -290,9 +365,9 @@
 
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="0.5dp"
+                    android:layout_height="1dp"
                     android:layout_marginStart="16dp"
-                    android:background="@color/nx_separator" />
+                    android:background="@drawable/bg_glow_divider" />
 
                 <LinearLayout
                     android:id="@+id/rowBattery"
@@ -346,9 +421,9 @@
 
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="0.5dp"
+                    android:layout_height="1dp"
                     android:layout_marginStart="16dp"
-                    android:background="@color/nx_separator" />
+                    android:background="@drawable/bg_glow_divider" />
 
                 <LinearLayout
                     android:id="@+id/rowNotif"
@@ -402,9 +477,9 @@
 
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="0.5dp"
+                    android:layout_height="1dp"
                     android:layout_marginStart="16dp"
-                    android:background="@color/nx_separator" />
+                    android:background="@drawable/bg_glow_divider" />
 
                 <LinearLayout
                     android:id="@+id/rowKeep"
@@ -452,9 +527,9 @@
 
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="0.5dp"
+                    android:layout_height="1dp"
                     android:layout_marginStart="16dp"
-                    android:background="@color/nx_separator" />
+                    android:background="@drawable/bg_glow_divider" />
 
                 <LinearLayout
                     android:id="@+id/rowAuto"
@@ -500,9 +575,9 @@
 
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="0.5dp"
+                    android:layout_height="1dp"
                     android:layout_marginStart="16dp"
-                    android:background="@color/nx_separator" />
+                    android:background="@drawable/bg_glow_divider" />
 
                 <TextView
                     android:id="@+id/btnAllPerm"
@@ -530,9 +605,11 @@
             style="@style/IosSectionHeader"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:tag="nx_display"
             android:text="@string/section_actions" />
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardActions"
             style="@style/IosCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -565,9 +642,9 @@
 
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="0.5dp"
+                    android:layout_height="1dp"
                     android:layout_marginStart="16dp"
-                    android:background="@color/nx_separator" />
+                    android:background="@drawable/bg_glow_divider" />
 
                 <TextView
                     android:id="@+id/btnClear"
@@ -590,9 +667,9 @@
 
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="0.5dp"
+                    android:layout_height="1dp"
                     android:layout_marginStart="16dp"
-                    android:background="@color/nx_separator" />
+                    android:background="@drawable/bg_glow_divider" />
 
                 <TextView
                     android:id="@+id/btnShutdown"
@@ -619,6 +696,7 @@
 
         <!-- Interactive About Card -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardAbout"
             style="@style/IosCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

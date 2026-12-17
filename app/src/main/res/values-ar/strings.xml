@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">وضع السمة</string>
     <string name="cd_language_icon">إعدادات اللغة</string>
     <string name="cd_empty_inbox">توضيح عدم وجود معاملات</string>
+    <string name="row_reduced_motion_title">تقليل الحركة</string>
+    <string name="row_reduced_motion_sub">تقليل الرسوم المتحركة والانتقالات الخلفية</string>
+    <string name="cd_reduced_motion_switch">تبديل وضع تقليل الحركة</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="zero">لا توجد معاملات (%1$s)</item>

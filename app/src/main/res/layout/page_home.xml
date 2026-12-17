@@ -16,7 +16,7 @@
         android:paddingEnd="16dp"
         android:paddingBottom="24dp">
 
-        <!-- Header row: greeting + live status pill + Sync pill button -->
+        <!-- Header row: greeting + live status pill + visible Language pill + Sync pill button -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -27,16 +27,23 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/tvGreeting"
                     style="@style/IosLargeTitle"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/greeting_morning" />
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:tag="nx_display_glow"
+                    android:text="@string/greeting_morning"
+                    app:autoSizeMaxTextSize="28sp"
+                    app:autoSizeMinTextSize="18sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -62,11 +69,51 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
                         android:text="@string/status_offline"
                         android:textColor="@color/nx_text_secondary"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnLangHome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_glow_chip"
+                android:clickable="true"
+                android:contentDescription="@string/cd_language_icon"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="8dp">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_language"
+                    app:tint="@color/nx_electric_cyan" />
+
+                <TextView
+                    android:id="@+id/tvLangHome"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:maxWidth="84dp"
+                    android:text="@string/lang_en_native"
+                    android:textColor="@color/nx_text_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <com.google.android.material.card.MaterialCardView
@@ -80,7 +127,9 @@
                 android:focusable="true"
                 app:cardBackgroundColor="@color/nx_cta_bg"
                 app:cardCornerRadius="24dp"
-                app:strokeWidth="0dp">
+                app:cardElevation="6dp"
+                app:strokeColor="@color/nx_aqua_glow"
+                app:strokeWidth="1.2dp">
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -88,10 +137,11 @@
                     android:minHeight="48dp"
                     android:gravity="center"
                     android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="18dp">
+                    android:paddingStart="14dp"
+                    android:paddingEnd="16dp">
 
                     <ImageView
+                        android:id="@+id/ivSyncIcon"
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:importantForAccessibility="no"
@@ -124,11 +174,12 @@
 
         <!-- Hero Card: Deep Oceanic Gradient with Cyan-Mint-Gold Ring Gauge -->
         <LinearLayout
+            android:id="@+id/heroCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:background="@drawable/bg_hero"
-            android:elevation="4dp"
+            android:elevation="6dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:padding="22dp">
@@ -152,6 +203,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
+                    android:tag="nx_stat_gradient"
                     android:text="@string/default_zero"
                     android:textColor="#E9FBFF"
                     android:textSize="48sp"
@@ -186,6 +238,7 @@
             android:orientation="horizontal">
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardUnused"
                 style="@style/IosCard"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -211,6 +264,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:fontFamily="monospace"
+                        android:tag="nx_stat"
                         android:text="@string/default_zero"
                         android:textColor="@color/nx_gold"
                         android:textSize="28sp"
@@ -219,6 +273,7 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardUsed"
                 style="@style/IosCard"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -244,6 +299,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:fontFamily="monospace"
+                        android:tag="nx_stat"
                         android:text="@string/default_zero"
                         android:textColor="@color/nx_mint"
                         android:textSize="28sp"
@@ -254,6 +310,7 @@
 
         <!-- Weekly Activity Card -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardWeekly"
             style="@style/IosCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -268,6 +325,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:tag="nx_display"
                     android:text="@string/label_this_week"
                     android:textColor="@color/nx_text_primary"
                     android:textSize="16sp"
@@ -289,6 +347,7 @@
             android:orientation="horizontal">
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardAmount"
                 style="@style/IosCard"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -314,6 +373,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:fontFamily="monospace"
+                        android:tag="nx_stat_gradient"
                         android:text="@string/default_currency_zero"
                         android:textColor="@color/nx_gold"
                         android:textSize="22sp"
@@ -322,6 +382,7 @@
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardPending"
                 style="@style/IosCard"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -347,6 +408,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:fontFamily="monospace"
+                        android:tag="nx_stat"
                         android:text="@string/default_zero"
                         android:textColor="@color/nx_primary_cyan"
                         android:textSize="22sp"

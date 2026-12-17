@@ -200,6 +200,9 @@
     <string name="cd_theme_icon">Themamodus</string>
     <string name="cd_language_icon">Taalinstellingen</string>
     <string name="cd_empty_inbox">Illustratie geen transacties</string>
+    <string name="row_reduced_motion_title">Beweging verminderen</string>
+    <string name="row_reduced_motion_sub">Achtergrondanimaties en overgangen minimaliseren</string>
+    <string name="cd_reduced_motion_switch">Verminderde beweging in- of uitschakelen</string>
 
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s transactie</item>

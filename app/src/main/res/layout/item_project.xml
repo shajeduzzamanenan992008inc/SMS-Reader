@@ -39,6 +39,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:fontFamily="monospace"
+                android:tag="nx_mono"
                 android:textSize="12sp" />
 
             <TextView
@@ -67,7 +68,7 @@
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="0.5dp"
+        android:layout_height="1dp"
         android:layout_marginStart="16dp"
-        android:background="@color/nx_separator" />
+        android:background="@drawable/bg_glow_divider" />
 </LinearLayout>
