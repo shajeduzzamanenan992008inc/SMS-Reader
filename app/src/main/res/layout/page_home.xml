@@ -16,6 +16,7 @@
         android:paddingEnd="16dp"
         android:paddingBottom="24dp">
 
+        <!-- Header row: greeting + live status pill + Sync pill button -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -26,6 +27,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -39,16 +41,21 @@
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_status_pill"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="4dp">
 
                     <View
                         android:id="@+id/dotStatus"
                         android:layout_width="8dp"
                         android:layout_height="8dp"
-                        android:contentDescription="@string/cd_status_indicator"
-                        android:background="@drawable/bg_dot" />
+                        android:background="@drawable/bg_dot"
+                        android:contentDescription="@string/cd_status_indicator" />
 
                     <TextView
                         android:id="@+id/tvStatus"
@@ -56,8 +63,9 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:text="@string/status_offline"
-                        android:textColor="@color/muted"
-                        android:textSize="14sp" />
+                        android:textColor="@color/nx_text_secondary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -66,26 +74,43 @@
                 style="@style/IosCard"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:clickable="true"
                 android:contentDescription="@string/cd_sync_button"
                 android:focusable="true"
-                app:cardBackgroundColor="@color/ios_blue"
-                app:cardCornerRadius="18dp">
+                app:cardBackgroundColor="@color/nx_cta_bg"
+                app:cardCornerRadius="24dp"
+                app:strokeWidth="0dp">
 
-                <TextView
+                <LinearLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingStart="18dp"
-                    android:paddingTop="9dp"
-                    android:paddingEnd="18dp"
-                    android:paddingBottom="9dp"
-                    android:text="@string/btn_sync"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
+                    android:layout_height="match_parent"
+                    android:minHeight="48dp"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="18dp">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_sync"
+                        app:tint="@color/nx_cta_text" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="@string/btn_sync"
+                        android:textColor="@color/nx_cta_text"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
+        <!-- Error Banner -->
         <TextView
             android:id="@+id/tvError"
             android:layout_width="match_parent"
@@ -93,11 +118,11 @@
             android:layout_marginTop="14dp"
             android:background="@drawable/bg_error"
             android:padding="14dp"
-            android:textColor="@color/ios_red"
+            android:textColor="@color/nx_error"
             android:textSize="14sp"
             android:visibility="gone" />
 
-        <!-- today -->
+        <!-- Hero Card: Deep Oceanic Gradient with Cyan-Mint-Gold Ring Gauge -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -111,6 +136,7 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
@@ -118,37 +144,41 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/label_today_transactions"
-                    android:textColor="#CCFFFFFF"
+                    android:textColor="#B7DCE6"
                     android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/tvToday"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
                     android:text="@string/default_zero"
-                    android:textColor="#FFFFFF"
-                    android:textSize="52sp"
+                    android:textColor="#E9FBFF"
+                    android:textSize="48sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
                     android:background="@drawable/bg_chip_glass"
                     android:paddingStart="10dp"
-                    android:paddingTop="3dp"
+                    android:paddingTop="4dp"
                     android:paddingEnd="10dp"
-                    android:paddingBottom="3dp"
+                    android:paddingBottom="4dp"
                     android:text="@string/label_usage_rate"
-                    android:textColor="#FFFFFF"
-                    android:textSize="12sp" />
+                    android:textColor="#2DF5B0"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <com.omega.nexora.RingView
                 android:id="@+id/ring"
-                android:layout_width="92dp"
-                android:layout_height="92dp" />
+                android:layout_width="96dp"
+                android:layout_height="96dp" />
         </LinearLayout>
 
+        <!-- Primary KPI Pair: Unused vs Used SMS -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -172,17 +202,18 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/label_unused_sms"
-                        android:textColor="@color/muted"
+                        android:textColor="@color/nx_text_muted"
                         android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/tvUnused"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="monospace"
                         android:text="@string/default_zero"
-                        android:textColor="@color/ios_orange"
-                        android:textSize="30sp"
+                        android:textColor="@color/nx_gold"
+                        android:textSize="28sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -204,22 +235,24 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/label_used_sms"
-                        android:textColor="@color/muted"
+                        android:textColor="@color/nx_text_muted"
                         android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/tvUsed"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="monospace"
                         android:text="@string/default_zero"
-                        android:textColor="@color/ios_green"
-                        android:textSize="30sp"
+                        android:textColor="@color/nx_mint"
+                        android:textSize="28sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
+        <!-- Weekly Activity Card -->
         <com.google.android.material.card.MaterialCardView
             style="@style/IosCard"
             android:layout_width="match_parent"
@@ -236,18 +269,19 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/label_this_week"
-                    android:textColor="@color/ink"
-                    android:textSize="17sp"
+                    android:textColor="@color/nx_text_primary"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <com.omega.nexora.BarChartView
                     android:id="@+id/chart"
                     android:layout_width="match_parent"
-                    android:layout_height="150dp"
+                    android:layout_height="152dp"
                     android:layout_marginTop="10dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Secondary KPI Pair: Today's Amount vs Pending Upload -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -271,17 +305,18 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/label_today_amount"
-                        android:textColor="@color/muted"
+                        android:textColor="@color/nx_text_muted"
                         android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/tvTaka"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="monospace"
                         android:text="@string/default_currency_zero"
-                        android:textColor="@color/ink"
-                        android:textSize="24sp"
+                        android:textColor="@color/nx_gold"
+                        android:textSize="22sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -303,17 +338,18 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/label_pending_on_phone"
-                        android:textColor="@color/muted"
+                        android:textColor="@color/nx_text_muted"
                         android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/tvPending"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="monospace"
                         android:text="@string/default_zero"
-                        android:textColor="@color/ios_blue"
-                        android:textSize="24sp"
+                        android:textColor="@color/nx_primary_cyan"
+                        android:textSize="22sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -325,7 +361,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             android:gravity="center"
-            android:textColor="@color/muted"
+            android:textColor="@color/nx_text_muted"
             android:textSize="12sp" />
     </LinearLayout>
 </ScrollView>

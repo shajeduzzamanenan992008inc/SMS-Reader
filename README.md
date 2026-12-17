@@ -2,11 +2,11 @@
 
 <div align="center">
 
-<img src="./docs/assets/banner.svg" alt="NexOra-SMS-Reader animated hero banner" width="100%" />
+<img src="./assets/banner.svg" alt="NexOra-SMS-Reader animated hero banner" width="100%" />
 
 <br />
 
-<img src="./docs/assets/logo-wordmark.svg" alt="NexOra SMS Reader wordmark" width="560" />
+<img src="./assets/logo-wordmark.svg" alt="NexOra SMS Reader wordmark" width="560" />
 
 <h1>NexOra-SMS-Reader</h1>
 
@@ -18,7 +18,7 @@
 <p><sub><strong>ANDROID READER · PAYMENT CLASSIFICATION · PROJECT OWNERSHIP · ENCRYPTED LOCAL STORAGE</strong></sub></p>
 
 <p>
-  <img src="./docs/assets/badges.svg" alt="Android SMS intake, AES-256-GCM local storage, Android and payment processing badges" />
+  <img src="./assets/badges.svg" alt="Android SMS intake, AES-256-GCM local storage, Android and payment processing badges" />
 </p>
 
 <p>
@@ -36,6 +36,7 @@
   <a href="#quick-start"><strong>Build</strong></a> ·
   <a href="#security-and-privacy"><strong>Security</strong></a> ·
   <a href="#known-integration-gates"><strong>Integration Gates</strong></a> ·
+  <a href="#design-system--asset-reference"><strong>Design System</strong></a> ·
   <a href="#visual-identity-and-assets"><strong>Assets</strong></a>
 </p>
 
@@ -53,16 +54,16 @@
 
 <table align="center">
   <tr>
-    <td align="center"><h3>159</h3><sub>tracked repository<br />files</sub></td>
-    <td align="center"><h3>30</h3><sub>production Java<br />classes</sub></td>
-    <td align="center"><h3>8</h3><sub>Java test<br />classes</sub></td>
-    <td align="center"><h3>38</h3><sub>engineering<br />documents</sub></td>
+    <td align="center"><h3>67</h3><sub>root design &amp;<br />icon assets</sub></td>
+    <td align="center"><h3>33</h3><sub>production Java<br />classes</sub></td>
+    <td align="center"><h3>11</h3><sub>Java test<br />classes</sub></td>
+    <td align="center"><h3>71</h3><sub>engineering<br />documents</sub></td>
     <td align="center"><h3>4</h3><sub>Supabase SQL<br />migrations</sub></td>
-    <td align="center"><h3>2</h3><sub>implemented<br />UI languages</sub></td>
+    <td align="center"><h3>30</h3><sub>implemented<br />UI languages</sub></td>
   </tr>
 </table>
 
-<p align="center"><img src="./docs/assets/divider-pulse.svg" alt="" width="100%" /></p>
+<p align="center"><img src="./assets/divider-pulse.svg" alt="" width="100%" /></p>
 
 <details>
 <summary><strong>Full table of contents</strong></summary>
@@ -81,17 +82,17 @@
 12. [Build, Tests and CI](#build-tests-and-ci) · [Verification Boundaries](#verification-boundaries)
 13. [Known Integration Gates](#known-integration-gates) · [Owner Actions](#owner-actions-before-production)
 14. [Repository Layout](#repository-layout) · [Documentation](#documentation)
-15. [Visual Identity and Assets](#visual-identity-and-assets) · [Complete Asset Index](#complete-asset-index)
+15. [Design System & Asset Reference](#design-system--asset-reference) · [Visual Identity and Assets](#visual-identity-and-assets) · [Complete Asset Index](#complete-asset-index)
 16. [Deployment and Release](#deployment-and-release) · [Troubleshooting](#troubleshooting)
 17. [Roadmap and Governance](#roadmap-and-governance) · [License](#license-and-attribution)
 
 </details>
 
-<p align="center"><img src="./docs/assets/divider.svg" alt="" width="100%" /></p>
+<p align="center"><img src="./assets/divider.svg" alt="" width="100%" /></p>
 
 ## Overview
 
-<p align="center"><img src="./docs/assets/typing.svg" alt="NexOra SMS and payment intelligence animated tagline" width="760" /></p>
+<p align="center"><img src="./assets/typing.svg" alt="NexOra SMS and payment intelligence animated tagline" width="760" /></p>
 
 **NexOra-SMS-Reader** is a native Android application that watches supported mobile financial service (MFS) SMS senders, identifies incoming-credit notifications, extracts validated payment fields, assigns each record to at most one configured project, and protects retained local data with Android Keystore-backed encryption.
 
@@ -133,44 +134,44 @@ The canonical Android implementation is **Java 17 with AndroidX and Material Com
 | **Server-side authorization** | A Reader Key alone is not treated as authorization to write payment data. |
 | **Fail-closed behavior** | Missing scoped credentials, invalid release identity, tampered storage, or ambiguous ownership blocks upload. |
 
-<p align="center"><img src="./docs/assets/features.svg" alt="NexOra-SMS-Reader feature overview" width="100%" /></p>
+<p align="center"><img src="./assets/features.svg" alt="NexOra-SMS-Reader feature overview" width="100%" /></p>
 
-<p align="center"><img src="./docs/assets/headers/features.svg" alt="Features" width="100%" /></p>
+<p align="center"><img src="./assets/headers/features.svg" alt="Features" width="100%" /></p>
 
 ## Feature Highlights
 
 <table>
   <tr>
-    <td align="center" valign="top" width="33%"><img src="./docs/assets/logo.svg" alt="NexOra shield emblem" width="82" /><br /><strong>Supported SMS Intake</strong><br /><sub>SMS_RECEIVED receiver plus a READ_SMS Inbox fallback for devices that miss broadcasts.</sub></td>
-    <td align="center" valign="top" width="33%"><img src="./docs/assets/icon-192.png" alt="NexOra app icon" width="82" /><br /><strong>Payment Classification</strong><br /><sub>Provider detection, Bangla digit normalization, TrxID extraction, amount validation, and credit-only parsing.</sub></td>
-    <td align="center" valign="top" width="33%"><img src="./docs/assets/android/ic_launcher-playstore.png" alt="NexOra Android launcher icon" width="82" /><br /><strong>Encrypted Local History</strong><br /><sub>Android Keystore AES-256-GCM storage with authenticated read-back and tamper fail-closed behavior.</sub></td>
+    <td align="center" valign="top" width="33%"><img src="./assets/logo.svg" alt="NexOra shield emblem" width="82" /><br /><strong>Supported SMS Intake</strong><br /><sub>SMS_RECEIVED receiver plus a READ_SMS Inbox fallback for devices that miss broadcasts.</sub></td>
+    <td align="center" valign="top" width="33%"><img src="./assets/icon-192.png" alt="NexOra app icon" width="82" /><br /><strong>Payment Classification</strong><br /><sub>Provider detection, Bangla digit normalization, TrxID extraction, amount validation, and credit-only parsing.</sub></td>
+    <td align="center" valign="top" width="33%"><img src="./android/ic_launcher-playstore.png" alt="NexOra Android launcher icon" width="82" /><br /><strong>Encrypted Local History</strong><br /><sub>Android Keystore AES-256-GCM storage with authenticated read-back and tamper fail-closed behavior.</sub></td>
   </tr>
   <tr>
     <td align="center" valign="top"><strong>Project Routing</strong><br /><sub>SIM and provider filters with ASSIGNED, UNASSIGNED, AMBIGUOUS, and LEGACY_UNVERIFIED states.</sub></td>
     <td align="center" valign="top"><strong>Scoped Payment Contract</strong><br /><sub>Whitelisted fields, project ID binding, integrity seal, and server-side immutable financial facts.</sub></td>
-    <td align="center" valign="top"><strong>Multilingual UI</strong><br /><sub>Bengali (bn-BD) default, English, and System Default selection.</sub></td>
+    <td align="center" valign="top"><strong>Multilingual &amp; Themed UI</strong><br /><sub>30 translated languages, full RTL support (ar/ur/fa/ps), and System/Dark/Light NexOra themes.</sub></td>
   </tr>
 </table>
 
 ### Dashboard and Reader UX
 
-<p align="center"><img src="./docs/assets/app-preview.svg" alt="Illustrative NexOra-SMS-Reader app preview concept" width="360" /></p>
+<p align="center"><img src="./assets/app-preview.svg" alt="Illustrative NexOra-SMS-Reader concept artwork (not a live device screenshot)" width="360" /></p>
 
-The current app contains three bottom-navigation destinations:
+The redesigned app contains a non-blocking cold-start splash overlay, onboarding screen, and three bottom-navigation destinations:
 
 | Screen | Capabilities present in source |
 |---|---|
-| **Home** | Today’s payment count and amount, used/unused totals, pending local queue count, weekly chart, last-sync status, and error banners. |
-| **Transactions** | Search by TrxID or amount; All, Unused, Used, and Pending filters; transaction detail view; copy TrxID action. |
-| **Settings** | Project list, add/edit/pause/delete project, SIM/provider filters, language selection, SMS/battery/notification permissions, keep-alive switch, Sync Now, and Clear Local History. |
+| **Home** | Greeting header + Sync CTA, animated status beacon, Abyssal gradient overview card (`Today’s Transactions` + `RingView` usage gauge), 7-day `BarChartView`, Today's Amount, pending local queue count, last-sync status, and error banners. |
+| **Transactions** | Search by TrxID or amount; All, Unused, Used, and Pending chips; outlined transaction rows with semantic pills; empty-inbox vector state; detail modal; copy TrxID action. |
+| **Settings** | Project list, 3-field add/re-auth/edit dialog with verification spinner, Appearance selector (Dark / Light / System), searchable 30-language picker, SMS/battery/notification permissions, keep-alive switch, Sync Now, Clear History, and interactive About card. |
 
-<p align="center"><img src="./docs/assets/sms-stream.svg" alt="Illustrative payment SMS filtering animation; sample values are not live data" width="100%" /></p>
+<p align="center"><img src="./assets/sms-stream.svg" alt="Illustrative payment SMS filtering animation; sample values are not live data" width="100%" /></p>
 
-> **Illustration notice:** The SMS stream and app preview are visual examples. Their amounts, masked numbers, message samples, and counts are placeholders—not live telemetry or screenshots from a production device.
+> **Illustration & screenshot notice:** `assets/app-preview.svg` and `assets/sms-stream.svg` are conceptual vector illustrations whose sample numbers and masked phone numbers are illustrative placeholders. Live hardware/emulator screenshots are not captured in the headless build container (marked `NOT VERIFIED` in `docs/design-system/VISUAL-QA-REPORT.md`).
 
 ---
 
-<p align="center"><img src="./docs/assets/headers/installation.svg" alt="Installation" width="100%" /></p>
+<p align="center"><img src="./assets/headers/installation.svg" alt="Installation" width="100%" /></p>
 
 ## Quick Start
 
@@ -245,7 +246,7 @@ Every flowchart below is derived from the checked-in Java, Firebase rules, SQL m
 
 **Visual palette:** cyan = primary route, blue = processing, violet = decision, emerald = successful state / data, crimson = rejected or fail-closed, amber = warning / future integration gate.
 
-**Animation compatibility:** the Mermaid source uses `classDef` route animation (`stroke-dasharray` + `animation:dash`). GitHub's Mermaid renderer and SVG sanitization can affect animation. The three main route GIFs below are included as visible fallback animations; Mermaid remains the editable source of truth.
+**Animation compatibility:** the Mermaid source uses `classDef` route animation (`stroke-dasharray` + `animation:dash`) directly in Markdown as the single source of truth; referenced external `.gif` flowchart renders do not exist in the repository.
 
 | # | Diagram | Area |
 |---|---|---|
@@ -304,8 +305,6 @@ flowchart LR
 ### Flowchart 02: SMS Capture & Inbox Recovery
 
 *Broadcast capture and the optional Inbox fallback converge on the same provider/parser pipeline.*
-
-<p align="center"><img src="./docs/assets/flowcharts/sms-intake.gif" alt="Animated SMS Capture & Inbox Recovery flowchart" width="100%" /></p>
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"darkMode":true,"background":"#07111f","primaryColor":"#102744","primaryTextColor":"#e8f7ff","primaryBorderColor":"#00d9ff","lineColor":"#7297c8","secondaryColor":"#261d45","secondaryTextColor":"#f3eaff","secondaryBorderColor":"#a78bfa","tertiaryColor":"#12332b","tertiaryTextColor":"#e0fff1","tertiaryBorderColor":"#41e6a2","fontFamily":"Inter, Segoe UI, sans-serif","edgeLabelBackground":"#101d34"},"flowchart":{"curve":"basis","htmlLabels":true,"nodeSpacing":44,"rankSpacing":56}}}%%
@@ -378,8 +377,6 @@ flowchart TD
 ### Flowchart 04: Strict Single-Project Routing
 
 *A record is upload-eligible only when exactly one active project matches the configured provider and SIM filters.*
-
-<p align="center"><img src="./docs/assets/flowcharts/project-routing.gif" alt="Animated Strict Single-Project Routing flowchart" width="100%" /></p>
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"darkMode":true,"background":"#07111f","primaryColor":"#102744","primaryTextColor":"#e8f7ff","primaryBorderColor":"#00d9ff","lineColor":"#7297c8","secondaryColor":"#261d45","secondaryTextColor":"#f3eaff","secondaryBorderColor":"#a78bfa","tertiaryColor":"#12332b","tertiaryTextColor":"#e0fff1","tertiaryBorderColor":"#41e6a2","fontFamily":"Inter, Segoe UI, sans-serif","edgeLabelBackground":"#101d34"},"flowchart":{"curve":"basis","htmlLabels":true,"nodeSpacing":44,"rankSpacing":56}}}%%
@@ -491,8 +488,6 @@ flowchart TD
 ### Flowchart 07: Fail-Closed Synchronization Gate
 
 *Brand policy, local-store integrity, active project state and authenticated project-scoped credentials are all checked before a remote write.*
-
-<p align="center"><img src="./docs/assets/flowcharts/secure-sync.gif" alt="Animated Fail-Closed Synchronization Gate flowchart" width="100%" /></p>
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"darkMode":true,"background":"#07111f","primaryColor":"#102744","primaryTextColor":"#e8f7ff","primaryBorderColor":"#00d9ff","lineColor":"#7297c8","secondaryColor":"#261d45","secondaryTextColor":"#f3eaff","secondaryBorderColor":"#a78bfa","tertiaryColor":"#12332b","tertiaryTextColor":"#e0fff1","tertiaryBorderColor":"#41e6a2","fontFamily":"Inter, Segoe UI, sans-serif","edgeLabelBackground":"#101d34"},"flowchart":{"curve":"basis","htmlLabels":true,"nodeSpacing":44,"rankSpacing":56}}}%%
@@ -712,7 +707,7 @@ flowchart TD
     class g12e08 nxStaticRed;
 ```
 
-<p align="center"><img src="./docs/assets/headers/how-it-works.svg" alt="How it works" width="100%" /></p>
+<p align="center"><img src="./assets/headers/how-it-works.svg" alt="How it works" width="100%" /></p>
 
 ## Architecture
 
@@ -847,7 +842,7 @@ The repository contains four SQL migrations for project ownership/memberships, p
 
 ---
 
-<p align="center"><img src="./docs/assets/headers/security.svg" alt="Security" width="100%" /></p>
+<p align="center"><img src="./assets/headers/security.svg" alt="Security" width="100%" /></p>
 
 ## Security and Privacy
 
@@ -888,19 +883,18 @@ Grant only permissions required by the workflow. Android/OEM battery managers ma
 
 ---
 
-<p align="center"><img src="./docs/assets/headers/usage.svg" alt="Usage" width="100%" /></p>
+<p align="center"><img src="./assets/headers/usage.svg" alt="Usage" width="100%" /></p>
 
 ## Localization
 
-Two UI languages are implemented:
+All **30 target languages** are implemented with 100% resource parity (validated automatically by `scripts/validate-localization.mjs` and `ThirtyLanguageLocalizationTest`):
 
-| Locale | Behavior |
+| Behavior | Details |
 |---|---|
-| **Bengali (`bn-BD`)** | Default on first launch; native Bangladesh Bengali resources. |
-| **English (`en`)** | Full translated UI and fallback for unavailable translations. |
-| **System Default** | Resolves the Android system language; unimplemented language strings safely fall back to English while RTL layout support is enabled. |
-
-The language selector is in Settings and recreates the activity while preserving the selected tab and leaving encrypted project/payment data untouched. Hindi, Arabic, Urdu, Chinese, French and Spanish are future-ready placeholders, **not currently implemented translations**.
+| **30 Supported Locales** | `bn`, `en`, `hi`, `ar`, `ur`, `es`, `fr`, `de`, `pt`, `ru`, `zh-CN`, `zh-TW`, `ja`, `ko`, `tr`, `id` (`values-in`), `ms`, `th`, `vi`, `it`, `nl`, `pl`, `fa`, `ps`, `ne`, `si`, `gu`, `mr`, `ta`, `sw`. |
+| **System Default & Fallback** | First launch resolves Android's system locale cleanly and falls back safely to English (`en`) for unmapped system locales. |
+| **RTL & Bidi Isolation** | Full RTL layout support for `ar`, `ur`, `fa`, `ps` paired with `Ui.ltr(...)` directional isolation on technical `TrxID`, URLs, and currency tokens. |
+| **Searchable Picker** | Settings opens a searchable single-choice language list (`30` locales + `System Default`), recreating the activity while preserving the active tab, foreground notification text, and encrypted project/SMS stores. |
 
 ---
 
@@ -908,25 +902,29 @@ The language selector is in Settings and recreates the activity while preserving
 
 ### Test Coverage in the Repository
 
-The latest committed engineering report documents **37/37 unit and Robolectric tests passing locally** across eight test classes:
+The Phase 2.3 repository includes **58 unit and Robolectric tests** across **11 test classes**:
 
-| Test class | Reported tests | Coverage |
+| Test class | Tests | Coverage |
 |---|---:|---|
-| `BrandPolicyTest` | 3 | Debug/release certificate policy and tamper status |
+| `BrandPolicyTest` | 5 | Debug/release certificate policy and tamper status |
 | `IdentityMigrationTest` | 6 | Package identity and app credit integrity |
 | `OwnershipAndIsolationTest` | 7 | Single-owner routing, SIM filters and legacy ownership migration |
 | `SmsParserAndPayloadTest` | 4 | English parser, rejected content, sanitized payload and forbidden-field guard |
 | `SmsParserLocalizationTest` | 3 | Bengali/English incoming credit parsing and Bangla digits |
 | `EncryptedStorageAndCredentialsRobolectricTest` | 7 | AES-GCM store/vault, migration, tamper and fail-closed behavior |
 | `SyncAuthorizationAndHttpSentinelTest` | 3 | No upload without auth; project-scoped HTTP contract and payload privacy |
-| `MultilingualAndLocaleRobolectricTest` | 4 | Bengali/English parity, system fallback, RTL and safe language switching |
-| **Total** | **37** | **As recorded in `docs/phase-2.1/TEST-AND-BUILD-VERIFICATION.md`** |
-
-> These are **repository-reported local results**, not tests re-executed during this README audit. The latest GitHub Actions Android CI run on `main` (commit `9de27dc`) is recorded as **failed**. The connector did not expose its job log/step breakdown, so the exact failing step is not asserted here.
+| `MultilingualAndLocaleRobolectricTest` | 4 | Multilingual parity, system fallback, RTL and safe language switching |
+| `ReaderActivationAndDialogTest` | 6 | Project-scoped `ReaderActivation` fail-closed contract & 3-field dialog enforcement |
+| `ThirtyLanguageLocalizationTest` | 8 | Full 30-language resource parity, RTL/LTR behavior, and plurals |
+| `DesignSystemAndThemeTest` | 5 | `ThemeManager` Light/Dark/System tokens, `MotionHelper`, and Phase 2.3 UI state tests |
+| **Total** | **58** | **Verified locally via Gradle + Robolectric (`@Config(sdk = 36)`)** |
 
 ### Local Verification Commands
 
 ```bash
+# Localization resource parity across all 30 locales
+node scripts/validate-localization.mjs
+
 # JVM + Robolectric tests
 ./gradlew :app:testDebugUnitTest --no-daemon --max-workers=1 --console=plain
 
@@ -954,66 +952,53 @@ node scripts/test-supabase-pglite.mjs
 
 ### Verification Boundaries
 
-| Domain | Status in checked-in reports / current repo state |
+| Domain | Status |
 |---|---|
-| Unit + Robolectric | 37/37 reported locally in the latest test report; not re-run in this README task. |
-| Android lint / debug APK / R8 compile | Reported successful in the latest local verification report; not re-run here. |
-| Firebase rule validation / emulator | Reported locally as passing in the Phase 2.1 report; production Firebase deployment is not verified. |
-| Supabase migration / PostgreSQL PGlite | Reported locally as passing in the Phase 2.1 report; production Supabase deployment is not verified. |
-| GitHub Actions | Latest Android CI run on the current `main` commit is failed; remote green status is not established. |
-| Physical Android / dual-SIM OEM QA | Not verified by the checked-in reports. |
-| Production auth, certificate pinning and release signing | Not verified; required owner-side configuration remains. |
+| 30-language resource validator (`validate-localization.mjs`) | Verified locally (`0` errors across `30` locales and `178` keys). |
+| Unit + Robolectric (`58/58`) | Verified locally in Phase 2.3 workspace (`compileSdk 36`, Robolectric SDK 36). |
+| Android lint & debug APK build | Verified locally (`assembleDebug` + `lintDebug`). |
+| Visual rendering on live Android Emulator / OEM hardware | **NOT VERIFIED** in container environment (no emulator/ADB available; see [Visual QA Report](docs/design-system/VISUAL-QA-REPORT.md)). |
+| Firebase rule validation / Supabase migrations | Automated local checks; live production backend deployment is not verified here. |
+| Physical dual-SIM OEM QA, `Brand.CERT`, & release keystore signing | Owner-side configuration and physical-device QA required prior to distribution. |
 
 ---
 
 ## Known Integration Gates
 
-These are material issues visible in the current checked-in source and must be resolved before describing the Reader as production-synchronized.
+These material items reflect the current checked-in source and must be resolved on the owner/backend side before describing the Reader as production-synchronized.
 
-### 1. Reader-Key verification path conflicts with Firebase rules
+### 1. Project-scoped credential provisioning is intentionally fail-closed in the UI
 
-`MainActivity.showProjectDialog()` currently verifies a Reader Key by requesting the legacy root path:
+`MainActivity.showProjectDialog()` calls `ReaderActivation.verify(url, key, backendProjectId, authToken)`, which enforces the project-scoped path:
 
 ```text
-GET /readers/{readerKey}
+GET /projects/{backendProjectId}/readers/{readerKey}
 ```
 
-The checked-in `firebase/database.rules.json` sets root `readers` to `.read: false` and `.write: false`. The newer rules place reader records under `/projects/{projectId}/readers/{readerKey}`. The UI request and rules therefore do not describe the same contract. Project setup must be aligned with the project-scoped backend contract; this README does not pretend that the current combination is operational.
+Legacy root `/readers/{readerKey}` has `.read: false` and `.write: false` in `firebase/database.rules.json`. Because the add/edit-project dialog preserves the strict 3-field form (Project Name, Database URL, Reader Key) and does not yet execute a user sign-in / token-exchange flow to populate `backendProjectId` and `authToken`, unprovisioned additions intentionally fail closed with `ACTIVATION_CONTRACT_BLOCKED`, and `Sync` returns `SYNC_AUTHORIZATION_BLOCKED` with **zero unauthorized payment writes**.
 
-### 2. The UI does not provision project-scoped upload credentials
+### 2. Release certificate fingerprint (`Brand.CERT`) is not configured
 
-`BackendAuthorization` requires both `backendProjectId` and `authToken`. The current add/edit-project UI collects a database URL, Reader Key, SIM filter and provider filter, but does not provide a verified authenticated project ID/token exchange. In that state, `Sync` returns `SYNC_AUTHORIZATION_BLOCKED` and intentionally performs **zero unauthorized payment writes**.
+`Brand.java` currently contains an empty `CERT` constant. Debug builds pass `OK_DEBUG`, whereas a non-debuggable release build returns `RELEASE_CERTIFICATE_NOT_CONFIGURED` until the owner configures the actual production release signer SHA-256 fingerprint. Do not label release pinning as active before this is set.
 
-A trusted authenticated sign-in / token-exchange / project-provisioning flow must issue a verifiable scoped identity to the app. Do not substitute the Reader Key for a Firebase ID token or backend authorization token.
+### 3. Release signing secrets are externalized to CI/environment variables
 
-### 3. Release certificate fingerprint is not configured
+`app/build.gradle` configures `signingConfigs.release` via `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` (and fails release packaging if unset). Supply verified release secrets in protected CI environments before publishing signed APK/AAB artifacts.
 
-`Brand.java` currently contains an empty `CERT` constant. Debug builds can pass the debug policy, but a non-debuggable release build returns `RELEASE_CERTIFICATE_NOT_CONFIGURED` until the owner configures the actual release signer SHA-256 fingerprint. Do not label release pinning as active before this is done.
+### 4. Version label mismatch
 
-### 4. Release signing wiring is incomplete
-
-`app/build.gradle` defines `debugConfig` only. The release workflow expects a signed release APK and AAB plus signing secrets, but the app build file has no `signingConfigs.release` wired to those environment variables. Add and validate the release signing configuration before relying on the signed release workflow.
-
-### 5. Version label mismatch
-
-`app/build.gradle` declares `versionName "1.0"`, while the current `about_text` resource displays `v1.1`. Pick one canonical version and align Gradle and UI metadata.
-
-### 6. Current GitHub Actions status is red
-
-Two recent Android CI runs were visible for the current `main` history and both completed with `failure`. The latest run corresponds to commit `9de27dc` on 17 December 2026. The remote step logs were not available through the connected GitHub response, so the README avoids guessing which exact command caused the failure.
+`app/build.gradle` declares `versionName "1.0"`, while the `about_text` string resource displays `v1.1`. Align Gradle `versionName` and UI metadata when cutting a release.
 
 ---
 
 ## Owner Actions Before Production
 
-1. **Align project enrollment:** change the Reader-Key activation lookup to the actual project-scoped contract and ensure Firebase rules / server bootstrap agree.
-2. **Implement authenticated project identity:** provision and refresh `backendProjectId` plus a scoped `authToken`; keep privileged Admin/service credentials on the trusted server only.
-3. **Configure `Brand.CERT`:** enter the actual production signing-certificate SHA-256 after release key creation and verify mismatch/tamper behavior.
-4. **Wire release signing:** add `signingConfigs.release` through protected environment variables / CI secrets and verify the generated APK and AAB signatures.
-5. **Reconcile version metadata:** align Gradle `versionName` and the About-screen version string.
-6. **Repair and rerun CI:** inspect the latest failed Actions job, fix the failing step, and require a green main-branch run.
-7. **Deploy backend policy:** deploy and test Firebase RTDB rules and the appropriate Supabase schema track in their target environments.
-8. **Perform physical-device QA:** verify bKash/Nagad/Rocket sender formats, Bengali SMS parsing, SIM slot attribution and OEM background behavior on supported Android devices.
+1. **Implement authenticated project identity:** integrate sign-in / token-exchange provisioning to issue scoped `backendProjectId` + `authToken` credentials; keep privileged Admin/service credentials on the trusted server only.
+2. **Configure `Brand.CERT`:** enter the actual production signing-certificate SHA-256 after release key creation and verify mismatch/tamper behavior.
+3. **Supply release signing secrets:** configure `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in protected CI secrets and verify the generated APK and AAB signatures.
+4. **Reconcile version metadata:** align Gradle `versionName` (`1.0`) and `about_text` (`v1.1`).
+5. **Deploy backend policy & verify CI:** deploy Firebase RTDB rules / Supabase schema migrations in target environments and confirm green GitHub Actions runs on `main`.
+6. **Perform physical-device QA:** verify live visual rendering (Light/Dark + RTL), bKash/Nagad/Rocket sender formats, Bengali SMS parsing, SIM slot attribution, and OEM background behavior on supported Android devices.
 
 ---
 
@@ -1022,23 +1007,28 @@ Two recent Android CI runs were visible for the current `main` history and both 
 ```text
 SMS-Reader/
 ├── app/
-│   ├── src/main/java/com/omega/nexora/   # Java Android application
-│   ├── src/main/res/                    # Layouts, strings, drawables, icons
-│   ├── src/test/java/com/omega/nexora/  # JUnit + Robolectric tests
+│   ├── src/main/java/com/omega/nexora/   # Java Android application (33 classes)
+│   ├── src/main/res/                    # Redesigned layouts, Light/Dark themes, vectors, anims, 30 locales
+│   ├── src/test/java/com/omega/nexora/  # JUnit + Robolectric tests (11 suites)
 │   └── build.gradle
+├── assets/                              # 35 root brand & README SVG/PNG/Web assets + assets/headers/
+├── android/                             # Play Store icon, adaptive mipmap layers, themed icons & SVG sources
 ├── docs/
+│   ├── design-system/                   # Design System, Asset Inventory, Animation & Theme specs
 │   ├── identity-migration/              # Package / identity reports
-│   ├── multilingual/                    # Bengali / English / RTL reports
-│   ├── phase-2/                         # Security and integration reports
-│   ├── phase-2.1/                       # Latest acceptance and owner actions
-│   └── assets/                          # README art pack (in this delivery)
+│   ├── multilingual/                    # Multilingual / RTL reports
+│   ├── phase-2/                         # Security reconstruction reports
+│   ├── phase-2.1/                       # Phase 2.1 acceptance reports
+│   ├── phase-2.2/                       # Firebase Reader Activation & Dialog hardening reports
+│   └── phase-2.3/                       # 30-Language globalization & QA reports
 ├── firebase/
 │   ├── database.rules.json
 │   └── bootstrap/provisionProjectOwner.mjs
 ├── supabase/migrations/                 # Four SQL migrations
-├── scripts/                             # Security, emulator, migration, signing checks
+├── scripts/                             # Security, localization, emulator, migration, signing checks
 ├── .github/workflows/                   # Android CI and signed release workflows
 ├── gradle/wrapper/                      # Gradle 9.3.1 wrapper
+├── README-usage.md                      # Root asset guide
 ├── build.gradle
 ├── settings.gradle
 └── README.md
@@ -1048,7 +1038,23 @@ SMS-Reader/
 
 ## Documentation
 
-### Phase 2.1 — Latest acceptance and owner actions
+### Design System & Visual Redesign (Phase 2.3)
+
+- [Design System Specification](docs/design-system/DESIGN-SYSTEM.md)
+- [Asset Inventory](docs/design-system/ASSET-INVENTORY.md)
+- [Design Reference Catalog](docs/design-system/DESIGN-REFERENCE-CATALOG.md)
+- [Asset Usage Map](docs/design-system/ASSET-USAGE-MAP.md)
+- [Animation Specification](docs/design-system/ANIMATION-SPECIFICATION.md)
+- [Theme Specification](docs/design-system/THEME-SPECIFICATION.md)
+- [Visual QA Report](docs/design-system/VISUAL-QA-REPORT.md)
+
+### Phase 2.3 & Phase 2.2 Delivery
+
+- [Phase 2.3 Final Acceptance](docs/phase-2.3/PHASE-2.3-FINAL-ACCEPTANCE.md)
+- [30-Language Implementation Report](docs/phase-2.3/30-LANGUAGE-IMPLEMENTATION-REPORT.md)
+- [Phase 2.2 Security & Activation Acceptance](docs/phase-2.2/PHASE-2.2-FINAL-ACCEPTANCE.md)
+
+### Phase 2.1 — Acceptance and owner actions
 
 - [Phase 2.1 Final Acceptance](docs/phase-2.1/PHASE-2.1-FINAL-ACCEPTANCE.md)
 - [Test, Lint & Build Verification](docs/phase-2.1/TEST-AND-BUILD-VERIFICATION.md)
@@ -1082,33 +1088,38 @@ SMS-Reader/
 
 ---
 
+# Design System & Asset Reference
+
+The entire NexOra visual identity is derived from the checked-in asset archives under [`assets/`](./assets/), [`android/`](./android/), and [`README-usage.md`](./README-usage.md). Original source assets remain untouched in place while adaptive Android icons and vector emblems are integrated into `app/src/main/res/`.
+
+- **Core Color Tokens**: Dark Canvas `#030A0D` / Light Canvas `#F2F8FA`; Dark Card `#0A1F29` / Light Card `#FFFFFF`; Strokes `#17414F` (Dark) & `#CBE0E8` (Light); Electric Cyan `#22D3EE` (Dark) / `#0284A8` (Light); Verified Mint `#2DF5B0` (Dark) / `#047857` (Light); Payment Gold `#FFC247` (Dark) / `#B45309` (Light).
+- **Theming & Motion**: Supports **System Default**, **Dark**, and **Light** via `ThemeManager` (`Theme.Material3.DayNight.NoActionBar`), plus lifecycle-safe transitions using `cubic-bezier(0.16, 1.0, 0.3, 1.0)` in `MotionHelper` with `ANIMATOR_DURATION_SCALE` reduced-motion compliance.
+- **Full Documentation**: See [Design System](docs/design-system/DESIGN-SYSTEM.md), [Asset Inventory](docs/design-system/ASSET-INVENTORY.md), [Design Reference Catalog](docs/design-system/DESIGN-REFERENCE-CATALOG.md), [Asset Usage Map](docs/design-system/ASSET-USAGE-MAP.md), [Animation Spec](docs/design-system/ANIMATION-SPECIFICATION.md), [Theme Spec](docs/design-system/THEME-SPECIFICATION.md), and [Visual QA Report](docs/design-system/VISUAL-QA-REPORT.md).
+
 ## Visual Identity and Assets
 
-<p align="center"><img src="./docs/assets/architecture.svg" alt="Conceptual separation between the Android Reader and Admin/backend project boundary" width="100%" /></p>
+<p align="center"><img src="./assets/architecture.svg" alt="Conceptual separation between the Android Reader and Admin/backend project boundary" width="100%" /></p>
 
-The full user-supplied asset archive is preserved under [`docs/assets/`](docs/assets/README-usage.md). It includes animated SVG artwork, raster fallbacks, section headers, badges, app/architecture illustrations, web icons, complete Android launcher density resources, optional themed icons, editable icon source layers, and this README's animated flowchart previews.
+The full user-supplied asset archive lives under [`assets/`](./assets/), [`android/`](./android/), and [`README-usage.md`](./README-usage.md). It includes animated SVG artwork, raster fallbacks, section headers, badges, app/architecture illustrations, web icons, complete Android launcher density resources, Android 13+ themed monochrome icons, and editable SVG icon source layers.
 
 ### Complete Asset Index
 
-| Asset group | Files / purpose |
+| Asset group | Exact Repository Paths & Purpose |
 |---|---|
-| **Hero and brand** | `banner.svg`, `banner.png`, `logo.svg`, `logo.png`, `logo-wordmark.svg`, `logo-wordmark.png` |
-| **Badges and dividers** | `badges.svg`, `divider.svg`, `divider-pulse.svg`, `footer.svg` |
-| **Product illustrations** | `features.svg`, `architecture.svg`, `sms-stream.svg`, `app-preview.svg`, `typing.svg` |
-| **Section headers** | `headers/features.svg`, `how-it-works.svg`, `security.svg`, `download.svg`, `installation.svg`, `setup.svg`, `usage.svg`, `roadmap.svg`, `contributing.svg`, `license.svg` |
-| **Web / shortcut icons** | `favicon.svg`, `favicon.ico`, `favicon-16.png`, `favicon-32.png`, `favicon-48.png`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` |
-| **Social preview** | `social-preview.svg`, `social-preview.png` |
-| **Android launcher** | `android/res/` density icons, adaptive icon XML, round icons and backgrounds |
-| **Optional themed icon** | `android/optional-themed-icon/res/` monochrome resources and adaptive icon XML |
-| **Editable icon layers** | `android/source/icon-background.svg`, `icon-foreground.svg`, `icon-monochrome.svg` |
-| **Store listing icon** | `android/ic_launcher-playstore.png` |
-| **Generated animated routes** | `flowcharts/sms-intake.gif`, `project-routing.gif`, `secure-sync.gif` |
-
-All source files from the supplied asset ZIP are retained. The visual-copy corrections remove unsupported “end-to-end encrypted” and “reader online” claims: the actual implementation documents local AES-256-GCM encryption at rest and conditional authenticated sync.
+| **Hero and brand** | `assets/banner.svg` (`1280x400`), `assets/banner.png` (`2560x800`), `assets/logo.svg` (`512x512`), `assets/logo.png` (`1024x1024`), `assets/logo-wordmark.svg` (`820x250`), `assets/logo-wordmark.png` (`1640x500`) |
+| **Badges and dividers** | `assets/badges.svg` (`616x42`), `assets/divider.svg` (`1200x44`), `assets/divider-pulse.svg` (`1200x64`), `assets/footer.svg` (`1200x240`), `assets/typing.svg` (`900x68`) |
+| **Product illustrations** | `assets/features.svg` (`1200x516`), `assets/architecture.svg` (`1200x370`), `assets/sms-stream.svg` (`800x480`), `assets/app-preview.svg` (`360x700` concept art) |
+| **Section headers (`1200x84`)** | `assets/headers/{features,how-it-works,security,download,installation,setup,usage,roadmap,contributing,license}.svg` |
+| **Web / shortcut icons** | `assets/favicon.svg`, `assets/favicon.ico`, `assets/favicon-{16,32,48}.png`, `assets/icon-192.png`, `assets/icon-512.png`, `assets/apple-touch-icon.png` |
+| **Social preview** | `assets/social-preview.svg`, `assets/social-preview.png` (`1280x640`) |
+| **Android launcher (deployed to `app/src/main/res/`)** | `android/res/mipmap-{anydpi-v26,mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/` adaptive XML & raster density icons |
+| **Themed icon (deployed to `app/src/main/res/`)** | `android/optional-themed-icon/res/mipmap-{anydpi-v33,mdpi..xxxhdpi}/` Android 13+ monochrome layers |
+| **Editable icon layers** | `android/source/icon-background.svg`, `android/source/icon-foreground.svg`, `android/source/icon-monochrome.svg` (`432x432`; ported to `app/src/main/res/drawable/ic_logo*.xml`) |
+| **Store listing icon** | `android/ic_launcher-playstore.png` (`512x512`) |
 
 ---
 
-<p align="center"><img src="./docs/assets/headers/download.svg" alt="Download" width="100%" /></p>
+<p align="center"><img src="./assets/headers/download.svg" alt="Download" width="100%" /></p>
 
 ## Deployment and Release
 
@@ -1140,7 +1151,7 @@ Before a public or production release:
 
 ---
 
-<p align="center"><img src="./docs/assets/headers/roadmap.svg" alt="Roadmap" width="100%" /></p>
+<p align="center"><img src="./assets/headers/roadmap.svg" alt="Roadmap" width="100%" /></p>
 
 ## Roadmap and Governance
 
@@ -1156,7 +1167,7 @@ No root-level `LICENSE` file was present in the checked-in repository tree at th
 - **Platform:** Android / Java
 - **Attribution:** Copyright and product credits are retained in the source and app UI.
 
-<p align="center"><img src="./docs/assets/footer.svg" alt="NexOra-SMS-Reader visual footer" width="100%" /></p>
+<p align="center"><img src="./assets/footer.svg" alt="NexOra-SMS-Reader visual footer" width="100%" /></p>
 
 <p align="center"><sub>Built around local data protection, strict project ownership, and fail-closed authorization.</sub></p>
 

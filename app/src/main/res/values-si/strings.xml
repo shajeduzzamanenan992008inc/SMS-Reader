@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">විස්තර විවෘත කරන්න</string>
     <string name="cd_keep_alive_switch">පෙරබිම් නිරීක්ෂණ සේවාව ක්‍රියාත්මකව තබන්න</string>
 
+    <string name="splash_tagline">සංකේතනය කළ SMS සහ ගෙවීම් බුද්ධිය</string>
+    <string name="section_appearance">පෙනුම</string>
+    <string name="row_theme_title">තේමාව</string>
+    <string name="row_theme_sub">අඳුරු, ආලෝකමත් හෝ පද්ධති අතර මාරු වන්න</string>
+    <string name="theme_dialog_title">තේමාව තෝරන්න</string>
+    <string name="theme_system">පද්ධති පෙරනිමිය</string>
+    <string name="theme_dark">අඳුරු</string>
+    <string name="theme_light">ආලෝකමත්</string>
+    <string name="toast_theme_updated">තේමාව යාවත්කාලීන කෙරිණි</string>
+    <string name="empty_sms_hint">සත්‍යාපිත bKash, Nagad සහ Rocket ගෙවීම් වාර්තා ස්වයංක්‍රීයව මෙහි දිස්වනු ඇත.</string>
+    <string name="about_dialog_title">NexOra-SMS-Reader පිළිබඳ</string>
+    <string name="cd_theme_icon">තේමා ප්‍රකාරය</string>
+    <string name="cd_language_icon">භාෂා සැකසීම්</string>
+    <string name="cd_empty_inbox">ගනුදෙනු නොමැති රූපසටහන</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="one">ගනුදෙනු %1$s</item>
         <item quantity="other">මුළු ගනුදෙනු %1$s</item>

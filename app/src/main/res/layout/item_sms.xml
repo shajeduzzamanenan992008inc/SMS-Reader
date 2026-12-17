@@ -12,6 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
+        android:minHeight="68dp"
         android:orientation="horizontal"
         android:paddingStart="16dp"
         android:paddingTop="14dp"
@@ -31,7 +32,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="10dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -39,7 +40,7 @@
                 android:id="@+id/tvMethodName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/ink"
+                android:textColor="@color/nx_text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -47,27 +48,29 @@
                 android:id="@+id/tvTrx"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
+                android:layout_marginTop="2dp"
                 android:ellipsize="end"
+                android:fontFamily="monospace"
                 android:maxLines="1"
-                android:textColor="@color/muted"
+                android:textColor="@color/nx_text_secondary"
                 android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/tvTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:textColor="@color/muted"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/nx_text_muted"
                 android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/tvProjects"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:textColor="@color/ios_blue"
-                android:textSize="11sp" />
+                android:layout_marginTop="4dp"
+                android:textColor="@color/nx_primary_cyan"
+                android:textSize="12sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
@@ -80,8 +83,9 @@
                 android:id="@+id/tvAmount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/ink"
-                android:textSize="18sp"
+                android:fontFamily="monospace"
+                android:textColor="@color/nx_gold"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -98,5 +102,5 @@
         android:layout_width="match_parent"
         android:layout_height="0.5dp"
         android:layout_marginStart="72dp"
-        android:background="@color/ios_sep" />
+        android:background="@color/nx_separator" />
 </LinearLayout>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Strictly 3 input controls (Project Name, Database URL, Reader Key) matching Phase 2.2 contract -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
@@ -16,18 +17,18 @@
             android:id="@+id/etPName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="48dp"
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_input"
             android:hint="@string/hint_project_name"
+            android:minHeight="48dp"
             android:paddingStart="14dp"
             android:paddingTop="10dp"
             android:paddingEnd="14dp"
             android:paddingBottom="10dp"
             android:singleLine="true"
             android:textAlignment="viewStart"
-            android:textColor="@color/ink"
-            android:textColorHint="#8AA0C0"
+            android:textColor="@color/nx_text_primary"
+            android:textColorHint="@color/nx_text_muted"
             android:textSize="15sp" />
 
         <LinearLayout
@@ -36,55 +37,73 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-        <EditText
-            android:id="@+id/etPUrl"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_input"
-            android:hint="@string/hint_db_url"
-            android:paddingStart="14dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="14dp"
-            android:paddingBottom="10dp"
-            android:singleLine="true"
-            android:textAlignment="viewStart"
-            android:textDirection="ltr"
-            android:textColor="@color/ink"
-            android:textColorHint="#8AA0C0"
-            android:textSize="15sp"
-            android:inputType="textUri" />
+            <EditText
+                android:id="@+id/etPUrl"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_input"
+                android:hint="@string/hint_db_url"
+                android:inputType="textUri"
+                android:minHeight="48dp"
+                android:paddingStart="14dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="10dp"
+                android:singleLine="true"
+                android:textAlignment="viewStart"
+                android:textColor="@color/nx_text_primary"
+                android:textColorHint="@color/nx_text_muted"
+                android:textDirection="ltr"
+                android:textSize="15sp" />
 
-        <EditText
-            android:id="@+id/etPKey"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_input"
-            android:hint="@string/hint_reader_key"
-            android:paddingStart="14dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="14dp"
-            android:paddingBottom="10dp"
-            android:singleLine="true"
-            android:textAlignment="viewStart"
-            android:textDirection="ltr"
-            android:textColor="@color/ink"
-            android:textColorHint="#8AA0C0"
-            android:textSize="15sp"
-            android:inputType="textCapCharacters|textNoSuggestions" />
-
+            <EditText
+                android:id="@+id/etPKey"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_input"
+                android:fontFamily="monospace"
+                android:hint="@string/hint_reader_key"
+                android:inputType="textCapCharacters|textNoSuggestions"
+                android:minHeight="48dp"
+                android:paddingStart="14dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="10dp"
+                android:singleLine="true"
+                android:textAlignment="viewStart"
+                android:textColor="@color/nx_text_primary"
+                android:textColorHint="@color/nx_text_muted"
+                android:textDirection="ltr"
+                android:textSize="15sp" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvPMsg"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:layout_marginBottom="8dp"
-            android:textColor="#FB7185"
-            android:textSize="14sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ProgressBar
+                android:id="@+id/pbVerifying"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginEnd="8dp"
+                android:indeterminate="true"
+                android:indeterminateTint="@color/nx_primary_cyan"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvPMsg"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/nx_error"
+                android:textSize="14sp" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="#FFFFFF" android:state_checked="true" />
-    <item android:color="#B8C7E0" />
+    <item android:color="@color/nx_on_primary" android:state_checked="true" />
+    <item android:color="@color/nx_chip_unchecked_text" />
 </selector>

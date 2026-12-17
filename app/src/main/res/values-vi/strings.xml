@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">Mở chi tiết</string>
     <string name="cd_keep_alive_switch">Giữ dịch vụ giám sát tiền cảnh luôn chạy</string>
 
+    <string name="splash_tagline">SMS mã hóa &amp; Phân tích thanh toán thông minh</string>
+    <string name="section_appearance">Giao diện</string>
+    <string name="row_theme_title">Chủ đề</string>
+    <string name="row_theme_sub">Chuyển đổi giữa Tối, Sáng hoặc Hệ thống</string>
+    <string name="theme_dialog_title">Chọn chủ đề</string>
+    <string name="theme_system">Mặc định hệ thống</string>
+    <string name="theme_dark">Tối</string>
+    <string name="theme_light">Sáng</string>
+    <string name="toast_theme_updated">Đã cập nhật chủ đề</string>
+    <string name="empty_sms_hint">Các giao dịch thanh toán bKash, Nagad và Rocket đã xác minh sẽ tự động hiển thị tại đây.</string>
+    <string name="about_dialog_title">Giới thiệu về NexOra-SMS-Reader</string>
+    <string name="cd_theme_icon">Chế độ chủ đề</string>
+    <string name="cd_language_icon">Cài đặt ngôn ngữ</string>
+    <string name="cd_empty_inbox">Hình minh họa không có giao dịch</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="other">Tổng %1$s giao dịch</item>
     </plurals>

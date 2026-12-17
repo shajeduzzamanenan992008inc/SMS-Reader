@@ -24,10 +24,10 @@ const TARGET_LOCALES = [
   { tag: 'hi', dir: 'values-hi', rtl: false, plurals: ['one', 'other'] },
   { tag: 'ar', dir: 'values-ar', rtl: true, plurals: ['zero', 'one', 'two', 'few', 'many', 'other'] },
   { tag: 'ur', dir: 'values-ur', rtl: true, plurals: ['one', 'other'] },
-  { tag: 'es', dir: 'values-es', rtl: false, plurals: ['one', 'other'] },
-  { tag: 'fr', dir: 'values-fr', rtl: false, plurals: ['one', 'other'] },
+  { tag: 'es', dir: 'values-es', rtl: false, plurals: ['one', 'many', 'other'] },
+  { tag: 'fr', dir: 'values-fr', rtl: false, plurals: ['one', 'many', 'other'] },
   { tag: 'de', dir: 'values-de', rtl: false, plurals: ['one', 'other'] },
-  { tag: 'pt', dir: 'values-pt', rtl: false, plurals: ['one', 'other'] },
+  { tag: 'pt', dir: 'values-pt', rtl: false, plurals: ['one', 'many', 'other'] },
   { tag: 'ru', dir: 'values-ru', rtl: false, plurals: ['one', 'few', 'many', 'other'] },
   { tag: 'zh-CN', dir: 'values-zh-rCN', rtl: false, plurals: ['other'] },
   { tag: 'zh-TW', dir: 'values-zh-rTW', rtl: false, plurals: ['other'] },
@@ -38,7 +38,7 @@ const TARGET_LOCALES = [
   { tag: 'ms', dir: 'values-ms', rtl: false, plurals: ['other'] },
   { tag: 'th', dir: 'values-th', rtl: false, plurals: ['other'] },
   { tag: 'vi', dir: 'values-vi', rtl: false, plurals: ['other'] },
-  { tag: 'it', dir: 'values-it', rtl: false, plurals: ['one', 'other'] },
+  { tag: 'it', dir: 'values-it', rtl: false, plurals: ['one', 'many', 'other'] },
   { tag: 'nl', dir: 'values-nl', rtl: false, plurals: ['one', 'other'] },
   { tag: 'pl', dir: 'values-pl', rtl: false, plurals: ['one', 'few', 'many', 'other'] },
   { tag: 'fa', dir: 'values-fa', rtl: true, plurals: ['one', 'other'] },
@@ -276,14 +276,39 @@ function validate() {
     }
   }
 
-  // 4. Scan Java files for disallowed Log/System.out or unlocalized Toast/Dialog strings
+  // 3b. Scan menus for unlocalized android:title
+  const menuDir = path.join(RES_DIR, 'menu');
+  if (fs.existsSync(menuDir)) {
+    for (const fname of fs.readdirSync(menuDir)) {
+      if (!fname.endsWith('.xml')) continue;
+      const xml = fs.readFileSync(path.join(menuDir, fname), 'utf8');
+      const attrRegex = /android:title="([^"]+)"/g;
+      let am;
+      while ((am = attrRegex.exec(xml)) !== null) {
+        const val = am[1];
+        if (!val.startsWith('@string/') && !val.startsWith('@android:')) {
+          failures.push(`menu/${fname}: hardcoded android:title="${val}"`);
+        }
+      }
+    }
+  }
+
+  // 4. Scan Java files for hardcoded UI literals (Toast, Dialog titles/messages/buttons, Notification text)
+  const ALLOWED_JAVA_UI_LITERALS = new Set(['', '...', '***', 'bKash', 'Nagad', 'Rocket', 'English']);
   if (fs.existsSync(JAVA_DIR)) {
     for (const fname of fs.readdirSync(JAVA_DIR)) {
       if (!fname.endsWith('.java')) continue;
       const src = fs.readFileSync(path.join(JAVA_DIR, fname), 'utf8');
       const toastMatch = /Toast\.makeText\([^,]+,\s*"([^"]+)"/.exec(src);
-      if (toastMatch) {
+      if (toastMatch && !ALLOWED_JAVA_UI_LITERALS.has(toastMatch[1])) {
         failures.push(`java/${fname}: hardcoded Toast literal "${toastMatch[1]}"`);
+      }
+      const uiSetterRegex = /\.(setTitle|setMessage|setPositiveButton|setNegativeButton|setContentTitle|setContentText)\(\s*"([^"]*)"/g;
+      let um;
+      while ((um = uiSetterRegex.exec(src)) !== null) {
+        if (!ALLOWED_JAVA_UI_LITERALS.has(um[2])) {
+          failures.push(`java/${fname}: hardcoded ${um[1]}("${um[2]}")`);
+        }
       }
     }
   }

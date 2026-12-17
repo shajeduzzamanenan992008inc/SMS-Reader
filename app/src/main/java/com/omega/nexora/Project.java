@@ -77,8 +77,8 @@ public class Project {
             if (host == null || host.isEmpty()) {
                 return ctx != null ? ctx.getString(R.string.project_endpoint_encrypted) : "Encrypted endpoint";
             }
-            if (host.length() <= 6) return "***";
-            return host.substring(0, 2) + "***" + host.substring(host.indexOf('.') >= 0 ? host.indexOf('.') : host.length() - 3);
+            if (host.length() <= 6) return Ui.ltr(ctx, "***");
+            return Ui.ltr(ctx, host.substring(0, 2) + "***" + host.substring(host.indexOf('.') >= 0 ? host.indexOf('.') : host.length() - 3));
         } catch (Exception e) {
             return ctx != null ? ctx.getString(R.string.project_endpoint_encrypted) : "Encrypted endpoint";
         }

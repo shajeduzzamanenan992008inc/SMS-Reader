@@ -29,4 +29,13 @@ public final class Prefs {
     public static void setLanguageTag(Context c, String tag) {
         sp(c).edit().putString("app_language", tag).commit();
     }
+
+    /** Theme preference: "system" (default), "dark", or "light". */
+    public static String themeMode(Context c) {
+        return sp(c).getString("app_theme_mode", ThemeManager.MODE_SYSTEM);
+    }
+
+    public static void setThemeMode(Context c, String mode) {
+        sp(c).edit().putString("app_theme_mode", mode).commit();
+    }
 }

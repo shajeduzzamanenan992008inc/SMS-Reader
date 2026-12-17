@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">Buka butiran</string>
     <string name="cd_keep_alive_switch">Pastikan perkhidmatan pemantauan latar depan terus berjalan</string>
 
+    <string name="splash_tagline">SMS Disulitkan &amp; Kepintaran Pembayaran</string>
+    <string name="section_appearance">Penampilan</string>
+    <string name="row_theme_title">Tema</string>
+    <string name="row_theme_sub">Tukar antara Gelap, Cerah, atau Sistem</string>
+    <string name="theme_dialog_title">Pilih Tema</string>
+    <string name="theme_system">Lalai Sistem</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="theme_light">Cerah</string>
+    <string name="toast_theme_updated">Tema dikemas kini</string>
+    <string name="empty_sms_hint">Rekod pembayaran bKash, Nagad dan Rocket yang disahkan akan dipaparkan di sini secara automatik.</string>
+    <string name="about_dialog_title">Perihal NexOra-SMS-Reader</string>
+    <string name="cd_theme_icon">Mod tema</string>
+    <string name="cd_language_icon">Tetapan bahasa</string>
+    <string name="cd_empty_inbox">Ilustrasi tiada transaksi</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="other">Jumlah %1$s transaksi</item>
     </plurals>

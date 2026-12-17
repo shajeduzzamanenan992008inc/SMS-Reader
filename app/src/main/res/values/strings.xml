@@ -216,6 +216,22 @@
     <string name="cd_chevron_next">Open details</string>
     <string name="cd_keep_alive_switch">Keep foreground monitoring service running</string>
 
+    <!-- Visual Redesign & Theme Strings -->
+    <string name="splash_tagline">Encrypted SMS &amp; Payment Intelligence</string>
+    <string name="section_appearance">Appearance</string>
+    <string name="row_theme_title">Theme</string>
+    <string name="row_theme_sub">Switch between Dark, Light, or System</string>
+    <string name="theme_dialog_title">Choose Theme</string>
+    <string name="theme_system">System Default</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="toast_theme_updated">Theme updated</string>
+    <string name="empty_sms_hint">Verified bKash, Nagad, and Rocket payment records will appear here automatically.</string>
+    <string name="about_dialog_title">About NexOra-SMS-Reader</string>
+    <string name="cd_theme_icon">Theme mode</string>
+    <string name="cd_language_icon">Language settings</string>
+    <string name="cd_empty_inbox">No transactions illustration</string>
+
     <!-- Plurals -->
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s transaction</item>

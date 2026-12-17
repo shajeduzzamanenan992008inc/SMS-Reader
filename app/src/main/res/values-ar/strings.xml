@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">فتح التفاصيل</string>
     <string name="cd_keep_alive_switch">إبقاء خدمة المراقبة الأمامية قيد التشغيل</string>
 
+    <string name="splash_tagline">ذكاء الرسائل المشفرة والمدفوعات</string>
+    <string name="section_appearance">المظهر</string>
+    <string name="row_theme_title">السمة</string>
+    <string name="row_theme_sub">التبديل بين الداكن والفاتح والنظام</string>
+    <string name="theme_dialog_title">اختر السمة</string>
+    <string name="theme_system">افتراضي النظام</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_light">فاتح</string>
+    <string name="toast_theme_updated">تم تحديث السمة</string>
+    <string name="empty_sms_hint">ستظهر سجلات مدفوعات bKash وNagad وRocket المعتمدة هنا تلقائياً.</string>
+    <string name="about_dialog_title">حول NexOra-SMS-Reader</string>
+    <string name="cd_theme_icon">وضع السمة</string>
+    <string name="cd_language_icon">إعدادات اللغة</string>
+    <string name="cd_empty_inbox">توضيح عدم وجود معاملات</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="zero">لا توجد معاملات (%1$s)</item>
         <item quantity="one">معاملة واحدة (%1$s)</item>

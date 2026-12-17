@@ -1,20 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Light Mode Palette (Oceanic Mist harmonized with NexOra Cyan / Mint / Gold) -->
 <resources>
-    <color name="bg">#070B1A</color>
-    <color name="ink">#EAF6FF</color>
-    <color name="muted">#8AA0C0</color>
-    <color name="purple">#22D3EE</color>
-    <color name="ios_blue">#22D3EE</color>
-    <color name="ios_green">#34D399</color>
-    <color name="ios_red">#FB7185</color>
-    <color name="ios_orange">#FBBF24</color>
-    <color name="ios_fill">#16213D</color>
-    <color name="ios_sep">#1E2A47</color>
-    <color name="bar_glass">#CC0B1226</color>
-    <color name="purple_card">#10243D</color>
-    <color name="pink_card">#3A1420</color>
-    <color name="green_card">#0F2E2A</color>
-    <color name="dark_card">#0B1226</color>
-    <color name="ic_launcher_background">#070B1A</color>
+    <!-- Core NexOra Light Tokens -->
+    <color name="nx_canvas_bg">#F2F8FA</color>
+    <color name="nx_canvas_subtle">#E3F0F5</color>
+    <color name="nx_surface_card">#FFFFFF</color>
+    <color name="nx_surface_elevated">#E9F4F8</color>
+    <color name="nx_surface_stroke">#CBE0E8</color>
+    <color name="nx_separator">#D4E5EC</color>
+    <color name="nx_dialog_surface">#FFFFFF</color>
+    <color name="nx_nav_glass_bg">#F2FFFFFF</color>
+    <color name="nx_nav_glass_stroke">#CBE0E8</color>
+    <color name="nx_input_bg">#EDF5F8</color>
+    <color name="nx_input_stroke">#C2DCE6</color>
+
+    <!-- Brand Accents (WCAG AA+ contrast on light surfaces) -->
+    <color name="nx_primary_cyan">#0284A8</color>
+    <color name="nx_on_primary">#FFFFFF</color>
+    <color name="nx_mint">#047857</color>
+    <color name="nx_on_mint">#FFFFFF</color>
+    <color name="nx_gold">#B45309</color>
+    <color name="nx_cobalt">#2563EB</color>
+    <color name="nx_error">#BE123C</color>
+
+    <!-- Semantic Containers -->
+    <color name="nx_cyan_surface">#E0F4F9</color>
+    <color name="nx_mint_surface">#DCFCE7</color>
+    <color name="nx_gold_surface">#FEF3C7</color>
+    <color name="nx_error_surface">#FFE4E6</color>
+    <color name="nx_neutral_surface">#E5EFF3</color>
+
+    <!-- Typography -->
+    <color name="nx_text_primary">#06202A</color>
+    <color name="nx_text_secondary">#284B59</color>
+    <color name="nx_text_muted">#527584</color>
+
+    <!-- Charts, Hero Card, Chips & Controls -->
+    <color name="nx_bar_inactive">#C5DCE5</color>
+    <color name="nx_hero_start">#0D4C5C</color>
+    <color name="nx_hero_center">#083340</color>
+    <color name="nx_hero_end">#06202A</color>
+    <color name="nx_hero_stroke">#5522D3EE</color>
+    <color name="nx_hero_ring_accent">#22D3EE</color>
+    <color name="nx_hero_ring_track">#40E9FBFF</color>
+    <color name="nx_chip_unchecked_bg">#E5EFF3</color>
+    <color name="nx_chip_unchecked_text">#284B59</color>
+    <color name="nx_switch_track_off">#BDD4DD</color>
+    <color name="nx_cta_bg">#0284A8</color>
+    <color name="nx_cta_text">#FFFFFF</color>
+
+    <!-- Backward-compatible semantic aliases -->
+    <color name="bg">@color/nx_canvas_bg</color>
+    <color name="ink">@color/nx_text_primary</color>
+    <color name="muted">@color/nx_text_muted</color>
+    <color name="purple">@color/nx_primary_cyan</color>
+    <color name="ios_blue">@color/nx_primary_cyan</color>
+    <color name="ios_green">@color/nx_mint</color>
+    <color name="ios_red">@color/nx_error</color>
+    <color name="ios_orange">@color/nx_gold</color>
+    <color name="ios_fill">@color/nx_surface_elevated</color>
+    <color name="ios_sep">@color/nx_separator</color>
+    <color name="bar_glass">@color/nx_nav_glass_bg</color>
+    <color name="purple_card">@color/nx_cyan_surface</color>
+    <color name="pink_card">@color/nx_error_surface</color>
+    <color name="green_card">@color/nx_mint_surface</color>
+    <color name="dark_card">@color/nx_surface_card</color>
+    <color name="ic_launcher_background">#030A0D</color>
 </resources>

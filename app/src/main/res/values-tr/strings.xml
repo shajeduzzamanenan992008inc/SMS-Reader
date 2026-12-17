@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">Ayrıntıları aç</string>
     <string name="cd_keep_alive_switch">Ön plan izleme hizmetini çalışır durumda tut</string>
 
+    <string name="splash_tagline">Şifreli SMS ve Ödeme Zekası</string>
+    <string name="section_appearance">Görünüm</string>
+    <string name="row_theme_title">Tema</string>
+    <string name="row_theme_sub">Koyu, Açık veya Sistem arasında geçiş yapın</string>
+    <string name="theme_dialog_title">Tema Seçin</string>
+    <string name="theme_system">Sistem Varsayılanı</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="theme_light">Açık</string>
+    <string name="toast_theme_updated">Tema güncellendi</string>
+    <string name="empty_sms_hint">Doğrulanmış bKash, Nagad ve Rocket ödeme kayıtları burada otomatik olarak görünür.</string>
+    <string name="about_dialog_title">NexOra-SMS-Reader Hakkında</string>
+    <string name="cd_theme_icon">Tema modu</string>
+    <string name="cd_language_icon">Dil ayarları</string>
+    <string name="cd_empty_inbox">İşlem yok çizimi</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s işlem</item>
         <item quantity="other">Toplam %1$s işlem</item>

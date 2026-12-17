@@ -186,20 +186,39 @@
     <string name="cd_chevron_next">Ouvrir les détails</string>
     <string name="cd_keep_alive_switch">Maintenir le service de surveillance actif</string>
 
+    <string name="splash_tagline">SMS chiffrés et intelligence de paiement</string>
+    <string name="section_appearance">Apparence</string>
+    <string name="row_theme_title">Thème</string>
+    <string name="row_theme_sub">Basculer entre sombre, clair ou système</string>
+    <string name="theme_dialog_title">Choisir un thème</string>
+    <string name="theme_system">Par défaut du système</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_light">Clair</string>
+    <string name="toast_theme_updated">Thème mis à jour</string>
+    <string name="empty_sms_hint">Les paiements vérifiés bKash, Nagad et Rocket apparaîtront ici automatiquement.</string>
+    <string name="about_dialog_title">À propos de NexOra-SMS-Reader</string>
+    <string name="cd_theme_icon">Mode du thème</string>
+    <string name="cd_language_icon">Paramètres de langue</string>
+    <string name="cd_empty_inbox">Illustration aucune transaction</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s transaction</item>
+        <item quantity="many">Total %1$s transactions</item>
         <item quantity="other">Total %1$s transactions</item>
     </plurals>
     <plurals name="active_projects_plurals">
         <item quantity="one">%1$s projet actif</item>
+        <item quantity="many">%1$s projets actifs</item>
         <item quantity="other">%1$s projets actifs</item>
     </plurals>
     <plurals name="sync_success_plurals">
         <item quantity="one">Synchronisation terminée • %1$s envoyé</item>
+        <item quantity="many">Synchronisation terminée • %1$s envoyés</item>
         <item quantity="other">Synchronisation terminée • %1$s envoyés</item>
     </plurals>
     <plurals name="sms_proj_ambiguous_plurals">
         <item quantity="one">%1$s projet correspondant — synchronisation en pause</item>
+        <item quantity="many">%1$s projets correspondants — synchronisation en pause</item>
         <item quantity="other">%1$s projets correspondants — synchronisation en pause</item>
     </plurals>
 </resources>

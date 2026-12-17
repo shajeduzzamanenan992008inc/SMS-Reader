@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">開啟詳細資料</string>
     <string name="cd_keep_alive_switch">維持前景監控服務運作</string>
 
+    <string name="splash_tagline">加密簡訊與付款智慧分析</string>
+    <string name="section_appearance">外觀</string>
+    <string name="row_theme_title">佈景主題</string>
+    <string name="row_theme_sub">在深色、淺色或系統預設之間切換</string>
+    <string name="theme_dialog_title">選擇佈景主題</string>
+    <string name="theme_system">系統預設</string>
+    <string name="theme_dark">深色</string>
+    <string name="theme_light">淺色</string>
+    <string name="toast_theme_updated">佈景主題已更新</string>
+    <string name="empty_sms_hint">已驗證的 bKash、Nagad 與 Rocket 付款記錄將自動顯示於此。</string>
+    <string name="about_dialog_title">關於 NexOra-SMS-Reader</string>
+    <string name="cd_theme_icon">佈景主題模式</string>
+    <string name="cd_language_icon">語言設定</string>
+    <string name="cd_empty_inbox">無交易插圖</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="other">共 %1$s 筆交易</item>
     </plurals>

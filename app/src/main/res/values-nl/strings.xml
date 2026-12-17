@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">Details openen</string>
     <string name="cd_keep_alive_switch">Voorgrondcontroleservice actief houden</string>
 
+    <string name="splash_tagline">Versleutelde SMS &amp; betalingsanalyse</string>
+    <string name="section_appearance">Weergave</string>
+    <string name="row_theme_title">Thema</string>
+    <string name="row_theme_sub">Schakel tussen Donker, Licht of Systeem</string>
+    <string name="theme_dialog_title">Kies thema</string>
+    <string name="theme_system">Systeemstandaard</string>
+    <string name="theme_dark">Donker</string>
+    <string name="theme_light">Licht</string>
+    <string name="toast_theme_updated">Thema bijgewerkt</string>
+    <string name="empty_sms_hint">Geverifieerde bKash-, Nagad- en Rocket-betalingen verschijnen hier automatisch.</string>
+    <string name="about_dialog_title">Over NexOra-SMS-Reader</string>
+    <string name="cd_theme_icon">Themamodus</string>
+    <string name="cd_language_icon">Taalinstellingen</string>
+    <string name="cd_empty_inbox">Illustratie geen transacties</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s transactie</item>
         <item quantity="other">Totaal %1$s transacties</item>

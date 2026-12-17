@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">เปิดรายละเอียด</string>
     <string name="cd_keep_alive_switch">ให้บริการตรวจสอบเบื้องหน้าทำงานต่อไป</string>
 
+    <string name="splash_tagline">SMS ที่เข้ารหัสและระบบวิเคราะห์การชำระเงิน</string>
+    <string name="section_appearance">รูปลักษณ์</string>
+    <string name="row_theme_title">ธีม</string>
+    <string name="row_theme_sub">สลับระหว่างโหมดมืด สว่าง หรือตามระบบ</string>
+    <string name="theme_dialog_title">เลือกธีม</string>
+    <string name="theme_system">ค่าเริ่มต้นของระบบ</string>
+    <string name="theme_dark">มืด</string>
+    <string name="theme_light">สว่าง</string>
+    <string name="toast_theme_updated">อัปเดตธีมแล้ว</string>
+    <string name="empty_sms_hint">รายการชำระเงิน bKash, Nagad และ Rocket ที่ยืนยันแล้วจะปรากฏที่นี่โดยอัตโนมัติ</string>
+    <string name="about_dialog_title">เกี่ยวกับ NexOra-SMS-Reader</string>
+    <string name="cd_theme_icon">โหมดธีม</string>
+    <string name="cd_language_icon">การตั้งค่าภาษา</string>
+    <string name="cd_empty_inbox">ภาพประกอบไม่มีธุรกรรม</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="other">รวม %1$s ธุรกรรม</item>
     </plurals>

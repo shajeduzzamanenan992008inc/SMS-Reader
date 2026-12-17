@@ -1,17 +1,22 @@
 package com.omega.nexora;
 
 import android.content.Context;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
@@ -64,8 +69,8 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
         }
     }
 
-    private static void pillText(TextView tv, String fg) {
-        tv.setTextColor(android.graphics.Color.parseColor(fg));
+    private static void pillColor(TextView tv, @ColorRes int fgRes) {
+        tv.setTextColor(ContextCompat.getColor(tv.getContext(), fgRes));
         tv.setBackground(null);
         tv.setPadding(0, 0, 0, 0);
     }
@@ -76,10 +81,10 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
         final Context ctx = h.itemView.getContext();
         String mn = Ui.methodName(s.method);
         h.methodName.setText(mn);
-        h.method.setText(mn.isEmpty() ? "" : mn.substring(0, 1).toUpperCase(java.util.Locale.ROOT));
-        android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
-        circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-        circle.setColor(android.graphics.Color.parseColor(Ui.methodColor(s.method)));
+        h.method.setText(mn.isEmpty() ? "" : mn.substring(0, 1).toUpperCase(Locale.ROOT));
+        GradientDrawable circle = new GradientDrawable();
+        circle.setShape(GradientDrawable.OVAL);
+        circle.setColor(Color.parseColor(Ui.methodColor(s.method)));
         h.method.setBackground(circle);
         h.method.setPadding(0, 0, 0, 0);
         h.time.setText(Ui.ltr(ctx, Ui.time(ctx, s.time)));
@@ -105,16 +110,16 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
 
             if (s.ownershipState != Sms.OwnershipState.ASSIGNED) {
                 h.state.setText(label);
-                pillText(h.state, "#FB7185");
+                pillColor(h.state, R.color.nx_error);
             } else if (s.isUsed()) {
                 h.state.setText(R.string.state_used);
-                pillText(h.state, "#248A3D");
+                pillColor(h.state, R.color.nx_mint);
             } else if (!s.isUploaded()) {
                 h.state.setText(R.string.state_pending_upload);
-                pillText(h.state, "#C93400");
+                pillColor(h.state, R.color.nx_gold);
             } else {
                 h.state.setText(R.string.state_unused);
-                pillText(h.state, "#22D3EE");
+                pillColor(h.state, R.color.nx_primary_cyan);
             }
         }
         h.itemView.setOnClickListener(v -> onClick.onClick(s));

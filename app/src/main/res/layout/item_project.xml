@@ -12,6 +12,7 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
+        android:minHeight="60dp"
         android:orientation="horizontal"
         android:paddingStart="16dp"
         android:paddingTop="12dp"
@@ -36,15 +37,16 @@
                 style="@style/IosRowSub"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
+                android:layout_marginTop="2dp"
+                android:fontFamily="monospace"
                 android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/tvPrjFilter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:textColor="@color/ios_blue"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/nx_primary_cyan"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -58,7 +60,7 @@
         <ImageView
             android:layout_width="18dp"
             android:layout_height="18dp"
-            android:layout_marginStart="4dp"
+            android:layout_marginStart="6dp"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_chevron" />
     </LinearLayout>
@@ -67,5 +69,5 @@
         android:layout_width="match_parent"
         android:layout_height="0.5dp"
         android:layout_marginStart="16dp"
-        android:background="@color/ios_sep" />
+        android:background="@color/nx_separator" />
 </LinearLayout>

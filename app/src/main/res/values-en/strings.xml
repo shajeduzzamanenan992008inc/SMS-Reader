@@ -2,7 +2,6 @@
 <!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
 <!-- Explicit English (en) resources -->
 <resources>
-    <string name="app_name" translatable="false">NexOra-SMS-Reader</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
@@ -34,14 +33,11 @@
     <string name="label_pending_on_phone">Queued on Phone (Pending)</string>
     <string name="default_zero">0</string>
     <string name="default_currency_zero">৳ 0</string>
-    <string name="currency_amount_fmt" translatable="false">৳ %1$s</string>
     <string name="banner_sms_permission_missing">SMS permission is not granted. Open Settings to allow SMS permission.</string>
     <string name="banner_storage_integrity_failed">Local encrypted storage verification failed.</string>
     <string name="sync_never">Not synced yet</string>
     <string name="sync_last_at_fmt">Last sync: %1$s</string>
     <string name="sync_summary_fmt">%1$s • Active projects: %2$d</string>
-    <string name="sync_last_summary_fmt" translatable="false">%1$s • %2$s</string>
-    <string name="sync_project_error_fmt" translatable="false">%1$s: %2$s</string>
 
     <!-- Weekday short labels (Sun..Sat) -->
     <string name="weekday_sun">Sun</string>
@@ -61,7 +57,6 @@
     <string name="chip_pending">Pending</string>
     <string name="sms_count_fmt">Total %1$d</string>
     <string name="empty_sms">No SMS transactions</string>
-    <string name="sms_trx_fmt" translatable="false">TrxID: %1$s</string>
 
     <!-- SMS Ownership & Sync States -->
     <string name="state_unassigned">No project matched</string>
@@ -72,7 +67,6 @@
     <string name="state_used">Used</string>
     <string name="state_auth_blocked">Authorization blocked</string>
     <string name="state_upload_disabled">Upload disabled</string>
-    <string name="sms_proj_assigned_fmt" translatable="false">%1$s: %2$s</string>
     <string name="sms_proj_ambiguous_fmt">Matched %1$d projects — sync paused</string>
     <string name="sms_proj_legacy_unverified">Legacy record unverified — sync paused</string>
     <string name="sms_proj_unassigned">Did not match any project filter</string>
@@ -91,7 +85,6 @@
     <string name="ownership_ambiguous">Ambiguous</string>
     <string name="ownership_legacy_unverified">Legacy Unverified</string>
     <string name="sim_unknown">Unknown</string>
-    <string name="sim_slot_fmt" translatable="false">SIM %1$d</string>
     <string name="btn_close">Close</string>
     <string name="btn_copy_trx">Copy TrxID</string>
     <string name="toast_copied">Copied</string>
@@ -105,8 +98,6 @@
     <string name="row_language_sub">Choose from 30 supported languages</string>
     <string name="lang_dialog_title">Choose Language</string>
     <string name="lang_search_hint">Search language</string>
-    <string name="lang_bn_native" translatable="false">বাংলা (বাংলাদেশ)</string>
-    <string name="lang_en_native" translatable="false">English</string>
     <string name="lang_system_default">System Default</string>
     <string name="toast_language_updated">Language updated</string>
 
@@ -142,7 +133,6 @@
     <string name="project_endpoint_encrypted">Encrypted endpoint</string>
     <string name="sim_any">Any SIM</string>
     <string name="methods_all">All methods</string>
-    <string name="project_filter_fmt" translatable="false">%1$s • %2$s</string>
 
     <!-- Add / Edit Project Dialog -->
     <string name="dialog_project_add_title">New Project</string>
@@ -151,8 +141,6 @@
     <string name="hint_project_name">Project name (e.g. My Shop)</string>
     <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
-    <string name="sim_option_1" translatable="false">SIM 1</string>
-    <string name="sim_option_2" translatable="false">SIM 2</string>
     <string name="btn_save">Save</string>
     <string name="btn_cancel">Cancel</string>
 
@@ -197,7 +185,6 @@
     <string name="btn_ok">OK</string>
 
     <!-- Background Service Notification -->
-    <string name="notif_channel_name" translatable="false">NexOra-SMS-Reader</string>
     <string name="notif_service_title">NexOra-SMS-Reader is running</string>
     <string name="notif_service_text">Monitoring bKash / Nagad / Rocket SMS</string>
 
@@ -215,6 +202,22 @@
     <string name="cd_search_icon">Search</string>
     <string name="cd_chevron_next">Open details</string>
     <string name="cd_keep_alive_switch">Keep foreground monitoring service running</string>
+
+    <!-- Visual Redesign & Theme Strings -->
+    <string name="splash_tagline">Encrypted SMS &amp; Payment Intelligence</string>
+    <string name="section_appearance">Appearance</string>
+    <string name="row_theme_title">Theme</string>
+    <string name="row_theme_sub">Switch between Dark, Light, or System</string>
+    <string name="theme_dialog_title">Choose Theme</string>
+    <string name="theme_system">System Default</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="toast_theme_updated">Theme updated</string>
+    <string name="empty_sms_hint">Verified bKash, Nagad, and Rocket payment records will appear here automatically.</string>
+    <string name="about_dialog_title">About NexOra-SMS-Reader</string>
+    <string name="cd_theme_icon">Theme mode</string>
+    <string name="cd_language_icon">Language settings</string>
+    <string name="cd_empty_inbox">No transactions illustration</string>
 
     <!-- Plurals -->
     <plurals name="sms_count_plurals">

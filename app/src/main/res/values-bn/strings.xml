@@ -202,6 +202,22 @@
     <string name="cd_chevron_next">বিস্তারিত দেখুন</string>
     <string name="cd_keep_alive_switch">অ্যাপ সবসময় চালু রাখুন</string>
 
+    <!-- Visual Redesign & Theme Strings -->
+    <string name="splash_tagline">এনক্রিপ্টেড SMS ও পেমেন্ট ইন্টেলিজেন্স</string>
+    <string name="section_appearance">দৃশ্যমানতা</string>
+    <string name="row_theme_title">থিম</string>
+    <string name="row_theme_sub">ডার্ক, লাইট বা সিস্টেম মোড বেছে নিন</string>
+    <string name="theme_dialog_title">থিম নির্বাচন করুন</string>
+    <string name="theme_system">সিস্টেম ডিফল্ট</string>
+    <string name="theme_dark">ডার্ক</string>
+    <string name="theme_light">লাইট</string>
+    <string name="toast_theme_updated">থিম আপডেট করা হয়েছে</string>
+    <string name="empty_sms_hint">যাচাইকৃত bKash, Nagad এবং Rocket পেমেন্ট রেকর্ড এখানে স্বয়ংক্রিয়ভাবে দেখা যাবে।</string>
+    <string name="about_dialog_title">NexOra-SMS-Reader সম্পর্কে</string>
+    <string name="cd_theme_icon">থিম মোড</string>
+    <string name="cd_language_icon">ভাষা সেটিংস</string>
+    <string name="cd_empty_inbox">কোনো লেনদেন না থাকার চিত্র</string>
+
     <!-- Plurals -->
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$sটি লেনদেন</item>

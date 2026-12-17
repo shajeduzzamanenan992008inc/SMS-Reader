@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">جزئیات خلاص کړئ</string>
     <string name="cd_keep_alive_switch">د مخکیني څارنې خدمت روان وساتئ</string>
 
+    <string name="splash_tagline">کوډ شوی SMS او د تادیاتو هوښیارتیا</string>
+    <string name="section_appearance">بڼه</string>
+    <string name="row_theme_title">تیم</string>
+    <string name="row_theme_sub">د تیاره، روښانه یا سیسټم تر منځ غوره کړئ</string>
+    <string name="theme_dialog_title">تیم غوره کړئ</string>
+    <string name="theme_system">د سیسټم تلواله</string>
+    <string name="theme_dark">تیاره</string>
+    <string name="theme_light">روښانه</string>
+    <string name="toast_theme_updated">تیم تازه شو</string>
+    <string name="empty_sms_hint">تایید شوي د bKash، Nagad او Rocket تادیاتو ریکارډونه به دلته په خپلکار ډول ښکاره شي.</string>
+    <string name="about_dialog_title">د NexOra-SMS-Reader په اړه</string>
+    <string name="cd_theme_icon">د تیم حالت</string>
+    <string name="cd_language_icon">د ژبې تنظیمات</string>
+    <string name="cd_empty_inbox">د معاملې نشتوالي انځور</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s معامله</item>
         <item quantity="other">ټول %1$s معاملات</item>

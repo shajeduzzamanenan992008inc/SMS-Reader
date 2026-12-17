@@ -1,6 +1,7 @@
 package com.omega.nexora;
 
 import android.Manifest;
+import android.animation.ObjectAnimator;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -8,7 +9,6 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -64,9 +64,12 @@ public class MainActivity extends AppCompatActivity {
     private int strikes = 0;
     private boolean tampered = false;
     private SmsAdapter adapter;
+    private ObjectAnimator beaconAnim;
+    private boolean wasOnline = false;
 
     // views
     private View root, loginRoot, mainRoot, pageHome, pageSms, pageSettings, dotStatus;
+    private View splashOverlay, splashEmblem, emptyStateContainer, ivLoginLogo;
     private BrandFooterView brandLogin, brandMain;
     private BottomNavigationView bottomNav;
     private TextView tvGreeting, tvStatus, tvError, tvToday, tvUnused, tvUsed, tvTaka, tvPending, tvLastSync;
@@ -77,7 +80,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvCount, tvEmpty;
     private RecyclerView rvSms;
     private LinearLayout projectList;
-    private TextView stSms, stBattery, stNotif, tvAbout, tvLanguageValue;
+    private TextView stSms, stBattery, stNotif, tvAbout, tvLanguageValue, tvThemeValue;
     private SwitchCompat swKeepAlive;
 
     private final CompoundButton.OnCheckedChangeListener keepListener = new CompoundButton.OnCheckedChangeListener() {
@@ -123,11 +126,13 @@ public class MainActivity extends AppCompatActivity {
     // =====================================================================
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ThemeManager.apply(this);
         super.onCreate(savedInstanceState);
         if (savedInstanceState != null) {
             selectedPage = savedInstanceState.getInt(STATE_PAGE, 0);
         }
         setContentView(R.layout.activity_main);
+        ThemeManager.configureSystemBars(this);
         if (!Brand.valid(this)) { tamper(); return; }
 
         root = findViewById(R.id.root);
@@ -139,6 +144,9 @@ public class MainActivity extends AppCompatActivity {
         pageSms = findViewById(R.id.pageSms);
         pageSettings = findViewById(R.id.pageSettings);
         bottomNav = findViewById(R.id.bottomNav);
+        splashOverlay = findViewById(R.id.splashOverlay);
+        splashEmblem = findViewById(R.id.splashEmblem);
+        ivLoginLogo = findViewById(R.id.ivLoginLogo);
 
         tvGreeting = findViewById(R.id.tvGreeting);
         dotStatus = findViewById(R.id.dotStatus);
@@ -158,8 +166,10 @@ public class MainActivity extends AppCompatActivity {
         tvCount = findViewById(R.id.tvCount);
         rvSms = findViewById(R.id.rvSms);
         tvEmpty = findViewById(R.id.tvEmpty);
+        emptyStateContainer = findViewById(R.id.emptyStateContainer);
 
         projectList = findViewById(R.id.projectList);
+        tvThemeValue = findViewById(R.id.tvThemeValue);
         tvLanguageValue = findViewById(R.id.tvLanguageValue);
         stSms = findViewById(R.id.stSms);
         stBattery = findViewById(R.id.stBattery);
@@ -179,9 +189,9 @@ public class MainActivity extends AppCompatActivity {
 
         bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.nav_home) showPage(0);
-            else if (id == R.id.nav_sms) showPage(1);
-            else if (id == R.id.nav_settings) showPage(2);
+            if (id == R.id.nav_home) showPage(0, true);
+            else if (id == R.id.nav_sms) showPage(1, true);
+            else if (id == R.id.nav_settings) showPage(2, true);
             return true;
         });
 
@@ -191,12 +201,16 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnSyncNow).setOnClickListener(v -> syncAsync(true));
         findViewById(R.id.btnClear).setOnClickListener(v -> confirmClear());
         findViewById(R.id.btnAllPerm).setOnClickListener(v -> requestAllPermissions());
+        View rowTheme = findViewById(R.id.rowTheme);
+        if (rowTheme != null) rowTheme.setOnClickListener(v -> showThemeDialog());
         findViewById(R.id.rowLanguage).setOnClickListener(v -> showLanguageDialog());
         findViewById(R.id.rowSms).setOnClickListener(v -> requestSms());
         findViewById(R.id.rowBattery).setOnClickListener(v -> requestBattery());
         findViewById(R.id.rowNotif).setOnClickListener(v -> requestNotif());
         findViewById(R.id.rowAuto).setOnClickListener(v -> showAutostartHelp());
         findViewById(R.id.rowKeep).setOnClickListener(v -> swKeepAlive.toggle());
+        View rowAbout = findViewById(R.id.rowAbout);
+        if (rowAbout != null) rowAbout.setOnClickListener(v -> showAboutDialog());
         swKeepAlive.setOnCheckedChangeListener(keepListener);
 
         etSearch.addTextChangedListener(new TextWatcher() {
@@ -208,15 +222,22 @@ public class MainActivity extends AppCompatActivity {
 
         if (selectedPage == 1) {
             bottomNav.setSelectedItemId(R.id.nav_sms);
-            showPage(1);
+            showPage(1, false);
         } else if (selectedPage == 2) {
             bottomNav.setSelectedItemId(R.id.nav_settings);
-            showPage(2);
+            showPage(2, false);
         } else {
-            showPage(0);
+            showPage(0, false);
         }
 
         refreshScreen();
+
+        if (savedInstanceState == null) {
+            MotionHelper.playSplashDismiss(splashOverlay, splashEmblem);
+            if (!Projects.hasAny(this)) {
+                MotionHelper.animateEmblemPop(ivLoginLogo);
+            }
+        }
     }
 
     @Override
@@ -241,6 +262,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         handler.removeCallbacks(loop);
+        MotionHelper.stopBeaconPulse(beaconAnim, dotStatus);
+        beaconAnim = null;
+        wasOnline = false;
         super.onPause();
     }
 
@@ -281,17 +305,67 @@ public class MainActivity extends AppCompatActivity {
     // Screens
     private void refreshScreen() {
         boolean has = Projects.hasAny(this);
+        boolean loginWasVisible = loginRoot.getVisibility() == View.VISIBLE;
         loginRoot.setVisibility(has ? View.GONE : View.VISIBLE);
         mainRoot.setVisibility(has ? View.VISIBLE : View.GONE);
-        if (has) renderAll();
+        if (has) {
+            renderAll();
+            if (loginWasVisible) MotionHelper.animatePageReveal(mainRoot);
+        }
     }
 
-    private void showPage(int i) {
+    private void showPage(int i, boolean animate) {
+        boolean changed = selectedPage != i;
         selectedPage = i;
         pageHome.setVisibility(i == 0 ? View.VISIBLE : View.GONE);
         pageSms.setVisibility(i == 1 ? View.VISIBLE : View.GONE);
         pageSettings.setVisibility(i == 2 ? View.VISIBLE : View.GONE);
+        if (animate && changed) {
+            View target = i == 0 ? pageHome : (i == 1 ? pageSms : pageSettings);
+            MotionHelper.animatePageReveal(target);
+        }
         renderAll();
+    }
+
+    // =====================================================================
+    // Theme & About Dialogs
+    private void showThemeDialog() {
+        final String[] modes = {ThemeManager.MODE_SYSTEM, ThemeManager.MODE_DARK, ThemeManager.MODE_LIGHT};
+        final String[] labels = {
+                getString(R.string.theme_system),
+                getString(R.string.theme_dark),
+                getString(R.string.theme_light)
+        };
+        final String current = ThemeManager.getStoredMode(this);
+        int checked = 0;
+        for (int i = 0; i < modes.length; i++) {
+            if (modes[i].equals(current)) {
+                checked = i;
+                break;
+            }
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.theme_dialog_title)
+                .setSingleChoiceItems(labels, checked, (d, which) -> {
+                    String chosen = modes[which];
+                    d.dismiss();
+                    if (!chosen.equals(current)) {
+                        ThemeManager.setModeAndApply(MainActivity.this, chosen);
+                        Toast.makeText(MainActivity.this, R.string.toast_theme_updated, Toast.LENGTH_SHORT).show();
+                        recreate();
+                    }
+                })
+                .setNegativeButton(R.string.btn_cancel, null)
+                .show();
+    }
+
+    private void showAboutDialog() {
+        new MaterialAlertDialogBuilder(this)
+                .setIcon(R.drawable.ic_logo)
+                .setTitle(R.string.about_dialog_title)
+                .setMessage(R.string.about_text)
+                .setPositiveButton(R.string.btn_close, null)
+                .show();
     }
 
     // =====================================================================
@@ -312,8 +386,8 @@ public class MainActivity extends AppCompatActivity {
         etSearchLang.setMinHeight(Ui.dp(this, 48));
         etSearchLang.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
         etSearchLang.setBackgroundResource(R.drawable.bg_input);
-        etSearchLang.setTextColor(ContextCompat.getColor(this, R.color.ink));
-        etSearchLang.setHintTextColor(ContextCompat.getColor(this, R.color.muted));
+        etSearchLang.setTextColor(ContextCompat.getColor(this, R.color.nx_text_primary));
+        etSearchLang.setHintTextColor(ContextCompat.getColor(this, R.color.nx_text_muted));
         container.addView(etSearchLang);
 
         final android.widget.ListView listView = new android.widget.ListView(this);
@@ -419,6 +493,7 @@ public class MainActivity extends AppCompatActivity {
         final EditText etUrl = v.findViewById(R.id.etPUrl);
         final EditText etKey = v.findViewById(R.id.etPKey);
         final TextView tvMsg = v.findViewById(R.id.tvPMsg);
+        final View pbVerifying = v.findViewById(R.id.pbVerifying);
 
         if (existing != null) {
             etName.setText(existing.name);
@@ -437,7 +512,8 @@ public class MainActivity extends AppCompatActivity {
             final View btn = dlg.getButton(DialogInterface.BUTTON_POSITIVE);
             btn.setOnClickListener(view -> {
                 final String name = etName.getText().toString().trim();
-                tvMsg.setTextColor(Color.parseColor("#FB7185"));
+                tvMsg.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.nx_error));
+                if (pbVerifying != null) pbVerifying.setVisibility(View.GONE);
 
                 if (name.isEmpty()) { tvMsg.setText(R.string.err_project_name_empty); return; }
 
@@ -469,7 +545,8 @@ public class MainActivity extends AppCompatActivity {
                 final String authToken = existing != null ? existing.authToken : "";
 
                 btn.setEnabled(false);
-                tvMsg.setTextColor(Color.parseColor("#8AA0C0"));
+                if (pbVerifying != null) pbVerifying.setVisibility(View.VISIBLE);
+                tvMsg.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.nx_primary_cyan));
                 tvMsg.setText(R.string.status_verifying);
                 new Thread(() -> {
                     ReaderActivation.Result res = ReaderActivation.verify(url, key, backendProjectId, authToken);
@@ -493,6 +570,7 @@ public class MainActivity extends AppCompatActivity {
                         msg = getString(R.string.err_verification_failed);
                     }
                     runOnUiThread(() -> {
+                        if (pbVerifying != null) pbVerifying.setVisibility(View.GONE);
                         if (ok) {
                             if (existing != null) {
                                 Projects.update(this, existing.id, p -> p.name = name);
@@ -509,7 +587,7 @@ public class MainActivity extends AppCompatActivity {
                             }
                         } else {
                             btn.setEnabled(true);
-                            tvMsg.setTextColor(Color.parseColor("#FB7185"));
+                            tvMsg.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.nx_error));
                             tvMsg.setText(msg);
                         }
                     });
@@ -524,7 +602,7 @@ public class MainActivity extends AppCompatActivity {
         refreshScreen();
         if (first) {
             bottomNav.setSelectedItemId(R.id.nav_home);
-            showPage(0);
+            showPage(0, false);
             if (Prefs.keepAlive(this)) KeepAliveService.start(this);
             requestAllPermissions();
         }
@@ -665,8 +743,19 @@ public class MainActivity extends AppCompatActivity {
 
         String err = Prefs.lastError(this);
         boolean online = err.isEmpty() && System.currentTimeMillis() - Prefs.lastOk(this) < 180000;
-        dotStatus.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(online ? "#34D399" : "#FB7185")));
+        int dotColor = ContextCompat.getColor(this, online ? R.color.nx_mint : R.color.nx_error);
+        dotStatus.setBackgroundTintList(ColorStateList.valueOf(dotColor));
         tvStatus.setText(getString(online ? R.string.status_online : R.string.status_offline));
+        if (online != wasOnline) {
+            wasOnline = online;
+            if (online) {
+                MotionHelper.stopBeaconPulse(beaconAnim, dotStatus);
+                beaconAnim = MotionHelper.startBeaconPulse(dotStatus);
+            } else {
+                MotionHelper.stopBeaconPulse(beaconAnim, dotStatus);
+                beaconAnim = null;
+            }
+        }
 
         String banner = "";
         if (!hasSms()) banner = getString(R.string.banner_sms_permission_missing);
@@ -726,11 +815,19 @@ public class MainActivity extends AppCompatActivity {
         adapter.submit(list);
         tvCount.setText(getResources().getQuantityString(
                 R.plurals.sms_count_plurals, list.size(), Ui.count(this, list.size())));
-        tvEmpty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+        boolean isEmpty = list.isEmpty();
+        tvEmpty.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+        if (emptyStateContainer != null) {
+            emptyStateContainer.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+            if (isEmpty) MotionHelper.animatePageReveal(emptyStateContainer);
+        }
     }
 
     private void renderSettings() {
         renderProjects();
+        if (tvThemeValue != null) {
+            tvThemeValue.setText(ThemeManager.label(this, ThemeManager.getStoredMode(this)));
+        }
         if (tvLanguageValue != null) {
             tvLanguageValue.setText(LocaleManager.nativeLabel(this, LocaleManager.getStoredSelection(this)));
         }
@@ -757,25 +854,39 @@ public class MainActivity extends AppCompatActivity {
         if (sg.equals(lastProjSig)) return;
         lastProjSig = sg;
         projectList.removeAllViews();
+        int idx = 0;
         for (final Project p : list) {
             View row = getLayoutInflater().inflate(R.layout.item_project, projectList, false);
             ((TextView) row.findViewById(R.id.tvPrjName)).setText(p.name);
             ((TextView) row.findViewById(R.id.tvPrjHost)).setText(p.maskedEndpoint(this));
             ((TextView) row.findViewById(R.id.tvPrjFilter)).setText(p.filterText(this));
             TextView st = row.findViewById(R.id.tvPrjState);
-            if (!p.active) { st.setText(R.string.project_state_off); Ui.pill(st, "#8AA0C0", "#EFEFF4"); }
-            else if (p.requiresReauth) { st.setText(R.string.project_state_reauth); Ui.pill(st, "#FB7185", "#FFE5E3"); }
-            else if (!p.lastError.isEmpty()) { st.setText(p.lastError); Ui.pill(st, "#FB7185", "#FFE5E3"); }
-            else if (p.lastOk > 0) { st.setText(R.string.project_state_connected); Ui.pill(st, "#248A3D", "#DFF7E6"); }
-            else { st.setText(R.string.project_state_verifying); Ui.pill(st, "#C93400", "#FFEFD6"); }
+            if (!p.active) {
+                st.setText(R.string.project_state_off);
+                Ui.pillRes(st, R.color.nx_text_muted, R.color.nx_neutral_surface);
+            } else if (p.requiresReauth) {
+                st.setText(R.string.project_state_reauth);
+                Ui.pillRes(st, R.color.nx_error, R.color.nx_error_surface);
+            } else if (!p.lastError.isEmpty()) {
+                st.setText(p.lastError);
+                Ui.pillRes(st, R.color.nx_error, R.color.nx_error_surface);
+            } else if (p.lastOk > 0) {
+                st.setText(R.string.project_state_connected);
+                Ui.pillRes(st, R.color.nx_mint, R.color.nx_mint_surface);
+            } else {
+                st.setText(R.string.project_state_verifying);
+                Ui.pillRes(st, R.color.nx_gold, R.color.nx_gold_surface);
+            }
             row.setOnClickListener(v -> projectOptions(p));
             projectList.addView(row);
+            MotionHelper.animateRowEntrance(row, idx++);
         }
     }
 
     private void setPerm(TextView tv, boolean ok, String yes, String no) {
         tv.setText(ok ? yes : no);
-        if (ok) Ui.pill(tv, "#248A3D", "#DFF7E6"); else Ui.pill(tv, "#FB7185", "#FFE5E3");
+        if (ok) Ui.pillRes(tv, R.color.nx_mint, R.color.nx_mint_surface);
+        else Ui.pillRes(tv, R.color.nx_error, R.color.nx_error_surface);
     }
 
     private String ownershipLabel(Sms.OwnershipState state) {

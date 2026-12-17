@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">விவரங்களைத் திற</string>
     <string name="cd_keep_alive_switch">முன்னணி கண்காணிப்பு சேவையை இயக்கத்தில் வைத்திரு</string>
 
+    <string name="splash_tagline">மறைகுறியாக்கப்பட்ட SMS &amp; கட்டண நுண்ணறிவு</string>
+    <string name="section_appearance">தோற்றம்</string>
+    <string name="row_theme_title">தீம்</string>
+    <string name="row_theme_sub">இருண்ட, வெளிச்சம் அல்லது சிஸ்டம் இடையே மாறவும்</string>
+    <string name="theme_dialog_title">தீமைத் தேர்வுசெய்க</string>
+    <string name="theme_system">சிஸ்டம் இயல்புநிலை</string>
+    <string name="theme_dark">இருண்ட</string>
+    <string name="theme_light">வெளிச்சம்</string>
+    <string name="toast_theme_updated">தீம் புதுப்பிக்கப்பட்டது</string>
+    <string name="empty_sms_hint">சரிபார்க்கப்பட்ட bKash, Nagad மற்றும் Rocket கட்டணப் பதிவுகள் இங்கே தானாகத் தோன்றும்.</string>
+    <string name="about_dialog_title">NexOra-SMS-Reader பற்றி</string>
+    <string name="cd_theme_icon">தீம் பயன்முறை</string>
+    <string name="cd_language_icon">மொழி அமைப்புகள்</string>
+    <string name="cd_empty_inbox">பரிவர்த்தனைகள் இல்லை விளக்கப்படம்</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s பரிவர்த்தனை</item>
         <item quantity="other">மொத்தம் %1$s பரிவர்த்தனைகள்</item>

@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">باز کردن جزئیات</string>
     <string name="cd_keep_alive_switch">سرویس پایش پیش‌زمینه را فعال نگه دار</string>
 
+    <string name="splash_tagline">هوش پیامک رمزگذاری‌شده و پرداخت</string>
+    <string name="section_appearance">ظاهر</string>
+    <string name="row_theme_title">پوسته</string>
+    <string name="row_theme_sub">تغییر بین حالت تیره، روشن یا سیستم</string>
+    <string name="theme_dialog_title">انتخاب پوسته</string>
+    <string name="theme_system">پیش‌فرض سیستم</string>
+    <string name="theme_dark">تیره</string>
+    <string name="theme_light">روشن</string>
+    <string name="toast_theme_updated">پوسته به‌روزرسانی شد</string>
+    <string name="empty_sms_hint">سوابق پرداخت تأییدشده bKash، Nagad و Rocket به‌طور خودکار اینجا نمایش داده می‌شوند.</string>
+    <string name="about_dialog_title">درباره NexOra-SMS-Reader</string>
+    <string name="cd_theme_icon">حالت پوسته</string>
+    <string name="cd_language_icon">تنظیمات زبان</string>
+    <string name="cd_empty_inbox">تصویر نبود تراکنش</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s تراکنش</item>
         <item quantity="other">مجموع %1$s تراکنش</item>

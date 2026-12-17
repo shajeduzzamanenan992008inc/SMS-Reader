@@ -119,8 +119,8 @@ public class ThirtyLanguageLocalizationTest {
                         "No internet connection", locCtx.getString(R.string.err_no_internet));
             }
 
-            // Exercise all 4 plural blocks across multiple CLDR quantities (0, 1, 2, 3, 11, 25)
-            int[] sampleQuantities = {0, 1, 2, 3, 11, 25};
+            // Exercise all 4 plural blocks across multiple CLDR quantities (0, 1, 2, 3, 11, 25, 1000000)
+            int[] sampleQuantities = {0, 1, 2, 3, 11, 25, 1000000};
             for (Field pf : pluralFields) {
                 int pid = pf.getInt(null);
                 for (int q : sampleQuantities) {
@@ -191,6 +191,16 @@ public class ThirtyLanguageLocalizationTest {
         assertEquals(trx, Ui.ltr(enCtx, trx));
         assertEquals(trx, Ui.ltr(bnCtx, trx));
 
+        // Masked project endpoint wraps technical hostname in LTR isolate in RTL, not localized fallback
+        Project activeProj = new Project("p1", "Shop", "https://alpha-demo.example.invalid", "RK-1111", 0, "");
+        String arHost = activeProj.maskedEndpoint(arCtx);
+        assertTrue(arHost.startsWith("\u2066") && arHost.endsWith("\u2069"));
+        Project reauthProj = new Project("p2", "Shop2", "https://beta-demo.example.invalid", "RK-2222", 0, "");
+        reauthProj.requiresReauth = true;
+        String arReauth = reauthProj.maskedEndpoint(arCtx);
+        assertFalse(arReauth.startsWith("\u2066"));
+        assertEquals(arCtx.getString(R.string.project_endpoint_reauth), arReauth);
+
         // Locale-aware numeric, percentage, and money formatting
         assertTrue(Ui.count(bnCtx, 123).contains("১২৩"));
         assertEquals("123", Ui.count(enCtx, 123));
@@ -198,6 +208,93 @@ public class ThirtyLanguageLocalizationTest {
         assertFalse(Ui.money(enCtx, 1500.5).isEmpty());
         assertFalse(Ui.time(arCtx, 1700000000000L).isEmpty());
         assertEquals("1500.50", Ui.money(1500.5)); // Internal search/server helper preserves ASCII
+    }
+
+    @Test
+    public void rtlActivityAndProjectDialogPreserveLayoutDirectionAndTechnicalLtrFields() {
+        Project p = new Project("p1", "RTL Shop",
+                "https://rtl-demo.example.invalid", "RK-RTL-99", 0, "");
+        Projects.add(ctx, p);
+
+        for (String rtlTag : Arrays.asList("ar", "ur", "fa", "ps")) {
+            LocaleManager.setLanguageAndApply(ctx, rtlTag);
+            ActivityController<MainActivity> ctrl = Robolectric.buildActivity(MainActivity.class).setup();
+            MainActivity act = ctrl.get();
+
+            assertEquals("Expected RTL configuration for " + rtlTag,
+                    View.LAYOUT_DIRECTION_RTL,
+                    act.getResources().getConfiguration().getLayoutDirection());
+
+            // Open Add Project dialog (3-field Phase 2.2 contract) and inspect URL/Key LTR direction
+            act.findViewById(R.id.nav_settings).performClick();
+            act.findViewById(R.id.btnAddProject).performClick();
+            ShadowLooper.shadowMainLooper().idle();
+
+            Dialog dlg = ShadowDialog.getLatestDialog();
+            assertNotNull(dlg);
+            assertTrue(dlg.isShowing());
+            EditText etUrl = dlg.findViewById(R.id.etPUrl);
+            EditText etKey = dlg.findViewById(R.id.etPKey);
+            assertNotNull(etUrl);
+            assertNotNull(etKey);
+            assertEquals(View.TEXT_DIRECTION_LTR, etUrl.getTextDirection());
+            assertEquals(View.TEXT_DIRECTION_LTR, etKey.getTextDirection());
+            dlg.dismiss();
+            ctrl.pause().stop().destroy();
+        }
+    }
+
+    @Test
+    public void smsAdapterLocalizesStatusesAndIsolatesTokensInRtl() {
+        Context arCtx = LocaleManager.applyLocaleToContext(ctx, LocaleManager.toLocale("ar"));
+        Sms assignedPending = new Sms("s1", "bKash", "raw", 1700000000000L, "bkash",
+                "TRX7711BB", 500.0, "01700000000", 1, Sms.OwnershipState.ASSIGNED, "p1", Sms.SYNC_PENDING, 1);
+        Sms ambiguous = new Sms("s2", "Nagad", "raw", 1700000000000L, "nagad",
+                "TRX7712CC", 250.0, "01700000000", 0, Sms.OwnershipState.AMBIGUOUS, "", Sms.SYNC_PENDING, 2);
+
+        assertEquals(arCtx.getString(R.string.state_pending_upload), SmsAdapter.stateLabel(arCtx, assignedPending));
+        assertEquals(arCtx.getString(R.string.state_ambiguous), SmsAdapter.stateLabel(arCtx, ambiguous));
+
+        Context themedArCtx = new android.view.ContextThemeWrapper(arCtx, R.style.Theme_NexOra);
+        SmsAdapter adapter = new SmsAdapter(s -> {});
+        adapter.setNames(java.util.Collections.singletonMap("p1", "Shop A"));
+        adapter.submit(Arrays.asList(assignedPending, ambiguous));
+        android.widget.FrameLayout parent = new android.widget.FrameLayout(themedArCtx);
+        SmsAdapter.VH vh = adapter.onCreateViewHolder(parent, 0);
+        adapter.onBindViewHolder(vh, 0);
+        assertTrue(vh.trx.getText().toString().contains("\u2066TRX7711BB\u2069"));
+        assertTrue(vh.amount.getText().toString().startsWith("\u2066"));
+        assertEquals(arCtx.getString(R.string.state_pending_upload), vh.state.getText().toString());
+    }
+
+    @Test
+    public void keepAliveServiceRefreshesNotificationOnConfigurationChange() {
+        Project p = new Project("p1", "Demo Store",
+                "https://demo-bg.example.invalid", "RK-DEMO-88", 1, "bkash");
+        Projects.add(ctx, p);
+        Prefs.setKeepAlive(ctx, true);
+
+        LocaleManager.setLanguageAndApply(ctx, LocaleManager.TAG_ENGLISH);
+        org.robolectric.android.controller.ServiceController<KeepAliveService> svcCtrl =
+                Robolectric.buildService(KeepAliveService.class).create().startCommand(0, 0);
+
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        ShadowNotificationManager snm = Shadows.shadowOf(nm);
+        assertFalse(snm.getAllNotifications().isEmpty());
+        assertEquals("NexOra-SMS-Reader is running",
+                snm.getAllNotifications().get(0).extras.getCharSequence("android.title").toString());
+
+        // Switch preference to French and deliver configuration change to background service
+        LocaleManager.setLanguageAndApply(ctx, "fr");
+        android.content.res.Configuration frCfg = new android.content.res.Configuration(ctx.getResources().getConfiguration());
+        frCfg.setLocale(Locale.FRENCH);
+        svcCtrl.get().onConfigurationChanged(frCfg);
+
+        CharSequence updatedTitle = snm.getAllNotifications().get(snm.getAllNotifications().size() - 1)
+                .extras.getCharSequence("android.title");
+        assertNotNull(updatedTitle);
+        assertEquals("NexOra-SMS-Reader est actif", updatedTitle.toString());
+        svcCtrl.destroy();
     }
 
     @Test

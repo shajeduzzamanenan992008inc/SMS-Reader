@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">Details öffnen</string>
     <string name="cd_keep_alive_switch">Vordergrundüberwachungsdienst aktiv halten</string>
 
+    <string name="splash_tagline">Verschlüsselte SMS &amp; Zahlungsintelligenz</string>
+    <string name="section_appearance">Erscheinungsbild</string>
+    <string name="row_theme_title">Design</string>
+    <string name="row_theme_sub">Zwischen Dunkel, Hell oder System wechseln</string>
+    <string name="theme_dialog_title">Design wählen</string>
+    <string name="theme_system">Systemstandard</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="theme_light">Hell</string>
+    <string name="toast_theme_updated">Design aktualisiert</string>
+    <string name="empty_sms_hint">Verifizierte bKash-, Nagad- und Rocket-Zahlungen erscheinen hier automatisch.</string>
+    <string name="about_dialog_title">Über NexOra-SMS-Reader</string>
+    <string name="cd_theme_icon">Designmodus</string>
+    <string name="cd_language_icon">Spracheinstellungen</string>
+    <string name="cd_empty_inbox">Illustration keine Transaktionen</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s Transaktion</item>
         <item quantity="other">Gesamt %1$s Transaktionen</item>

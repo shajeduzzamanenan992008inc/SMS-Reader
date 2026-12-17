@@ -66,6 +66,18 @@ public class KeepAliveService extends Service {
     }
 
     @Override
+    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (Projects.hasAny(this)) {
+            createChannel();
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm != null) {
+                nm.notify(NOTIF_ID, buildNotification());
+            }
+        }
+    }
+
+    @Override
     public void onDestroy() {
         running = false;
         if (observer != null) { try { getContentResolver().unregisterContentObserver(observer); } catch (Exception ignored) { } }
@@ -89,6 +101,7 @@ public class KeepAliveService extends Service {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         return new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_sms)
+                .setColor(ContextCompat.getColor(loc, R.color.nx_primary_cyan))
                 .setContentTitle(loc.getString(R.string.notif_service_title))
                 .setContentText(loc.getString(R.string.notif_service_text))
                 .setOngoing(true)

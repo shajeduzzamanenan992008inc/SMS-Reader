@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<resources>
+    <style name="Theme.NexOra" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/nx_primary_cyan</item>
+        <item name="colorOnPrimary">@color/nx_on_primary</item>
+        <item name="colorSecondary">@color/nx_mint</item>
+        <item name="colorOnSecondary">@color/nx_on_mint</item>
+        <item name="colorTertiary">@color/nx_gold</item>
+        <item name="colorError">@color/nx_error</item>
+        <item name="colorSecondaryContainer">@color/nx_cyan_surface</item>
+        <item name="colorOnSecondaryContainer">@color/nx_primary_cyan</item>
+        <item name="colorSurface">@color/nx_surface_card</item>
+        <item name="colorOnSurface">@color/nx_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/nx_text_muted</item>
+        <item name="colorOutline">@color/nx_surface_stroke</item>
+        <item name="android:windowBackground">@color/nx_canvas_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:textColorPrimary">@color/nx_text_primary</item>
+        <item name="android:textColorSecondary">@color/nx_text_secondary</item>
+        <item name="materialAlertDialogTheme">@style/IosAlertDialog</item>
+
+        <!-- NexOra semantic design tokens -->
+        <item name="nxCanvasBg">@color/nx_canvas_bg</item>
+        <item name="nxSurfaceCard">@color/nx_surface_card</item>
+        <item name="nxSurfaceElevated">@color/nx_surface_elevated</item>
+        <item name="nxSurfaceStroke">@color/nx_surface_stroke</item>
+        <item name="nxTextPrimary">@color/nx_text_primary</item>
+        <item name="nxTextSecondary">@color/nx_text_secondary</item>
+        <item name="nxTextMuted">@color/nx_text_muted</item>
+        <item name="nxPrimaryCyan">@color/nx_primary_cyan</item>
+        <item name="nxMint">@color/nx_mint</item>
+        <item name="nxGold">@color/nx_gold</item>
+        <item name="nxCobalt">@color/nx_cobalt</item>
+        <item name="nxError">@color/nx_error</item>
+        <item name="nxBarInactive">@color/nx_bar_inactive</item>
+    </style>
+</resources>

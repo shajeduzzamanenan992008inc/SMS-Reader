@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">Открыть детали</string>
     <string name="cd_keep_alive_switch">Не выключать фоновую службу мониторинга</string>
 
+    <string name="splash_tagline">Шифрованные SMS и платёжная аналитика</string>
+    <string name="section_appearance">Оформление</string>
+    <string name="row_theme_title">Тема</string>
+    <string name="row_theme_sub">Переключение между тёмной, светлой и системной</string>
+    <string name="theme_dialog_title">Выберите тему</string>
+    <string name="theme_system">Системная по умолчанию</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="toast_theme_updated">Тема обновлена</string>
+    <string name="empty_sms_hint">Подтверждённые платежи bKash, Nagad и Rocket появятся здесь автоматически.</string>
+    <string name="about_dialog_title">О приложении NexOra-SMS-Reader</string>
+    <string name="cd_theme_icon">Режим темы</string>
+    <string name="cd_language_icon">Настройки языка</string>
+    <string name="cd_empty_inbox">Иллюстрация отсутствия транзакций</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s транзакция</item>
         <item quantity="few">%1$s транзакции</item>

@@ -5,6 +5,9 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.widget.TextView;
 
+import androidx.annotation.ColorRes;
+import androidx.core.content.ContextCompat;
+
 import java.text.DateFormat;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
@@ -22,6 +25,20 @@ public final class Ui {
         GradientDrawable d = new GradientDrawable();
         d.setCornerRadius(dp(c, 50));
         d.setColor(Color.parseColor(bg));
+        tv.setBackground(d);
+        tv.setPadding(dp(c, 10), dp(c, 4), dp(c, 10), dp(c, 4));
+    }
+
+    /** Theme-aware pill badge using Light/Dark resource color tokens with optional hairline outline. */
+    public static void pillRes(TextView tv, @ColorRes int fgRes, @ColorRes int bgRes) {
+        Context c = tv.getContext();
+        int fgColor = ContextCompat.getColor(c, fgRes);
+        int bgColor = ContextCompat.getColor(c, bgRes);
+        tv.setTextColor(fgColor);
+        GradientDrawable d = new GradientDrawable();
+        d.setCornerRadius(dp(c, 50));
+        d.setColor(bgColor);
+        d.setStroke(Math.max(1, dp(c, 1) / 2), (fgColor & 0x00FFFFFF) | 0x44000000);
         tv.setBackground(d);
         tv.setPadding(dp(c, 10), dp(c, 4), dp(c, 10), dp(c, 4));
     }
@@ -99,6 +116,6 @@ public final class Ui {
         if ("bkash".equals(m)) return "#E2136E";
         if ("nagad".equals(m)) return "#F6921E";
         if ("rocket".equals(m)) return "#8C3494";
-        return "#8AA0C0";
+        return "#0284A8";
     }
 }

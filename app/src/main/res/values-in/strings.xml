@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">Buka detail</string>
     <string name="cd_keep_alive_switch">Pertahankan layanan pemantauan latar depan tetap berjalan</string>
 
+    <string name="splash_tagline">SMS Terenkripsi &amp; Intelijen Pembayaran</string>
+    <string name="section_appearance">Tampilan</string>
+    <string name="row_theme_title">Tema</string>
+    <string name="row_theme_sub">Beralih antara Gelap, Terang, atau Sistem</string>
+    <string name="theme_dialog_title">Pilih Tema</string>
+    <string name="theme_system">Default Sistem</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="theme_light">Terang</string>
+    <string name="toast_theme_updated">Tema diperbarui</string>
+    <string name="empty_sms_hint">Catatan pembayaran bKash, Nagad, dan Rocket terverifikasi akan muncul di sini otomatis.</string>
+    <string name="about_dialog_title">Tentang NexOra-SMS-Reader</string>
+    <string name="cd_theme_icon">Mode tema</string>
+    <string name="cd_language_icon">Pengaturan bahasa</string>
+    <string name="cd_empty_inbox">Ilustrasi tidak ada transaksi</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="other">Total %1$s transaksi</item>
     </plurals>

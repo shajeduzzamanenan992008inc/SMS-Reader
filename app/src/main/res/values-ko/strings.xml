@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">상세 정보 열기</string>
     <string name="cd_keep_alive_switch">포그라운드 모니터링 서비스 실행 유지</string>
 
+    <string name="splash_tagline">암호화된 SMS 및 결제 인텔리전스</string>
+    <string name="section_appearance">화면 테마</string>
+    <string name="row_theme_title">테마</string>
+    <string name="row_theme_sub">다크, 라이트 또는 시스템 모드 전환</string>
+    <string name="theme_dialog_title">테마 선택</string>
+    <string name="theme_system">시스템 기본값</string>
+    <string name="theme_dark">다크</string>
+    <string name="theme_light">라이트</string>
+    <string name="toast_theme_updated">테마가 업데이트되었습니다</string>
+    <string name="empty_sms_hint">확인된 bKash, Nagad 및 Rocket 결제 내역이 여기에 자동으로 표시됩니다.</string>
+    <string name="about_dialog_title">NexOra-SMS-Reader 정보</string>
+    <string name="cd_theme_icon">테마 모드</string>
+    <string name="cd_language_icon">언어 설정</string>
+    <string name="cd_empty_inbox">거래 없음 일러스트</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="other">총 %1$s건의 거래</item>
     </plurals>

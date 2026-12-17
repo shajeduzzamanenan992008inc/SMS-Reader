@@ -2,10 +2,11 @@ package com.omega.nexora;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.util.AttributeSet;
 import android.view.View;
+
+import androidx.core.content.ContextCompat;
 
 /** Draws the (encrypted) credit line itself. There is no text in the XML to edit. */
 public class BrandFooterView extends View {
@@ -20,10 +21,10 @@ public class BrandFooterView extends View {
         super(ctx, attrs);
         d = getResources().getDisplayMetrics().density;
         soft.setTextSize(12 * d);
-        soft.setColor(Color.parseColor("#8AA0C0"));
+        soft.setColor(ContextCompat.getColor(ctx, R.color.nx_text_muted));
         bold.setTextSize(13 * d);
         bold.setFakeBoldText(true);
-        bold.setColor(Color.parseColor("#22D3EE"));
+        bold.setColor(ContextCompat.getColor(ctx, R.color.nx_primary_cyan));
     }
 
     @Override
@@ -40,6 +41,8 @@ public class BrandFooterView extends View {
     protected void onDraw(Canvas c) {
         String t = Brand.text(getContext());
         if (t == null) { drawnOk = false; return; }
+        soft.setColor(ContextCompat.getColor(getContext(), R.color.nx_text_muted));
+        bold.setColor(ContextCompat.getColor(getContext(), R.color.nx_primary_cyan));
         int i = t.lastIndexOf(' ') + 1;
         String left = t.substring(0, i);
         String right = t.substring(i);

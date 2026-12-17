@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">Fungua maelezo</string>
     <string name="cd_keep_alive_switch">Weka huduma ya ufuatiliaji wa mbele ikiendelea</string>
 
+    <string name="splash_tagline">SMS zilizosimbwa na Akili ya Malipo</string>
+    <string name="section_appearance">Mwonekano</string>
+    <string name="row_theme_title">Mandhari</string>
+    <string name="row_theme_sub">Badilisha kati ya Giza, Mwanga, au Mfumo</string>
+    <string name="theme_dialog_title">Chagua Mandhari</string>
+    <string name="theme_system">Chaguo-msingi la Mfumo</string>
+    <string name="theme_dark">Giza</string>
+    <string name="theme_light">Mwanga</string>
+    <string name="toast_theme_updated">Mandhari imesasishwa</string>
+    <string name="empty_sms_hint">Rekodi zilizothibitishwa za malipo ya bKash, Nagad, na Rocket zitaonekana hapa kiotomatiki.</string>
+    <string name="about_dialog_title">Kuhusu NexOra-SMS-Reader</string>
+    <string name="cd_theme_icon">Hali ya mandhari</string>
+    <string name="cd_language_icon">Mipangilio ya lugha</string>
+    <string name="cd_empty_inbox">Mchoro wa hakuna miamala</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="one">Muamala %1$s</item>
         <item quantity="other">Jumla ya miamala %1$s</item>

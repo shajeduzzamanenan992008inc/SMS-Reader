@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<resources>
+    <attr name="nxCanvasBg" format="color|reference" />
+    <attr name="nxSurfaceCard" format="color|reference" />
+    <attr name="nxSurfaceElevated" format="color|reference" />
+    <attr name="nxSurfaceStroke" format="color|reference" />
+    <attr name="nxTextPrimary" format="color|reference" />
+    <attr name="nxTextSecondary" format="color|reference" />
+    <attr name="nxTextMuted" format="color|reference" />
+    <attr name="nxPrimaryCyan" format="color|reference" />
+    <attr name="nxMint" format="color|reference" />
+    <attr name="nxGold" format="color|reference" />
+    <attr name="nxCobalt" format="color|reference" />
+    <attr name="nxError" format="color|reference" />
+    <attr name="nxBarInactive" format="color|reference" />
+</resources>

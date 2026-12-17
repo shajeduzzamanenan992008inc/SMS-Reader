@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+: dark glass dialogs -->
+<!-- Android 12+: glass blur dialogs and branded splash screen (Light) -->
 <resources>
     <style name="IosAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="shapeAppearanceOverlay">@style/IosDialogShape</item>
         <item name="android:backgroundDimAmount">0.55</item>
         <item name="android:windowBlurBehindEnabled">true</item>
         <item name="android:windowBlurBehindRadius">28dp</item>
-        <item name="colorSurface">#F20B1226</item>
+        <item name="android:windowAnimationStyle">@style/NxDialogAnimation</item>
+        <item name="colorSurface">@color/nx_dialog_surface</item>
+        <item name="colorOnSurface">@color/nx_text_primary</item>
+        <item name="colorPrimary">@color/nx_primary_cyan</item>
     </style>
 </resources>

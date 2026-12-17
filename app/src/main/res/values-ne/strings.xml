@@ -186,6 +186,21 @@
     <string name="cd_chevron_next">विवरण खोल्नुहोस्</string>
     <string name="cd_keep_alive_switch">अग्रभूमि निगरानी सेवा चलाइराख्नुहोस्</string>
 
+    <string name="splash_tagline">एन्क्रिप्टेड SMS र भुक्तानी बुद्धिमत्ता</string>
+    <string name="section_appearance">देखावट</string>
+    <string name="row_theme_title">थिम</string>
+    <string name="row_theme_sub">डार्क, लाइट वा प्रणाली छान्नुहोस्</string>
+    <string name="theme_dialog_title">थिम छान्नुहोस्</string>
+    <string name="theme_system">प्रणाली पूर्वनिर्धारित</string>
+    <string name="theme_dark">डार्क</string>
+    <string name="theme_light">लाइट</string>
+    <string name="toast_theme_updated">थिम अद्यावधिक गरियो</string>
+    <string name="empty_sms_hint">प्रमाणित bKash, Nagad र Rocket भुक्तानी रेकर्डहरू यहाँ स्वतः देखिनेछन्।</string>
+    <string name="about_dialog_title">NexOra-SMS-Reader को बारेमा</string>
+    <string name="cd_theme_icon">थिम मोड</string>
+    <string name="cd_language_icon">भाषा सेटिङहरू</string>
+    <string name="cd_empty_inbox">कुनै कारोबार नभएको चित्र</string>
+
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s कारोबार</item>
         <item quantity="other">जम्मा %1$s कारोबार</item>

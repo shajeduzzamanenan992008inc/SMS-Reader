@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Dark Mode Palette (Extracted from official assets/*.svg & android/source/*.svg) -->
+<resources>
+    <!-- Core NexOra Abyssal Obsidian-Teal Tokens -->
+    <color name="nx_canvas_bg">#030A0D</color>
+    <color name="nx_canvas_subtle">#07202A</color>
+    <color name="nx_surface_card">#0A1F29</color>
+    <color name="nx_surface_elevated">#0B2C36</color>
+    <color name="nx_surface_stroke">#17414F</color>
+    <color name="nx_separator">#17414F</color>
+    <color name="nx_dialog_surface">#0A1F29</color>
+    <color name="nx_nav_glass_bg">#EB06161C</color>
+    <color name="nx_nav_glass_stroke">#4022D3EE</color>
+    <color name="nx_input_bg">#0B2A33</color>
+    <color name="nx_input_stroke">#17414F</color>
+
+    <!-- Official Brand Accents -->
+    <color name="nx_primary_cyan">#22D3EE</color>
+    <color name="nx_on_primary">#030A0D</color>
+    <color name="nx_mint">#2DF5B0</color>
+    <color name="nx_on_mint">#030A0D</color>
+    <color name="nx_gold">#FFC247</color>
+    <color name="nx_cobalt">#4D7CFF</color>
+    <color name="nx_error">#FB7185</color>
+
+    <!-- Semantic Containers -->
+    <color name="nx_cyan_surface">#0C2D37</color>
+    <color name="nx_mint_surface">#0F2E2A</color>
+    <color name="nx_gold_surface">#2A1C05</color>
+    <color name="nx_error_surface">#3A1420</color>
+    <color name="nx_neutral_surface">#132B36</color>
+
+    <!-- Typography -->
+    <color name="nx_text_primary">#E9FBFF</color>
+    <color name="nx_text_secondary">#B7DCE6</color>
+    <color name="nx_text_muted">#8FB3BF</color>
+
+    <!-- Charts, Hero Card, Chips & Controls -->
+    <color name="nx_bar_inactive">#17414F</color>
+    <color name="nx_hero_start">#0D3A47</color>
+    <color name="nx_hero_center">#07202A</color>
+    <color name="nx_hero_end">#06161C</color>
+    <color name="nx_hero_stroke">#4D22D3EE</color>
+    <color name="nx_hero_ring_accent">#22D3EE</color>
+    <color name="nx_hero_ring_track">#40E9FBFF</color>
+    <color name="nx_chip_unchecked_bg">#0B2C36</color>
+    <color name="nx_chip_unchecked_text">#B7DCE6</color>
+    <color name="nx_switch_track_off">#17414F</color>
+    <color name="nx_cta_bg">#22D3EE</color>
+    <color name="nx_cta_text">#030A0D</color>
+
+    <!-- Backward-compatible semantic aliases -->
+    <color name="bg">@color/nx_canvas_bg</color>
+    <color name="ink">@color/nx_text_primary</color>
+    <color name="muted">@color/nx_text_muted</color>
+    <color name="purple">@color/nx_primary_cyan</color>
+    <color name="ios_blue">@color/nx_primary_cyan</color>
+    <color name="ios_green">@color/nx_mint</color>
+    <color name="ios_red">@color/nx_error</color>
+    <color name="ios_orange">@color/nx_gold</color>
+    <color name="ios_fill">@color/nx_surface_elevated</color>
+    <color name="ios_sep">@color/nx_separator</color>
+    <color name="bar_glass">@color/nx_nav_glass_bg</color>
+    <color name="purple_card">@color/nx_cyan_surface</color>
+    <color name="pink_card">@color/nx_error_surface</color>
+    <color name="green_card">@color/nx_mint_surface</color>
+    <color name="dark_card">@color/nx_surface_card</color>
+    <color name="ic_launcher_background">#030A0D</color>
+</resources>
