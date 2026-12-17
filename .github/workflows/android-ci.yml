@@ -1,0 +1,134 @@
+name: Android CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Test, Lint, Security, Debug & Release Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Robolectric 4.16.1 Android 16 (sdk = [36]) framework JARs contain Java 21 bytecode
+      # (class file version 65.0), which fails with UnsupportedClassVersionError on JDK 17.
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Node.js 20 for Security Policy Checks
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Validate Gradle Wrapper JAR
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Ensure scripts and Gradle Wrapper are executable
+        run: chmod +x gradlew scripts/verify-release-signing.sh scripts/test-verify-release-signing.mjs scripts/security-gate.sh scripts/test-security-gate.mjs scripts/filter-public-assets.mjs scripts/run-firebase-emulator-ci.sh scripts/test-supabase-postgres.sh scripts/test-supabase-pglite.mjs scripts/lib/check-executable-sms-refs.mjs
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Materialize debug keystore for CI signing verification
+        run: |
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ] && [ -s debug.keystore.base64 ]; then
+              tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
+            else
+              keytool -genkeypair \
+                -keystore debug.keystore \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+          fi
+
+      - name: Static Security, Privacy, Secret & Play Policy Hygiene Gate
+        run: |
+          set -euo pipefail
+          ./scripts/security-gate.sh --require-git
+          node --test scripts/test-security-gate.mjs
+
+      - name: Install Pinned Firebase CLI for Database Emulator
+        run: npm install -g firebase-tools@15.35.0
+
+      - name: Verify Firebase RTDB Rules & Run Live Firebase Database Emulator Suite
+        run: ./scripts/run-firebase-emulator-ci.sh --report-dir app/build/reports/firebase
+
+      - name: Verify Supabase Migration Invariants
+        run: node scripts/validate-supabase-migrations.mjs
+
+      - name: Run Real PostgreSQL (PGlite) Migration, RLS & Bootstrap Integration Tests
+        run: |
+          set -euo pipefail
+          mkdir -p app/build/reports/postgres
+          node scripts/test-supabase-pglite.mjs | tee app/build/reports/postgres/pglite-integration.log
+
+      - name: Run Release Certificate Signing Verifier Regression Suite
+        run: node --test scripts/test-verify-release-signing.mjs
+
+      - name: Verify Gradle Wrapper & Project Task Graph
+        run: ./gradlew --version && ./gradlew :app:tasks --group="verification" --no-daemon --max-workers=1 --console=plain
+
+      - name: Run Unit Tests
+        run: ./gradlew :app:testDebugUnitTest --no-daemon --max-workers=1 --console=plain --stacktrace
+
+      - name: Run Android Lint
+        run: ./gradlew :app:lintDebug --no-daemon --max-workers=1 --console=plain --stacktrace
+
+      - name: Assemble Debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon --max-workers=1 --console=plain --stacktrace
+
+      - name: Verify Release Java Compilation & R8 Shrinking (Unsigned)
+        run: ./gradlew :app:compileReleaseJavaWithJavac :app:minifyReleaseWithR8 --no-daemon --max-workers=1 --console=plain --stacktrace
+
+      - name: Verify Debug APK Signature, Certificate Binding & Secret Absence
+        env:
+          STORE_PASS: android
+        run: |
+          ./scripts/verify-release-signing.sh \
+            --apk app/build/outputs/apk/debug/app-debug.apk \
+            --mapping app/build/outputs/mapping/release/mapping.txt \
+            --keystore debug.keystore \
+            --alias androiddebugkey \
+            --allow-debug
+
+      - name: Upload Test, Lint, Firebase, PostgreSQL & Mapping Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-ci-reports
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/test-results/testDebugUnitTest/
+            app/build/reports/lint-results-debug.*
+            app/build/reports/firebase/
+            app/build/reports/postgres/
+            app/build/outputs/mapping/release/mapping.txt
+            app/build/outputs/apk/debug/app-debug.apk
+            release-checksums.sha256
+          retention-days: 14

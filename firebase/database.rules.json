@@ -1,0 +1,69 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "projects": {
+      "$projectId": {
+        "ownerUid": {
+          ".read": "auth != null && root.child('projects').child($projectId).child('members').child(auth.uid).exists()",
+          ".write": false
+        },
+        "members": {
+          "$uid": {
+            ".read": "auth != null && (auth.uid === $uid || root.child('projects').child($projectId).child('members').child(auth.uid).val() === 'owner')",
+            ".write": "auth != null && root.child('projects').child($projectId).child('members').child(auth.uid).val() === 'owner' && (newData.val() === 'owner' || newData.val() === 'reader' || newData.val() === 'viewer' || (!newData.exists() && $uid !== auth.uid))"
+          }
+        },
+        "readers": {
+          "$readerKey": {
+            ".read": "auth != null && root.child('projects').child($projectId).child('members').child(auth.uid).exists()",
+            "active": {
+              ".write": false
+            },
+            "lastSeen": {
+              ".read": "auth != null && root.child('projects').child($projectId).child('members').child(auth.uid).exists()",
+              ".write": "auth != null && (root.child('projects').child($projectId).child('members').child(auth.uid).val() === 'owner' || root.child('projects').child($projectId).child('members').child(auth.uid).val() === 'reader') && root.child('projects').child($projectId).child('readers').child($readerKey).child('active').val() === true && (newData.isNumber() || (newData.isString() && newData.val().length <= 32))"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "payments": {
+          ".read": "auth != null && root.child('projects').child($projectId).child('members').child(auth.uid).exists()",
+          ".indexOn": ["receivedAt", "used", "method"],
+          "$trx": {
+            ".read": "auth != null && root.child('projects').child($projectId).child('members').child(auth.uid).exists()",
+            ".write": "auth != null && (root.child('projects').child($projectId).child('members').child(auth.uid).val() === 'owner' || root.child('projects').child($projectId).child('members').child(auth.uid).val() === 'reader') && !newData.hasChild('body') && !newData.hasChild('sms_body') && !newData.hasChild('raw_body') && !newData.hasChild('message') && !newData.hasChild('otp') && !newData.hasChild('pin') && !newData.hasChild('auth_code') && ((!data.exists() && newData.exists() && newData.hasChildren(['trx', 'method', 'amount', 'receivedAt', 'used', 'projectId', 'integritySeal']) && newData.child('trx').isString() && newData.child('trx').val() === $trx && newData.child('trx').val().length >= 1 && newData.child('trx').val().length <= 64 && newData.child('method').isString() && newData.child('method').val().length >= 1 && newData.child('method').val().length <= 32 && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('amount').val() <= 100000000 && newData.child('receivedAt').isNumber() && newData.child('receivedAt').val() > 0 && newData.child('used').isBoolean() && newData.child('used').val() === false && newData.child('projectId').isString() && newData.child('projectId').val() === $projectId && newData.child('integritySeal').isString() && newData.child('integritySeal').val().length >= 16 && newData.child('integritySeal').val().length <= 128 && (!newData.hasChild('sender') || (newData.child('sender').isString() && newData.child('sender').val().length <= 128)) && (!newData.hasChild('direction') || newData.child('direction').val() === 'CREDIT')) || (data.exists() && newData.exists() && newData.child('projectId').val() === data.child('projectId').val() && newData.child('projectId').val() === $projectId && newData.child('trx').val() === data.child('trx').val() && newData.child('method').val() === data.child('method').val() && newData.child('amount').val() === data.child('amount').val() && newData.child('receivedAt').val() === data.child('receivedAt').val() && newData.child('integritySeal').val() === data.child('integritySeal').val() && data.child('used').val() === false && newData.child('used').val() === true && (!newData.hasChild('usedBy') || (newData.child('usedBy').isString() && newData.child('usedBy').val().length <= 128))))",
+            "trx": { ".validate": "newData.isString()" },
+            "method": { ".validate": "newData.isString()" },
+            "amount": { ".validate": "newData.isNumber()" },
+            "receivedAt": { ".validate": "newData.isNumber()" },
+            "used": { ".validate": "newData.isBoolean()" },
+            "usedBy": { ".validate": "newData.isString()" },
+            "projectId": { ".validate": "newData.isString()" },
+            "integritySeal": { ".validate": "newData.isString()" },
+            "sender": { ".validate": "newData.isString()" },
+            "direction": { ".validate": "newData.val() === 'CREDIT'" },
+            "category": { ".validate": "newData.isString() && newData.val().length <= 48" },
+            "fee": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "balance": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "timeDisplay": { ".validate": "newData.isString() && newData.val().length <= 64" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "sms_inbox": {
+      ".read": false,
+      ".write": false
+    },
+    "readers": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}

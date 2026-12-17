@@ -1,0 +1,491 @@
+#!/usr/bin/env node
+/**
+ * NexOra — Real PostgreSQL Migration, RLS & Owner-Bootstrap Integration Suite (Phase 6.7.5)
+ *
+ * Executes actual compiled PostgreSQL (`postgres.c` / PL/pgSQL / RLS planner via `@electric-sql/pglite`
+ * disposable database) against `supabase/migrations/202611230001` through `202611230004`.
+ *
+ * Strictly zero production connection strings, zero mock SQL simulators, and zero repository node_modules pollution.
+ */
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const REPO_ROOT = process.cwd();
+const MIGRATIONS = [
+  'supabase/migrations/202611230001_nexora_projects_and_memberships.sql',
+  'supabase/migrations/202611230002_nexora_payments_project_scoped_rls.sql',
+  'supabase/migrations/202611230003_legacy_body_column_quarantine.sql',
+  'supabase/migrations/202611230004_nexora_owner_bootstrap_and_isolation_hardening.sql',
+];
+
+async function loadPGlite() {
+  const explicitDir = process.env.PGLITE_MODULE_DIR;
+  let baseDir = explicitDir;
+  let createdTemp = false;
+
+  if (!baseDir) {
+    baseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexora-pg-engine-'));
+    createdTemp = true;
+    execFileSync(
+      'npm',
+      ['install', '--prefix', baseDir, '--no-save', '--silent', '@electric-sql/pglite@0.6.0'],
+      { stdio: ['ignore', 'ignore', 'pipe'] },
+    );
+  }
+
+  const modRoot = path.join(baseDir, 'node_modules', '@electric-sql', 'pglite', 'dist');
+  const { PGlite } = await import(pathToFileURL(path.join(modRoot, 'index.js')).href);
+  const { pgcrypto } = await import(pathToFileURL(path.join(modRoot, 'contrib', 'pgcrypto.js')).href);
+  return {
+    PGlite,
+    pgcrypto,
+    cleanupTemp() {
+      if (createdTemp) {
+        fs.rmSync(baseDir, { recursive: true, force: true });
+      }
+    },
+  };
+}
+
+const { PGlite, pgcrypto, cleanupTemp } = await loadPGlite();
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexora-pg-disposable-db-'));
+let db;
+
+try {
+  // Fresh disposable local filesystem-backed PostgreSQL database (isolated in /tmp)
+  db = await PGlite.create(dataDir, { extensions: { pgcrypto } });
+
+  const verRes = await db.query('SELECT version() AS version;');
+  console.log(`POSTGRES_ENGINE: ${verRes.rows[0].version}`);
+  console.log(`DISPOSABLE_DB_TARGET: ${dataDir} (isolated local ephemeral instance)`);
+
+  // Minimal Supabase auth.users / auth.uid() / roles bootstrap (no secrets)
+  await db.exec(`
+    DO $$
+    BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+        CREATE ROLE anon NOLOGIN;
+      END IF;
+      IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+        CREATE ROLE authenticated NOLOGIN;
+      END IF;
+    END $$;
+
+    CREATE SCHEMA IF NOT EXISTS auth;
+    CREATE TABLE IF NOT EXISTS auth.users (
+      id uuid PRIMARY KEY,
+      email text
+    );
+
+    CREATE OR REPLACE FUNCTION auth.uid()
+    RETURNS uuid
+    LANGUAGE sql
+    STABLE
+    AS $$
+      SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid;
+    $$;
+
+    CREATE OR REPLACE FUNCTION auth.role()
+    RETURNS text
+    LANGUAGE sql
+    STABLE
+    AS $$
+      SELECT COALESCE(NULLIF(current_setting('request.jwt.claim.role', true), ''), current_user::text);
+    $$;
+
+    GRANT USAGE ON SCHEMA auth TO authenticated;
+    GRANT USAGE ON SCHEMA public TO authenticated;
+  `);
+
+  // 1 & 2. Fresh database initialization & sequential migration execution (0001 -> 0004)
+  for (const relPath of MIGRATIONS) {
+    await db.exec(fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8'));
+  }
+
+  // 3. Re-execution idempotency across all 4 migrations
+  for (const relPath of MIGRATIONS) {
+    await db.exec(fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8'));
+  }
+
+  // Verify FORCE ROW LEVEL SECURITY, zero anon grants, and SECURITY DEFINER search_path lock
+  const rlsRows = (
+    await db.query(`
+      SELECT relname, relrowsecurity, relforcerowsecurity
+      FROM pg_class
+      WHERE relnamespace = 'public'::regnamespace
+        AND relkind = 'r'
+        AND relname LIKE 'nexora_%'
+      ORDER BY relname;
+    `)
+  ).rows;
+  assert.equal(rlsRows.length, 4, 'Expected 4 nexora_* tables');
+  for (const r of rlsRows) {
+    assert.equal(r.relrowsecurity, true, `${r.relname} must enable RLS`);
+    assert.equal(r.relforcerowsecurity, true, `${r.relname} must enforce FORCE ROW LEVEL SECURITY`);
+  }
+
+  const anonGrants = (
+    await db.query(`
+      SELECT table_name, privilege_type
+      FROM information_schema.role_table_grants
+      WHERE grantee = 'anon' AND table_schema = 'public' AND table_name LIKE 'nexora_%';
+    `)
+  ).rows;
+  assert.equal(anonGrants.length, 0, 'anon role must hold zero table privileges on nexora_*');
+
+  const expectedFunctions = [
+    'is_nexora_project_member',
+    'can_write_nexora_project',
+    'is_nexora_project_owner',
+    'can_select_bootstrapping_nexora_project',
+    'enforce_nexora_project_owner_bootstrap',
+    'auto_bootstrap_nexora_project_owner_member',
+    'create_nexora_project',
+    'protect_last_nexora_project_owner',
+    'enforce_nexora_payment_immutability',
+  ];
+  const pgFuncs = (
+    await db.query(
+      `
+      SELECT
+        p.proname,
+        p.prosecdef,
+        p.proconfig,
+        has_function_privilege('anon', p.oid, 'EXECUTE') AS anon_can_exec
+      FROM pg_proc p
+      JOIN pg_namespace n ON n.oid = p.pronamespace
+      WHERE n.nspname = 'public'
+        AND p.proname = ANY($1::text[]);
+    `,
+      [expectedFunctions],
+    )
+  ).rows;
+  assert.equal(pgFuncs.length, expectedFunctions.length);
+  for (const fn of pgFuncs) {
+    assert.equal(fn.anon_can_exec, false, `anon role must NOT hold EXECUTE privilege on ${fn.proname}`);
+    assert.ok(
+      Array.isArray(fn.proconfig) && fn.proconfig.includes('search_path=pg_catalog, public'),
+      `${fn.proname} must lock search_path=pg_catalog, public`,
+    );
+    if (fn.proname !== 'enforce_nexora_payment_immutability') {
+      assert.equal(fn.prosecdef, true, `${fn.proname} must be SECURITY DEFINER`);
+    }
+  }
+
+  // Seed test auth.users (RFC 2606 .invalid domains)
+  const ALICE = '11111111-1111-1111-1111-111111111111';
+  const BOB = '22222222-2222-2222-2222-222222222222';
+  const CHARLIE = '33333333-3333-3333-3333-333333333333';
+  const DANA = '44444444-4444-4444-4444-444444444444';
+  const EVE = '55555555-5555-5555-5555-555555555555';
+
+  await db.exec(`
+    INSERT INTO auth.users (id, email) VALUES
+      ('${ALICE}', 'alice@example.invalid'),
+      ('${BOB}', 'bob@example.invalid'),
+      ('${CHARLIE}', 'charlie@example.invalid'),
+      ('${DANA}', 'dana@example.invalid'),
+      ('${EVE}', 'eve@example.invalid');
+  `);
+
+  async function asRole(role, sub, fn) {
+    return db.transaction(async (tx) => {
+      await tx.exec(`SET LOCAL ROLE ${role};`);
+      await tx.query("SELECT set_config('request.jwt.claim.sub', $1, true)", [sub || '']);
+      return await fn(tx);
+    });
+  }
+
+  // 4, 5, 6. RPC-based first project-owner creation + atomic owner membership bootstrap
+  const alphaRpc = await asRole('authenticated', ALICE, async (tx) =>
+    (await tx.query("SELECT * FROM public.create_nexora_project('pg-alpha', 'PG Alpha')")).rows[0],
+  );
+  assert.equal(alphaRpc.owner_user_id, ALICE);
+  const alphaMembers = await asRole('authenticated', ALICE, async (tx) =>
+    (await tx.query('SELECT role FROM public.nexora_project_members WHERE project_id = $1 AND user_id = $2', [alphaRpc.id, ALICE])).rows,
+  );
+  assert.equal(alphaMembers.length, 1);
+  assert.equal(alphaMembers[0].role, 'owner');
+
+  // 7. Direct INSERT ... RETURNING * owner bootstrap (PostgREST pattern) without circular RLS failure
+  const alphaDirect = await asRole('authenticated', ALICE, async (tx) => {
+    const inserted = (
+      await tx.query(
+        "INSERT INTO public.nexora_projects (project_slug, display_name, owner_user_id) VALUES ('pg-alpha-direct', 'PG Alpha Direct', $1) RETURNING *",
+        [ALICE],
+      )
+    ).rows[0];
+    const mem = (
+      await tx.query('SELECT role FROM public.nexora_project_members WHERE project_id = $1 AND user_id = $2', [inserted.id, ALICE])
+    ).rows;
+    return { inserted, mem };
+  });
+  assert.equal(alphaDirect.inserted.owner_user_id, ALICE);
+  assert.equal(alphaDirect.mem.length, 1);
+  assert.equal(alphaDirect.mem[0].role, 'owner');
+
+  // Spoofed initial owner_user_id rejected (42501)
+  await assert.rejects(
+    () =>
+      asRole('authenticated', ALICE, (tx) =>
+        tx.query("INSERT INTO public.nexora_projects (project_slug, display_name, owner_user_id) VALUES ('spoof', 'Spoof', $1)", [BOB]),
+      ),
+    (e) => e.code === '42501',
+  );
+
+  // 8. Project membership creation (Charlie=reader, Dana=viewer)
+  await asRole('authenticated', ALICE, (tx) =>
+    tx.query('INSERT INTO public.nexora_project_members (project_id, user_id, role) VALUES ($1, $2, $3), ($1, $4, $5)', [
+      alphaRpc.id,
+      CHARLIE,
+      'reader',
+      DANA,
+      'viewer',
+    ]),
+  );
+
+  const betaProj = await asRole('authenticated', BOB, async (tx) =>
+    (await tx.query("SELECT * FROM public.create_nexora_project('pg-beta', 'PG Beta')")).rows[0],
+  );
+
+  // 10, 11, 12. Project-scoped SELECT / INSERT / UPDATE + immutability + monotonicity
+  const pay1 = await asRole('authenticated', CHARLIE, async (tx) =>
+    (
+      await tx.query(
+        "INSERT INTO public.nexora_payments (project_id, trx, method, amount, received_at, idempotency_key, integrity_seal) VALUES ($1, 'PGTRX1', 'bkash', 1500.00, 1794531600000, 'idemp-pg-1', 'abcdef0123456789abcdef0123456789') RETURNING *",
+        [alphaRpc.id],
+      )
+    ).rows[0],
+  );
+  assert.equal(pay1.used, false);
+  assert.equal(pay1.created_by, CHARLIE);
+
+  // Same Trx allowed across distinct project Beta
+  const payBeta = await asRole('authenticated', BOB, async (tx) =>
+    (
+      await tx.query(
+        "INSERT INTO public.nexora_payments (project_id, trx, method, amount, received_at, idempotency_key, integrity_seal) VALUES ($1, 'PGTRX1', 'bkash', 1500.00, 1794531600000, 'idemp-pg-1', 'abcdef0123456789abcdef0123456789') RETURNING *",
+        [betaProj.id],
+      )
+    ).rows[0],
+  );
+  assert.equal(payBeta.project_id, betaProj.id);
+
+  // Duplicate Trx within same project fails with 23505
+  await assert.rejects(
+    () =>
+      asRole('authenticated', CHARLIE, (tx) =>
+        tx.query(
+          "INSERT INTO public.nexora_payments (project_id, trx, method, amount, received_at, idempotency_key, integrity_seal) VALUES ($1, 'PGTRX1', 'bkash', 1500.00, 1794531600001, 'idemp-pg-dup', 'abcdef0123456789abcdef0123456789')",
+          [alphaRpc.id],
+        ),
+      ),
+    (e) => e.code === '23505',
+  );
+
+  // Viewer SELECT allowed, INSERT and UPDATE denied
+  const danaSelect = await asRole('authenticated', DANA, async (tx) =>
+    (await tx.query('SELECT id, trx FROM public.nexora_payments WHERE project_id = $1', [alphaRpc.id])).rows,
+  );
+  assert.equal(danaSelect.length, 1);
+  await assert.rejects(
+    () =>
+      asRole('authenticated', DANA, (tx) =>
+        tx.query(
+          "INSERT INTO public.nexora_payments (project_id, trx, method, amount, received_at, idempotency_key, integrity_seal) VALUES ($1, 'PGTRX2', 'nagad', 200.00, 1794531600002, 'idemp-pg-2', 'abcdef0123456789abcdef0123456789')",
+          [alphaRpc.id],
+        ),
+      ),
+    (e) => e.code === '42501',
+  );
+  const danaUpdate = await asRole('authenticated', DANA, (tx) =>
+    tx.query("UPDATE public.nexora_payments SET used = true, used_by = 'viewer-hijack' WHERE id = $1 RETURNING id", [pay1.id]),
+  );
+  assert.equal(danaUpdate.rows.length, 0, 'Viewer must update 0 rows under RLS');
+
+  // Valid used=false -> used=true UPDATE; revert, used_by re-bind, all immutable financial/integrity fields & project_id reassignment fail with 42501
+  await asRole('authenticated', CHARLIE, (tx) =>
+    tx.query('UPDATE public.nexora_payments SET used = true, used_by = $1 WHERE id = $2', ['order-pg-1', pay1.id]),
+  );
+  await assert.rejects(
+    () => asRole('authenticated', CHARLIE, (tx) => tx.query('UPDATE public.nexora_payments SET used = false WHERE id = $1', [pay1.id])),
+    (e) => e.code === '42501',
+  );
+  await assert.rejects(
+    () => asRole('authenticated', CHARLIE, (tx) => tx.query("UPDATE public.nexora_payments SET used_by = 'order-hijack' WHERE id = $1", [pay1.id])),
+    (e) => e.code === '42501',
+  );
+  for (const [col, val] of [
+    ['trx', "'FORGEDTRX'"],
+    ['method', "'nagad'"],
+    ['currency', "'USD'"],
+    ['sender', "'spoof-sender'"],
+    ['amount', '9999'],
+    ['received_at', '1794531699999'],
+    ['idempotency_key', "'idemp-forged'"],
+    ['integrity_seal', "'ffffffffffffffffffffffffffffffff'"],
+    ['created_by', `'${ALICE}'::uuid`],
+  ]) {
+    await assert.rejects(
+      () => asRole('authenticated', ALICE, (tx) => tx.query(`UPDATE public.nexora_payments SET ${col} = ${val} WHERE id = $1`, [pay1.id])),
+      (e) => e.code === '42501',
+      `Immutable column ${col} mutation must fail with 42501`,
+    );
+  }
+  await assert.rejects(
+    () => asRole('authenticated', ALICE, (tx) => tx.query('UPDATE public.nexora_payments SET project_id = $1 WHERE id = $2', [betaProj.id, pay1.id])),
+    (e) => e.code === '42501',
+  );
+
+  // 13 & 14. Cross-project SELECT/INSERT/UPDATE/DELETE denial & owner-only DELETE
+  assert.equal(
+    (await asRole('authenticated', BOB, (tx) => tx.query('SELECT id FROM public.nexora_payments WHERE project_id = $1', [alphaRpc.id]))).rows.length,
+    0,
+  );
+  assert.equal(
+    (await asRole('authenticated', BOB, (tx) => tx.query('SELECT id FROM public.nexora_projects WHERE id = $1', [alphaRpc.id]))).rows.length,
+    0,
+  );
+  await assert.rejects(
+    () =>
+      asRole('authenticated', BOB, (tx) =>
+        tx.query(
+          "INSERT INTO public.nexora_payments (project_id, trx, method, amount, received_at, idempotency_key, integrity_seal) VALUES ($1, 'PGTRX-CROSS', 'bkash', 100.00, 1794531600099, 'idemp-cross', 'abcdef0123456789abcdef0123456789')",
+          [alphaRpc.id],
+        ),
+      ),
+    (e) => e.code === '42501',
+  );
+  assert.equal(
+    (await asRole('authenticated', BOB, (tx) => tx.query("UPDATE public.nexora_payments SET used_by = 'cross-proj' WHERE id = $1 RETURNING id", [pay1.id]))).rows.length,
+    0,
+  );
+  assert.equal(
+    (await asRole('authenticated', BOB, (tx) => tx.query('DELETE FROM public.nexora_payments WHERE id = $1 RETURNING id', [pay1.id]))).rows.length,
+    0,
+  );
+  // Reader cannot delete payment (RLS USING filters to 0 rows)
+  assert.equal(
+    (await asRole('authenticated', CHARLIE, (tx) => tx.query('DELETE FROM public.nexora_payments WHERE id = $1 RETURNING id', [pay1.id]))).rows.length,
+    0,
+  );
+  // Owner can delete payment
+  assert.equal(
+    (await asRole('authenticated', ALICE, (tx) => tx.query('DELETE FROM public.nexora_payments WHERE id = $1 RETURNING id', [pay1.id]))).rows.length,
+    1,
+  );
+
+  // 15. Anonymous access denial across tables and RPC
+  await assert.rejects(
+    () => asRole('anon', null, (tx) => tx.query('SELECT * FROM public.nexora_projects')),
+    (e) => e.code === '42501',
+  );
+  await assert.rejects(
+    () => asRole('anon', null, (tx) => tx.query("SELECT * FROM public.create_nexora_project('anon-slug', 'Anon')")),
+    (e) => e.code === '42501',
+  );
+
+  // 16 & 17. Owner + created_at immutability & sole-owner anti-orphan guard
+  await assert.rejects(
+    () => asRole('authenticated', ALICE, (tx) => tx.query('UPDATE public.nexora_projects SET owner_user_id = $1 WHERE id = $2', [BOB, alphaRpc.id])),
+    (e) => e.code === '42501',
+  );
+  await assert.rejects(
+    () => asRole('authenticated', ALICE, (tx) => tx.query("UPDATE public.nexora_projects SET created_at = now() - interval '1 day' WHERE id = $1", [alphaRpc.id])),
+    (e) => e.code === '42501',
+  );
+  await assert.rejects(
+    () => asRole('authenticated', ALICE, (tx) => tx.query('DELETE FROM public.nexora_project_members WHERE project_id = $1 AND user_id = $2', [alphaRpc.id, ALICE])),
+    (e) => e.code === '42501',
+  );
+  await assert.rejects(
+    () => asRole('authenticated', ALICE, (tx) => tx.query("UPDATE public.nexora_project_members SET role = 'viewer' WHERE project_id = $1 AND user_id = $2", [alphaRpc.id, ALICE])),
+    (e) => e.code === '42501',
+  );
+
+  // Verify revoked original creator loses SELECT even on nexora_projects once co-owner Eve removes Alice
+  await asRole('authenticated', ALICE, (tx) =>
+    tx.query('INSERT INTO public.nexora_project_members (project_id, user_id, role) VALUES ($1, $2, $3)', [alphaDirect.inserted.id, EVE, 'owner']),
+  );
+  await asRole('authenticated', EVE, (tx) =>
+    tx.query('DELETE FROM public.nexora_project_members WHERE project_id = $1 AND user_id = $2', [alphaDirect.inserted.id, ALICE]),
+  );
+  assert.equal(
+    (await asRole('authenticated', ALICE, (tx) => tx.query('SELECT id FROM public.nexora_projects WHERE id = $1', [alphaDirect.inserted.id]))).rows.length,
+    0,
+    'Revoked original creator must no longer see project once removed by co-owner',
+  );
+
+  // 18 & 9. Unauthorized role escalation denial & membership revocation
+  const charlieEsc = await asRole('authenticated', CHARLIE, (tx) =>
+    tx.query("UPDATE public.nexora_project_members SET role = 'owner' WHERE project_id = $1 AND user_id = $2 RETURNING *", [alphaRpc.id, CHARLIE]),
+  );
+  assert.equal(charlieEsc.rows.length, 0, 'Reader must update 0 rows when trying to self-promote');
+  await assert.rejects(
+    () => asRole('authenticated', CHARLIE, (tx) => tx.query("INSERT INTO public.nexora_project_members (project_id, user_id, role) VALUES ($1, $2, 'owner')", [alphaRpc.id, BOB])),
+    (e) => e.code === '42501',
+  );
+  await asRole('authenticated', ALICE, (tx) =>
+    tx.query('DELETE FROM public.nexora_project_members WHERE project_id = $1 AND user_id = $2', [alphaRpc.id, CHARLIE]),
+  );
+  assert.equal(
+    (await asRole('authenticated', CHARLIE, (tx) => tx.query('SELECT id FROM public.nexora_payments WHERE project_id = $1', [alphaRpc.id]))).rows.length,
+    0,
+  );
+
+  // 19. Reader installation ownership & zero client write privilege
+  await db.query(
+    "INSERT INTO public.nexora_reader_installations (project_id, device_id, key_fingerprint) VALUES ($1, 'dev-alpha-1', 'fp-alpha-1')",
+    [alphaRpc.id],
+  );
+  assert.equal(
+    (await asRole('authenticated', ALICE, (tx) => tx.query('SELECT device_id FROM public.nexora_reader_installations WHERE project_id = $1', [alphaRpc.id]))).rows.length,
+    1,
+  );
+  assert.equal(
+    (await asRole('authenticated', BOB, (tx) => tx.query('SELECT device_id FROM public.nexora_reader_installations WHERE project_id = $1', [alphaRpc.id]))).rows.length,
+    0,
+  );
+  await assert.rejects(
+    () =>
+      asRole('authenticated', ALICE, (tx) =>
+        tx.query("INSERT INTO public.nexora_reader_installations (project_id, device_id, key_fingerprint) VALUES ($1, 'dev-2', 'fp-2')", [alphaRpc.id]),
+      ),
+    (e) => e.code === '42501',
+  );
+
+  // 20. Raw SMS columns absent from nexora_payments + legacy 0003 quarantine active
+  const payCols = (
+    await db.query("SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'nexora_payments'")
+  ).rows.map((r) => r.column_name);
+  for (const forbidden of ['sms_body', 'raw_body', 'body', 'message', 'otp', 'pin', 'auth_code']) {
+    assert.ok(!payCols.includes(forbidden), `Forbidden sensitive column found: ${forbidden}`);
+  }
+  await db.exec(`
+    CREATE TABLE public.merchant_payments (id int PRIMARY KEY, trx text, sms_body text);
+    CREATE TABLE public.sms_payments (id int PRIMARY KEY, trx text, raw_body text, body text, message text);
+    GRANT SELECT, INSERT, UPDATE ON public.merchant_payments TO authenticated;
+    GRANT SELECT, INSERT, UPDATE ON public.sms_payments TO authenticated;
+  `);
+  await db.exec(fs.readFileSync(path.join(REPO_ROOT, 'supabase/migrations/202611230003_legacy_body_column_quarantine.sql'), 'utf8'));
+  await assert.rejects(
+    () => asRole('authenticated', ALICE, (tx) => tx.query('SELECT sms_body FROM public.merchant_payments')),
+    (e) => e.code === '42501',
+  );
+  await assert.rejects(
+    () => asRole('authenticated', ALICE, (tx) => tx.query('SELECT raw_body, body, message FROM public.sms_payments')),
+    (e) => e.code === '42501',
+  );
+
+  console.log('ALL REAL POSTGRESQL MIGRATION, RLS, IMMUTABILITY, QUARANTINE & OWNER-BOOTSTRAP ASSERTIONS PASSED');
+} finally {
+  if (db) {
+    await db.close().catch(() => {});
+  }
+  fs.rmSync(dataDir, { recursive: true, force: true });
+  cleanupTemp();
+}

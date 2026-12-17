@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#0B1226" android:strokeColor="#22D3EE" android:strokeWidth="2"
+        android:pathData="M30,0 H78 A30,30 0 0 1 108,30 V78 A30,30 0 0 1 78,108 H30 A30,30 0 0 1 0,78 V30 A30,30 0 0 1 30,0 Z"/>
+    <group android:scaleX="1.45" android:scaleY="1.45" android:pivotX="54" android:pivotY="54">
+        <path android:fillColor="#E6FAFF" android:pathData="M38,30 H70 A8,8 0 0 1 78,38 V58 A8,8 0 0 1 70,66 H52 L40,77 V66 H38 A8,8 0 0 1 30,58 V38 A8,8 0 0 1 38,30 Z"/>
+        <path android:fillColor="#06B6D4" android:pathData="M56,35 L45,50 H53 L51,61 L63,45 H55 Z"/>
+    </group>
+</vector>

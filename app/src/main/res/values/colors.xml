@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<resources>
+    <color name="bg">#070B1A</color>
+    <color name="ink">#EAF6FF</color>
+    <color name="muted">#8AA0C0</color>
+    <color name="purple">#22D3EE</color>
+    <color name="ios_blue">#22D3EE</color>
+    <color name="ios_green">#34D399</color>
+    <color name="ios_red">#FB7185</color>
+    <color name="ios_orange">#FBBF24</color>
+    <color name="ios_fill">#16213D</color>
+    <color name="ios_sep">#1E2A47</color>
+    <color name="bar_glass">#CC0B1226</color>
+    <color name="purple_card">#10243D</color>
+    <color name="pink_card">#3A1420</color>
+    <color name="green_card">#0F2E2A</color>
+    <color name="dark_card">#0B1226</color>
+    <color name="ic_launcher_background">#070B1A</color>
+</resources>

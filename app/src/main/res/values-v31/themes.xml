@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: dark glass dialogs -->
+<resources>
+    <style name="IosAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="shapeAppearanceOverlay">@style/IosDialogShape</item>
+        <item name="android:backgroundDimAmount">0.55</item>
+        <item name="android:windowBlurBehindEnabled">true</item>
+        <item name="android:windowBlurBehindRadius">28dp</item>
+        <item name="colorSurface">#F20B1226</item>
+    </style>
+</resources>
