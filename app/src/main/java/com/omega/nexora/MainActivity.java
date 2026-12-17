@@ -10,6 +10,9 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -86,6 +89,7 @@ public class MainActivity extends AppCompatActivity {
     private BrandFooterView brandLogin, brandMain;
     private BottomNavigationView bottomNav;
     private TextView tvGreeting, tvStatus, tvError, tvToday, tvUnused, tvUsed, tvTaka, tvPending, tvLastSync;
+    private TextView tvDbTotal, tvDbPending, tvDbSynced, tvDbBlocked, tvWorkerState;
     private TextView tvLangLogin, tvLangHome, tvLangSms;
     private RingView ring;
     private BarChartView chart;
@@ -94,7 +98,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvCount, tvEmpty;
     private RecyclerView rvSms;
     private LinearLayout projectList;
-    private TextView stSms, stBattery, stNotif, tvAbout, tvLanguageValue, tvThemeValue;
+    private TextView stSms, stBattery, stNotif, tvAbout, tvLanguageValue, tvThemeValue, tvSmsScopeValue;
     private SwitchCompat swKeepAlive, swReducedMotion;
 
     private final CompoundButton.OnCheckedChangeListener keepListener = new CompoundButton.OnCheckedChangeListener() {
@@ -193,6 +197,11 @@ public class MainActivity extends AppCompatActivity {
         tvTaka = findViewById(R.id.tvTaka);
         tvPending = findViewById(R.id.tvPending);
         tvLastSync = findViewById(R.id.tvLastSync);
+        tvDbTotal = findViewById(R.id.tvDbTotal);
+        tvDbPending = findViewById(R.id.tvDbPending);
+        tvDbSynced = findViewById(R.id.tvDbSynced);
+        tvDbBlocked = findViewById(R.id.tvDbBlocked);
+        tvWorkerState = findViewById(R.id.tvWorkerState);
         tvLangLogin = findViewById(R.id.tvLangLogin);
         tvLangHome = findViewById(R.id.tvLangHome);
         tvLangSms = findViewById(R.id.tvLangSms);
@@ -208,6 +217,7 @@ public class MainActivity extends AppCompatActivity {
         tvThemeValue = findViewById(R.id.tvThemeValue);
         tvLanguageValue = findViewById(R.id.tvLanguageValue);
         stSms = findViewById(R.id.stSms);
+        tvSmsScopeValue = findViewById(R.id.tvSmsScopeValue);
         stBattery = findViewById(R.id.stBattery);
         stNotif = findViewById(R.id.stNotif);
         swKeepAlive = findViewById(R.id.swKeepAlive);
@@ -256,6 +266,8 @@ public class MainActivity extends AppCompatActivity {
         if (btnLangSms != null) btnLangSms.setOnClickListener(v -> showLanguageDialog());
         rowLanguage.setOnClickListener(v -> showLanguageDialog());
         findViewById(R.id.rowSms).setOnClickListener(v -> requestSms());
+        View rowSmsScope = findViewById(R.id.rowSmsScope);
+        if (rowSmsScope != null) rowSmsScope.setOnClickListener(v -> showSmsScopeDialog());
         findViewById(R.id.rowBattery).setOnClickListener(v -> requestBattery());
         findViewById(R.id.rowNotif).setOnClickListener(v -> requestNotif());
         findViewById(R.id.rowAuto).setOnClickListener(v -> showAutostartHelp());
@@ -276,7 +288,7 @@ public class MainActivity extends AppCompatActivity {
                 rowLanguage, rowTheme, rowReducedMotion, rowAbout, btnShutdown,
                 findViewById(R.id.btnAddProject), findViewById(R.id.btnAllPerm),
                 findViewById(R.id.btnSyncNow), findViewById(R.id.btnClear),
-                findViewById(R.id.rowSms), findViewById(R.id.rowBattery),
+                findViewById(R.id.rowSms), rowSmsScope, findViewById(R.id.rowBattery),
                 findViewById(R.id.rowNotif), findViewById(R.id.rowKeep),
                 findViewById(R.id.rowAuto));
 
@@ -359,6 +371,8 @@ public class MainActivity extends AppCompatActivity {
         handler.removeCallbacks(loop);
         handler.post(loop);
         if (Projects.hasAny(this)) {
+            SyncScheduler.ensurePeriodicScheduled(this);
+            SyncScheduler.enqueueImmediate(this);
             syncAsync(false);
             if (Prefs.keepAlive(this)) KeepAliveService.start(this);
         }
@@ -392,8 +406,8 @@ public class MainActivity extends AppCompatActivity {
         }
         int[] standardCardIds = {
                 R.id.cardUnused, R.id.cardUsed, R.id.cardWeekly, R.id.cardAmount, R.id.cardPending,
-                R.id.cardSmsList, R.id.cardProjects, R.id.cardAppearance, R.id.cardLanguage,
-                R.id.cardPermissions, R.id.cardActions, R.id.cardAbout
+                R.id.cardDbTelemetry, R.id.cardSmsList, R.id.cardProjects, R.id.cardAppearance,
+                R.id.cardLanguage, R.id.cardPermissions, R.id.cardActions, R.id.cardAbout
         };
         for (int id : standardCardIds) {
             View c = findViewById(id);
@@ -603,6 +617,43 @@ public class MainActivity extends AppCompatActivity {
         GlowStyleHelper.styleDialog(aboutDlg);
     }
 
+    private void showSmsScopeDialog() {
+        final String[] labels = {
+                getString(R.string.scope_payment_only),
+                getString(R.string.scope_all_eligible)
+        };
+        int checked = SmsScopePolicy.isAllEligibleEnabled(this) ? 1 : 0;
+        AlertDialog scopeDlg = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.scope_dialog_title)
+                .setSingleChoiceItems(labels, checked, (d, which) -> {
+                    d.dismiss();
+                    if (which == 0) {
+                        SmsScopePolicy.setPaymentOnly(MainActivity.this);
+                        renderSettings();
+                        toast(getString(R.string.toast_scope_payment_only));
+                    } else if (!SmsScopePolicy.isAllEligibleEnabled(MainActivity.this)) {
+                        showSmsScopeConsentDialog();
+                    }
+                })
+                .setNegativeButton(R.string.btn_cancel, null)
+                .show();
+        GlowStyleHelper.styleDialog(scopeDlg);
+    }
+
+    private void showSmsScopeConsentDialog() {
+        AlertDialog consentDlg = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.scope_consent_title)
+                .setMessage(R.string.scope_consent_message)
+                .setPositiveButton(R.string.btn_enable_with_consent, (d, w) -> {
+                    SmsScopePolicy.grantAllEligibleConsent(MainActivity.this);
+                    renderSettings();
+                    toast(getString(R.string.toast_scope_all_eligible));
+                })
+                .setNegativeButton(R.string.btn_cancel, null)
+                .show();
+        GlowStyleHelper.styleDialog(consentDlg);
+    }
+
     // =====================================================================
     // Language Selection
     private void showLanguageDialog() {
@@ -734,13 +785,13 @@ public class MainActivity extends AppCompatActivity {
 
     // =====================================================================
     // Projects
-    private String normalizeUrl(String raw) {
-        String u = raw.trim();
-        while (u.endsWith("/")) u = u.substring(0, u.length() - 1);
-        if (u.endsWith(".json")) u = u.substring(0, u.length() - 5);
-        while (u.endsWith("/")) u = u.substring(0, u.length() - 1);
-        if (!u.startsWith("https://") || u.length() < 15 || u.contains(" ")) return null;
-        return u;
+    private SupabasePoolerConfig parseConnectionEndpoint(String raw) {
+        if (raw == null) return null;
+        try {
+            return SupabasePoolerConfig.parse(raw, Api.isAllowLoopbackForTesting());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private void showProjectDialog(final Project existing) {
@@ -794,17 +845,26 @@ public class MainActivity extends AppCompatActivity {
                     return;
                 }
 
-                final String url = normalizeUrl(etUrl.getText().toString());
-                if (url == null) { tvMsg.setText(R.string.err_invalid_db_url); return; }
+                final String rawConn = etUrl.getText().toString().trim();
+                final SupabasePoolerConfig cfg = parseConnectionEndpoint(rawConn);
+                if (cfg == null) { tvMsg.setText(R.string.err_invalid_db_url); return; }
+                final String canonicalConn = cfg.canonicalInput;
+
                 final String key = etKey.getText().toString().trim().toUpperCase(Locale.ROOT);
                 if (key.isEmpty()) { tvMsg.setText(R.string.err_reader_key_empty); return; }
                 if (!ReaderActivation.isValidReaderKey(key)) {
                     tvMsg.setText(R.string.err_invalid_reader_key_format);
                     return;
                 }
+                final String keyFp = Projects.fingerprintReaderKey(key);
+                if (existing == null && Projects.isReaderKeyLocallyConsumed(this, keyFp)) {
+                    tvMsg.setText(R.string.err_reader_key_already_used);
+                    return;
+                }
                 for (Project p : Projects.all(this)) {
                     if ((existing == null || !p.id.equals(existing.id))
-                            && p.dbUrl.equals(url) && p.key.equals(key)) {
+                            && (canonicalConn.equals(p.dbUrl) || cfg.httpsBaseUrl.equals(p.resolvedHttpsEndpoint()))
+                            && (key.equals(p.key) || keyFp.equals(p.keyFingerprint))) {
                         tvMsg.setText(R.string.err_project_duplicate);
                         return;
                     }
@@ -812,17 +872,22 @@ public class MainActivity extends AppCompatActivity {
 
                 final String backendProjectId = existing != null ? existing.backendProjectId : "";
                 final String authToken = existing != null ? existing.authToken : "";
+                final String nonce = existing != null ? existing.activationNonce : "";
+                final String deviceId = Prefs.installationDeviceId(this);
 
                 btn.setEnabled(false);
                 if (pbVerifying != null) pbVerifying.setVisibility(View.VISIBLE);
                 tvMsg.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.nx_primary_cyan));
                 tvMsg.setText(R.string.status_verifying);
                 new Thread(() -> {
-                    ReaderActivation.Result res = ReaderActivation.verify(url, key, backendProjectId, authToken);
+                    ReaderActivation.Result res = ReaderActivation.activateOneTimeProject(
+                            MainActivity.this, rawConn, key, backendProjectId, authToken, deviceId, nonce);
                     final boolean ok = res.isActivated();
                     final String msg;
                     if (ok) {
                         msg = "";
+                    } else if (res.status == ReaderActivation.Status.KEY_ALREADY_USED) {
+                        msg = getString(R.string.err_reader_key_already_used);
                     } else if (res.status == ReaderActivation.Status.ACTIVATION_CONTRACT_BLOCKED) {
                         msg = getString(R.string.err_activation_contract_blocked, ReaderActivation.CODE_ACTIVATION_BLOCKED);
                     } else if (res.status == ReaderActivation.Status.INVALID_KEY_FORMAT) {
@@ -842,15 +907,40 @@ public class MainActivity extends AppCompatActivity {
                         if (pbVerifying != null) pbVerifying.setVisibility(View.GONE);
                         if (ok) {
                             if (existing != null) {
-                                Projects.update(this, existing.id, p -> p.name = name);
-                                Projects.updateCredentials(this, existing.id, url, key);
+                                Projects.update(this, existing.id, p -> {
+                                    p.name = name;
+                                    p.backendProjectId = res.backendProjectId;
+                                    p.authToken = res.authToken;
+                                    p.effectiveHttpsUrl = res.effectiveHttpsUrl;
+                                    p.connectionType = res.connectionType.wireName;
+                                    p.keyFingerprint = res.keyFingerprint;
+                                    p.keyPrefix = res.keyPrefix;
+                                    p.activationNonce = res.activationNonce;
+                                    p.activatedAt = res.consumedAt;
+                                });
+                                Projects.updateCredentials(this, existing.id, res.canonicalInput,
+                                        cfg.isSupabase() ? "" : key);
+                                SyncScheduler.enqueueForProject(this, existing.id);
                                 lastProjSig = ""; lastListSig = "";
                                 renderAll();
                                 dlg.dismiss();
                                 syncAsync(false);
                             } else {
                                 boolean first = !Projects.hasAny(this);
-                                Projects.add(this, new Project(String.valueOf(System.currentTimeMillis()), name, url, key, 0, ""));
+                                String localId = String.valueOf(System.currentTimeMillis());
+                                Project created = new Project(
+                                        localId, name, res.canonicalInput,
+                                        cfg.isSupabase() ? "" : key, 0, "");
+                                created.backendProjectId = res.backendProjectId;
+                                created.authToken = res.authToken;
+                                created.effectiveHttpsUrl = res.effectiveHttpsUrl;
+                                created.connectionType = res.connectionType.wireName;
+                                created.keyFingerprint = res.keyFingerprint;
+                                created.keyPrefix = res.keyPrefix;
+                                created.activationNonce = res.activationNonce;
+                                created.activatedAt = res.consumedAt;
+                                Projects.add(this, created);
+                                SyncScheduler.enqueueForProject(this, localId);
                                 dlg.dismiss();
                                 afterProjectAdded(first);
                             }
@@ -876,6 +966,7 @@ public class MainActivity extends AppCompatActivity {
             if (Prefs.keepAlive(this)) KeepAliveService.start(this);
             requestAllPermissions();
         }
+        SyncScheduler.ensurePeriodicScheduled(this);
         syncAsync(false);
     }
 
@@ -904,6 +995,7 @@ public class MainActivity extends AppCompatActivity {
                 .setTitle(getString(R.string.confirm_delete_title_fmt, p.name))
                 .setMessage(R.string.confirm_delete_message)
                 .setPositiveButton(R.string.project_opt_delete, (d, w) -> {
+                    SyncScheduler.cancelProjectWork(this, p.id);
                     Projects.remove(this, p.id);
                     lastProjSig = ""; lastListSig = "";
                     if (!Projects.hasAny(this)) KeepAliveService.stop(this);
@@ -1052,6 +1144,52 @@ public class MainActivity extends AppCompatActivity {
         String activeProjectsPart = getResources().getQuantityString(
                 R.plurals.active_projects_plurals, n, Ui.count(this, n));
         tvLastSync.setText(getString(R.string.sync_last_summary_fmt, syncPart, activeProjectsPart));
+
+        renderDbTelemetry();
+    }
+
+    private void renderDbTelemetry() {
+        Store.Stats stats = Store.stats(this);
+        if (tvDbTotal != null) {
+            tvDbTotal.setText(getString(R.string.telemetry_total_stored_fmt, Ui.count(this, stats.totalStored)));
+        }
+        if (tvDbPending != null) {
+            tvDbPending.setText(getString(R.string.telemetry_pending_queue_fmt, Ui.count(this, stats.pendingQueue)));
+        }
+        if (tvDbSynced != null) {
+            tvDbSynced.setText(getString(R.string.telemetry_synced_fmt, Ui.count(this, stats.synced)));
+        }
+        if (tvDbBlocked != null) {
+            tvDbBlocked.setText(getString(R.string.telemetry_blocked_fmt, Ui.count(this, stats.failedOrBlocked)));
+        }
+        if (tvWorkerState != null) {
+            String workerLabel = localizedWorkerState(SyncWorker.getWorkerStatus(this));
+            String netLabel = getString(isNetworkConnected() ? R.string.network_connected : R.string.network_disconnected);
+            tvWorkerState.setText(getString(R.string.telemetry_worker_state_fmt, workerLabel, netLabel));
+        }
+    }
+
+    private String localizedWorkerState(String raw) {
+        if ("SYNCING".equals(raw)) return getString(R.string.worker_state_syncing);
+        if ("SYNCED".equals(raw)) return getString(R.string.worker_state_synced);
+        if ("RETRY_SCHEDULED".equals(raw)) return getString(R.string.worker_state_retry);
+        if ("AUTH_BLOCKED".equals(raw) || "INTEGRITY_BLOCKED".equals(raw)) {
+            return getString(R.string.worker_state_blocked);
+        }
+        return getString(R.string.worker_state_idle);
+    }
+
+    private boolean isNetworkConnected() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            Network net = cm.getActiveNetwork();
+            if (net == null) return false;
+            NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+            return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private List<Sms> filteredList() {
@@ -1114,6 +1252,10 @@ public class MainActivity extends AppCompatActivity {
             swReducedMotion.setOnCheckedChangeListener(reducedMotionListener);
         }
         setPerm(stSms, hasSms(), getString(R.string.perm_badge_on), getString(R.string.perm_badge_allow));
+        if (tvSmsScopeValue != null) {
+            tvSmsScopeValue.setText(SmsScopePolicy.isAllEligibleEnabled(this)
+                    ? R.string.scope_all_eligible : R.string.scope_payment_only);
+        }
         setPerm(stBattery, batteryOk(), getString(R.string.perm_badge_unrestricted), getString(R.string.perm_badge_restricted));
         setPerm(stNotif, notifOk(), getString(R.string.perm_badge_on), getString(R.string.perm_badge_allow));
 

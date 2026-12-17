@@ -3,11 +3,14 @@ package com.omega.nexora;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Iterator;
+import java.util.Locale;
 
 /**
- * Local SMS transaction record with strict single-project ownership.
- * Each SMS has at most one authoritative owner project, or no owner.
+ * Local SMS transaction record with strict single-project ownership, deterministic
+ * idempotency key, and explicit offline-first sync lifecycle state.
  */
 public class Sms {
 
@@ -16,6 +19,28 @@ public class Sms {
         UNASSIGNED,
         AMBIGUOUS,
         LEGACY_UNVERIFIED
+    }
+
+    public enum SyncLifecycle {
+        RECEIVED,
+        PENDING,
+        SYNCING,
+        SYNCED,
+        RETRY_REQUIRED,
+        FAILED,
+        BLOCKED,
+        UNASSIGNED,
+        AMBIGUOUS,
+        DELETED_PROJECT;
+
+        public static SyncLifecycle fromName(String raw, SyncLifecycle fallback) {
+            if (raw != null && !raw.trim().isEmpty()) {
+                try {
+                    return SyncLifecycle.valueOf(raw.trim().toUpperCase(Locale.US));
+                } catch (IllegalArgumentException ignored) { }
+            }
+            return fallback;
+        }
     }
 
     public static final int SYNC_PENDING = 0;
@@ -37,6 +62,15 @@ public class Sms {
     public String ownerProjectId;   // non-empty ONLY when ownershipState == ASSIGNED
     public int syncState;           // SYNC_PENDING, SYNC_UPLOADED, SYNC_USED, SYNC_AUTH_BLOCKED
     public int candidateCount;      // matching project count for AMBIGUOUS diagnostics
+
+    // Phase 2.4 offline-first durable queue & idempotency metadata
+    public String idempotencyKey;
+    public SyncLifecycle lifecycle;
+    public String scopeCategory;
+    public int retryCount;
+    public long lastAttemptAt;
+    public String lastSyncError;
+    public String serverAckRef;
 
     public Sms(String id, String address, String body, long time, String method,
                String trx, double amount, String from, int slot) {
@@ -62,13 +96,67 @@ public class Sms {
             this.ownerProjectId = ownerProjectId.trim();
         } else {
             if (this.ownershipState == OwnershipState.ASSIGNED) {
-                // Fail closed: ASSIGNED without an owner ID is invalid
                 this.ownershipState = OwnershipState.LEGACY_UNVERIFIED;
             }
             this.ownerProjectId = "";
         }
         this.syncState = syncState;
         this.candidateCount = Math.max(0, candidateCount);
+        this.scopeCategory = isPayment() ? SmsRedactor.CAT_PAYMENT_CREDIT : SmsRedactor.CAT_GENERAL_ELIGIBLE;
+        this.idempotencyKey = computeIdempotencyKey(this.ownerProjectId, this.method, this.trx, this.time, this.amount, this.address, this.body);
+        this.lifecycle = deriveLifecycle(this.ownershipState, this.syncState, this.scopeCategory);
+        this.retryCount = 0;
+        this.lastAttemptAt = 0L;
+        this.lastSyncError = "";
+        this.serverAckRef = "";
+    }
+
+    public static SyncLifecycle deriveLifecycle(OwnershipState state, int syncState, String scopeCategory) {
+        if (SmsRedactor.isSensitiveCategory(scopeCategory)) return SyncLifecycle.BLOCKED;
+        if (state == OwnershipState.UNASSIGNED) return SyncLifecycle.UNASSIGNED;
+        if (state == OwnershipState.AMBIGUOUS || state == OwnershipState.LEGACY_UNVERIFIED) {
+            return SyncLifecycle.AMBIGUOUS;
+        }
+        if (syncState == SYNC_UPLOADED || syncState == SYNC_USED) return SyncLifecycle.SYNCED;
+        if (syncState == SYNC_AUTH_BLOCKED) return SyncLifecycle.BLOCKED;
+        return SyncLifecycle.PENDING;
+    }
+
+    public static String computeIdempotencyKey(
+            String ownerProjectId, String method, String trx, long time, double amount, String address, String body) {
+        String material;
+        if (trx != null && !trx.trim().isEmpty()) {
+            material = String.format(Locale.US, "%s|%s|%s|%.2f|%d",
+                    ownerProjectId != null ? ownerProjectId : "",
+                    method != null ? method.toLowerCase(Locale.US) : "",
+                    trx.trim(),
+                    amount,
+                    time);
+        } else {
+            material = String.format(Locale.US, "%s|%s|%d|%s",
+                    ownerProjectId != null ? ownerProjectId : "",
+                    address != null ? address : "",
+                    time,
+                    sha256Short(body != null ? body : ""));
+        }
+        return sha256Hex(material);
+    }
+
+    private static String sha256Short(String val) {
+        String hex = sha256Hex(val);
+        return hex.length() > 16 ? hex.substring(0, 16) : hex;
+    }
+
+    private static String sha256Hex(String val) {
+        try {
+            byte[] d = MessageDigest.getInstance("SHA-256")
+                    .digest((val != null ? val : "").getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(d.length * 2);
+            for (byte b : d) sb.append(String.format(Locale.US, "%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            return String.valueOf(val != null ? val.hashCode() : 0);
+        }
     }
 
     public boolean isPayment() { return !trx.isEmpty(); }
@@ -84,7 +172,11 @@ public class Sms {
         return isPayment()
                 && ownershipState == OwnershipState.ASSIGNED
                 && !ownerProjectId.isEmpty()
-                && syncState == SYNC_PENDING;
+                && !SmsRedactor.isSensitiveCategory(scopeCategory)
+                && lifecycle != SyncLifecycle.DELETED_PROJECT
+                && lifecycle != SyncLifecycle.BLOCKED
+                && lifecycle != SyncLifecycle.FAILED
+                && (syncState == SYNC_PENDING || lifecycle == SyncLifecycle.RETRY_REQUIRED);
     }
 
     public boolean isUsed() {
@@ -93,14 +185,24 @@ public class Sms {
 
     public boolean isUploaded() {
         return ownershipState == OwnershipState.ASSIGNED
-                && (syncState == SYNC_UPLOADED || syncState == SYNC_USED);
+                && (syncState == SYNC_UPLOADED || syncState == SYNC_USED || lifecycle == SyncLifecycle.SYNCED);
     }
 
     public void markUploadedForOwner(String projectId) {
+        markUploadedForOwner(projectId, "");
+    }
+
+    public void markUploadedForOwner(String projectId, String ackRef) {
         if (!isAssignedTo(projectId)) {
             throw new SecurityException("Cross-project upload state mutation denied");
         }
         this.syncState = SYNC_UPLOADED;
+        this.lifecycle = SyncLifecycle.SYNCED;
+        this.lastAttemptAt = System.currentTimeMillis();
+        this.lastSyncError = "";
+        if (ackRef != null && !ackRef.isEmpty()) {
+            this.serverAckRef = ackRef;
+        }
     }
 
     public void markUsedForOwner(String projectId) {
@@ -108,6 +210,19 @@ public class Sms {
             throw new SecurityException("Cross-project acknowledgement denied");
         }
         this.syncState = SYNC_USED;
+        this.lifecycle = SyncLifecycle.SYNCED;
+    }
+
+    public void markRetryRequiredForOwner(String projectId, String err) {
+        if (!isAssignedTo(projectId)) {
+            throw new SecurityException("Cross-project retry mutation denied");
+        }
+        this.retryCount++;
+        this.lastAttemptAt = System.currentTimeMillis();
+        this.lastSyncError = err != null ? err : "";
+        if (this.syncState == SYNC_PENDING) {
+            this.lifecycle = SyncLifecycle.RETRY_REQUIRED;
+        }
     }
 
     public void markAuthBlockedForOwner(String projectId) {
@@ -116,7 +231,17 @@ public class Sms {
         }
         if (this.syncState == SYNC_PENDING) {
             this.syncState = SYNC_AUTH_BLOCKED;
+            this.lifecycle = SyncLifecycle.BLOCKED;
         }
+    }
+
+    public void markProjectDeletedForOwner(String projectId) {
+        if (!isAssignedTo(projectId)) {
+            throw new SecurityException("Cross-project deletion mutation denied");
+        }
+        this.syncState = SYNC_AUTH_BLOCKED;
+        this.lifecycle = SyncLifecycle.DELETED_PROJECT;
+        this.lastSyncError = BackendAuthorization.CODE_PROJECT_DELETED;
     }
 
     public JSONObject toJson() {
@@ -134,7 +259,14 @@ public class Sms {
                     .put("ownershipState", ownershipState.name())
                     .put("ownerProjectId", ownerProjectId)
                     .put("syncState", syncState)
-                    .put("candidateCount", candidateCount);
+                    .put("candidateCount", candidateCount)
+                    .put("idempotencyKey", idempotencyKey != null ? idempotencyKey : "")
+                    .put("lifecycle", lifecycle != null ? lifecycle.name() : SyncLifecycle.PENDING.name())
+                    .put("scopeCategory", scopeCategory != null ? scopeCategory : SmsRedactor.CAT_PAYMENT_CREDIT)
+                    .put("retryCount", retryCount)
+                    .put("lastAttemptAt", lastAttemptAt)
+                    .put("lastSyncError", lastSyncError != null ? lastSyncError : "")
+                    .put("serverAckRef", serverAckRef != null ? serverAckRef : "");
         } catch (JSONException e) {
             return new JSONObject();
         }
@@ -171,7 +303,20 @@ public class Sms {
                     syncState = SYNC_PENDING;
                 }
             }
-            return new Sms(id, address, body, time, method, trx, amount, from, slot, state, owner, syncState, cand);
+            Sms res = new Sms(id, address, body, time, method, trx, amount, from, slot, state, owner, syncState, cand);
+            String savedIdemp = o.optString("idempotencyKey", "");
+            if (!savedIdemp.isEmpty()) res.idempotencyKey = savedIdemp;
+            String cat = o.optString("scopeCategory", "");
+            if (!cat.isEmpty()) res.scopeCategory = cat;
+            res.lifecycle = SyncLifecycle.fromName(
+                    o.optString("lifecycle", ""),
+                    deriveLifecycle(res.ownershipState, res.syncState, res.scopeCategory)
+            );
+            res.retryCount = Math.max(0, o.optInt("retryCount", 0));
+            res.lastAttemptAt = Math.max(0L, o.optLong("lastAttemptAt", 0L));
+            res.lastSyncError = o.optString("lastSyncError", "");
+            res.serverAckRef = o.optString("serverAckRef", "");
+            return res;
         }
 
         // Legacy migration from multi-target JSON ("targets": { pid -> st })
@@ -181,7 +326,6 @@ public class Sms {
                     OwnershipState.UNASSIGNED, "", SYNC_PENDING, 0);
         }
         if (t.length() > 1) {
-            // Multiple targets: never guess historical owner; fail closed as LEGACY_UNVERIFIED
             return new Sms(id, address, body, time, method, trx, amount, from, slot,
                     OwnershipState.LEGACY_UNVERIFIED, "", SYNC_PENDING, t.length());
         }
@@ -189,7 +333,6 @@ public class Sms {
         Iterator<String> it = t.keys();
         String solePid = it.hasNext() ? it.next() : "";
         int legacyState = t.optInt(solePid, 0);
-        // Legacy state 3 (cross-blocked) or 0 (unverified pending) or empty pid -> LEGACY_UNVERIFIED
         if (solePid.trim().isEmpty() || legacyState == 3 || legacyState == 0) {
             return new Sms(id, address, body, time, method, trx, amount, from, slot,
                     OwnershipState.LEGACY_UNVERIFIED, "", SYNC_PENDING, 1);

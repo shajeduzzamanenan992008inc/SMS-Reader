@@ -60,6 +60,9 @@ public final class SmsInbox {
             if (cur != null) cur.close();
         }
         Prefs.sp(ctx).edit().putLong(KEY, newest).apply();
+        if (added > 0) {
+            SyncScheduler.enqueueImmediate(ctx);
+        }
         return added;
     }
 }

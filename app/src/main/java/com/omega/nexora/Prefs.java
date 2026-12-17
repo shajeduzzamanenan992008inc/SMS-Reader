@@ -47,4 +47,39 @@ public final class Prefs {
     public static void setReducedMotion(Context c, boolean enabled) {
         sp(c).edit().putBoolean("app_reduced_motion", enabled).commit();
     }
+
+    /** Phase 2.4 SMS sync scope (default PAYMENT_ONLY; ALL_ELIGIBLE_SMS requires explicit user consent). */
+    public static String smsSyncScope(Context c) {
+        return sp(c).getString("sms_sync_scope", SmsScopePolicy.MODE_PAYMENT_ONLY);
+    }
+
+    public static void setSmsSyncScope(Context c, String mode) {
+        sp(c).edit().putString("sms_sync_scope", mode).commit();
+    }
+
+    public static boolean smsScopeConsentGranted(Context c) {
+        return sp(c).getBoolean("sms_scope_consent_granted", false);
+    }
+
+    public static void setSmsScopeConsentGranted(Context c, boolean granted) {
+        sp(c).edit().putBoolean("sms_scope_consent_granted", granted).commit();
+    }
+
+    public static long smsScopeConsentAt(Context c) {
+        return sp(c).getLong("sms_scope_consent_at", 0L);
+    }
+
+    public static void setSmsScopeConsentAt(Context c, long ts) {
+        sp(c).edit().putLong("sms_scope_consent_at", ts).commit();
+    }
+
+    /** Persisted device installation identifier used for one-time reader key attribution. */
+    public static String installationDeviceId(Context c) {
+        String id = sp(c).getString("nexora_device_install_id", "");
+        if (id == null || id.trim().isEmpty()) {
+            id = "nxdev-" + java.util.UUID.randomUUID().toString();
+            sp(c).edit().putString("nexora_device_install_id", id).commit();
+        }
+        return id;
+    }
 }

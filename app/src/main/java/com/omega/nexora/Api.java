@@ -1,20 +1,24 @@
 package com.omega.nexora;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
 
 /**
- * REST client for Firebase Realtime Database contracts.
- * Enforces HTTPS in production, sanitizes error messages against credential leakage,
- * and gates payment writes behind BackendAuthorization + PaymentPayload validation.
+ * REST / RPC client for Firebase Realtime Database and Supabase PostgREST RPC contracts.
+ * Enforces HTTPS in production, scrubs any URL credentials in errors,
+ * and gates all remote writes behind BackendAuthorization + PaymentPayload validation.
  */
 public final class Api {
     private Api() {}
@@ -23,6 +27,10 @@ public final class Api {
 
     static void setAllowLoopbackForTesting(boolean allow) {
         allowLoopbackForTesting = allow;
+    }
+
+    static boolean isAllowLoopbackForTesting() {
+        return allowLoopbackForTesting;
     }
 
     static String validateEndpoint(String db) throws IOException {
@@ -63,12 +71,7 @@ public final class Api {
         try {
             int code = c.getResponseCode();
             if (code != 200) throw new HttpError(code);
-            StringBuilder sb = new StringBuilder();
-            try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
-                String line;
-                while ((line = r.readLine()) != null) sb.append(line);
-            }
-            return sb.toString().trim();
+            return readStream(c.getInputStream());
         } finally {
             c.disconnect();
         }
@@ -157,6 +160,46 @@ public final class Api {
     }
 
     /**
+     * Authenticated Supabase PostgREST RPC POST call over HTTPS (or loopback in tests).
+     * Never transmits raw database passwords or Postgres credentials; only scoped Bearer token.
+     */
+    public static String postSupabaseRpc(
+            String baseHttpsUrl,
+            String rpcName,
+            JSONObject body,
+            String bearerToken,
+            String apiKeyHeader) throws IOException {
+        String base = validateEndpoint(baseHttpsUrl);
+        if (rpcName == null || rpcName.trim().isEmpty() || rpcName.contains("/") || rpcName.contains("..")) {
+            throw new IOException("Invalid Supabase RPC name");
+        }
+        if (bearerToken == null || bearerToken.trim().isEmpty()) {
+            throw new SecurityException(BackendAuthorization.CODE_ACTIVATION_BLOCKED);
+        }
+        String url = base + "/rest/v1/rpc/" + rpcName.trim();
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setRequestMethod("POST");
+        c.setConnectTimeout(10000);
+        c.setReadTimeout(10000);
+        c.setRequestProperty("Authorization", "Bearer " + bearerToken.trim());
+        c.setRequestProperty("Accept", "application/json");
+        if (apiKeyHeader != null && !apiKeyHeader.trim().isEmpty()) {
+            c.setRequestProperty("apikey", apiKeyHeader.trim());
+        }
+        try {
+            write(c, body != null ? body.toString() : "{}");
+            int code = c.getResponseCode();
+            if (code < 200 || code >= 300) {
+                String err = SupabasePoolerConfig.scrubSecrets(readStream(c.getErrorStream()));
+                throw new HttpError(code, err);
+            }
+            return readStream(c.getInputStream());
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    /**
      * Project-scoped payment upload strictly gated by BackendAuthorization and PaymentPayload.
      * Never writes to legacy `/sms_inbox/` and never permits unauthorized direct writes.
      */
@@ -170,8 +213,9 @@ public final class Api {
         try {
             JSONObject payload = PaymentPayload.buildProjectScoped(s, p.id, p.backendProjectId, integritySeal);
             PaymentPayload.assertNoForbiddenKeys(payload);
+            String endpoint = p.resolvedHttpsEndpoint();
             String path = "projects/" + p.backendProjectId + "/payments/" + s.trx;
-            putIfAbsent(p.dbUrl, path, payload.toString(), p.authToken);
+            putIfAbsent(endpoint, path, payload.toString(), p.authToken);
         } catch (IOException e) {
             throw e;
         } catch (SecurityException e) {
@@ -179,5 +223,64 @@ public final class Api {
         } catch (Exception e) {
             throw new IOException("Payload contract validation failed");
         }
+    }
+
+    /**
+     * Idempotent sanitized Supabase batch payment ingestion RPC (`/rest/v1/rpc/ingest_nexora_payments_batch`).
+     * Never transmits raw Reader Key, Postgres password, or raw SMS body text.
+     */
+    public static JSONArray putProjectScopedBatchSupabase(
+            Project p,
+            List<Sms> batch,
+            Map<String, String> integritySealsBySmsId,
+            String deviceId) throws IOException {
+        if (!BackendAuthorization.canUploadSms(p)) {
+            throw new SecurityException(BackendAuthorization.CODE_BLOCKED);
+        }
+        if (batch == null || batch.isEmpty()) {
+            return new JSONArray();
+        }
+        try {
+            JSONArray records = new JSONArray();
+            for (Sms s : batch) {
+                if (s == null || !s.isAssignedTo(p.id)) {
+                    throw new SecurityException("Cross-project batch upload rejected");
+                }
+                String seal = integritySealsBySmsId.get(s.id);
+                JSONObject item = PaymentPayload.buildProjectScoped(s, p.id, p.backendProjectId, seal);
+                item.put("idempotencyKey", s.idempotencyKey);
+                item.put("category", s.scopeCategory != null && !s.scopeCategory.isEmpty() ? s.scopeCategory : "MONEY_RECEIVED");
+                if (deviceId != null && !deviceId.isEmpty()) {
+                    item.put("sourceDeviceId", deviceId);
+                }
+                PaymentPayload.assertNoForbiddenKeys(item);
+                records.put(item);
+            }
+            JSONObject rpcBody = new JSONObject()
+                    .put("p_project_id", p.backendProjectId)
+                    .put("p_records", records);
+            String raw = postSupabaseRpc(
+                    p.resolvedHttpsEndpoint(),
+                    "ingest_nexora_payments_batch",
+                    rpcBody,
+                    p.authToken,
+                    ""
+            );
+            return raw != null && raw.trim().startsWith("[") ? new JSONArray(raw.trim()) : new JSONArray();
+        } catch (IOException | SecurityException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IOException("Supabase batch sync failed: " + SupabasePoolerConfig.scrubSecrets(e.getMessage()));
+        }
+    }
+
+    private static String readStream(InputStream in) throws IOException {
+        if (in == null) return "";
+        StringBuilder sb = new StringBuilder();
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = r.readLine()) != null) sb.append(line);
+        }
+        return sb.toString().trim();
     }
 }

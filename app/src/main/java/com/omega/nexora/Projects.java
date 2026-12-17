@@ -15,28 +15,82 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Persists non-sensitive project metadata in SharedPreferences and encrypts sensitive
- * credentials (dbUrl, Reader Key) separately in Android Keystore AES-256-GCM storage.
- * Fails closed (marks projects requiresReauth) if credentials cannot be decrypted.
+ * credentials (dbUrl, effectiveHttpsUrl, key, authToken, backendProjectId, keyFingerprint,
+ * activationNonce) separately in Android Keystore AES-256-GCM storage.
+ *
+ * Also tracks deleted project tombstones and locally consumed one-time reader key fingerprints
+ * so project deletion never re-enables a consumed key and queued items stay permanently quarantined.
  */
 public final class Projects {
     private Projects() {}
 
     public interface Mut { void apply(Project p); }
 
+    public interface DeletionObserver {
+        void onProjectDeleted(Context c, String projectId);
+    }
+
     private static final String LEGACY_PREF_KEY = "projects";
     private static final String META_PREF_KEY = "projects_meta_v2";
+    private static final String TOMBSTONE_PREF_KEY = "deleted_project_tombstones_v1";
+    private static final String CONSUMED_KEYS_PREF_KEY = "consumed_reader_key_hashes_v1";
     private static final String CREDS_FILE = "project_creds.enc";
     private static final String KEY_ALIAS = "nexora_project_creds_aes_v1";
     private static final byte[] CREDS_AAD = "nexora:project_creds:v1".getBytes(StandardCharsets.UTF_8);
 
     private static CryptoEngine cryptoEngine = new AndroidKeyStoreCipher(KEY_ALIAS);
     private static List<Project> cache = null;
+    private static volatile DeletionObserver deletionObserver = null;
+
+    static void setDeletionObserver(DeletionObserver observer) {
+        deletionObserver = observer;
+    }
+
+    private static final class CredentialBundle {
+        final String dbUrl;
+        final String key;
+        final String effectiveHttpsUrl;
+        final String backendProjectId;
+        final String authToken;
+        final String keyFingerprint;
+        final String activationNonce;
+        final String connectionType;
+
+        CredentialBundle(
+                String dbUrl,
+                String key,
+                String effectiveHttpsUrl,
+                String backendProjectId,
+                String authToken,
+                String keyFingerprint,
+                String activationNonce,
+                String connectionType) {
+            this.dbUrl = dbUrl != null ? dbUrl : "";
+            this.key = key != null ? key : "";
+            this.effectiveHttpsUrl = effectiveHttpsUrl != null ? effectiveHttpsUrl : "";
+            this.backendProjectId = backendProjectId != null ? backendProjectId : "";
+            this.authToken = authToken != null ? authToken : "";
+            this.keyFingerprint = keyFingerprint != null ? keyFingerprint : "";
+            this.activationNonce = activationNonce != null ? activationNonce : "";
+            this.connectionType = connectionType != null ? connectionType : "";
+        }
+
+        boolean hasRequiredEndpointAndCredential() {
+            boolean hasEndpoint = !dbUrl.trim().isEmpty() || !effectiveHttpsUrl.trim().isEmpty();
+            boolean hasCred = !key.trim().isEmpty()
+                    || (!authToken.trim().isEmpty() && !keyFingerprint.trim().isEmpty());
+            return hasEndpoint && hasCred;
+        }
+    }
 
     static void setCryptoEngineForTesting(CryptoEngine engine) {
         cryptoEngine = engine != null ? engine : new AndroidKeyStoreCipher(KEY_ALIAS);
@@ -97,20 +151,13 @@ public final class Projects {
             return parsed;
         }
 
-        // Encrypt credentials, write atomically, read-back verify, then strip legacy plaintext
         try {
             writeAndVerifyCredentials(credsFile, parsed);
             saveMetadataOnly(sp, parsed);
             sp.edit().remove(LEGACY_PREF_KEY).commit();
             return parsed;
         } catch (Exception e) {
-            // Fail closed: do NOT guess credentials and do NOT erase user projects
-            for (Project p : parsed) {
-                p.dbUrl = "";
-                p.key = "";
-                p.requiresReauth = true;
-                p.lastError = BackendAuthorization.CODE_REAUTH_REQUIRED;
-            }
+            markAllReauth(parsed);
             return parsed;
         }
     }
@@ -120,7 +167,7 @@ public final class Projects {
             File tmp = new File(credsFile.getParentFile(), CREDS_FILE + ".tmp");
             if (tmp.exists()) {
                 try {
-                    Map<String, String[]> recovered = readCredentials(tmp);
+                    Map<String, CredentialBundle> recovered = readCredentials(tmp);
                     if (!recovered.isEmpty() && tmp.renameTo(credsFile)) {
                         bindCredentials(projects, recovered);
                         return;
@@ -132,25 +179,31 @@ public final class Projects {
         }
 
         try {
-            Map<String, String[]> creds = readCredentials(credsFile);
+            Map<String, CredentialBundle> creds = readCredentials(credsFile);
             bindCredentials(projects, creds);
         } catch (Exception e) {
-            // Decryption / authentication failed -> fail closed and require re-auth
             markAllReauth(projects);
         }
     }
 
-    private static void bindCredentials(List<Project> projects, Map<String, String[]> creds) {
+    private static void bindCredentials(List<Project> projects, Map<String, CredentialBundle> creds) {
         for (Project p : projects) {
-            String[] pair = creds.get(p.id);
-            if (pair == null || pair[0].trim().isEmpty() || pair[1].trim().isEmpty()) {
-                p.dbUrl = "";
-                p.key = "";
+            CredentialBundle b = creds.get(p.id);
+            if (b == null || !b.hasRequiredEndpointAndCredential()) {
+                clearSensitiveFields(p);
                 p.requiresReauth = true;
                 p.lastError = BackendAuthorization.CODE_REAUTH_REQUIRED;
             } else {
-                p.dbUrl = pair[0];
-                p.key = pair[1];
+                p.dbUrl = b.dbUrl;
+                p.key = b.key;
+                p.effectiveHttpsUrl = b.effectiveHttpsUrl;
+                p.backendProjectId = b.backendProjectId;
+                p.authToken = b.authToken;
+                p.keyFingerprint = b.keyFingerprint;
+                p.activationNonce = b.activationNonce;
+                if (!b.connectionType.isEmpty()) {
+                    p.connectionType = b.connectionType;
+                }
                 p.requiresReauth = false;
                 if (BackendAuthorization.CODE_REAUTH_REQUIRED.equals(p.lastError)) {
                     p.lastError = "";
@@ -159,26 +212,44 @@ public final class Projects {
         }
     }
 
+    private static void clearSensitiveFields(Project p) {
+        p.dbUrl = "";
+        p.key = "";
+        p.effectiveHttpsUrl = "";
+        p.backendProjectId = "";
+        p.authToken = "";
+        p.keyFingerprint = "";
+        p.activationNonce = "";
+    }
+
     private static void markAllReauth(List<Project> projects) {
         for (Project p : projects) {
-            p.dbUrl = "";
-            p.key = "";
+            clearSensitiveFields(p);
             p.requiresReauth = true;
             p.lastError = BackendAuthorization.CODE_REAUTH_REQUIRED;
         }
     }
 
-    private static Map<String, String[]> readCredentials(File file) throws IOException, GeneralSecurityException {
+    private static Map<String, CredentialBundle> readCredentials(File file) throws IOException, GeneralSecurityException {
         byte[] encrypted = readAllBytes(file);
         byte[] plain = cryptoEngine.decrypt(encrypted, CREDS_AAD);
         try {
             JSONObject root = new JSONObject(new String(plain, StandardCharsets.UTF_8));
-            Map<String, String[]> map = new HashMap<>();
+            Map<String, CredentialBundle> map = new HashMap<>();
             Iterator<String> keys = root.keys();
             while (keys.hasNext()) {
                 String pid = keys.next();
                 JSONObject entry = root.getJSONObject(pid);
-                map.put(pid, new String[]{entry.optString("dbUrl", ""), entry.optString("key", "")});
+                map.put(pid, new CredentialBundle(
+                        entry.optString("dbUrl", ""),
+                        entry.optString("key", ""),
+                        entry.optString("effectiveHttpsUrl", ""),
+                        entry.optString("backendProjectId", ""),
+                        entry.optString("authToken", ""),
+                        entry.optString("keyFingerprint", ""),
+                        entry.optString("activationNonce", ""),
+                        entry.optString("connectionType", "")
+                ));
             }
             return map;
         } catch (Exception e) {
@@ -190,8 +261,16 @@ public final class Projects {
         JSONObject root = new JSONObject();
         try {
             for (Project p : projects) {
-                if (!p.requiresReauth && !p.dbUrl.isEmpty() && !p.key.isEmpty()) {
-                    root.put(p.id, new JSONObject().put("dbUrl", p.dbUrl).put("key", p.key));
+                if (!p.requiresReauth && p.hasValidCredentials()) {
+                    root.put(p.id, new JSONObject()
+                            .put("dbUrl", p.dbUrl != null ? p.dbUrl : "")
+                            .put("key", p.key != null ? p.key : "")
+                            .put("effectiveHttpsUrl", p.effectiveHttpsUrl != null ? p.effectiveHttpsUrl : "")
+                            .put("backendProjectId", p.backendProjectId != null ? p.backendProjectId : "")
+                            .put("authToken", p.authToken != null ? p.authToken : "")
+                            .put("keyFingerprint", p.keyFingerprint != null ? p.keyFingerprint : "")
+                            .put("activationNonce", p.activationNonce != null ? p.activationNonce : "")
+                            .put("connectionType", p.connectionType != null ? p.connectionType : ""));
                 }
             }
         } catch (Exception e) {
@@ -215,11 +294,19 @@ public final class Projects {
         }
 
         // Read back and verify authenticated decryption
-        Map<String, String[]> verified = readCredentials(dst);
+        Map<String, CredentialBundle> verified = readCredentials(dst);
         for (Project p : projects) {
-            if (!p.requiresReauth && !p.dbUrl.isEmpty() && !p.key.isEmpty()) {
-                String[] pair = verified.get(p.id);
-                if (pair == null || !p.dbUrl.equals(pair[0]) || !p.key.equals(pair[1])) {
+            if (!p.requiresReauth && p.hasValidCredentials()) {
+                CredentialBundle b = verified.get(p.id);
+                String expectedDb = p.dbUrl != null ? p.dbUrl : "";
+                String expectedKey = p.key != null ? p.key : "";
+                String expectedToken = p.authToken != null ? p.authToken : "";
+                String expectedPid = p.backendProjectId != null ? p.backendProjectId : "";
+                if (b == null
+                        || !expectedDb.equals(b.dbUrl)
+                        || !expectedKey.equals(b.key)
+                        || !expectedToken.equals(b.authToken)
+                        || !expectedPid.equals(b.backendProjectId)) {
                     throw new GeneralSecurityException("Credential verification mismatch");
                 }
             }
@@ -229,7 +316,7 @@ public final class Projects {
     private static void saveMetadataOnly(SharedPreferences sp, List<Project> projects) {
         JSONArray a = new JSONArray();
         for (Project p : projects) a.put(p.toMetadataJson());
-        sp.edit().putString(META_PREF_KEY, a.toString()).apply();
+        sp.edit().putString(META_PREF_KEY, a.toString()).commit();
     }
 
     private static void save(Context c) {
@@ -253,13 +340,36 @@ public final class Projects {
     }
 
     public static synchronized List<Project> all(Context c) { return new ArrayList<>(load(c)); }
+
+    public static synchronized Project findById(Context c, String id) {
+        if (id == null || id.isEmpty()) return null;
+        for (Project p : load(c)) {
+            if (id.equals(p.id)) return p;
+        }
+        return null;
+    }
+
     public static synchronized boolean hasAny(Context c) { return !load(c).isEmpty(); }
-    public static synchronized void add(Context c, Project p) { load(c).add(p); save(c); }
+
+    public static synchronized void add(Context c, Project p) {
+        if (p == null) return;
+        unmarkDeleted(c, p.id);
+        load(c).add(p);
+        save(c);
+    }
 
     public static synchronized void remove(Context c, String id) {
+        if (id == null || id.isEmpty()) return;
+        markDeletedInternal(c, id);
         Iterator<Project> it = load(c).iterator();
         while (it.hasNext()) if (it.next().id.equals(id)) it.remove();
         save(c);
+        try { Store.quarantineDeletedProject(c, id); } catch (Exception ignored) { }
+        try { SyncScheduler.cancelProjectWork(c, id); } catch (Exception ignored) { }
+        DeletionObserver obs = deletionObserver;
+        if (obs != null) {
+            try { obs.onProjectDeleted(c, id); } catch (Exception ignored) { }
+        }
     }
 
     public static synchronized void update(Context c, String id, Mut m) {
@@ -273,11 +383,64 @@ public final class Projects {
             if (p.id.equals(id)) {
                 p.dbUrl = dbUrl != null ? dbUrl : "";
                 p.key = key != null ? key : "";
-                p.requiresReauth = p.dbUrl.isEmpty() || p.key.isEmpty();
+                p.requiresReauth = !p.hasValidCredentials();
                 p.lastError = p.requiresReauth ? BackendAuthorization.CODE_REAUTH_REQUIRED : "";
                 save(c);
                 return;
             }
         }
+    }
+
+    // --- Deleted Project Tombstone Registry (prevents mid-flight / delayed sync resurrection) ---
+
+    private static synchronized void markDeletedInternal(Context c, String projectId) {
+        if (projectId == null || projectId.trim().isEmpty()) return;
+        SharedPreferences sp = Prefs.sp(c);
+        Set<String> set = new HashSet<>(sp.getStringSet(TOMBSTONE_PREF_KEY, new HashSet<>()));
+        set.add(projectId.trim());
+        sp.edit().putStringSet(TOMBSTONE_PREF_KEY, set).commit();
+    }
+
+    private static synchronized void unmarkDeleted(Context c, String projectId) {
+        if (projectId == null || projectId.trim().isEmpty()) return;
+        SharedPreferences sp = Prefs.sp(c);
+        Set<String> existing = sp.getStringSet(TOMBSTONE_PREF_KEY, null);
+        if (existing != null && existing.contains(projectId.trim())) {
+            Set<String> copy = new HashSet<>(existing);
+            copy.remove(projectId.trim());
+            sp.edit().putStringSet(TOMBSTONE_PREF_KEY, copy).commit();
+        }
+        try {
+            NexoraDatabase.getInstance(c).smsDao().deleteTombstone(projectId.trim());
+        } catch (Exception ignored) { }
+    }
+
+    public static synchronized boolean isDeleted(Context c, String projectId) {
+        if (c == null || projectId == null || projectId.trim().isEmpty()) return false;
+        String pid = projectId.trim();
+        Set<String> set = Prefs.sp(c).getStringSet(TOMBSTONE_PREF_KEY, null);
+        if (set != null && set.contains(pid)) return true;
+        return Store.hasRoomTombstone(c, pid);
+    }
+
+    // --- Local Consumed One-Time Reader Key Fingerprint Ledger ---
+
+    public static String fingerprintReaderKey(String rawKey) {
+        if (rawKey == null) return "";
+        return SupabasePoolerConfig.sha256Hex(rawKey.trim().toUpperCase(Locale.US));
+    }
+
+    public static synchronized boolean isReaderKeyLocallyConsumed(Context c, String keyFingerprint) {
+        if (c == null || keyFingerprint == null || keyFingerprint.isEmpty()) return false;
+        Set<String> set = Prefs.sp(c).getStringSet(CONSUMED_KEYS_PREF_KEY, null);
+        return set != null && set.contains(keyFingerprint);
+    }
+
+    public static synchronized void recordConsumedReaderKey(Context c, String keyFingerprint) {
+        if (c == null || keyFingerprint == null || keyFingerprint.isEmpty()) return;
+        SharedPreferences sp = Prefs.sp(c);
+        Set<String> set = new HashSet<>(sp.getStringSet(CONSUMED_KEYS_PREF_KEY, new HashSet<>()));
+        set.add(keyFingerprint);
+        sp.edit().putStringSet(CONSUMED_KEYS_PREF_KEY, set).commit();
     }
 }

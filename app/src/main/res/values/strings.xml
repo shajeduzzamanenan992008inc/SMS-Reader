@@ -235,13 +235,40 @@
     <string name="cd_language_icon">Language settings</string>
     <string name="cd_empty_inbox">No transactions illustration</string>
 
-        <!-- Startup, Shutdown & Footer Wave Strings -->
+    <!-- Startup, Shutdown & Footer Wave Strings -->
     <string name="startup_status">Starting secure session…</string>
     <string name="shutdown_title">Shutting down NexOra…</string>
     <string name="shutdown_subtitle">Securing encrypted records</string>
     <string name="btn_exit_app">Exit App</string>
     <string name="cd_brand_footer">NexOra branded wave footer</string>
     <string name="footer_svg_subtitle">SMS &amp; payment intelligence</string>
+
+    <!-- Offline DB Telemetry, Pooler & One-Time Key Lifecycle -->
+    <string name="label_db_telemetry_title">Database &amp; Sync Queue</string>
+    <string name="telemetry_total_stored_fmt">Stored: %1$s</string>
+    <string name="telemetry_pending_queue_fmt">Pending: %1$s</string>
+    <string name="telemetry_synced_fmt">Synced: %1$s</string>
+    <string name="telemetry_blocked_fmt">Blocked: %1$s</string>
+    <string name="telemetry_worker_state_fmt">Queue %1$s • Network %2$s</string>
+    <string name="network_connected">Connected</string>
+    <string name="network_disconnected">Disconnected</string>
+    <string name="worker_state_idle">Idle</string>
+    <string name="worker_state_syncing">Syncing</string>
+    <string name="worker_state_synced">Synced</string>
+    <string name="worker_state_retry">Retry Queued</string>
+    <string name="worker_state_blocked">Auth Blocked</string>
+    <string name="row_sms_scope_title">SMS Sync Scope</string>
+    <string name="row_sms_scope_sub">Payment SMS only by default; OTPs and PINs always blocked</string>
+    <string name="scope_payment_only">Payment Only</string>
+    <string name="scope_all_eligible">All Eligible SMS</string>
+    <string name="scope_dialog_title">Choose SMS Sync Scope</string>
+    <string name="scope_consent_title">Confirm Broad SMS Capture</string>
+    <string name="scope_consent_message">By default, NexOra only captures bKash, Nagad, and Rocket payment SMS.\n\nEnabling All Eligible SMS allows local logging of non-payment service messages. OTPs, PINs, passwords, and login verification codes remain strictly blocked and never leave your device.\n\nYou can switch back to Payment Only anytime.</string>
+    <string name="btn_enable_with_consent">Enable with Consent</string>
+    <string name="toast_scope_payment_only">SMS scope set to Payment Only</string>
+    <string name="toast_scope_all_eligible">All Eligible SMS enabled with redaction guard</string>
+    <string name="err_reader_key_already_used">This one-time Reader Key has already been used and cannot be reused</string>
+    <string name="state_deleted_project">Project deleted</string>
 
     <!-- Plurals -->
     <plurals name="sms_count_plurals">

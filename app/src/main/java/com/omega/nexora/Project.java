@@ -10,8 +10,9 @@ import java.util.Arrays;
 
 /**
  * One website / game project configuration.
- * Sensitive credentials (dbUrl, key) are NEVER serialized in metadata JSON;
- * they are encrypted at rest separately in Projects' Android Keystore vault.
+ * Sensitive credentials (dbUrl, effectiveHttpsUrl, key, authToken, backendProjectId,
+ * keyFingerprint, activationNonce) are NEVER serialized in metadata JSON; they are
+ * encrypted at rest separately in Projects' Android Keystore vault.
  */
 public class Project {
     public final String id;
@@ -25,9 +26,16 @@ public class Project {
     public String lastError = "";
     public boolean requiresReauth = false;
 
-    // Optional authenticated project-scoped ingestion contract (never inferred from Reader Key alone)
-    public transient String backendProjectId = "";
-    public transient String authToken = "";
+    // Persistent authenticated project-scoped ingestion contract (encrypted in project_creds.enc)
+    public String backendProjectId = "";
+    public String authToken = "";
+    public String connectionType = SupabasePoolerConfig.ConnectionType.HTTPS_GATEWAY.wireName;
+    public String effectiveHttpsUrl = "";
+    public String keyFingerprint = "";
+    public String keyPrefix = "";
+    public String activationNonce = "";
+    public long activatedAt = 0L;
+    public String syncStateLabel = "IDLE";
 
     public Project(String id, String name, String dbUrl, String key, int slot, String methods) {
         this.id = id != null ? id : "";
@@ -53,9 +61,13 @@ public class Project {
     }
 
     public boolean hasValidCredentials() {
-        return !requiresReauth
-                && dbUrl != null && !dbUrl.trim().isEmpty()
-                && key != null && !key.trim().isEmpty();
+        if (requiresReauth) return false;
+        boolean hasEndpoint = (dbUrl != null && !dbUrl.trim().isEmpty())
+                || (effectiveHttpsUrl != null && !effectiveHttpsUrl.trim().isEmpty());
+        boolean hasCredential = (key != null && !key.trim().isEmpty())
+                || (authToken != null && !authToken.trim().isEmpty()
+                    && keyFingerprint != null && !keyFingerprint.trim().isEmpty());
+        return hasEndpoint && hasCredential;
     }
 
     public boolean hasProjectScopedAuth() {
@@ -64,16 +76,36 @@ public class Project {
                 && authToken != null && !authToken.trim().isEmpty();
     }
 
+    public String resolvedHttpsEndpoint() {
+        if (effectiveHttpsUrl != null && !effectiveHttpsUrl.trim().isEmpty()) {
+            return effectiveHttpsUrl.trim();
+        }
+        return dbUrl != null ? dbUrl.trim() : "";
+    }
+
+    public boolean isSupabaseBackend() {
+        SupabasePoolerConfig.ConnectionType t = SupabasePoolerConfig.ConnectionType.fromWire(connectionType);
+        return t == SupabasePoolerConfig.ConnectionType.SUPABASE_REST
+                || t == SupabasePoolerConfig.ConnectionType.SUPABASE_TRANSACTION_POOLER
+                || t == SupabasePoolerConfig.ConnectionType.SUPABASE_SESSION_POOLER
+                || t == SupabasePoolerConfig.ConnectionType.SUPABASE_DIRECT_POSTGRES;
+    }
+
     public String maskedEndpoint() {
         return maskedEndpoint(null);
     }
 
     public String maskedEndpoint(Context ctx) {
-        if (requiresReauth || dbUrl == null || dbUrl.isEmpty()) {
+        if (requiresReauth || ((dbUrl == null || dbUrl.isEmpty()) && (effectiveHttpsUrl == null || effectiveHttpsUrl.isEmpty()))) {
             return ctx != null ? ctx.getString(R.string.project_endpoint_reauth) : "Re-verification required";
         }
+        String candidate = dbUrl != null && !dbUrl.isEmpty() ? dbUrl : effectiveHttpsUrl;
         try {
-            String host = Uri.parse(dbUrl).getHost();
+            SupabasePoolerConfig cfg = SupabasePoolerConfig.parse(candidate, true);
+            return Ui.ltr(ctx, cfg.maskedLabel());
+        } catch (Exception ignored) { }
+        try {
+            String host = Uri.parse(candidate).getHost();
             if (host == null || host.isEmpty()) {
                 return ctx != null ? ctx.getString(R.string.project_endpoint_encrypted) : "Encrypted endpoint";
             }
@@ -108,7 +140,7 @@ public class Project {
         return ctx != null ? ctx.getString(R.string.project_filter_fmt, sim, m) : sim + " • " + m;
     }
 
-    /** Serializes strictly non-sensitive metadata. Never writes dbUrl or Reader Key. */
+    /** Serializes strictly non-sensitive metadata. Never writes connection URLs, tokens, or keys. */
     public JSONObject toMetadataJson() {
         try {
             return new JSONObject()
@@ -118,8 +150,12 @@ public class Project {
                     .put("methods", methods)
                     .put("active", active)
                     .put("lastOk", lastOk)
-                    .put("lastError", lastError)
-                    .put("requiresReauth", requiresReauth);
+                    .put("lastError", SupabasePoolerConfig.scrubSecrets(lastError))
+                    .put("requiresReauth", requiresReauth)
+                    .put("connectionType", connectionType != null ? connectionType : "")
+                    .put("keyPrefix", keyPrefix != null ? keyPrefix : "")
+                    .put("activatedAt", activatedAt)
+                    .put("syncStateLabel", syncStateLabel != null ? syncStateLabel : "IDLE");
         } catch (JSONException e) {
             return new JSONObject();
         }
@@ -137,6 +173,10 @@ public class Project {
         p.lastOk = o.optLong("lastOk");
         p.lastError = o.optString("lastError");
         p.requiresReauth = o.optBoolean("requiresReauth", false);
+        p.connectionType = o.optString("connectionType", SupabasePoolerConfig.ConnectionType.HTTPS_GATEWAY.wireName);
+        p.keyPrefix = o.optString("keyPrefix", "");
+        p.activatedAt = o.optLong("activatedAt", 0L);
+        p.syncStateLabel = o.optString("syncStateLabel", "IDLE");
         return p;
     }
 
@@ -152,6 +192,10 @@ public class Project {
         p.active = o.optBoolean("active", true);
         p.lastOk = o.optLong("lastOk");
         p.lastError = o.optString("lastError");
+        p.backendProjectId = o.optString("backendProjectId", "");
+        p.authToken = o.optString("authToken", "");
+        p.effectiveHttpsUrl = o.optString("effectiveHttpsUrl", "");
+        p.connectionType = o.optString("connectionType", SupabasePoolerConfig.ConnectionType.HTTPS_GATEWAY.wireName);
         return p;
     }
 }

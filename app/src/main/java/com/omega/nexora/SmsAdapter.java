@@ -60,6 +60,7 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
         if (s.ownershipState == Sms.OwnershipState.UNASSIGNED) return ctx.getString(R.string.state_unassigned);
         if (s.ownershipState == Sms.OwnershipState.AMBIGUOUS) return ctx.getString(R.string.state_ambiguous);
         if (s.ownershipState == Sms.OwnershipState.LEGACY_UNVERIFIED) return ctx.getString(R.string.state_legacy_unverified);
+        if (s.lifecycle == Sms.SyncLifecycle.DELETED_PROJECT) return ctx.getString(R.string.state_deleted_project);
         switch (s.syncState) {
             case Sms.SYNC_PENDING: return ctx.getString(R.string.state_pending_upload);
             case Sms.SYNC_UPLOADED: return ctx.getString(R.string.state_unused);
