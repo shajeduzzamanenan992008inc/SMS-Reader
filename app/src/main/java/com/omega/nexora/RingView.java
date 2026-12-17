@@ -44,6 +44,6 @@ public class RingView extends View {
         rect.set(pad, pad, getWidth() - pad, getHeight() - pad);
         c.drawArc(rect, 0f, 360f, false, track);
         if (percent > 0) c.drawArc(rect, -90f, 360f * percent / 100f, false, arc);
-        c.drawText(percent + "%", getWidth() / 2f, getHeight() / 2f + txt.getTextSize() / 3f, txt);
+        c.drawText(Ui.percent(getContext(), percent), getWidth() / 2f, getHeight() / 2f + txt.getTextSize() / 3f, txt);
     }
 }

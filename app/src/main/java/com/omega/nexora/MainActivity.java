@@ -19,11 +19,9 @@ import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
-import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -44,9 +42,6 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.json.JSONObject;
-
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
@@ -264,9 +259,16 @@ public class MainActivity extends AppCompatActivity {
         tampered = true;
         KeepAliveService.stop(this);
         Brand.IntegrityStatus st = Brand.status(this);
-        String msg = st == Brand.IntegrityStatus.RELEASE_CERTIFICATE_NOT_CONFIGURED
-                ? getString(R.string.tamper_release_cert_msg_fmt, Brand.CODE_RELEASE_CERT_MISSING)
-                : getString(R.string.tamper_modified_msg);
+        final String msg;
+        if (st == Brand.IntegrityStatus.RELEASE_CERTIFICATE_NOT_CONFIGURED) {
+            msg = getString(R.string.tamper_release_cert_msg_fmt, Brand.CODE_RELEASE_CERT_MISSING);
+        } else if (st == Brand.IntegrityStatus.INVALID_CERTIFICATE_CONFIGURATION) {
+            msg = getString(R.string.tamper_invalid_cert_config_msg_fmt, Brand.CODE_INVALID_CERT_CONFIG);
+        } else if (st == Brand.IntegrityStatus.DEBUG_CERTIFICATE_ON_RELEASE) {
+            msg = getString(R.string.tamper_debug_cert_on_release_msg_fmt, Brand.CODE_DEBUG_CERT_ON_RELEASE);
+        } else {
+            msg = getString(R.string.tamper_modified_msg);
+        }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.tamper_title)
                 .setMessage(msg)
@@ -295,40 +297,109 @@ public class MainActivity extends AppCompatActivity {
     // =====================================================================
     // Language Selection
     private void showLanguageDialog() {
-        final String[] tags = {
-                LocaleManager.TAG_BENGALI,
-                LocaleManager.TAG_ENGLISH,
-                LocaleManager.TAG_SYSTEM
-        };
-        final String[] labels = {
-                getString(R.string.lang_bn_native),
-                getString(R.string.lang_en_native),
-                getString(R.string.lang_system_default)
-        };
-        String current = LocaleManager.getStoredSelection(this);
-        int checked = 0;
-        for (int i = 0; i < tags.length; i++) {
-            if (tags[i].equals(current)) {
-                checked = i;
-                break;
-            }
+        final List<LocaleManager.LanguageOption> options = LocaleManager.supportedOptions();
+        final String current = LocaleManager.getStoredSelection(this);
+
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        int padH = Ui.dp(this, 20);
+        int padV = Ui.dp(this, 8);
+        container.setPadding(padH, padV, padH, 0);
+
+        final EditText etSearchLang = new EditText(this);
+        etSearchLang.setHint(R.string.lang_search_hint);
+        etSearchLang.setSingleLine(true);
+        etSearchLang.setMinHeight(Ui.dp(this, 48));
+        etSearchLang.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
+        etSearchLang.setBackgroundResource(R.drawable.bg_input);
+        etSearchLang.setTextColor(ContextCompat.getColor(this, R.color.ink));
+        etSearchLang.setHintTextColor(ContextCompat.getColor(this, R.color.muted));
+        container.addView(etSearchLang);
+
+        final android.widget.ListView listView = new android.widget.ListView(this);
+        listView.setChoiceMode(android.widget.ListView.CHOICE_MODE_SINGLE);
+        LinearLayout.LayoutParams lvParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 340));
+        lvParams.topMargin = Ui.dp(this, 10);
+        container.addView(listView, lvParams);
+
+        final List<String> allTags = new ArrayList<>(options.size() + 1);
+        final List<String> allLabels = new ArrayList<>(options.size() + 1);
+        final List<String> allSearchKeys = new ArrayList<>(options.size() + 1);
+
+        allTags.add(LocaleManager.TAG_SYSTEM);
+        String sysLabel = LocaleManager.nativeLabel(this, LocaleManager.TAG_SYSTEM);
+        allLabels.add(sysLabel);
+        allSearchKeys.add(("system default " + sysLabel).toLowerCase(Locale.ROOT));
+
+        for (LocaleManager.LanguageOption opt : options) {
+            allTags.add(opt.tag);
+            String label = opt.tag.equals(opt.englishName) || "en".equals(opt.tag)
+                    ? opt.nativeName
+                    : opt.nativeName + " (" + opt.englishName + ")";
+            allLabels.add(label);
+            allSearchKeys.add((opt.nativeName + " " + opt.englishName + " " + opt.tag).toLowerCase(Locale.ROOT));
         }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.lang_dialog_title)
-                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
-                    String chosen = tags[which];
-                    dialog.dismiss();
-                    if (!chosen.equals(current)) {
-                        LocaleManager.setLanguageAndApply(MainActivity.this, chosen);
-                        Context wrapped = LocaleManager.wrap(MainActivity.this);
-                        Toast.makeText(MainActivity.this,
-                                wrapped.getString(R.string.toast_language_updated),
-                                Toast.LENGTH_SHORT).show();
-                        recreate();
+
+        final List<String> visibleTags = new ArrayList<>(allTags);
+        final List<String> visibleLabels = new ArrayList<>(allLabels);
+        final android.widget.ArrayAdapter<String> listAdapter = new android.widget.ArrayAdapter<>(
+                this, android.R.layout.simple_list_item_single_choice, visibleLabels);
+        listView.setAdapter(listAdapter);
+
+        Runnable syncChecked = () -> {
+            listView.clearChoices();
+            for (int i = 0; i < visibleTags.size(); i++) {
+                if (visibleTags.get(i).equals(current)) {
+                    listView.setItemChecked(i, true);
+                    break;
+                }
+            }
+        };
+        syncChecked.run();
+
+        etSearchLang.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+            @Override public void afterTextChanged(Editable s) {
+                String q = s.toString().trim().toLowerCase(Locale.ROOT);
+                visibleTags.clear();
+                visibleLabels.clear();
+                for (int i = 0; i < allTags.size(); i++) {
+                    if (q.isEmpty() || allSearchKeys.get(i).contains(q)) {
+                        visibleTags.add(allTags.get(i));
+                        visibleLabels.add(allLabels.get(i));
                     }
-                })
+                }
+                listAdapter.notifyDataSetChanged();
+                syncChecked.run();
+            }
+        });
+
+        final AlertDialog dlg = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.lang_dialog_title)
+                .setView(container)
                 .setNegativeButton(R.string.btn_cancel, null)
-                .show();
+                .create();
+
+        listView.setOnItemClickListener((parent, view, position, id) -> {
+            if (position < 0 || position >= visibleTags.size()) return;
+            String chosen = visibleTags.get(position);
+            dlg.dismiss();
+            if (!chosen.equals(current)) {
+                LocaleManager.setLanguageAndApply(MainActivity.this, chosen);
+                if (Prefs.keepAlive(MainActivity.this) && Projects.hasAny(MainActivity.this)) {
+                    KeepAliveService.start(MainActivity.this);
+                }
+                Context wrapped = LocaleManager.wrap(MainActivity.this);
+                Toast.makeText(MainActivity.this,
+                        wrapped.getString(R.string.toast_language_updated),
+                        Toast.LENGTH_SHORT).show();
+                recreate();
+            }
+        });
+
+        dlg.show();
     }
 
     // =====================================================================
@@ -347,20 +418,11 @@ public class MainActivity extends AppCompatActivity {
         final EditText etName = v.findViewById(R.id.etPName);
         final EditText etUrl = v.findViewById(R.id.etPUrl);
         final EditText etKey = v.findViewById(R.id.etPKey);
-        final RadioGroup rgSim = v.findViewById(R.id.rgSim);
-        final CheckBox cbB = v.findViewById(R.id.cbBkash);
-        final CheckBox cbN = v.findViewById(R.id.cbNagad);
-        final CheckBox cbR = v.findViewById(R.id.cbRocket);
         final TextView tvMsg = v.findViewById(R.id.tvPMsg);
 
         if (existing != null) {
             etName.setText(existing.name);
             v.findViewById(R.id.boxConn).setVisibility(existing.requiresReauth ? View.VISIBLE : View.GONE);
-            rgSim.check(existing.slot == 1 ? R.id.rbSim1 : existing.slot == 2 ? R.id.rbSim2 : R.id.rbAny);
-            List<String> ms = java.util.Arrays.asList(existing.methods.split(","));
-            cbB.setChecked(ms.contains("bkash"));
-            cbN.setChecked(ms.contains("nagad"));
-            cbR.setChecked(ms.contains("rocket"));
         }
 
         final AlertDialog dlg = new MaterialAlertDialogBuilder(this)
@@ -375,19 +437,12 @@ public class MainActivity extends AppCompatActivity {
             final View btn = dlg.getButton(DialogInterface.BUTTON_POSITIVE);
             btn.setOnClickListener(view -> {
                 final String name = etName.getText().toString().trim();
-                int sid = rgSim.getCheckedRadioButtonId();
-                final int slot = sid == R.id.rbSim1 ? 1 : sid == R.id.rbSim2 ? 2 : 0;
-                List<String> ml = new ArrayList<>();
-                if (cbB.isChecked()) ml.add("bkash");
-                if (cbN.isChecked()) ml.add("nagad");
-                if (cbR.isChecked()) ml.add("rocket");
-                final String methods = android.text.TextUtils.join(",", ml);
                 tvMsg.setTextColor(Color.parseColor("#FB7185"));
 
                 if (name.isEmpty()) { tvMsg.setText(R.string.err_project_name_empty); return; }
 
                 if (existing != null && !existing.requiresReauth) {
-                    Projects.update(this, existing.id, p -> { p.name = name; p.slot = slot; p.methods = methods; });
+                    Projects.update(this, existing.id, p -> p.name = name);
                     lastProjSig = ""; lastListSig = "";
                     renderAll();
                     dlg.dismiss();
@@ -398,6 +453,10 @@ public class MainActivity extends AppCompatActivity {
                 if (url == null) { tvMsg.setText(R.string.err_invalid_db_url); return; }
                 final String key = etKey.getText().toString().trim().toUpperCase(Locale.ROOT);
                 if (key.isEmpty()) { tvMsg.setText(R.string.err_reader_key_empty); return; }
+                if (!ReaderActivation.isValidReaderKey(key)) {
+                    tvMsg.setText(R.string.err_invalid_reader_key_format);
+                    return;
+                }
                 for (Project p : Projects.all(this)) {
                     if ((existing == null || !p.id.equals(existing.id))
                             && p.dbUrl.equals(url) && p.key.equals(key)) {
@@ -406,28 +465,37 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
 
+                final String backendProjectId = existing != null ? existing.backendProjectId : "";
+                final String authToken = existing != null ? existing.authToken : "";
+
                 btn.setEnabled(false);
                 tvMsg.setTextColor(Color.parseColor("#8AA0C0"));
                 tvMsg.setText(R.string.status_verifying);
                 new Thread(() -> {
-                    boolean ok = false;
-                    String msg = "";
-                    try {
-                        String raw = Api.get(url, "readers/" + key);
-                        if ("null".equals(raw)) msg = getString(R.string.err_reader_key_not_found);
-                        else if (!new JSONObject(raw).optBoolean("active", false)) msg = getString(R.string.err_reader_key_disabled);
-                        else ok = true;
-                    } catch (IOException e) {
-                        msg = Sync.errorText(MainActivity.this, e);
-                    } catch (Exception e) {
+                    ReaderActivation.Result res = ReaderActivation.verify(url, key, backendProjectId, authToken);
+                    final boolean ok = res.isActivated();
+                    final String msg;
+                    if (ok) {
+                        msg = "";
+                    } else if (res.status == ReaderActivation.Status.ACTIVATION_CONTRACT_BLOCKED) {
+                        msg = getString(R.string.err_activation_contract_blocked, ReaderActivation.CODE_ACTIVATION_BLOCKED);
+                    } else if (res.status == ReaderActivation.Status.INVALID_KEY_FORMAT) {
+                        msg = getString(R.string.err_invalid_reader_key_format);
+                    } else if (res.status == ReaderActivation.Status.INVALID_ENDPOINT) {
+                        msg = getString(R.string.err_invalid_db_url);
+                    } else if (res.status == ReaderActivation.Status.KEY_NOT_FOUND) {
+                        msg = getString(R.string.err_reader_key_not_found);
+                    } else if (res.status == ReaderActivation.Status.KEY_DISABLED) {
+                        msg = getString(R.string.err_reader_key_disabled);
+                    } else if (res.ioError != null) {
+                        msg = Sync.errorText(MainActivity.this, res.ioError);
+                    } else {
                         msg = getString(R.string.err_verification_failed);
                     }
-                    final boolean fok = ok;
-                    final String fmsg = msg;
                     runOnUiThread(() -> {
-                        if (fok) {
+                        if (ok) {
                             if (existing != null) {
-                                Projects.update(this, existing.id, p -> { p.name = name; p.slot = slot; p.methods = methods; });
+                                Projects.update(this, existing.id, p -> p.name = name);
                                 Projects.updateCredentials(this, existing.id, url, key);
                                 lastProjSig = ""; lastListSig = "";
                                 renderAll();
@@ -435,14 +503,14 @@ public class MainActivity extends AppCompatActivity {
                                 syncAsync(false);
                             } else {
                                 boolean first = !Projects.hasAny(this);
-                                Projects.add(this, new Project(String.valueOf(System.currentTimeMillis()), name, url, key, slot, methods));
+                                Projects.add(this, new Project(String.valueOf(System.currentTimeMillis()), name, url, key, 0, ""));
                                 dlg.dismiss();
                                 afterProjectAdded(first);
                             }
                         } else {
                             btn.setEnabled(true);
                             tvMsg.setTextColor(Color.parseColor("#FB7185"));
-                            tvMsg.setText(fmsg);
+                            tvMsg.setText(msg);
                         }
                     });
                 }).start();
@@ -513,7 +581,11 @@ public class MainActivity extends AppCompatActivity {
         new Thread(() -> {
             SyncResult r;
             try { r = Sync.flush(LocaleManager.wrap(getApplicationContext())); }
-            catch (Exception e) { r = new SyncResult(false, getString(R.string.sync_err_prefix_fmt, e.getMessage())); }
+            catch (Exception e) {
+                String msg = e.getMessage() != null && !e.getMessage().isEmpty()
+                        ? e.getMessage() : getString(R.string.err_verification_failed);
+                r = new SyncResult(false, getString(R.string.sync_err_prefix_fmt, msg));
+            }
             syncing.set(false);
             final SyncResult fr = r;
             runOnUiThread(() -> {
@@ -562,12 +634,12 @@ public class MainActivity extends AppCompatActivity {
         }
 
         tvGreeting.setText(greeting());
-        tvToday.setText(String.valueOf(todayCount));
+        tvToday.setText(Ui.count(this, todayCount));
         ring.setPercent(todayCount == 0 ? 0 : todayUsed * 100 / todayCount);
-        tvUnused.setText(String.valueOf(unused));
-        tvUsed.setText(String.valueOf(used));
-        tvTaka.setText(getString(R.string.currency_amount_fmt, Ui.money(todayTaka)));
-        tvPending.setText(String.valueOf(pending));
+        tvUnused.setText(Ui.count(this, unused));
+        tvUsed.setText(Ui.count(this, used));
+        tvTaka.setText(Ui.ltr(this, getString(R.string.currency_amount_fmt, Ui.money(this, todayTaka))));
+        tvPending.setText(Ui.count(this, pending));
 
         String[] names = {
                 getString(R.string.weekday_sun),
@@ -606,8 +678,12 @@ public class MainActivity extends AppCompatActivity {
         long ok = Prefs.lastOk(this);
         int n = 0;
         for (Project p : Projects.all(this)) if (p.active) n++;
-        String syncPart = ok == 0L ? getString(R.string.sync_never) : getString(R.string.sync_last_at_fmt, Ui.time(ok));
-        tvLastSync.setText(getString(R.string.sync_summary_fmt, syncPart, n));
+        String syncPart = ok == 0L
+                ? getString(R.string.sync_never)
+                : getString(R.string.sync_last_at_fmt, Ui.ltr(this, Ui.time(this, ok)));
+        String activeProjectsPart = getResources().getQuantityString(
+                R.plurals.active_projects_plurals, n, Ui.count(this, n));
+        tvLastSync.setText(getString(R.string.sync_last_summary_fmt, syncPart, activeProjectsPart));
     }
 
     private List<Sms> filteredList() {
@@ -623,7 +699,9 @@ public class MainActivity extends AppCompatActivity {
             else pass = true;
             if (!pass) continue;
             if (!q.isEmpty()) {
-                boolean m = s.trx.toLowerCase(Locale.ROOT).contains(q) || Ui.money(s.amount).contains(q);
+                boolean m = s.trx.toLowerCase(Locale.ROOT).contains(q)
+                        || Ui.money(s.amount).contains(q)
+                        || Ui.money(this, s.amount).toLowerCase(Locale.ROOT).contains(q);
                 if (!m) continue;
             }
             out.add(s);
@@ -646,7 +724,8 @@ public class MainActivity extends AppCompatActivity {
         lastListSig = sg;
         adapter.setNames(names);
         adapter.submit(list);
-        tvCount.setText(getString(R.string.sms_count_fmt, list.size()));
+        tvCount.setText(getResources().getQuantityString(
+                R.plurals.sms_count_plurals, list.size(), Ui.count(this, list.size())));
         tvEmpty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
@@ -714,11 +793,12 @@ public class MainActivity extends AppCompatActivity {
 
         StringBuilder sb = new StringBuilder();
         if (s.isPayment()) {
-            sb.append(getString(R.string.detail_trx_line_fmt, s.trx));
-            sb.append(getString(R.string.detail_amount_line_fmt, Ui.money(s.amount)));
+            sb.append(getString(R.string.detail_trx_line_fmt, Ui.ltr(this, s.trx)));
+            sb.append(getString(R.string.detail_amount_line_fmt, Ui.ltr(this, Ui.money(this, s.amount))));
         }
-        sb.append(getString(R.string.detail_time_line_fmt, Ui.time(s.time)));
-        String simLabel = s.slot == 0 ? getString(R.string.sim_unknown) : getString(R.string.sim_slot_fmt, s.slot);
+        sb.append(getString(R.string.detail_time_line_fmt, Ui.ltr(this, Ui.time(this, s.time))));
+        String simLabel = s.slot == 0 ? getString(R.string.sim_unknown)
+                : Ui.ltr(this, getString(R.string.sim_slot_fmt, s.slot));
         sb.append(getString(R.string.detail_sim_line_fmt, simLabel));
         sb.append(getString(R.string.detail_ownership_line_fmt, ownershipLabel(s.ownershipState)));
         sb.append(getString(R.string.detail_status_line_fmt, status));

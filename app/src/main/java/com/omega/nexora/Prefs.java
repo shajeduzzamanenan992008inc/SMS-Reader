@@ -21,8 +21,9 @@ public final class Prefs {
     }
     public static void setError(Context c, String msg) { sp(c).edit().putString("lastError", msg).apply(); }
 
+    /** Empty/unset on first launch so LocaleManager detects the Android system language cleanly. */
     public static String languageTag(Context c) {
-        return sp(c).getString("app_language", LocaleManager.TAG_BENGALI);
+        return sp(c).getString("app_language", "");
     }
 
     public static void setLanguageTag(Context c, String tag) {

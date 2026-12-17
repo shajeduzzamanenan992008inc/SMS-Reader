@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Turkish (tr) complete UI localization -->
+<resources>
+    <string name="nav_home">Ana Sayfa</string>
+    <string name="nav_sms">İşlemler</string>
+    <string name="nav_settings">Ayarlar</string>
+
+    <string name="login_logo_desc">NexOra-SMS-Reader logosu</string>
+    <string name="login_subtitle">Başlamak için yönetici paneli anahtarıyla\nilk projenizi ekleyin</string>
+    <string name="btn_add_project_first">Proje Ekle</string>
+
+    <string name="greeting_morning">Günaydın</string>
+    <string name="greeting_afternoon">İyi Günler</string>
+    <string name="greeting_evening">İyi Akşamlar</string>
+    <string name="greeting_night">İyi Geceler</string>
+    <string name="greeting_late_night">İyi Geceler</string>
+    <string name="status_online">NexOra-SMS-Reader • Çevrimiçi</string>
+    <string name="status_offline">NexOra-SMS-Reader • Çevrimdışı</string>
+    <string name="btn_sync">Eşitle</string>
+    <string name="cd_sync_button">İşlemleri şimdi eşitle</string>
+    <string name="cd_status_indicator">Bağlantı durumu</string>
+    <string name="label_today_transactions">Bugünkü İşlemler</string>
+    <string name="label_usage_rate">Kullanım Oranı</string>
+    <string name="label_unused_sms">Kullanılmayan SMS</string>
+    <string name="label_used_sms">Kullanılan SMS</string>
+    <string name="label_this_week">Bu Hafta</string>
+    <string name="label_today_amount">Bugünkü Tutar</string>
+    <string name="label_pending_on_phone">Telefonda Kuyrukta (Beklemede)</string>
+    <string name="default_zero">0</string>
+    <string name="default_currency_zero">৳ 0</string>
+    <string name="banner_sms_permission_missing">SMS izni verilmedi. SMS izni vermek için Ayarlar\'ı açın.</string>
+    <string name="banner_storage_integrity_failed">Yerel şifreli depolama doğrulaması başarısız oldu.</string>
+    <string name="sync_never">Henüz eşitlenmedi</string>
+    <string name="sync_last_at_fmt">Son eşitleme: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • Etkin projeler: %2$d</string>
+
+    <string name="weekday_sun">Paz</string>
+    <string name="weekday_mon">Pzt</string>
+    <string name="weekday_tue">Sal</string>
+    <string name="weekday_wed">Çar</string>
+    <string name="weekday_thu">Per</string>
+    <string name="weekday_fri">Cum</string>
+    <string name="weekday_sat">Cmt</string>
+
+    <string name="title_transactions">İşlemler</string>
+    <string name="hint_search_sms">TrxID veya tutar ara</string>
+    <string name="chip_all">Tümü</string>
+    <string name="chip_unused">Kullanılmayan</string>
+    <string name="chip_used">Kullanılan</string>
+    <string name="chip_pending">Beklemede</string>
+    <string name="sms_count_fmt">Toplam %1$d</string>
+    <string name="empty_sms">SMS işlemi yok</string>
+
+    <string name="state_unassigned">Eşleşen proje yok</string>
+    <string name="state_ambiguous">Belirsiz sahiplik</string>
+    <string name="state_legacy_unverified">Doğrulanmamış eski kayıt</string>
+    <string name="state_pending_upload">Yükleme bekliyor</string>
+    <string name="state_unused">Kullanılmayan</string>
+    <string name="state_used">Kullanılan</string>
+    <string name="state_auth_blocked">Yetkilendirme engellendi</string>
+    <string name="state_upload_disabled">Yükleme devre dışı</string>
+    <string name="sms_proj_ambiguous_fmt">%1$d proje eşleşti — eşitleme duraklatıldı</string>
+    <string name="sms_proj_legacy_unverified">Eski kayıt doğrulanmadı — eşitleme duraklatıldı</string>
+    <string name="sms_proj_unassigned">Hiçbir proje filtresiyle eşleşmedi</string>
+    <string name="project_deleted_fallback">Silinmiş Proje</string>
+
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">Tutar: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">Zaman: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">Sahiplik: %1$s\n</string>
+    <string name="detail_status_line_fmt">Durum: %1$s\n</string>
+    <string name="detail_project_line_fmt">Proje: %1$s\n</string>
+    <string name="ownership_assigned">Atandı</string>
+    <string name="ownership_unassigned">Atanmadı</string>
+    <string name="ownership_ambiguous">Belirsiz</string>
+    <string name="ownership_legacy_unverified">Doğrulanmamış Eski</string>
+    <string name="sim_unknown">Bilinmiyor</string>
+    <string name="btn_close">Kapat</string>
+    <string name="btn_copy_trx">TrxID Kopyala</string>
+    <string name="toast_copied">Kopyalandı</string>
+
+    <string name="title_settings">Ayarlar</string>
+    <string name="section_projects">Projeler</string>
+    <string name="btn_add_project">+ Yeni Proje Ekle</string>
+    <string name="section_language">Dil</string>
+    <string name="row_language_title">Uygulama Dili</string>
+    <string name="row_language_sub">Desteklenen 30 dilden birini seçin</string>
+    <string name="lang_dialog_title">Dil Seçin</string>
+    <string name="lang_search_hint">Dil ara</string>
+    <string name="lang_system_default">Sistem Varsayılanı</string>
+    <string name="toast_language_updated">Dil güncellendi</string>
+
+    <string name="section_permissions">İzinler</string>
+    <string name="perm_sms_title">SMS İzni</string>
+    <string name="perm_sms_sub">bKash / Nagad / Rocket SMS okumak için gerekli</string>
+    <string name="perm_battery_title">Pil Optimizasyonunu Devre Dışı Bırak</string>
+    <string name="perm_battery_sub">Arka plan izlemeyi etkin tut</string>
+    <string name="perm_notif_title">Bildirimler</string>
+    <string name="perm_notif_sub">Etkin izleme bildirimini göster</string>
+    <string name="perm_keep_alive_title">Her Zaman Çalıştır</string>
+    <string name="perm_keep_alive_sub">Ön plan hizmeti (Xiaomi/Oppo/Vivo/Infinix/Samsung için gereklidir)</string>
+    <string name="perm_autostart_title">Otomatik Başlatma / Uygulama Ayarları</string>
+    <string name="perm_autostart_sub">Bazı cihazlar Otomatik Başlatma\'nın elle açılmasını gerektirir</string>
+    <string name="btn_grant_all_perms">Tüm İzinleri Ver</string>
+
+    <string name="perm_badge_on">Açık</string>
+    <string name="perm_badge_allow">İzin Ver</string>
+    <string name="perm_badge_unrestricted">Kısıtlanmamış</string>
+    <string name="perm_badge_restricted">Kısıtlı</string>
+
+    <string name="section_actions">İşlemler</string>
+    <string name="btn_sync_now">Şimdi Eşitle</string>
+    <string name="btn_clear_history">Yerel Geçmişi Temizle</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nYalnızca şifreli bKash / Nagad / Rocket ödeme SMS kayıtları yerel olarak saklanır.</string>
+
+    <string name="project_state_off">Duraklatıldı</string>
+    <string name="project_state_reauth">Yeniden Doğrula</string>
+    <string name="project_state_connected">Bağlı</string>
+    <string name="project_state_verifying">Doğrulanıyor</string>
+    <string name="project_endpoint_reauth">Yeniden doğrulama gerekli</string>
+    <string name="project_endpoint_encrypted">Şifreli uç nokta</string>
+    <string name="sim_any">Herhangi bir SIM</string>
+    <string name="methods_all">Tüm yöntemler</string>
+
+    <string name="dialog_project_add_title">Yeni Proje</string>
+    <string name="dialog_project_reauth_title">Projeyi Yeniden Doğrula</string>
+    <string name="dialog_project_edit_title">Projeyi Düzenle</string>
+    <string name="hint_project_name">Proje adı (örn. Mağazam)</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">Kaydet</string>
+    <string name="btn_cancel">İptal</string>
+
+    <string name="err_project_name_empty">Bir proje adı girin</string>
+    <string name="err_invalid_db_url">https:// ile başlayan geçerli bir Database URL girin</string>
+    <string name="err_reader_key_empty">Reader Key girin</string>
+    <string name="err_invalid_reader_key_format">Geçerli bir Reader Key biçimi girin</string>
+    <string name="err_project_duplicate">Bu proje zaten eklendi</string>
+    <string name="status_verifying">Doğrulanıyor...</string>
+    <string name="err_activation_contract_blocked">%1$s: Kimliği doğrulanmış, proje kapsamlı etkinleştirme oturumu gereklidir. Yalnızca Reader Key ile proje erişimi etkinleştirilemez.</string>
+    <string name="err_reader_key_not_found">Geçersiz anahtar (bu veritabanında bulunamadı)</string>
+    <string name="err_reader_key_disabled">Bu anahtar devre dışı</string>
+    <string name="err_verification_failed">Doğrulama başarısız oldu</string>
+
+    <string name="project_opt_edit">Projeyi Düzenle</string>
+    <string name="project_opt_pause">Geçici olarak duraklat</string>
+    <string name="project_opt_resume">Etkinleştir</string>
+    <string name="project_opt_delete">Sil</string>
+    <string name="confirm_delete_title_fmt">\"%1$s\" silinsin mi?</string>
+    <string name="confirm_delete_message">SMS\'ler artık bu projeye yüklenmeyecek. Sunucu verileri değişmeden kalır.</string>
+    <string name="confirm_clear_title">Yerel geçmiş temizlensin mi?</string>
+    <string name="confirm_clear_message">Yalnızca bu telefondaki liste temizlenecektir. Sunucu verileri ve kullanıcı bakiyeleri değişmeden kalır.\n\nHenüz yüklenmemiş bekleyen SMS kayıtları da kaldırılacaktır.</string>
+    <string name="btn_clear_confirm">Temizle</string>
+
+    <string name="toast_grant_sms_in_settings">Ayarlar\'dan SMS izni verin</string>
+    <string name="toast_sms_already_granted">SMS izni zaten verildi</string>
+    <string name="toast_notif_already_granted">Bildirim izni zaten verildi</string>
+    <string name="toast_battery_already_unrestricted">Pil optimizasyonu zaten devre dışı</string>
+    <string name="toast_all_perms_granted">Tüm izinler verildi</string>
+    <string name="autostart_title">Otomatik Başlatmayı Etkinleştir</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: Security → Permissions → Autostart → NexOra-SMS-Reader\'ı etkinleştirin\n\nOppo / Realme / Vivo: Settings → Battery → App battery management → NexOra-SMS-Reader → Arka plan etkinliğine / Autostart\'a izin verin\n\nSamsung: Settings → Battery → Background usage limits → NexOra-SMS-Reader\'ı \"Never sleeping apps\" listesine ekleyin\n\nInfinix / Tecno / itel: Phone Master → Auto-start management → NexOra-SMS-Reader\'ı etkinleştirin; Settings → Battery → App launch → Manual → Auto-launch, Secondary launch ve Run in background seçeneklerini etkinleştirin\n\nAyrıca Son Uygulamalar\'da uygulamayı kilitleyin (🔒).</string>
+    <string name="btn_open_app_settings">Uygulama Ayarlarını Aç</string>
+
+    <string name="tamper_title">Uygulama Bütünlüğü Uyarısı</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: Sürüm sertifikası sabitlemesi yapılandırılmamış. Sürüm doğrulaması engellendi.</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: Geçersiz sürüm sertifikası sabitleme yapılandırması algılandı.</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: Hata ayıklama imzalama sertifikasına üretim sürümlerinde izin verilmez.</string>
+    <string name="tamper_modified_msg">Resmi telif hakları veya güvenlik bütünlüğü denetimleri değiştirildi. Lütfen resmi sürümü yükleyin.</string>
+    <string name="btn_ok">Tamam</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader çalışıyor</string>
+    <string name="notif_service_text">bKash / Nagad / Rocket SMS izleniyor</string>
+
+    <string name="sync_err_invalid_app">Uygulama bütünlüğü denetimi başarısız — resmi sürümü yükleyin</string>
+    <string name="sync_err_storage_integrity">Yerel şifreli depolama doğrulaması başarısız — eşitleme durduruldu</string>
+    <string name="sync_err_no_active_projects">Etkin proje yapılandırılmamış</string>
+    <string name="sync_success_fmt">Eşitleme tamamlandı • %1$d yüklendi</string>
+    <string name="sync_err_prefix_fmt">Hata: %1$s</string>
+    <string name="err_http_server_fmt">Sunucu hatası (%1$d)</string>
+    <string name="err_key_disabled">Anahtar devre dışı veya silinmiş</string>
+    <string name="err_no_internet">İnternet bağlantısı yok</string>
+
+    <string name="cd_search_icon">Ara</string>
+    <string name="cd_chevron_next">Ayrıntıları aç</string>
+    <string name="cd_keep_alive_switch">Ön plan izleme hizmetini çalışır durumda tut</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="one">%1$s işlem</item>
+        <item quantity="other">Toplam %1$s işlem</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="one">%1$s etkin proje</item>
+        <item quantity="other">%1$s etkin proje</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="one">Eşitleme tamamlandı • %1$s yüklendi</item>
+        <item quantity="other">Eşitleme tamamlandı • %1$s yüklendi</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="one">%1$s proje eşleşti — eşitleme duraklatıldı</item>
+        <item quantity="other">%1$s proje eşleşti — eşitleme duraklatıldı</item>
+    </plurals>
+</resources>

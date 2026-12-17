@@ -15,12 +15,15 @@
         <EditText
             android:id="@+id/etPName"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_input"
             android:hint="@string/hint_project_name"
             android:paddingStart="14dp"
+            android:paddingTop="10dp"
             android:paddingEnd="14dp"
+            android:paddingBottom="10dp"
             android:singleLine="true"
             android:textAlignment="viewStart"
             android:textColor="@color/ink"
@@ -36,14 +39,18 @@
         <EditText
             android:id="@+id/etPUrl"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_input"
             android:hint="@string/hint_db_url"
             android:paddingStart="14dp"
+            android:paddingTop="10dp"
             android:paddingEnd="14dp"
+            android:paddingBottom="10dp"
             android:singleLine="true"
             android:textAlignment="viewStart"
+            android:textDirection="ltr"
             android:textColor="@color/ink"
             android:textColorHint="#8AA0C0"
             android:textSize="15sp"
@@ -52,87 +59,23 @@
         <EditText
             android:id="@+id/etPKey"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_marginTop="10dp"
             android:background="@drawable/bg_input"
             android:hint="@string/hint_reader_key"
             android:paddingStart="14dp"
+            android:paddingTop="10dp"
             android:paddingEnd="14dp"
+            android:paddingBottom="10dp"
             android:singleLine="true"
             android:textAlignment="viewStart"
+            android:textDirection="ltr"
             android:textColor="@color/ink"
             android:textColorHint="#8AA0C0"
             android:textSize="15sp"
             android:inputType="textCapCharacters|textNoSuggestions" />
 
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/label_sim_filter"
-            android:textColor="@color/muted"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <RadioGroup
-            android:id="@+id/rgSim"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <RadioButton
-                android:id="@+id/rbAny"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="@string/sim_option_any" />
-
-            <RadioButton
-                android:id="@+id/rbSim1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/sim_option_1" />
-
-            <RadioButton
-                android:id="@+id/rbSim2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/sim_option_2" />
-        </RadioGroup>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/label_method_filter"
-            android:textColor="@color/muted"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <CheckBox
-                android:id="@+id/cbBkash"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/method_bkash" />
-
-            <CheckBox
-                android:id="@+id/cbNagad"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/method_nagad" />
-
-            <CheckBox
-                android:id="@+id/cbRocket"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/method_rocket" />
         </LinearLayout>
 
         <TextView

@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Swahili (sw) complete UI localization -->
+<resources>
+    <string name="nav_home">Nyumbani</string>
+    <string name="nav_sms">Miamala</string>
+    <string name="nav_settings">Mipangilio</string>
+
+    <string name="login_logo_desc">Nembo ya NexOra-SMS-Reader</string>
+    <string name="login_subtitle">Ongeza mradi wako wa kwanza kwa kutumia ufunguo wa paneli ya msimamizi\nili kuanza</string>
+    <string name="btn_add_project_first">Ongeza Mradi</string>
+
+    <string name="greeting_morning">Habari za Asubuhi</string>
+    <string name="greeting_afternoon">Habari za Mchana</string>
+    <string name="greeting_evening">Habari za Jioni</string>
+    <string name="greeting_night">Usiku Mwema</string>
+    <string name="greeting_late_night">Usiku Mwema</string>
+    <string name="status_online">NexOra-SMS-Reader • Mtandaoni</string>
+    <string name="status_offline">NexOra-SMS-Reader • Nje ya Mtandao</string>
+    <string name="btn_sync">Sawazisha</string>
+    <string name="cd_sync_button">Sawazisha miamala sasa</string>
+    <string name="cd_status_indicator">Hali ya muunganisho</string>
+    <string name="label_today_transactions">Miamala ya Leo</string>
+    <string name="label_usage_rate">Kiwango cha Matumizi</string>
+    <string name="label_unused_sms">SMS Zisizotumika</string>
+    <string name="label_used_sms">SMS Zilizotumika</string>
+    <string name="label_this_week">Wiki Hii</string>
+    <string name="label_today_amount">Kiasi cha Leo</string>
+    <string name="label_pending_on_phone">Kwenye Foleni ya Simu (Inasubiri)</string>
+    <string name="default_zero">0</string>
+    <string name="default_currency_zero">৳ 0</string>
+    <string name="banner_sms_permission_missing">Ruhusa ya SMS haijatolewa. Fungua Mipangilio ili kuruhusu SMS.</string>
+    <string name="banner_storage_integrity_failed">Uthibitishaji wa hifadhi ya ndani iliyosimbwa umeshindwa.</string>
+    <string name="sync_never">Bado haijasawazishwa</string>
+    <string name="sync_last_at_fmt">Usawazishaji wa mwisho: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • Miradi inayotumika: %2$d</string>
+
+    <string name="weekday_sun">Jum</string>
+    <string name="weekday_mon">Jtt</string>
+    <string name="weekday_tue">Jnn</string>
+    <string name="weekday_wed">Jtn</string>
+    <string name="weekday_thu">Alh</string>
+    <string name="weekday_fri">Iju</string>
+    <string name="weekday_sat">Jms</string>
+
+    <string name="title_transactions">Miamala</string>
+    <string name="hint_search_sms">Tafuta TrxID au kiasi</string>
+    <string name="chip_all">Yote</string>
+    <string name="chip_unused">Zisizotumika</string>
+    <string name="chip_used">Zilizotumika</string>
+    <string name="chip_pending">Inasubiri</string>
+    <string name="sms_count_fmt">Jumla %1$d</string>
+    <string name="empty_sms">Hakuna miamala ya SMS</string>
+
+    <string name="state_unassigned">Hakuna mradi unaolingana</string>
+    <string name="state_ambiguous">Umiliki usio wazi</string>
+    <string name="state_legacy_unverified">Rekodi ya zamani isiyothibitishwa</string>
+    <string name="state_pending_upload">Inasubiri kupakiwa</string>
+    <string name="state_unused">Haijatumika</string>
+    <string name="state_used">Imetumika</string>
+    <string name="state_auth_blocked">Uidhinishaji umezuiwa</string>
+    <string name="state_upload_disabled">Upakiaji umezimwa</string>
+    <string name="sms_proj_ambiguous_fmt">Imelingana na miradi %1$d — usawazishaji umesimamishwa</string>
+    <string name="sms_proj_legacy_unverified">Rekodi ya zamani haijathibitishwa — usawazishaji umesimamishwa</string>
+    <string name="sms_proj_unassigned">Haikulingana na kichujio chochote cha mradi</string>
+    <string name="project_deleted_fallback">Mradi Uliofutwa</string>
+
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">Kiasi: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">Muda: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">Umiliki: %1$s\n</string>
+    <string name="detail_status_line_fmt">Hali: %1$s\n</string>
+    <string name="detail_project_line_fmt">Mradi: %1$s\n</string>
+    <string name="ownership_assigned">Imepangiwa</string>
+    <string name="ownership_unassigned">Haijapangiwa</string>
+    <string name="ownership_ambiguous">Si Wazi</string>
+    <string name="ownership_legacy_unverified">Ya Zamani Isiyothibitishwa</string>
+    <string name="sim_unknown">Haijulikani</string>
+    <string name="btn_close">Funga</string>
+    <string name="btn_copy_trx">Nakili TrxID</string>
+    <string name="toast_copied">Imenakiliwa</string>
+
+    <string name="title_settings">Mipangilio</string>
+    <string name="section_projects">Miradi</string>
+    <string name="btn_add_project">+ Ongeza Mradi Mpya</string>
+    <string name="section_language">Lugha</string>
+    <string name="row_language_title">Lugha ya Programu</string>
+    <string name="row_language_sub">Chagua kati ya lugha 30 zinazotumika</string>
+    <string name="lang_dialog_title">Chagua Lugha</string>
+    <string name="lang_search_hint">Tafuta lugha</string>
+    <string name="lang_system_default">Chaguo-msingi la Mfumo</string>
+    <string name="toast_language_updated">Lugha imesasishwa</string>
+
+    <string name="section_permissions">Ruhusa</string>
+    <string name="perm_sms_title">Ruhusa ya SMS</string>
+    <string name="perm_sms_sub">Inahitajika kusoma SMS za bKash / Nagad / Rocket</string>
+    <string name="perm_battery_title">Zima Uboreshaji wa Betri</string>
+    <string name="perm_battery_sub">Weka ufuatiliaji wa chinichini ukiwa hai</string>
+    <string name="perm_notif_title">Arifa</string>
+    <string name="perm_notif_sub">Onyesha arifa ya ufuatiliaji ulio hai</string>
+    <string name="perm_keep_alive_title">Endesha Kila Wakati</string>
+    <string name="perm_keep_alive_sub">Huduma ya mbele (muhimu kwenye Xiaomi/Oppo/Vivo/Infinix/Samsung)</string>
+    <string name="perm_autostart_title">Anza Kiotomatiki / Mipangilio ya Programu</string>
+    <string name="perm_autostart_sub">Baadhi ya vifaa vinahitaji kuwasha Anza Kiotomatiki kwa mkono</string>
+    <string name="btn_grant_all_perms">Toa Ruhusa Zote</string>
+
+    <string name="perm_badge_on">Washa</string>
+    <string name="perm_badge_allow">Ruhusu</string>
+    <string name="perm_badge_unrestricted">Bila Kikomo</string>
+    <string name="perm_badge_restricted">Imebanwa</string>
+
+    <string name="section_actions">Vitendo</string>
+    <string name="btn_sync_now">Sawazisha Sasa</string>
+    <string name="btn_clear_history">Futa Historia ya Ndani</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nNi rekodi za SMS za malipo za bKash / Nagad / Rocket zilizosimbwa pekee zinazohifadhiwa ndani.</string>
+
+    <string name="project_state_off">Imesimamishwa</string>
+    <string name="project_state_reauth">Thibitisha Tena</string>
+    <string name="project_state_connected">Imeunganishwa</string>
+    <string name="project_state_verifying">Inathibitisha</string>
+    <string name="project_endpoint_reauth">Uthibitishaji upya unahitajika</string>
+    <string name="project_endpoint_encrypted">Mwisho uliosimbwa</string>
+    <string name="sim_any">SIM Yoyote</string>
+    <string name="methods_all">Njia zote</string>
+
+    <string name="dialog_project_add_title">Mradi Mpya</string>
+    <string name="dialog_project_reauth_title">Thibitisha Mradi Tena</string>
+    <string name="dialog_project_edit_title">Hariri Mradi</string>
+    <string name="hint_project_name">Jina la mradi (mf. Duka Langu)</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">Hifadhi</string>
+    <string name="btn_cancel">Ghairi</string>
+
+    <string name="err_project_name_empty">Weka jina la mradi</string>
+    <string name="err_invalid_db_url">Weka Database URL halali inayoanza na https://</string>
+    <string name="err_reader_key_empty">Weka Reader Key</string>
+    <string name="err_invalid_reader_key_format">Weka umbizo halali la Reader Key</string>
+    <string name="err_project_duplicate">Mradi huu tayari umeongezwa</string>
+    <string name="status_verifying">Inathibitisha...</string>
+    <string name="err_activation_contract_blocked">%1$s: Kipindi cha uanzishaji kilichothibitishwa cha mradi kinahitajika. Reader Key pekee haiwezi kuwasha ufikiaji wa mradi.</string>
+    <string name="err_reader_key_not_found">Ufunguo batili (haupatikani kwenye hifadhidata hii)</string>
+    <string name="err_reader_key_disabled">Ufunguo huu umezimwa</string>
+    <string name="err_verification_failed">Uthibitishaji umeshindwa</string>
+
+    <string name="project_opt_edit">Hariri Mradi</string>
+    <string name="project_opt_pause">Simamisha kwa muda</string>
+    <string name="project_opt_resume">Washa</string>
+    <string name="project_opt_delete">Futa</string>
+    <string name="confirm_delete_title_fmt">Futa \"%1$s\"?</string>
+    <string name="confirm_delete_message">SMS hazitapakiwa tena kwenye mradi huu. Data ya seva itabaki bila kubadilika.</string>
+    <string name="confirm_clear_title">Futa historia ya ndani?</string>
+    <string name="confirm_clear_message">Orodha iliyo kwenye simu hii pekee ndiyo itafutwa. Data ya seva na salio za watumiaji zitabaki bila kubadilika.\n\nRekodi zozote za SMS zinazosubiri ambazo hazijapakiwa pia zitaondolewa.</string>
+    <string name="btn_clear_confirm">Futa</string>
+
+    <string name="toast_grant_sms_in_settings">Toa ruhusa ya SMS kutoka Mipangilio</string>
+    <string name="toast_sms_already_granted">Ruhusa ya SMS tayari imetolewa</string>
+    <string name="toast_notif_already_granted">Ruhusa ya arifa tayari imetolewa</string>
+    <string name="toast_battery_already_unrestricted">Uboreshaji wa betri tayari umezimwa</string>
+    <string name="toast_all_perms_granted">Ruhusa zote zimetolewa</string>
+    <string name="autostart_title">Washa Anza Kiotomatiki</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: Security → Permissions → Autostart → Washa NexOra-SMS-Reader\n\nOppo / Realme / Vivo: Settings → Battery → App battery management → NexOra-SMS-Reader → Ruhusu shughuli za chinichini / Autostart\n\nSamsung: Settings → Battery → Background usage limits → Ongeza NexOra-SMS-Reader kwenye \"Never sleeping apps\"\n\nInfinix / Tecno / itel: Phone Master → Auto-start management → Washa NexOra-SMS-Reader; Settings → Battery → App launch → Manual → Washa Auto-launch, Secondary launch na Run in background\n\nPia funga (🔒) programu katika Programu za Hivi Karibuni.</string>
+    <string name="btn_open_app_settings">Fungua Mipangilio ya Programu</string>
+
+    <string name="tamper_title">Tahadhari ya Uadilifu wa Programu</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: Uthibitishaji wa cheti cha toleo haujasanidiwa. Uthibitishaji wa toleo umezuiwa.</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: Usanidi batili wa cheti cha toleo umegunduliwa.</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: Cheti cha kutia saini cha utatuzi hakiruhusiwi kwenye matoleo ya umma.</string>
+    <string name="tamper_modified_msg">Mikopo rasmi au ukaguzi wa usalama umebadilishwa. Tafadhali sakinisha toleo rasmi.</string>
+    <string name="btn_ok">Sawa</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader inafanya kazi</string>
+    <string name="notif_service_text">Inafuatilia SMS za bKash / Nagad / Rocket</string>
+
+    <string name="sync_err_invalid_app">Ukaguzi wa uadilifu wa programu umeshindwa — sakinisha toleo rasmi</string>
+    <string name="sync_err_storage_integrity">Uthibitishaji wa hifadhi ya ndani iliyosimbwa umeshindwa — usawazishaji umesimamishwa</string>
+    <string name="sync_err_no_active_projects">Hakuna miradi inayotumika iliyosanidiwa</string>
+    <string name="sync_success_fmt">Usawazishaji umekamilika • %1$d zimepakiwa</string>
+    <string name="sync_err_prefix_fmt">Hitilafu: %1$s</string>
+    <string name="err_http_server_fmt">Hitilafu ya seva (%1$d)</string>
+    <string name="err_key_disabled">Ufunguo umezimwa au umefutwa</string>
+    <string name="err_no_internet">Hakuna muunganisho wa intaneti</string>
+
+    <string name="cd_search_icon">Tafuta</string>
+    <string name="cd_chevron_next">Fungua maelezo</string>
+    <string name="cd_keep_alive_switch">Weka huduma ya ufuatiliaji wa mbele ikiendelea</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="one">Muamala %1$s</item>
+        <item quantity="other">Jumla ya miamala %1$s</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="one">Mradi %1$s unaotumika</item>
+        <item quantity="other">Miradi %1$s inayotumika</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="one">Usawazishaji umekamilika • %1$s imepakiwa</item>
+        <item quantity="other">Usawazishaji umekamilika • %1$s zimepakiwa</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="one">Imelingana na mradi %1$s — usawazishaji umesimamishwa</item>
+        <item quantity="other">Imelingana na miradi %1$s — usawazishaji umesimamishwa</item>
+    </plurals>
+</resources>

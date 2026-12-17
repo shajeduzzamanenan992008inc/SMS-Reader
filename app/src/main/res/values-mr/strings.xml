@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Marathi (mr) complete UI localization -->
+<resources>
+    <string name="nav_home">मुख्यपृष्ठ</string>
+    <string name="nav_sms">व्यवहार</string>
+    <string name="nav_settings">सेटिंग्ज</string>
+
+    <string name="login_logo_desc">NexOra-SMS-Reader बोधचिन्ह</string>
+    <string name="login_subtitle">सुरू करण्यासाठी अ‍ॅडमिन पॅनल की वापरून\nतुमचा पहिला प्रकल्प जोडा</string>
+    <string name="btn_add_project_first">प्रकल्प जोडा</string>
+
+    <string name="greeting_morning">सुप्रभात</string>
+    <string name="greeting_afternoon">शुभ दुपार</string>
+    <string name="greeting_evening">शुभ संध्याकाळ</string>
+    <string name="greeting_night">शुभ रात्री</string>
+    <string name="greeting_late_night">शुभ रात्री</string>
+    <string name="status_online">NexOra-SMS-Reader • ऑनलाइन</string>
+    <string name="status_offline">NexOra-SMS-Reader • ऑफलाइन</string>
+    <string name="btn_sync">सिंक</string>
+    <string name="cd_sync_button">आत्ताच व्यवहार सिंक करा</string>
+    <string name="cd_status_indicator">कनेक्शन स्थिती</string>
+    <string name="label_today_transactions">आजचे व्यवहार</string>
+    <string name="label_usage_rate">वापर दर</string>
+    <string name="label_unused_sms">न वापरलेले SMS</string>
+    <string name="label_used_sms">वापरलेले SMS</string>
+    <string name="label_this_week">हा आठवडा</string>
+    <string name="label_today_amount">आजची रक्कम</string>
+    <string name="label_pending_on_phone">फोनवर रांगेत (प्रलंबित)</string>
+    <string name="default_zero">०</string>
+    <string name="default_currency_zero">৳ ०</string>
+    <string name="banner_sms_permission_missing">SMS परवानगी दिलेली नाही. SMS परवानगी देण्यासाठी सेटिंग्ज उघडा.</string>
+    <string name="banner_storage_integrity_failed">स्थानिक एनक्रिप्टेड स्टोरेज पडताळणी अयशस्वी झाली.</string>
+    <string name="sync_never">अद्याप सिंक केलेले नाही</string>
+    <string name="sync_last_at_fmt">शेवटचे सिंक: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • सक्रिय प्रकल्प: %2$d</string>
+
+    <string name="weekday_sun">रवि</string>
+    <string name="weekday_mon">सोम</string>
+    <string name="weekday_tue">मंगळ</string>
+    <string name="weekday_wed">बुध</string>
+    <string name="weekday_thu">गुरु</string>
+    <string name="weekday_fri">शुक्र</string>
+    <string name="weekday_sat">शनि</string>
+
+    <string name="title_transactions">व्यवहार</string>
+    <string name="hint_search_sms">TrxID किंवा रक्कम शोधा</string>
+    <string name="chip_all">सर्व</string>
+    <string name="chip_unused">न वापरलेले</string>
+    <string name="chip_used">वापरलेले</string>
+    <string name="chip_pending">प्रलंबित</string>
+    <string name="sms_count_fmt">एकूण %1$d</string>
+    <string name="empty_sms">कोणतेही SMS व्यवहार नाहीत</string>
+
+    <string name="state_unassigned">जुळणारा प्रकल्प नाही</string>
+    <string name="state_ambiguous">अस्पष्ट मालकी</string>
+    <string name="state_legacy_unverified">जुनी अपडताळित नोंद</string>
+    <string name="state_pending_upload">अपलोड प्रलंबित</string>
+    <string name="state_unused">न वापरलेले</string>
+    <string name="state_used">वापरलेले</string>
+    <string name="state_auth_blocked">अधिकृतता अवरोधित</string>
+    <string name="state_upload_disabled">अपलोड अक्षम</string>
+    <string name="sms_proj_ambiguous_fmt">%1$d प्रकल्पांशी जुळले — सिंक थांबवले</string>
+    <string name="sms_proj_legacy_unverified">जुनी नोंद पडताळलेली नाही — सिंक थांबवले</string>
+    <string name="sms_proj_unassigned">कोणत्याही प्रकल्प फिल्टरशी जुळले नाही</string>
+    <string name="project_deleted_fallback">हटवलेला प्रकल्प</string>
+
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">रक्कम: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">वेळ: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">मालकी: %1$s\n</string>
+    <string name="detail_status_line_fmt">स्थिती: %1$s\n</string>
+    <string name="detail_project_line_fmt">प्रकल्प: %1$s\n</string>
+    <string name="ownership_assigned">नेमलेले</string>
+    <string name="ownership_unassigned">नेमलेले नाही</string>
+    <string name="ownership_ambiguous">अस्पष्ट</string>
+    <string name="ownership_legacy_unverified">जुने अपडताळित</string>
+    <string name="sim_unknown">अज्ञात</string>
+    <string name="btn_close">बंद करा</string>
+    <string name="btn_copy_trx">TrxID कॉपी करा</string>
+    <string name="toast_copied">कॉपी केले</string>
+
+    <string name="title_settings">सेटिंग्ज</string>
+    <string name="section_projects">प्रकल्प</string>
+    <string name="btn_add_project">+ नवीन प्रकल्प जोडा</string>
+    <string name="section_language">भाषा</string>
+    <string name="row_language_title">अ‍ॅप भाषा</string>
+    <string name="row_language_sub">समर्थित ३० भाषांमधून निवडा</string>
+    <string name="lang_dialog_title">भाषा निवडा</string>
+    <string name="lang_search_hint">भाषा शोधा</string>
+    <string name="lang_system_default">सिस्टम डिफॉल्ट</string>
+    <string name="toast_language_updated">भाषा अद्यतनित केली</string>
+
+    <string name="section_permissions">परवानग्या</string>
+    <string name="perm_sms_title">SMS परवानगी</string>
+    <string name="perm_sms_sub">bKash / Nagad / Rocket SMS वाचण्यासाठी आवश्यक</string>
+    <string name="perm_battery_title">बॅटरी ऑप्टिमायझेशन बंद करा</string>
+    <string name="perm_battery_sub">पार्श्वभूमी देखरेख सक्रिय ठेवा</string>
+    <string name="perm_notif_title">सूचना</string>
+    <string name="perm_notif_sub">सक्रिय देखरेख सूचना दर्शवा</string>
+    <string name="perm_keep_alive_title">नेहमी चालू ठेवा</string>
+    <string name="perm_keep_alive_sub">अग्रभाग सेवा (Xiaomi/Oppo/Vivo/Infinix/Samsung वर आवश्यक)</string>
+    <string name="perm_autostart_title">ऑटोस्टार्ट / अ‍ॅप सेटिंग्ज</string>
+    <string name="perm_autostart_sub">काही डिव्हाइसवर ऑटोस्टार्ट मॅन्युअली चालू करणे आवश्यक असते</string>
+    <string name="btn_grant_all_perms">सर्व परवानग्या द्या</string>
+
+    <string name="perm_badge_on">चालू</string>
+    <string name="perm_badge_allow">परवानगी द्या</string>
+    <string name="perm_badge_unrestricted">अनियंत्रित</string>
+    <string name="perm_badge_restricted">मर्यादित</string>
+
+    <string name="section_actions">कृती</string>
+    <string name="btn_sync_now">आत्ताच सिंक करा</string>
+    <string name="btn_clear_history">स्थानिक इतिहास साफ करा</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nकेवळ एनक्रिप्टेड bKash / Nagad / Rocket पेमेंट SMS नोंदी स्थानिकरीत्या साठवल्या जातात.</string>
+
+    <string name="project_state_off">थांबवलेले</string>
+    <string name="project_state_reauth">पुन्हा पडताळणी</string>
+    <string name="project_state_connected">जोडलेले</string>
+    <string name="project_state_verifying">पडताळणी सुरू आहे</string>
+    <string name="project_endpoint_reauth">पुन्हा पडताळणी आवश्यक</string>
+    <string name="project_endpoint_encrypted">एनक्रिप्टेड एंडपॉइंट</string>
+    <string name="sim_any">कोणतेही SIM</string>
+    <string name="methods_all">सर्व पद्धती</string>
+
+    <string name="dialog_project_add_title">नवीन प्रकल्प</string>
+    <string name="dialog_project_reauth_title">प्रकल्प पुन्हा पडताळा</string>
+    <string name="dialog_project_edit_title">प्रकल्प संपादित करा</string>
+    <string name="hint_project_name">प्रकल्पाचे नाव (उदा. माझे दुकान)</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">जतन करा</string>
+    <string name="btn_cancel">रद्द करा</string>
+
+    <string name="err_project_name_empty">प्रकल्पाचे नाव प्रविष्ट करा</string>
+    <string name="err_invalid_db_url">https:// ने सुरू होणारा वैध Database URL प्रविष्ट करा</string>
+    <string name="err_reader_key_empty">Reader Key प्रविष्ट करा</string>
+    <string name="err_invalid_reader_key_format">वैध Reader Key स्वरूप प्रविष्ट करा</string>
+    <string name="err_project_duplicate">हा प्रकल्प आधीच जोडलेला आहे</string>
+    <string name="status_verifying">पडताळणी सुरू आहे...</string>
+    <string name="err_activation_contract_blocked">%1$s: प्रमाणित प्रकल्प-मर्यादित सक्रियकरण सत्र आवश्यक आहे. केवळ Reader Key ने प्रकल्प प्रवेश सक्रिय होऊ शकत नाही.</string>
+    <string name="err_reader_key_not_found">अवैध की (या डेटाबेसमध्ये आढळली नाही)</string>
+    <string name="err_reader_key_disabled">ही की अक्षम आहे</string>
+    <string name="err_verification_failed">पडताळणी अयशस्वी</string>
+
+    <string name="project_opt_edit">प्रकल्प संपादित करा</string>
+    <string name="project_opt_pause">तात्पुरते थांबवा</string>
+    <string name="project_opt_resume">सक्षम करा</string>
+    <string name="project_opt_delete">हटवा</string>
+    <string name="confirm_delete_title_fmt">\"%1$s\" हटवायचे का?</string>
+    <string name="confirm_delete_message">या प्रकल्पावर यापुढे SMS अपलोड केले जाणार नाहीत. सर्व्हरवरील डेटा तसाच राहील.</string>
+    <string name="confirm_clear_title">स्थानिक इतिहास साफ करायचा का?</string>
+    <string name="confirm_clear_message">केवळ या फोनवरील यादी साफ होईल. सर्व्हर डेटा आणि वापरकर्त्यांची शिल्लक तशीच राहील.\n\nअद्याप अपलोड न झालेल्या प्रलंबित SMS नोंदी देखील हटवल्या जातील.</string>
+    <string name="btn_clear_confirm">साफ करा</string>
+
+    <string name="toast_grant_sms_in_settings">सेटिंग्जमधून SMS परवानगी द्या</string>
+    <string name="toast_sms_already_granted">SMS परवानगी आधीच दिलेली आहे</string>
+    <string name="toast_notif_already_granted">सूचना परवानगी आधीच दिलेली आहे</string>
+    <string name="toast_battery_already_unrestricted">बॅटरी ऑप्टिमायझेशन आधीच बंद आहे</string>
+    <string name="toast_all_perms_granted">सर्व परवानग्या दिलेल्या आहेत</string>
+    <string name="autostart_title">ऑटोस्टार्ट सक्षम करा</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: Security → Permissions → Autostart → NexOra-SMS-Reader सक्षम करा\n\nOppo / Realme / Vivo: Settings → Battery → App battery management → NexOra-SMS-Reader → पार्श्वभूमी क्रियाकलाप / Autostart ला अनुमती द्या\n\nSamsung: Settings → Battery → Background usage limits → \"Never sleeping apps\" मध्ये NexOra-SMS-Reader जोडा\n\nInfinix / Tecno / itel: Phone Master → Auto-start management → NexOra-SMS-Reader सक्षम करा; Settings → Battery → App launch → Manual → Auto-launch, Secondary launch आणि Run in background सक्षम करा\n\nतसेच अलीकडील अ‍ॅप्समध्ये अ‍ॅप लॉक (🔒) करा.</string>
+    <string name="btn_open_app_settings">अ‍ॅप सेटिंग्ज उघडा</string>
+
+    <string name="tamper_title">अ‍ॅप अखंडता चेतावणी</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: रिलीझ प्रमाणपत्र पिनिंग कॉन्फिगर केलेले नाही. रिलीझ पडताळणी अवरोधित केली आहे.</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: अवैध रिलीझ प्रमाणपत्र पिनिंग कॉन्फिगरेशन आढळले.</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: रिलीझ बिल्डमध्ये डीबग स्वाक्षरी प्रमाणपत्रास परवानगी नाही.</string>
+    <string name="tamper_modified_msg">अधिकृत श्रेय किंवा सुरक्षा तपासण्या बदलल्या गेल्या आहेत. कृपया अधिकृत आवृत्ती स्थापित करा.</string>
+    <string name="btn_ok">ठीक आहे</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader चालू आहे</string>
+    <string name="notif_service_text">bKash / Nagad / Rocket SMS वर लक्ष ठेवत आहे</string>
+
+    <string name="sync_err_invalid_app">अ‍ॅप अखंडता तपासणी अयशस्वी — अधिकृत बिल्ड स्थापित करा</string>
+    <string name="sync_err_storage_integrity">स्थानिक एनक्रिप्टेड स्टोरेज पडताळणी अयशस्वी — सिंक थांबवले</string>
+    <string name="sync_err_no_active_projects">कोणतेही सक्रिय प्रकल्प कॉन्फिगर केलेले नाहीत</string>
+    <string name="sync_success_fmt">सिंक पूर्ण • %1$d अपलोड झाले</string>
+    <string name="sync_err_prefix_fmt">त्रुटी: %1$s</string>
+    <string name="err_http_server_fmt">सर्व्हर त्रुटी (%1$d)</string>
+    <string name="err_key_disabled">की अक्षम किंवा हटवलेली आहे</string>
+    <string name="err_no_internet">इंटरनेट कनेक्शन नाही</string>
+
+    <string name="cd_search_icon">शोधा</string>
+    <string name="cd_chevron_next">तपशील उघडा</string>
+    <string name="cd_keep_alive_switch">अग्रभाग देखरेख सेवा चालू ठेवा</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="one">%1$s व्यवहार</item>
+        <item quantity="other">एकूण %1$s व्यवहार</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="one">%1$s सक्रिय प्रकल्प</item>
+        <item quantity="other">%1$s सक्रिय प्रकल्प</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="one">सिंक पूर्ण • %1$s अपलोड झाले</item>
+        <item quantity="other">सिंक पूर्ण • %1$s अपलोड झाले</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="one">%1$s प्रकल्पाशी जुळले — सिंक थांबवले</item>
+        <item quantity="other">%1$s प्रकल्पांशी जुळले — सिंक थांबवले</item>
+    </plurals>
+</resources>

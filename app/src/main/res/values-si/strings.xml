@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Sinhala (si) complete UI localization -->
+<resources>
+    <string name="nav_home">මුල් පිටුව</string>
+    <string name="nav_sms">ගනුදෙනු</string>
+    <string name="nav_settings">සැකසුම්</string>
+
+    <string name="login_logo_desc">NexOra-SMS-Reader ලාංඡනය</string>
+    <string name="login_subtitle">ආරම්භ කිරීමට පරිපාලක පුවරු යතුර භාවිතයෙන්\nඔබේ පළමු ව්‍යාපෘතිය එක් කරන්න</string>
+    <string name="btn_add_project_first">ව්‍යාපෘතිය එක් කරන්න</string>
+
+    <string name="greeting_morning">සුභ උදෑසනක්</string>
+    <string name="greeting_afternoon">සුභ දහවලක්</string>
+    <string name="greeting_evening">සුභ සැන්දෑවක්</string>
+    <string name="greeting_night">සුභ රාත්‍රියක්</string>
+    <string name="greeting_late_night">සුභ රාත්‍රියක්</string>
+    <string name="status_online">NexOra-SMS-Reader • සබැඳි</string>
+    <string name="status_offline">NexOra-SMS-Reader • නොබැඳි</string>
+    <string name="btn_sync">සමමුහුර්ත</string>
+    <string name="cd_sync_button">ගනුදෙනු දැන් සමමුහුර්ත කරන්න</string>
+    <string name="cd_status_indicator">සම්බන්ධතා තත්ත්වය</string>
+    <string name="label_today_transactions">අද ගනුදෙනු</string>
+    <string name="label_usage_rate">භාවිත අනුපාතය</string>
+    <string name="label_unused_sms">භාවිතා නොකළ SMS</string>
+    <string name="label_used_sms">භාවිතා කළ SMS</string>
+    <string name="label_this_week">මෙම සතිය</string>
+    <string name="label_today_amount">අද මුදල</string>
+    <string name="label_pending_on_phone">දුරකථනයේ පෝලිමේ (පොරොත්තු)</string>
+    <string name="default_zero">0</string>
+    <string name="default_currency_zero">৳ 0</string>
+    <string name="banner_sms_permission_missing">SMS අවසරය ලබා දී නැත. SMS අවසරය දීමට සැකසුම් විවෘත කරන්න.</string>
+    <string name="banner_storage_integrity_failed">දේශීය සංකේතාංකිත ගබඩා සත්‍යාපනය අසාර්ථක විය.</string>
+    <string name="sync_never">තවම සමමුහුර්ත කර නැත</string>
+    <string name="sync_last_at_fmt">අවසන් සමමුහුර්තය: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • සක්‍රීය ව්‍යාපෘති: %2$d</string>
+
+    <string name="weekday_sun">ඉරි</string>
+    <string name="weekday_mon">සඳු</string>
+    <string name="weekday_tue">අඟ</string>
+    <string name="weekday_wed">බදා</string>
+    <string name="weekday_thu">බ්‍රහ</string>
+    <string name="weekday_fri">සිකු</string>
+    <string name="weekday_sat">සෙන</string>
+
+    <string name="title_transactions">ගනුදෙනු</string>
+    <string name="hint_search_sms">TrxID හෝ මුදල සොයන්න</string>
+    <string name="chip_all">සියල්ල</string>
+    <string name="chip_unused">භාවිතා නොකළ</string>
+    <string name="chip_used">භාවිතා කළ</string>
+    <string name="chip_pending">පොරොත්තු</string>
+    <string name="sms_count_fmt">මුළු %1$d</string>
+    <string name="empty_sms">SMS ගනුදෙනු නැත</string>
+
+    <string name="state_unassigned">ගැලපෙන ව්‍යාපෘතියක් නැත</string>
+    <string name="state_ambiguous">අපැහැදිලි හිමිකාරිත්වය</string>
+    <string name="state_legacy_unverified">සත්‍යාපනය නොකළ පැරණි වාර්තාව</string>
+    <string name="state_pending_upload">උඩුගත කිරීමට රැඳී සිටී</string>
+    <string name="state_unused">භාවිතා නොකළ</string>
+    <string name="state_used">භාවිතා කළ</string>
+    <string name="state_auth_blocked">අවසරය අවහිර කර ඇත</string>
+    <string name="state_upload_disabled">උඩුගත කිරීම අබල කර ඇත</string>
+    <string name="sms_proj_ambiguous_fmt">ව්‍යාපෘති %1$d කට ගැලපුණි — සමමුහුර්තය විරාම ගැන්වීය</string>
+    <string name="sms_proj_legacy_unverified">පැරණි වාර්තාව සත්‍යාපනය කර නැත — සමමුහුර්තය විරාම ගැන්වීය</string>
+    <string name="sms_proj_unassigned">කිසිදු ව්‍යාපෘති පෙරහනකට නොගැලපුණි</string>
+    <string name="project_deleted_fallback">මකන ලද ව්‍යාපෘතිය</string>
+
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">මුදල: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">වේලාව: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">හිමිකාරිත්වය: %1$s\n</string>
+    <string name="detail_status_line_fmt">තත්ත්වය: %1$s\n</string>
+    <string name="detail_project_line_fmt">ව්‍යාපෘතිය: %1$s\n</string>
+    <string name="ownership_assigned">පවරන ලදී</string>
+    <string name="ownership_unassigned">නොපවරන ලදී</string>
+    <string name="ownership_ambiguous">අපැහැදිලි</string>
+    <string name="ownership_legacy_unverified">පැරණි සත්‍යාපනය නොකළ</string>
+    <string name="sim_unknown">නොදන්නා</string>
+    <string name="btn_close">වසන්න</string>
+    <string name="btn_copy_trx">TrxID පිටපත් කරන්න</string>
+    <string name="toast_copied">පිටපත් කරන ලදී</string>
+
+    <string name="title_settings">සැකසුම්</string>
+    <string name="section_projects">ව්‍යාපෘති</string>
+    <string name="btn_add_project">+ නව ව්‍යාපෘතියක් එක් කරන්න</string>
+    <string name="section_language">භාෂාව</string>
+    <string name="row_language_title">යෙදුම් භාෂාව</string>
+    <string name="row_language_sub">සහාය දක්වන භාෂා 30 කින් තෝරන්න</string>
+    <string name="lang_dialog_title">භාෂාව තෝරන්න</string>
+    <string name="lang_search_hint">භාෂාව සොයන්න</string>
+    <string name="lang_system_default">පද්ධති පෙරනිමිය</string>
+    <string name="toast_language_updated">භාෂාව යාවත්කාලීන කරන ලදී</string>
+
+    <string name="section_permissions">අවසර</string>
+    <string name="perm_sms_title">SMS අවසරය</string>
+    <string name="perm_sms_sub">bKash / Nagad / Rocket SMS කියවීමට අවශ්‍ය වේ</string>
+    <string name="perm_battery_title">බැටරි ප්‍රශස්තකරණය අබල කරන්න</string>
+    <string name="perm_battery_sub">පසුබිම් නිරීක්ෂණය සක්‍රීයව තබන්න</string>
+    <string name="perm_notif_title">දැනුම්දීම්</string>
+    <string name="perm_notif_sub">සක්‍රීය නිරීක්ෂණ දැනුම්දීම පෙන්වන්න</string>
+    <string name="perm_keep_alive_title">සැමවිටම ක්‍රියාත්මකව තබන්න</string>
+    <string name="perm_keep_alive_sub">පෙරබිම් සේවාව (Xiaomi/Oppo/Vivo/Infinix/Samsung සඳහා අත්‍යවශ්‍ය)</string>
+    <string name="perm_autostart_title">ස්වයං-ආරම්භය / යෙදුම් සැකසුම්</string>
+    <string name="perm_autostart_sub">සමහර උපාංගවල ස්වයං-ආරම්භය අතින් සක්‍රීය කිරීමට අවශ්‍ය වේ</string>
+    <string name="btn_grant_all_perms">සියලු අවසර ලබා දෙන්න</string>
+
+    <string name="perm_badge_on">ක්‍රියාත්මකයි</string>
+    <string name="perm_badge_allow">ඉඩ දෙන්න</string>
+    <string name="perm_badge_unrestricted">සීමා රහිත</string>
+    <string name="perm_badge_restricted">සීමිත</string>
+
+    <string name="section_actions">ක්‍රියා</string>
+    <string name="btn_sync_now">දැන් සමමුහුර්ත කරන්න</string>
+    <string name="btn_clear_history">දේශීය ඉතිහාසය මකන්න</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nසංකේතාංකිත bKash / Nagad / Rocket ගෙවීම් SMS වාර්තා පමණක් දේශීයව ගබඩා කෙරේ.</string>
+
+    <string name="project_state_off">විරාම ගැන්වූ</string>
+    <string name="project_state_reauth">නැවත සත්‍යාපනය</string>
+    <string name="project_state_connected">සම්බන්ධිතයි</string>
+    <string name="project_state_verifying">සත්‍යාපනය වෙමින්</string>
+    <string name="project_endpoint_reauth">නැවත සත්‍යාපනය අවශ්‍යයි</string>
+    <string name="project_endpoint_encrypted">සංකේතාංකිත අන්ත ලක්ෂ්‍යය</string>
+    <string name="sim_any">ඕනෑම SIM පතක්</string>
+    <string name="methods_all">සියලු ක්‍රම</string>
+
+    <string name="dialog_project_add_title">නව ව්‍යාපෘතිය</string>
+    <string name="dialog_project_reauth_title">ව්‍යාපෘතිය නැවත සත්‍යාපනය කරන්න</string>
+    <string name="dialog_project_edit_title">ව්‍යාපෘතිය සංස්කරණය කරන්න</string>
+    <string name="hint_project_name">ව්‍යාපෘති නම (උදා. මගේ කඩය)</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">සුරකින්න</string>
+    <string name="btn_cancel">අවලංගු කරන්න</string>
+
+    <string name="err_project_name_empty">ව්‍යාපෘති නමක් ඇතුළත් කරන්න</string>
+    <string name="err_invalid_db_url">https:// වලින් ආරම්භ වන වලංගු Database URL එකක් ඇතුළත් කරන්න</string>
+    <string name="err_reader_key_empty">Reader Key ඇතුළත් කරන්න</string>
+    <string name="err_invalid_reader_key_format">වලංගු Reader Key ආකෘතියක් ඇතුළත් කරන්න</string>
+    <string name="err_project_duplicate">මෙම ව්‍යාපෘතිය දැනටමත් එක් කර ඇත</string>
+    <string name="status_verifying">සත්‍යාපනය වෙමින්...</string>
+    <string name="err_activation_contract_blocked">%1$s: සත්‍යාපිත ව්‍යාපෘති-සීමිත සක්‍රීය කිරීමේ සැසියක් අවශ්‍ය වේ. Reader Key එකකින් පමණක් ව්‍යාපෘති ප්‍රවේශය සක්‍රීය කළ නොහැක.</string>
+    <string name="err_reader_key_not_found">වලංගු නොවන යතුර (මෙම දත්ත ගබඩාවේ හමු නොවීය)</string>
+    <string name="err_reader_key_disabled">මෙම යතුර අබල කර ඇත</string>
+    <string name="err_verification_failed">සත්‍යාපනය අසාර්ථක විය</string>
+
+    <string name="project_opt_edit">ව්‍යාපෘතිය සංස්කරණය</string>
+    <string name="project_opt_pause">තාවකාලිකව විරාම ගන්වන්න</string>
+    <string name="project_opt_resume">සක්‍රීය කරන්න</string>
+    <string name="project_opt_delete">මකන්න</string>
+    <string name="confirm_delete_title_fmt">\"%1$s\" මකන්නද?</string>
+    <string name="confirm_delete_message">තවදුරටත් මෙම ව්‍යාපෘතියට SMS උඩුගත නොවේ. සේවාදායක දත්ත නොවෙනස්ව පවතී.</string>
+    <string name="confirm_clear_title">දේශීය ඉතිහාසය මකන්නද?</string>
+    <string name="confirm_clear_message">මෙම දුරකථනයේ ඇති ලැයිස්තුව පමණක් මැකෙනු ඇත. සේවාදායක දත්ත සහ පරිශීලක ශේෂයන් නොවෙනස්ව පවතී.\n\nතවමත් උඩුගත නොකළ පොරොත්තු SMS වාර්තා ද ඉවත් කෙරේ.</string>
+    <string name="btn_clear_confirm">මකන්න</string>
+
+    <string name="toast_grant_sms_in_settings">සැකසුම් වෙතින් SMS අවසරය ලබා දෙන්න</string>
+    <string name="toast_sms_already_granted">SMS අවසරය දැනටමත් ලබා දී ඇත</string>
+    <string name="toast_notif_already_granted">දැනුම්දීම් අවසරය දැනටමත් ලබා දී ඇත</string>
+    <string name="toast_battery_already_unrestricted">බැටරි ප්‍රශස්තකරණය දැනටමත් අබල කර ඇත</string>
+    <string name="toast_all_perms_granted">සියලු අවසර ලබා දී ඇත</string>
+    <string name="autostart_title">ස්වයං-ආරම්භය සක්‍රීය කරන්න</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: Security → Permissions → Autostart → NexOra-SMS-Reader සක්‍රීය කරන්න\n\nOppo / Realme / Vivo: Settings → Battery → App battery management → NexOra-SMS-Reader → පසුබිම් ක්‍රියාකාරකම් / Autostart ඉඩ දෙන්න\n\nSamsung: Settings → Battery → Background usage limits → \"Never sleeping apps\" වෙත NexOra-SMS-Reader එක් කරන්න\n\nInfinix / Tecno / itel: Phone Master → Auto-start management → NexOra-SMS-Reader සක්‍රීය කරන්න; Settings → Battery → App launch → Manual → Auto-launch, Secondary launch සහ Run in background සක්‍රීය කරන්න\n\nමෑත යෙදුම්වල යෙදුම අගුළු දමන්න (🔒).</string>
+    <string name="btn_open_app_settings">යෙදුම් සැකසුම් විවෘත කරන්න</string>
+
+    <string name="tamper_title">යෙදුම් අඛණ්ඩතා අනතුරු ඇඟවීම</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: නිකුතු සහතික පින් කිරීම වින්‍යාස කර නැත. නිකුතු සත්‍යාපනය අවහිර කර ඇත.</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: වලංගු නොවන නිකුතු සහතික පින් කිරීමේ වින්‍යාසයක් හඳුනාගෙන ඇත.</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: නිෂ්පාදන නිකුතු ගොඩනැගීම්වල නිදොස් කිරීමේ අත්සන් සහතිකයට අවසර නැත.</string>
+    <string name="tamper_modified_msg">නිල ගෞරව නාම හෝ ආරක්ෂක පරීක්ෂාවන් වෙනස් කර ඇත. කරුණාකර නිල නිකුතුව ස්ථාපනය කරන්න.</string>
+    <string name="btn_ok">හරි</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader ක්‍රියාත්මක වේ</string>
+    <string name="notif_service_text">bKash / Nagad / Rocket SMS නිරීක්ෂණය කරමින්</string>
+
+    <string name="sync_err_invalid_app">යෙදුම් අඛණ්ඩතා පරීක්ෂාව අසාර්ථකයි — නිල ගොඩනැගීම ස්ථාපනය කරන්න</string>
+    <string name="sync_err_storage_integrity">දේශීය සංකේතාංකිත ගබඩා සත්‍යාපනය අසාර්ථකයි — සමමුහුර්තය නැවැත්වීය</string>
+    <string name="sync_err_no_active_projects">සක්‍රීය ව්‍යාපෘති වින්‍යාස කර නැත</string>
+    <string name="sync_success_fmt">සමමුහුර්තය සම්පූර්ණයි • %1$d උඩුගත කෙරිණි</string>
+    <string name="sync_err_prefix_fmt">දෝෂය: %1$s</string>
+    <string name="err_http_server_fmt">සේවාදායක දෝෂය (%1$d)</string>
+    <string name="err_key_disabled">යතුර අබල කර හෝ මකා ඇත</string>
+    <string name="err_no_internet">අන්තර්ජාල සම්බන්ධතාවක් නැත</string>
+
+    <string name="cd_search_icon">සොයන්න</string>
+    <string name="cd_chevron_next">විස්තර විවෘත කරන්න</string>
+    <string name="cd_keep_alive_switch">පෙරබිම් නිරීක්ෂණ සේවාව ක්‍රියාත්මකව තබන්න</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="one">ගනුදෙනු %1$s</item>
+        <item quantity="other">මුළු ගනුදෙනු %1$s</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="one">සක්‍රීය ව්‍යාපෘති %1$s</item>
+        <item quantity="other">සක්‍රීය ව්‍යාපෘති %1$s</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="one">සමමුහුර්තය සම්පූර්ණයි • %1$s උඩුගත කෙරිණි</item>
+        <item quantity="other">සමමුහුර්තය සම්පූර්ණයි • %1$s උඩුගත කෙරිණි</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="one">ව්‍යාපෘති %1$s කට ගැලපුණි — සමමුහුර්තය විරාම ගැන්වීය</item>
+        <item quantity="other">ව්‍යාපෘති %1$s කට ගැලපුණි — සමමුහුර්තය විරාම ගැන්වීය</item>
+    </plurals>
+</resources>

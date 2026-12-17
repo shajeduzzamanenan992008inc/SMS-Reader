@@ -43,4 +43,34 @@ public class BrandPolicyTest {
                 Brand.evaluateReleasePolicy(false, expected, null)
         );
     }
+
+    @Test
+    public void malformedOrPlaceholderPinReportsInvalidConfiguration() {
+        assertEquals(
+                Brand.IntegrityStatus.INVALID_CERTIFICATE_CONFIGURATION,
+                Brand.evaluateReleasePolicy(false, "REPLACE_WITH_REAL_CERT", "abcdef")
+        );
+        assertEquals(
+                Brand.IntegrityStatus.INVALID_CERTIFICATE_CONFIGURATION,
+                Brand.evaluateReleasePolicy(false, "012345", "012345")
+        );
+        assertFalse(Brand.isValidReleaseFingerprint(Brand.KNOWN_DEBUG_CERT_SHA256));
+        assertEquals(
+                Brand.IntegrityStatus.INVALID_CERTIFICATE_CONFIGURATION,
+                Brand.evaluateReleasePolicy(false, Brand.KNOWN_DEBUG_CERT_SHA256, Brand.KNOWN_DEBUG_CERT_SHA256)
+        );
+    }
+
+    @Test
+    public void debugSigningCertificateIsRejectedOnReleaseBuilds() {
+        String validReleasePin = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        assertEquals(
+                Brand.IntegrityStatus.DEBUG_CERTIFICATE_ON_RELEASE,
+                Brand.evaluateReleasePolicy(false, validReleasePin, validReleasePin, true)
+        );
+        assertEquals(
+                Brand.IntegrityStatus.DEBUG_CERTIFICATE_ON_RELEASE,
+                Brand.evaluateReleasePolicy(false, validReleasePin, Brand.KNOWN_DEBUG_CERT_SHA256, false)
+        );
+    }
 }

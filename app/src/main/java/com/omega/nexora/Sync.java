@@ -111,12 +111,12 @@ public final class Sync {
             BackendAuthorization.AuthStatus authStatus = BackendAuthorization.evaluate(p);
             if (authStatus == BackendAuthorization.AuthStatus.REAUTH_REQUIRED) {
                 Projects.update(ctx, p.id, x -> x.lastError = BackendAuthorization.CODE_REAUTH_REQUIRED);
-                errors.add(p.name + ": " + BackendAuthorization.CODE_REAUTH_REQUIRED);
+                errors.add(loc.getString(R.string.sync_project_error_fmt, p.name, BackendAuthorization.CODE_REAUTH_REQUIRED));
                 continue;
             }
             if (authStatus == BackendAuthorization.AuthStatus.SYNC_AUTHORIZATION_BLOCKED) {
                 Projects.update(ctx, p.id, x -> x.lastError = BackendAuthorization.CODE_BLOCKED);
-                errors.add(p.name + ": " + BackendAuthorization.CODE_BLOCKED);
+                errors.add(loc.getString(R.string.sync_project_error_fmt, p.name, BackendAuthorization.CODE_BLOCKED));
                 continue;
             }
 
@@ -129,13 +129,14 @@ public final class Sync {
             } catch (IOException e) {
                 final String m = errorText(loc, e);
                 Projects.update(ctx, p.id, x -> x.lastError = m);
-                errors.add(p.name + ": " + m);
+                errors.add(loc.getString(R.string.sync_project_error_fmt, p.name, m));
             }
         }
 
         if (errors.isEmpty()) {
             Prefs.setOk(ctx);
-            return new SyncResult(true, loc.getString(R.string.sync_success_fmt, sent));
+            return new SyncResult(true, loc.getResources().getQuantityString(
+                    R.plurals.sync_success_plurals, sent, Ui.count(loc, sent)));
         }
         StringBuilder sb = new StringBuilder();
         for (String e : errors) {
@@ -174,10 +175,7 @@ public final class Sync {
             }
         }
 
-        Api.put(p.dbUrl,
-                "projects/" + p.backendProjectId + "/readers/" + p.key + "/lastSeen",
-                "\"" + fmt(System.currentTimeMillis()) + "\"",
-                p.authToken);
+        Api.sendHeartbeat(p.dbUrl, p.backendProjectId, p.key, fmt(System.currentTimeMillis()), p.authToken);
         return sent;
     }
 
@@ -188,7 +186,7 @@ public final class Sync {
         return loc.getString(R.string.err_no_internet);
     }
 
-    private static String fmt(long ms) {
+    static String fmt(long ms) {
         return new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.US).format(new Date(ms));
     }
 }

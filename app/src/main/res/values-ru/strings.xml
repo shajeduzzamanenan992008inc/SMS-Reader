@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Russian (ru) complete UI localization -->
+<resources>
+    <string name="nav_home">Главная</string>
+    <string name="nav_sms">Транзакции</string>
+    <string name="nav_settings">Настройки</string>
+
+    <string name="login_logo_desc">Логотип NexOra-SMS-Reader</string>
+    <string name="login_subtitle">Добавьте свой первый проект с помощью ключа\nадмин-панели, чтобы начать</string>
+    <string name="btn_add_project_first">Добавить проект</string>
+
+    <string name="greeting_morning">Доброе утро</string>
+    <string name="greeting_afternoon">Добрый день</string>
+    <string name="greeting_evening">Добрый вечер</string>
+    <string name="greeting_night">Спокойной ночи</string>
+    <string name="greeting_late_night">Спокойной ночи</string>
+    <string name="status_online">NexOra-SMS-Reader • В сети</string>
+    <string name="status_offline">NexOra-SMS-Reader • Не в сети</string>
+    <string name="btn_sync">Синхр.</string>
+    <string name="cd_sync_button">Синхронизировать транзакции сейчас</string>
+    <string name="cd_status_indicator">Состояние подключения</string>
+    <string name="label_today_transactions">Транзакции за сегодня</string>
+    <string name="label_usage_rate">Использование</string>
+    <string name="label_unused_sms">Неиспользованные SMS</string>
+    <string name="label_used_sms">Использованные SMS</string>
+    <string name="label_this_week">За неделю</string>
+    <string name="label_today_amount">Сумма за сегодня</string>
+    <string name="label_pending_on_phone">В очереди на телефоне (Ожидает)</string>
+    <string name="default_zero">0</string>
+    <string name="default_currency_zero">৳ 0</string>
+    <string name="banner_sms_permission_missing">Разрешение на SMS не предоставлено. Откройте настройки, чтобы разрешить SMS.</string>
+    <string name="banner_storage_integrity_failed">Проверка локального зашифрованного хранилища не пройдена.</string>
+    <string name="sync_never">Ещё не синхронизировано</string>
+    <string name="sync_last_at_fmt">Последняя синхр.: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • Активных проектов: %2$d</string>
+
+    <string name="weekday_sun">Вс</string>
+    <string name="weekday_mon">Пн</string>
+    <string name="weekday_tue">Вт</string>
+    <string name="weekday_wed">Ср</string>
+    <string name="weekday_thu">Чт</string>
+    <string name="weekday_fri">Пт</string>
+    <string name="weekday_sat">Сб</string>
+
+    <string name="title_transactions">Транзакции</string>
+    <string name="hint_search_sms">Поиск TrxID или суммы</string>
+    <string name="chip_all">Все</string>
+    <string name="chip_unused">Неисп.</string>
+    <string name="chip_used">Использ.</string>
+    <string name="chip_pending">Ожидают</string>
+    <string name="sms_count_fmt">Всего %1$d</string>
+    <string name="empty_sms">Нет SMS-транзакций</string>
+
+    <string name="state_unassigned">Нет подходящего проекта</string>
+    <string name="state_ambiguous">Неоднозначное владение</string>
+    <string name="state_legacy_unverified">Устаревшее без проверки</string>
+    <string name="state_pending_upload">Ожидает отправки</string>
+    <string name="state_unused">Не использовано</string>
+    <string name="state_used">Использовано</string>
+    <string name="state_auth_blocked">Авторизация заблокирована</string>
+    <string name="state_upload_disabled">Отправка отключена</string>
+    <string name="sms_proj_ambiguous_fmt">Совпало с %1$d проектами — синхронизация приостановлена</string>
+    <string name="sms_proj_legacy_unverified">Устаревшая запись не проверена — синхронизация приостановлена</string>
+    <string name="sms_proj_unassigned">Не совпало ни с одним фильтром проекта</string>
+    <string name="project_deleted_fallback">Удалённый проект</string>
+
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">Сумма: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">Время: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">Владелец: %1$s\n</string>
+    <string name="detail_status_line_fmt">Статус: %1$s\n</string>
+    <string name="detail_project_line_fmt">Проект: %1$s\n</string>
+    <string name="ownership_assigned">Назначено</string>
+    <string name="ownership_unassigned">Не назначено</string>
+    <string name="ownership_ambiguous">Неоднозначно</string>
+    <string name="ownership_legacy_unverified">Устаревшее без проверки</string>
+    <string name="sim_unknown">Неизвестно</string>
+    <string name="btn_close">Закрыть</string>
+    <string name="btn_copy_trx">Копировать TrxID</string>
+    <string name="toast_copied">Скопировано</string>
+
+    <string name="title_settings">Настройки</string>
+    <string name="section_projects">Проекты</string>
+    <string name="btn_add_project">+ Добавить проект</string>
+    <string name="section_language">Язык</string>
+    <string name="row_language_title">Язык приложения</string>
+    <string name="row_language_sub">Выберите из 30 поддерживаемых языков</string>
+    <string name="lang_dialog_title">Выберите язык</string>
+    <string name="lang_search_hint">Поиск языка</string>
+    <string name="lang_system_default">Язык системы</string>
+    <string name="toast_language_updated">Язык обновлён</string>
+
+    <string name="section_permissions">Разрешения</string>
+    <string name="perm_sms_title">Доступ к SMS</string>
+    <string name="perm_sms_sub">Необходим для чтения SMS bKash / Nagad / Rocket</string>
+    <string name="perm_battery_title">Отключить оптимизацию батареи</string>
+    <string name="perm_battery_sub">Поддерживать фоновый мониторинг активным</string>
+    <string name="perm_notif_title">Уведомления</string>
+    <string name="perm_notif_sub">Показывать уведомление активного мониторинга</string>
+    <string name="perm_keep_alive_title">Всегда работать в фоне</string>
+    <string name="perm_keep_alive_sub">Фоновая служба (важно для Xiaomi/Oppo/Vivo/Infinix/Samsung)</string>
+    <string name="perm_autostart_title">Автозапуск / Настройки приложения</string>
+    <string name="perm_autostart_sub">На некоторых устройствах автозапуск нужно включить вручную</string>
+    <string name="btn_grant_all_perms">Предоставить все разрешения</string>
+
+    <string name="perm_badge_on">Вкл</string>
+    <string name="perm_badge_allow">Разрешить</string>
+    <string name="perm_badge_unrestricted">Без ограничений</string>
+    <string name="perm_badge_restricted">Ограничено</string>
+
+    <string name="section_actions">Действия</string>
+    <string name="btn_sync_now">Синхронизировать сейчас</string>
+    <string name="btn_clear_history">Очистить локальную историю</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nЛокально сохраняются только зашифрованные платёжные SMS bKash / Nagad / Rocket.</string>
+
+    <string name="project_state_off">Пауза</string>
+    <string name="project_state_reauth">Повт. вход</string>
+    <string name="project_state_connected">Подключено</string>
+    <string name="project_state_verifying">Проверка</string>
+    <string name="project_endpoint_reauth">Требуется повторная проверка</string>
+    <string name="project_endpoint_encrypted">Зашифрованная точка</string>
+    <string name="sim_any">Любая SIM</string>
+    <string name="methods_all">Все методы</string>
+
+    <string name="dialog_project_add_title">Новый проект</string>
+    <string name="dialog_project_reauth_title">Повторная проверка проекта</string>
+    <string name="dialog_project_edit_title">Изменить проект</string>
+    <string name="hint_project_name">Название проекта (напр. Мой магазин)</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">Сохранить</string>
+    <string name="btn_cancel">Отмена</string>
+
+    <string name="err_project_name_empty">Введите название проекта</string>
+    <string name="err_invalid_db_url">Введите корректный Database URL с https://</string>
+    <string name="err_reader_key_empty">Введите Reader Key</string>
+    <string name="err_invalid_reader_key_format">Введите корректный формат Reader Key</string>
+    <string name="err_project_duplicate">Этот проект уже добавлен</string>
+    <string name="status_verifying">Проверка...</string>
+    <string name="err_activation_contract_blocked">%1$s: Требуется авторизованная сессия активации проекта. Одного Reader Key недостаточно.</string>
+    <string name="err_reader_key_not_found">Неверный ключ (не найден в этой базе данных)</string>
+    <string name="err_reader_key_disabled">Этот ключ отключён</string>
+    <string name="err_verification_failed">Проверка не удалась</string>
+
+    <string name="project_opt_edit">Изменить проект</string>
+    <string name="project_opt_pause">Временно приостановить</string>
+    <string name="project_opt_resume">Включить</string>
+    <string name="project_opt_delete">Удалить</string>
+    <string name="confirm_delete_title_fmt">Удалить \"%1$s\"?</string>
+    <string name="confirm_delete_message">SMS больше не будут отправляться в этот проект. Данные на сервере не изменятся.</string>
+    <string name="confirm_clear_title">Очистить локальную историю?</string>
+    <string name="confirm_clear_message">Будет очищен только список на этом телефоне. Данные сервера и балансы не изменятся.\n\nНеотправленные SMS-записи также будут удалены.</string>
+    <string name="btn_clear_confirm">Очистить</string>
+
+    <string name="toast_grant_sms_in_settings">Предоставьте разрешение на SMS в настройках</string>
+    <string name="toast_sms_already_granted">Разрешение на SMS уже предоставлено</string>
+    <string name="toast_notif_already_granted">Разрешение на уведомления уже предоставлено</string>
+    <string name="toast_battery_already_unrestricted">Оптимизация батареи уже отключена</string>
+    <string name="toast_all_perms_granted">Все разрешения предоставлены</string>
+    <string name="autostart_title">Включить автозапуск</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: Безопасность → Разрешения → Автозапуск → Включите NexOra-SMS-Reader\n\nOppo / Realme / Vivo: Настройки → Батарея → Управление батареей приложений → NexOra-SMS-Reader → Разрешить фоновую работу / Автозапуск\n\nSamsung: Настройки → Батарея → Ограничения фонового использования → Добавьте NexOra-SMS-Reader в \"Неспящие приложения\"\n\nInfinix / Tecno / itel: Phone Master → Управление автозапуском → Включите NexOra-SMS-Reader; Настройки → Батарея → Запуск приложений → Вручную → Включите Автозапуск, Вторичный запуск и Работу в фоне\n\nТакже закрепите (🔒) приложение в списке недавних.</string>
+    <string name="btn_open_app_settings">Открыть настройки приложения</string>
+
+    <string name="tamper_title">Предупреждение о целостности</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: Привязка сертификата релиза не настроена. Проверка релиза заблокирована.</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: Обнаружена неверная конфигурация привязки сертификата.</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: Отладочный сертификат подписи не допускается в релизных сборках.</string>
+    <string name="tamper_modified_msg">Официальные сведения или проверки безопасности были изменены. Установите официальную версию.</string>
+    <string name="btn_ok">ОК</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader работает</string>
+    <string name="notif_service_text">Мониторинг SMS bKash / Nagad / Rocket</string>
+
+    <string name="sync_err_invalid_app">Ошибка проверки подлинности — установите официальную сборку</string>
+    <string name="sync_err_storage_integrity">Ошибка локального шифрованного хранилища — синхронизация остановлена</string>
+    <string name="sync_err_no_active_projects">Нет настроенных активных проектов</string>
+    <string name="sync_success_fmt">Синхронизация завершена • Отправлено %1$d</string>
+    <string name="sync_err_prefix_fmt">Ошибка: %1$s</string>
+    <string name="err_http_server_fmt">Ошибка сервера (%1$d)</string>
+    <string name="err_key_disabled">Ключ отключён или удалён</string>
+    <string name="err_no_internet">Нет подключения к Интернету</string>
+
+    <string name="cd_search_icon">Поиск</string>
+    <string name="cd_chevron_next">Открыть детали</string>
+    <string name="cd_keep_alive_switch">Не выключать фоновую службу мониторинга</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="one">%1$s транзакция</item>
+        <item quantity="few">%1$s транзакции</item>
+        <item quantity="many">Всего %1$s транзакций</item>
+        <item quantity="other">Всего %1$s транзакций</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="one">%1$s активный проект</item>
+        <item quantity="few">%1$s активных проекта</item>
+        <item quantity="many">%1$s активных проектов</item>
+        <item quantity="other">%1$s активного проекта</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="one">Синхронизация завершена • Отправлено: %1$s</item>
+        <item quantity="few">Синхронизация завершена • Отправлено: %1$s</item>
+        <item quantity="many">Синхронизация завершена • Отправлено: %1$s</item>
+        <item quantity="other">Синхронизация завершена • Отправлено: %1$s</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="one">Совпал %1$s проект — синхронизация приостановлена</item>
+        <item quantity="few">Совпало %1$s проекта — синхронизация приостановлена</item>
+        <item quantity="many">Совпало %1$s проектов — синхронизация приостановлена</item>
+        <item quantity="other">Совпало %1$s проекта — синхронизация приостановлена</item>
+    </plurals>
+</resources>

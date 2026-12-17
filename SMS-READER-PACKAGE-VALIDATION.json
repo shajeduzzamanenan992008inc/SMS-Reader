@@ -1,0 +1,111 @@
+{
+  "readme_bytes": 78421,
+  "mermaid_blocks": 12,
+  "mermaid_edges": 107,
+  "animated_edges": 86,
+  "static_edges": 21,
+  "diagram_validation": [
+    {
+      "diagram": 1,
+      "edges": 7,
+      "animated": 6,
+      "static": 1,
+      "unclassified": []
+    },
+    {
+      "diagram": 2,
+      "edges": 8,
+      "animated": 7,
+      "static": 1,
+      "unclassified": []
+    },
+    {
+      "diagram": 3,
+      "edges": 9,
+      "animated": 5,
+      "static": 4,
+      "unclassified": []
+    },
+    {
+      "diagram": 4,
+      "edges": 8,
+      "animated": 5,
+      "static": 3,
+      "unclassified": []
+    },
+    {
+      "diagram": 5,
+      "edges": 10,
+      "animated": 9,
+      "static": 1,
+      "unclassified": []
+    },
+    {
+      "diagram": 6,
+      "edges": 6,
+      "animated": 5,
+      "static": 1,
+      "unclassified": []
+    },
+    {
+      "diagram": 7,
+      "edges": 10,
+      "animated": 6,
+      "static": 4,
+      "unclassified": []
+    },
+    {
+      "diagram": 8,
+      "edges": 11,
+      "animated": 9,
+      "static": 2,
+      "unclassified": []
+    },
+    {
+      "diagram": 9,
+      "edges": 9,
+      "animated": 8,
+      "static": 1,
+      "unclassified": []
+    },
+    {
+      "diagram": 10,
+      "edges": 9,
+      "animated": 7,
+      "static": 2,
+      "unclassified": []
+    },
+    {
+      "diagram": 11,
+      "edges": 10,
+      "animated": 10,
+      "static": 0,
+      "unclassified": []
+    },
+    {
+      "diagram": 12,
+      "edges": 10,
+      "animated": 9,
+      "static": 1,
+      "unclassified": []
+    }
+  ],
+  "image_references": 24,
+  "missing_images": [],
+  "internal_anchor_links": 50,
+  "broken_anchors": [],
+  "asset_files": 72,
+  "zip_bytes": 9882779,
+  "gif_sizes": {
+    "sms-intake.gif": 2492111,
+    "secure-sync.gif": 2556611,
+    "project-routing.gif": 2586877
+  },
+  "zip_test": null,
+  "zip_entries": 75,
+  "zip_duplicate_paths": 0,
+  "asset_source_files_preserved": 69,
+  "generated_animated_flowcharts": 3,
+  "repository_java_sources_scanned": 30,
+  "repository_test_classes_scanned": 8
+}

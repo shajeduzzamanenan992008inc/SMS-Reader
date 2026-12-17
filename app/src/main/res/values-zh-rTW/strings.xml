@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Traditional Chinese (zh-TW) complete UI localization -->
+<resources>
+    <string name="nav_home">首頁</string>
+    <string name="nav_sms">交易紀錄</string>
+    <string name="nav_settings">設定</string>
+
+    <string name="login_logo_desc">NexOra-SMS-Reader 標誌</string>
+    <string name="login_subtitle">使用管理面板金鑰新增您的第一個專案\n即可開始使用</string>
+    <string name="btn_add_project_first">新增專案</string>
+
+    <string name="greeting_morning">早安</string>
+    <string name="greeting_afternoon">午安</string>
+    <string name="greeting_evening">晚安</string>
+    <string name="greeting_night">晚安</string>
+    <string name="greeting_late_night">晚安</string>
+    <string name="status_online">NexOra-SMS-Reader • 線上</string>
+    <string name="status_offline">NexOra-SMS-Reader • 離線</string>
+    <string name="btn_sync">同步</string>
+    <string name="cd_sync_button">立即同步交易紀錄</string>
+    <string name="cd_status_indicator">連線狀態</string>
+    <string name="label_today_transactions">今日交易</string>
+    <string name="label_usage_rate">使用率</string>
+    <string name="label_unused_sms">未使用簡訊</string>
+    <string name="label_used_sms">已使用簡訊</string>
+    <string name="label_this_week">本週</string>
+    <string name="label_today_amount">今日金額</string>
+    <string name="label_pending_on_phone">手機排隊中（待上傳）</string>
+    <string name="default_zero">0</string>
+    <string name="default_currency_zero">৳ 0</string>
+    <string name="banner_sms_permission_missing">尚未授予簡訊權限。請開啟設定以允許簡訊權限。</string>
+    <string name="banner_storage_integrity_failed">本機加密儲存空間驗證失敗。</string>
+    <string name="sync_never">尚未同步</string>
+    <string name="sync_last_at_fmt">上次同步：%1$s</string>
+    <string name="sync_summary_fmt">%1$s • 啟用中專案：%2$d</string>
+
+    <string name="weekday_sun">日</string>
+    <string name="weekday_mon">一</string>
+    <string name="weekday_tue">二</string>
+    <string name="weekday_wed">三</string>
+    <string name="weekday_thu">四</string>
+    <string name="weekday_fri">五</string>
+    <string name="weekday_sat">六</string>
+
+    <string name="title_transactions">交易紀錄</string>
+    <string name="hint_search_sms">搜尋 TrxID 或金額</string>
+    <string name="chip_all">全部</string>
+    <string name="chip_unused">未使用</string>
+    <string name="chip_used">已使用</string>
+    <string name="chip_pending">待處理</string>
+    <string name="sms_count_fmt">共 %1$d 筆</string>
+    <string name="empty_sms">尚無簡訊交易</string>
+
+    <string name="state_unassigned">無相符專案</string>
+    <string name="state_ambiguous">歸屬不明確</string>
+    <string name="state_legacy_unverified">舊紀錄未驗證</string>
+    <string name="state_pending_upload">待上傳</string>
+    <string name="state_unused">未使用</string>
+    <string name="state_used">已使用</string>
+    <string name="state_auth_blocked">授權已封鎖</string>
+    <string name="state_upload_disabled">上傳已停用</string>
+    <string name="sms_proj_ambiguous_fmt">符合 %1$d 個專案 — 已暫停同步</string>
+    <string name="sms_proj_legacy_unverified">舊紀錄未驗證 — 已暫停同步</string>
+    <string name="sms_proj_unassigned">不符合任何專案篩選條件</string>
+    <string name="project_deleted_fallback">已刪除專案</string>
+
+    <string name="detail_trx_line_fmt">TrxID：%1$s\n</string>
+    <string name="detail_amount_line_fmt">金額：৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">時間：%1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM：%1$s\n</string>
+    <string name="detail_ownership_line_fmt">歸屬：%1$s\n</string>
+    <string name="detail_status_line_fmt">狀態：%1$s\n</string>
+    <string name="detail_project_line_fmt">專案：%1$s\n</string>
+    <string name="ownership_assigned">已指派</string>
+    <string name="ownership_unassigned">未指派</string>
+    <string name="ownership_ambiguous">不明確</string>
+    <string name="ownership_legacy_unverified">舊紀錄未驗證</string>
+    <string name="sim_unknown">未知</string>
+    <string name="btn_close">關閉</string>
+    <string name="btn_copy_trx">複製 TrxID</string>
+    <string name="toast_copied">已複製</string>
+
+    <string name="title_settings">設定</string>
+    <string name="section_projects">專案</string>
+    <string name="btn_add_project">+ 新增專案</string>
+    <string name="section_language">語言</string>
+    <string name="row_language_title">應用程式語言</string>
+    <string name="row_language_sub">從 30 種支援的語言中選擇</string>
+    <string name="lang_dialog_title">選擇語言</string>
+    <string name="lang_search_hint">搜尋語言</string>
+    <string name="lang_system_default">系統預設</string>
+    <string name="toast_language_updated">語言已更新</string>
+
+    <string name="section_permissions">權限</string>
+    <string name="perm_sms_title">簡訊權限</string>
+    <string name="perm_sms_sub">讀取 bKash / Nagad / Rocket 簡訊所需</string>
+    <string name="perm_battery_title">關閉電池最佳化</string>
+    <string name="perm_battery_sub">維持背景監控持續運作</string>
+    <string name="perm_notif_title">通知</string>
+    <string name="perm_notif_sub">顯示運作中的監控通知</string>
+    <string name="perm_keep_alive_title">保持持續執行</string>
+    <string name="perm_keep_alive_sub">前景服務（Xiaomi/Oppo/Vivo/Infinix/Samsung 必備）</string>
+    <string name="perm_autostart_title">自動啟動 / 應用程式設定</string>
+    <string name="perm_autostart_sub">部分裝置需要手動啟用自動啟動</string>
+    <string name="btn_grant_all_perms">授予所有權限</string>
+
+    <string name="perm_badge_on">開啟</string>
+    <string name="perm_badge_allow">允許</string>
+    <string name="perm_badge_unrestricted">無限制</string>
+    <string name="perm_badge_restricted">受限制</string>
+
+    <string name="section_actions">操作</string>
+    <string name="btn_sync_now">立即同步</string>
+    <string name="btn_clear_history">清除本機紀錄</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\n僅將 bKash / Nagad / Rocket 付款簡訊以加密狀態儲存在本機。</string>
+
+    <string name="project_state_off">已暫停</string>
+    <string name="project_state_reauth">重新驗證</string>
+    <string name="project_state_connected">已連線</string>
+    <string name="project_state_verifying">驗證中</string>
+    <string name="project_endpoint_reauth">需要重新驗證</string>
+    <string name="project_endpoint_encrypted">已加密端點</string>
+    <string name="sim_any">任何 SIM</string>
+    <string name="methods_all">所有方式</string>
+
+    <string name="dialog_project_add_title">新增專案</string>
+    <string name="dialog_project_reauth_title">重新驗證專案</string>
+    <string name="dialog_project_edit_title">編輯專案</string>
+    <string name="hint_project_name">專案名稱（例如：我的商店）</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">儲存</string>
+    <string name="btn_cancel">取消</string>
+
+    <string name="err_project_name_empty">請輸入專案名稱</string>
+    <string name="err_invalid_db_url">請輸入以 https:// 開頭的有效 Database URL</string>
+    <string name="err_reader_key_empty">請輸入 Reader Key</string>
+    <string name="err_invalid_reader_key_format">請輸入有效格式的 Reader Key</string>
+    <string name="err_project_duplicate">此專案已新增</string>
+    <string name="status_verifying">正在驗證...</string>
+    <string name="err_activation_contract_blocked">%1$s：需要通過驗證的專案級啟用工作階段。僅憑 Reader Key 無法啟用專案存取。</string>
+    <string name="err_reader_key_not_found">金鑰無效（在此資料庫中找不到）</string>
+    <string name="err_reader_key_disabled">此金鑰已停用</string>
+    <string name="err_verification_failed">驗證失敗</string>
+
+    <string name="project_opt_edit">編輯專案</string>
+    <string name="project_opt_pause">暫時停用</string>
+    <string name="project_opt_resume">啟用</string>
+    <string name="project_opt_delete">刪除</string>
+    <string name="confirm_delete_title_fmt">刪除「%1$s」？</string>
+    <string name="confirm_delete_message">簡訊將不再上傳至此專案。伺服器資料維持不變。</string>
+    <string name="confirm_clear_title">清除本機紀錄？</string>
+    <string name="confirm_clear_message">僅清除此手機上的清單。伺服器資料與使用者餘額維持不變。\n\n尚未上傳的簡訊紀錄也會一併移除。</string>
+    <string name="btn_clear_confirm">清除</string>
+
+    <string name="toast_grant_sms_in_settings">請從設定授予簡訊權限</string>
+    <string name="toast_sms_already_granted">已授予簡訊權限</string>
+    <string name="toast_notif_already_granted">已授予通知權限</string>
+    <string name="toast_battery_already_unrestricted">電池最佳化已停用</string>
+    <string name="toast_all_perms_granted">已授予所有權限</string>
+    <string name="autostart_title">啟用自動啟動</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco：安全中心 → 權限 → 自動啟動 → 啟用 NexOra-SMS-Reader\n\nOppo / Realme / Vivo：設定 → 電池 → 應用程式電池管理 → NexOra-SMS-Reader → 允許背景活動 / 自動啟動\n\nSamsung：設定 → 電池 → 背景使用限制 → 將 NexOra-SMS-Reader 新增至「永不休眠的應用程式」\n\nInfinix / Tecno / itel：Phone Master → 自動啟動管理 → 啟用 NexOra-SMS-Reader；設定 → 電池 → 應用程式啟動 → 手動 → 啟用自動啟動、次要啟動與背景執行\n\n也請在最近使用的應用程式中鎖定（🔒）本應用。</string>
+    <string name="btn_open_app_settings">開啟應用程式設定</string>
+
+    <string name="tamper_title">應用程式完整性警示</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s：尚未設定正式版憑證釘選。正式版驗證已封鎖。</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s：偵測到無效的正式版憑證釘選設定。</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s：正式版建置不允許使用偵錯簽章憑證。</string>
+    <string name="tamper_modified_msg">官方版權資訊或安全檢查已遭修改。請安裝官方版本。</string>
+    <string name="btn_ok">確定</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader 運作中</string>
+    <string name="notif_service_text">正在監控 bKash / Nagad / Rocket 簡訊</string>
+
+    <string name="sync_err_invalid_app">應用程式完整性檢查失敗 — 請安裝官方版本</string>
+    <string name="sync_err_storage_integrity">本機加密儲存空間驗證失敗 — 已停止同步</string>
+    <string name="sync_err_no_active_projects">未設定任何啟用中的專案</string>
+    <string name="sync_success_fmt">同步完成 • 已上傳 %1$d</string>
+    <string name="sync_err_prefix_fmt">錯誤：%1$s</string>
+    <string name="err_http_server_fmt">伺服器錯誤 (%1$d)</string>
+    <string name="err_key_disabled">金鑰已停用或刪除</string>
+    <string name="err_no_internet">沒有網際網路連線</string>
+
+    <string name="cd_search_icon">搜尋</string>
+    <string name="cd_chevron_next">開啟詳細資料</string>
+    <string name="cd_keep_alive_switch">維持前景監控服務運作</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="other">共 %1$s 筆交易</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="other">%1$s 個啟用專案</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="other">同步完成 • 已上傳 %1$s</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="other">符合 %1$s 個專案 — 已暫停同步</item>
+    </plurals>
+</resources>

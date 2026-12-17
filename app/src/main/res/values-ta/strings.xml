@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Tamil (ta) complete UI localization -->
+<resources>
+    <string name="nav_home">முகப்பு</string>
+    <string name="nav_sms">பரிவர்த்தனைகள்</string>
+    <string name="nav_settings">அமைப்புகள்</string>
+
+    <string name="login_logo_desc">NexOra-SMS-Reader சின்னம்</string>
+    <string name="login_subtitle">தொடங்க நிர்வாகப் பலகை விசையைப் பயன்படுத்தி\nஉங்கள் முதல் திட்டத்தைச் சேர்க்கவும்</string>
+    <string name="btn_add_project_first">திட்டத்தைச் சேர்</string>
+
+    <string name="greeting_morning">காலை வணக்கம்</string>
+    <string name="greeting_afternoon">மதிய வணக்கம்</string>
+    <string name="greeting_evening">மாலை வணக்கம்</string>
+    <string name="greeting_night">இனிய இரவு</string>
+    <string name="greeting_late_night">இனிய இரவு</string>
+    <string name="status_online">NexOra-SMS-Reader • ஆன்லைன்</string>
+    <string name="status_offline">NexOra-SMS-Reader • ஆஃப்லைன்</string>
+    <string name="btn_sync">ஒத்திசை</string>
+    <string name="cd_sync_button">பரிவர்த்தனைகளை இப்போது ஒத்திசைக்கவும்</string>
+    <string name="cd_status_indicator">இணைப்பு நிலை</string>
+    <string name="label_today_transactions">இன்றைய பரிவர்த்தனைகள்</string>
+    <string name="label_usage_rate">பயன்பாட்டு விகிதம்</string>
+    <string name="label_unused_sms">பயன்படுத்தாத SMS</string>
+    <string name="label_used_sms">பயன்படுத்திய SMS</string>
+    <string name="label_this_week">இந்த வாரம்</string>
+    <string name="label_today_amount">இன்றைய தொகை</string>
+    <string name="label_pending_on_phone">தொலைபேசியில் வரிசையில் (நிலுவை)</string>
+    <string name="default_zero">0</string>
+    <string name="default_currency_zero">৳ 0</string>
+    <string name="banner_sms_permission_missing">SMS அனுமதி வழங்கப்படவில்லை. SMS அனுமதிக்க அமைப்புகளைத் திறக்கவும்.</string>
+    <string name="banner_storage_integrity_failed">உள்ளூர் குறியாக்கப்பட்ட சேமிப்பகச் சரிபார்ப்பு தோல்வியடைந்தது.</string>
+    <string name="sync_never">இன்னும் ஒத்திசைக்கப்படவில்லை</string>
+    <string name="sync_last_at_fmt">கடைசி ஒத்திசைவு: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • செயலில் உள்ள திட்டங்கள்: %2$d</string>
+
+    <string name="weekday_sun">ஞாயி</string>
+    <string name="weekday_mon">திங்</string>
+    <string name="weekday_tue">செவ்</string>
+    <string name="weekday_wed">புத</string>
+    <string name="weekday_thu">வியா</string>
+    <string name="weekday_fri">வெள்</string>
+    <string name="weekday_sat">சனி</string>
+
+    <string name="title_transactions">பரிவர்த்தனைகள்</string>
+    <string name="hint_search_sms">TrxID அல்லது தொகையைத் தேடு</string>
+    <string name="chip_all">அனைத்தும்</string>
+    <string name="chip_unused">பயன்படுத்தாதவை</string>
+    <string name="chip_used">பயன்படுத்தியவை</string>
+    <string name="chip_pending">நிலுவை</string>
+    <string name="sms_count_fmt">மொத்தம் %1$d</string>
+    <string name="empty_sms">SMS பரிவர்த்தனைகள் இல்லை</string>
+
+    <string name="state_unassigned">பொருந்தும் திட்டம் இல்லை</string>
+    <string name="state_ambiguous">தெளிவற்ற உரிமை</string>
+    <string name="state_legacy_unverified">சரிபார்க்கப்படாத பழைய பதிவு</string>
+    <string name="state_pending_upload">பதிவேற்றம் நிலுவையில்</string>
+    <string name="state_unused">பயன்படுத்தாதது</string>
+    <string name="state_used">பயன்படுத்தியது</string>
+    <string name="state_auth_blocked">அங்கீகாரம் தடுக்கப்பட்டது</string>
+    <string name="state_upload_disabled">பதிவேற்றம் முடக்கப்பட்டது</string>
+    <string name="sms_proj_ambiguous_fmt">%1$d திட்டங்களுடன் பொருந்தியது — ஒத்திசைவு இடைநிறுத்தப்பட்டது</string>
+    <string name="sms_proj_legacy_unverified">பழைய பதிவு சரிபார்க்கப்படவில்லை — ஒத்திசைவு இடைநிறுத்தப்பட்டது</string>
+    <string name="sms_proj_unassigned">எந்தத் திட்ட வடிகட்டியுடனும் பொருந்தவில்லை</string>
+    <string name="project_deleted_fallback">நீக்கப்பட்ட திட்டம்</string>
+
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">தொகை: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">நேரம்: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">உரிமை: %1$s\n</string>
+    <string name="detail_status_line_fmt">நிலை: %1$s\n</string>
+    <string name="detail_project_line_fmt">திட்டம்: %1$s\n</string>
+    <string name="ownership_assigned">ஒதுக்கப்பட்டது</string>
+    <string name="ownership_unassigned">ஒதுக்கப்படாதது</string>
+    <string name="ownership_ambiguous">தெளிவற்றது</string>
+    <string name="ownership_legacy_unverified">பழைய சரிபார்க்கப்படாதது</string>
+    <string name="sim_unknown">தெரியாதது</string>
+    <string name="btn_close">மூடு</string>
+    <string name="btn_copy_trx">TrxID நகலெடு</string>
+    <string name="toast_copied">நகலெடுக்கப்பட்டது</string>
+
+    <string name="title_settings">அமைப்புகள்</string>
+    <string name="section_projects">திட்டங்கள்</string>
+    <string name="btn_add_project">+ புதிய திட்டம் சேர்</string>
+    <string name="section_language">மொழி</string>
+    <string name="row_language_title">செயலி மொழி</string>
+    <string name="row_language_sub">ஆதரிக்கப்படும் 30 மொழிகளிலிருந்து தேர்ந்தெடுக்கவும்</string>
+    <string name="lang_dialog_title">மொழியைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="lang_search_hint">மொழியைத் தேடு</string>
+    <string name="lang_system_default">கணினி இயல்புநிலை</string>
+    <string name="toast_language_updated">மொழி புதுப்பிக்கப்பட்டது</string>
+
+    <string name="section_permissions">அனுமதிகள்</string>
+    <string name="perm_sms_title">SMS அனுமதி</string>
+    <string name="perm_sms_sub">bKash / Nagad / Rocket SMS படிக்கத் தேவை</string>
+    <string name="perm_battery_title">பேட்டரி மேம்படுத்தலை முடக்கு</string>
+    <string name="perm_battery_sub">பின்னணி கண்காணிப்பைச் செயலில் வைத்திரு</string>
+    <string name="perm_notif_title">அறிவிப்புகள்</string>
+    <string name="perm_notif_sub">செயலில் உள்ள கண்காணிப்பு அறிவிப்பைக் காட்டு</string>
+    <string name="perm_keep_alive_title">எப்போதும் இயங்க வை</string>
+    <string name="perm_keep_alive_sub">முன்னணி சேவை (Xiaomi/Oppo/Vivo/Infinix/Samsung ஆகியவற்றில் அவசியம்)</string>
+    <string name="perm_autostart_title">தானியங்கி தொடக்கம் / செயலி அமைப்புகள்</string>
+    <string name="perm_autostart_sub">சில சாதனங்களில் தானியங்கி தொடக்கத்தை கைமுறையாக இயக்க வேண்டும்</string>
+    <string name="btn_grant_all_perms">அனைத்து அனுமதிகளையும் வழங்கு</string>
+
+    <string name="perm_badge_on">இயக்கத்தில்</string>
+    <string name="perm_badge_allow">அனுமதி</string>
+    <string name="perm_badge_unrestricted">கட்டுப்பாடற்றது</string>
+    <string name="perm_badge_restricted">கட்டுப்படுத்தப்பட்டது</string>
+
+    <string name="section_actions">செயல்கள்</string>
+    <string name="btn_sync_now">இப்போது ஒத்திசை</string>
+    <string name="btn_clear_history">உள்ளூர் வரலாற்றை அழி</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nகுறியாக்கப்பட்ட bKash / Nagad / Rocket கட்டண SMS பதிவுகள் மட்டுமே உள்ளூரில் சேமிக்கப்படுகின்றன.</string>
+
+    <string name="project_state_off">இடைநிறுத்தப்பட்டது</string>
+    <string name="project_state_reauth">மறு சரிபார்ப்பு</string>
+    <string name="project_state_connected">இணைக்கப்பட்டது</string>
+    <string name="project_state_verifying">சரிபார்க்கிறது</string>
+    <string name="project_endpoint_reauth">மறு சரிபார்ப்பு தேவை</string>
+    <string name="project_endpoint_encrypted">குறியாக்கப்பட்ட முனை</string>
+    <string name="sim_any">எந்த SIM-உம்</string>
+    <string name="methods_all">அனைத்து முறைகளும்</string>
+
+    <string name="dialog_project_add_title">புதிய திட்டம்</string>
+    <string name="dialog_project_reauth_title">திட்டத்தை மறு சரிபார்க்கவும்</string>
+    <string name="dialog_project_edit_title">திட்டத்தைத் திருத்து</string>
+    <string name="hint_project_name">திட்டப் பெயர் (எ.கா. என் கடை)</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">சேமி</string>
+    <string name="btn_cancel">ரத்துசெய்</string>
+
+    <string name="err_project_name_empty">திட்டப் பெயரை உள்ளிடவும்</string>
+    <string name="err_invalid_db_url">https:// உடன் தொடங்கும் சரியான Database URL ஐ உள்ளிடவும்</string>
+    <string name="err_reader_key_empty">Reader Key ஐ உள்ளிடவும்</string>
+    <string name="err_invalid_reader_key_format">சரியான Reader Key வடிவத்தை உள்ளிடவும்</string>
+    <string name="err_project_duplicate">இந்தத் திட்டம் ஏற்கனவே சேர்க்கப்பட்டுள்ளது</string>
+    <string name="status_verifying">சரிபார்க்கிறது...</string>
+    <string name="err_activation_contract_blocked">%1$s: அங்கீகரிக்கப்பட்ட திட்ட-வரம்பு செயல்பாட்டு அமர்வு தேவை. Reader Key மட்டும் திட்ட அணுகலை இயக்க முடியாது.</string>
+    <string name="err_reader_key_not_found">தவறான விசை (இந்தத் தரவுத்தளத்தில் இல்லை)</string>
+    <string name="err_reader_key_disabled">இந்த விசை முடக்கப்பட்டுள்ளது</string>
+    <string name="err_verification_failed">சரிபார்ப்பு தோல்வி</string>
+
+    <string name="project_opt_edit">திட்டத்தைத் திருத்து</string>
+    <string name="project_opt_pause">தற்காலிகமாக நிறுத்து</string>
+    <string name="project_opt_resume">இயக்கு</string>
+    <string name="project_opt_delete">நீக்கு</string>
+    <string name="confirm_delete_title_fmt">\"%1$s\" ஐ நீக்கவா?</string>
+    <string name="confirm_delete_message">இனி இந்தத் திட்டத்திற்கு SMS பதிவேற்றப்படாது. சேவையகத் தரவு மாறாமல் இருக்கும்.</string>
+    <string name="confirm_clear_title">உள்ளூர் வரலாற்றை அழிக்கவா?</string>
+    <string name="confirm_clear_message">இந்தத் தொலைபேசியில் உள்ள பட்டியல் மட்டுமே அழிக்கப்படும். சேவையகத் தரவும் பயனர் இருப்புகளும் மாறாமல் இருக்கும்.\n\nஇன்னும் பதிவேற்றப்படாத நிலுவை SMS பதிவுகளும் நீக்கப்படும்.</string>
+    <string name="btn_clear_confirm">அழி</string>
+
+    <string name="toast_grant_sms_in_settings">அமைப்புகளிலிருந்து SMS அனுமதி வழங்கவும்</string>
+    <string name="toast_sms_already_granted">SMS அனுமதி ஏற்கனவே வழங்கப்பட்டது</string>
+    <string name="toast_notif_already_granted">அறிவிப்பு அனுமதி ஏற்கனவே வழங்கப்பட்டது</string>
+    <string name="toast_battery_already_unrestricted">பேட்டரி மேம்படுத்தல் ஏற்கனவே முடக்கப்பட்டுள்ளது</string>
+    <string name="toast_all_perms_granted">அனைத்து அனுமதிகளும் வழங்கப்பட்டன</string>
+    <string name="autostart_title">தானியங்கி தொடக்கத்தை இயக்கு</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: Security → Permissions → Autostart → NexOra-SMS-Reader ஐ இயக்கவும்\n\nOppo / Realme / Vivo: Settings → Battery → App battery management → NexOra-SMS-Reader → பின்னணி செயல்பாடு / Autostart அனுமதிக்கவும்\n\nSamsung: Settings → Battery → Background usage limits → \"Never sleeping apps\" இல் NexOra-SMS-Reader ஐச் சேர்க்கவும்\n\nInfinix / Tecno / itel: Phone Master → Auto-start management → NexOra-SMS-Reader ஐ இயக்கவும்; Settings → Battery → App launch → Manual → Auto-launch, Secondary launch மற்றும் Run in background இயக்கவும்\n\nசமீபத்திய செயலிகளில் செயலியைப் பூட்டவும் (🔒).</string>
+    <string name="btn_open_app_settings">செயலி அமைப்புகளைத் திற</string>
+
+    <string name="tamper_title">செயலி ஒருமைப்பாடு எச்சரிக்கை</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: வெளியீட்டுச் சான்றிதழ் பின்னிங் கட்டமைக்கப்படவில்லை. வெளியீட்டுச் சரிபார்ப்பு தடுக்கப்பட்டது.</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: தவறான வெளியீட்டுச் சான்றிதழ் பின்னிங் கட்டமைப்பு கண்டறியப்பட்டது.</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: வெளியீட்டுப் பதிப்புகளில் பிழைத்திருத்த கையொப்பச் சான்றிதழ் அனுமதிக்கப்படாது.</string>
+    <string name="tamper_modified_msg">அதிகாரப்பூர்வ உரிமைகள் அல்லது பாதுகாப்புச் சோதனைகள் மாற்றப்பட்டுள்ளன. தயவுசெய்து அதிகாரப்பூர்வ வெளியீட்டை நிறுவவும்.</string>
+    <string name="btn_ok">சரி</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader இயங்குகிறது</string>
+    <string name="notif_service_text">bKash / Nagad / Rocket SMS கண்காணிக்கப்படுகிறது</string>
+
+    <string name="sync_err_invalid_app">செயலி ஒருமைப்பாடு சோதனை தோல்வி — அதிகாரப்பூர்வ பதிப்பை நிறுவவும்</string>
+    <string name="sync_err_storage_integrity">உள்ளூர் குறியாக்கப்பட்ட சேமிப்பகச் சரிபார்ப்பு தோல்வி — ஒத்திசைவு நிறுத்தப்பட்டது</string>
+    <string name="sync_err_no_active_projects">செயலில் உள்ள திட்டம் எதுவும் கட்டமைக்கப்படவில்லை</string>
+    <string name="sync_success_fmt">ஒத்திசைவு முடிந்தது • %1$d பதிவேற்றப்பட்டது</string>
+    <string name="sync_err_prefix_fmt">பிழை: %1$s</string>
+    <string name="err_http_server_fmt">சேவையகப் பிழை (%1$d)</string>
+    <string name="err_key_disabled">விசை முடக்கப்பட்டது அல்லது நீக்கப்பட்டது</string>
+    <string name="err_no_internet">இணைய இணைப்பு இல்லை</string>
+
+    <string name="cd_search_icon">தேடு</string>
+    <string name="cd_chevron_next">விவரங்களைத் திற</string>
+    <string name="cd_keep_alive_switch">முன்னணி கண்காணிப்பு சேவையை இயக்கத்தில் வைத்திரு</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="one">%1$s பரிவர்த்தனை</item>
+        <item quantity="other">மொத்தம் %1$s பரிவர்த்தனைகள்</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="one">%1$s செயலில் உள்ள திட்டம்</item>
+        <item quantity="other">%1$s செயலில் உள்ள திட்டங்கள்</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="one">ஒத்திசைவு முடிந்தது • %1$s பதிவேற்றப்பட்டது</item>
+        <item quantity="other">ஒத்திசைவு முடிந்தது • %1$s பதிவேற்றப்பட்டன</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="one">%1$s திட்டத்துடன் பொருந்தியது — ஒத்திசைவு இடைநிறுத்தப்பட்டது</item>
+        <item quantity="other">%1$s திட்டங்களுடன் பொருந்தியது — ஒத்திசைவு இடைநிறுத்தப்பட்டது</item>
+    </plurals>
+</resources>

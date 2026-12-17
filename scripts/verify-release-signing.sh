@@ -51,19 +51,19 @@ fi
 EXPECTED_CERT_SHA256=""
 if [[ -n "$KEYSTORE_PATH_ARG" ]]; then
   if [[ ! -f "$KEYSTORE_PATH_ARG" ]]; then
-    echo "ERROR: Keystore not found at $KEYSTORE_PATH_ARG" >&2
+    echo "RELEASE_SIGNING_NOT_CONFIGURED: Keystore not found at $KEYSTORE_PATH_ARG" >&2
     exit 1
   fi
   EFFECTIVE_STORE_PASS="${STORE_PASS:-${STORE_PASSWORD:-}}"
   if [[ -z "$EFFECTIVE_STORE_PASS" ]]; then
-    echo "ERROR: STORE_PASS (or STORE_PASSWORD) environment variable is required to validate keystore '$KEYSTORE_PATH_ARG'" >&2
+    echo "RELEASE_SIGNING_NOT_CONFIGURED: STORE_PASS (or STORE_PASSWORD) environment variable is required to validate keystore '$KEYSTORE_PATH_ARG'" >&2
     exit 1
   fi
   export EFFECTIVE_STORE_PASS
 
   # Validate keystore password & alias existence without echoing password
   if ! keytool -list -keystore "$KEYSTORE_PATH_ARG" -alias "$KEY_ALIAS_ARG" -storepass:env EFFECTIVE_STORE_PASS >/dev/null 2>&1; then
-    echo "ERROR: Invalid keystore password or missing alias '$KEY_ALIAS_ARG' in keystore $KEYSTORE_PATH_ARG" >&2
+    echo "RELEASE_SIGNING_NOT_CONFIGURED: Invalid keystore password or missing alias '$KEY_ALIAS_ARG' in keystore $KEYSTORE_PATH_ARG" >&2
     exit 1
   fi
 
@@ -89,7 +89,7 @@ scan_archive_for_secrets() {
     echo "ERROR: Sensitive file extension packaged inside $archive" >&2
     exit 1
   fi
-  if echo "$entries" | grep -qiE 'my-upload-key|service-account|firebase-adminsdk'; then
+  if echo "$entries" | grep -qiE 'my-upload-key|service-account|firebase-adminsdk|google-services\.json|local\.properties|keystore\.properties'; then
     echo "ERROR: Credential file packaged inside $archive" >&2
     exit 1
   fi
@@ -107,10 +107,14 @@ if [[ -n "$APK_PATH" ]]; then
     exit 1
   fi
 
-  SIGN_INFO="$("$APKSIGNER_BIN" verify --verbose --print-certs "$APK_PATH")"
+  if ! SIGN_INFO="$("$APKSIGNER_BIN" verify --verbose --print-certs "$APK_PATH" 2>&1)"; then
+    echo "RELEASE_SIGNING_NOT_CONFIGURED: APK is unsigned or failed signature verification ($APK_PATH)" >&2
+    echo "$SIGN_INFO" | head -n 20 >&2
+    exit 1
+  fi
   echo "$SIGN_INFO" | grep -E "Verifies|Verified using|(Signer #1|V[0-9]+ Signer:) certificate (DN|SHA-256)"
   if [[ "$ALLOW_DEBUG" != "true" ]] && echo "$SIGN_INFO" | grep -qi "CN=Android Debug"; then
-    echo "ERROR: Release APK appears to be signed with the Android Debug certificate!" >&2
+    echo "RELEASE_CERTIFICATE_MISMATCH: Release APK appears to be signed with the Android Debug certificate!" >&2
     exit 1
   fi
 
@@ -121,7 +125,7 @@ if [[ -n "$APK_PATH" ]]; then
   fi
 
   if [[ -n "$EXPECTED_CERT_SHA256" && "$APK_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]]; then
-    echo "ERROR: APK signer certificate SHA-256 ($APK_CERT_SHA256) does NOT match expected keystore certificate ($EXPECTED_CERT_SHA256)!" >&2
+    echo "RELEASE_CERTIFICATE_MISMATCH: APK signer certificate SHA-256 ($APK_CERT_SHA256) does NOT match expected keystore certificate ($EXPECTED_CERT_SHA256)!" >&2
     exit 1
   fi
 
@@ -157,18 +161,22 @@ if [[ -n "$AAB_PATH" ]]; then
     echo "$AAB_VERIFY_OUT" | head -n 20 >&2
     exit 1
   fi
+  if printf '%s\n' "$AAB_VERIFY_OUT" | grep -qiE "jar is unsigned|unsigned entries which have not been integrity-checked"; then
+    echo "RELEASE_SIGNING_NOT_CONFIGURED: AAB contains unsigned entries ($AAB_PATH)" >&2
+    exit 1
+  fi
   if ! printf '%s\n' "$AAB_VERIFY_OUT" | grep -q "jar verified\."; then
     echo "ERROR: AAB archive failed jarsigner verification for $AAB_PATH" >&2
     exit 1
   fi
-  if printf '%s\n' "$AAB_VERIFY_OUT" | grep -qiE "jar is unsigned|unsigned entries which have not been integrity-checked|invalid signature|SHA-.* digest error"; then
-    echo "ERROR: AAB contains unsigned or tampered entries: $AAB_PATH" >&2
+  if printf '%s\n' "$AAB_VERIFY_OUT" | grep -qiE "invalid signature|SHA-.* digest error"; then
+    echo "ERROR: AAB contains tampered entries: $AAB_PATH" >&2
     exit 1
   fi
 
   AAB_PRINTCERT="$(keytool -printcert -jarfile "$AAB_PATH")"
   if [[ "$ALLOW_DEBUG" != "true" ]] && echo "$AAB_PRINTCERT" | grep -qi "CN=Android Debug"; then
-    echo "ERROR: Release AAB appears to be signed with the Android Debug certificate!" >&2
+    echo "RELEASE_CERTIFICATE_MISMATCH: Release AAB appears to be signed with the Android Debug certificate!" >&2
     exit 1
   fi
 
@@ -180,7 +188,7 @@ if [[ -n "$AAB_PATH" ]]; then
   echo "AAB signer certificate SHA-256: $AAB_CERT_SHA256"
 
   if [[ -n "$EXPECTED_CERT_SHA256" && "$AAB_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]]; then
-    echo "ERROR: AAB signer certificate SHA-256 ($AAB_CERT_SHA256) does NOT match expected keystore certificate ($EXPECTED_CERT_SHA256)!" >&2
+    echo "RELEASE_CERTIFICATE_MISMATCH: AAB signer certificate SHA-256 ($AAB_CERT_SHA256) does NOT match expected keystore certificate ($EXPECTED_CERT_SHA256)!" >&2
     exit 1
   fi
 
@@ -196,4 +204,9 @@ if [[ -n "$MAPPING_PATH" ]]; then
   sha256sum "$MAPPING_PATH" >> "$CHECKSUMS_FILE"
 fi
 
+if [[ "$ALLOW_DEBUG" == "true" ]]; then
+  echo "SIGNING_STATUS=DEBUG_SIGNING_VERIFIED"
+else
+  echo "RELEASE_SIGNING_STATUS=RELEASE_SIGNING_VERIFIED"
+fi
 echo "Signing verification completed cleanly."

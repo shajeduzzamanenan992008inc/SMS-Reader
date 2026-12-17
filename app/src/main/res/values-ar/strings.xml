@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Arabic (ar, RTL) complete UI localization -->
+<resources>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_sms">المعاملات</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <string name="login_logo_desc">شعار NexOra-SMS-Reader</string>
+    <string name="login_subtitle">أضف مشروعك الأول باستخدام مفتاح لوحة التحكم\nلبدء الاستخدام</string>
+    <string name="btn_add_project_first">إضافة مشروع</string>
+
+    <string name="greeting_morning">صباح الخير</string>
+    <string name="greeting_afternoon">مساء الخير</string>
+    <string name="greeting_evening">مساء الخير</string>
+    <string name="greeting_night">تصبح على خير</string>
+    <string name="greeting_late_night">تصبح على خير</string>
+    <string name="status_online">NexOra-SMS-Reader • متصل</string>
+    <string name="status_offline">NexOra-SMS-Reader • غير متصل</string>
+    <string name="btn_sync">مزامنة</string>
+    <string name="cd_sync_button">مزامنة المعاملات الآن</string>
+    <string name="cd_status_indicator">حالة الاتصال</string>
+    <string name="label_today_transactions">معاملات اليوم</string>
+    <string name="label_usage_rate">معدل الاستخدام</string>
+    <string name="label_unused_sms">SMS غير مستخدمة</string>
+    <string name="label_used_sms">SMS مستخدمة</string>
+    <string name="label_this_week">هذا الأسبوع</string>
+    <string name="label_today_amount">مبلغ اليوم</string>
+    <string name="label_pending_on_phone">في الانتظار على الهاتف (معلّق)</string>
+    <string name="default_zero">0</string>
+    <string name="default_currency_zero">৳ 0</string>
+    <string name="banner_sms_permission_missing">لم يتم منح إذن SMS. افتح الإعدادات للسماح بإذن SMS.</string>
+    <string name="banner_storage_integrity_failed">فشل التحقق من وحدة التخزين المحلية المشفرة.</string>
+    <string name="sync_never">لم تتم المزامنة بعد</string>
+    <string name="sync_last_at_fmt">آخر مزامنة: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • المشاريع النشطة: %2$d</string>
+
+    <string name="weekday_sun">أحد</string>
+    <string name="weekday_mon">إثن</string>
+    <string name="weekday_tue">ثلا</string>
+    <string name="weekday_wed">أرب</string>
+    <string name="weekday_thu">خمي</string>
+    <string name="weekday_fri">جمع</string>
+    <string name="weekday_sat">سبت</string>
+
+    <string name="title_transactions">المعاملات</string>
+    <string name="hint_search_sms">ابحث عن TrxID أو المبلغ</string>
+    <string name="chip_all">الكل</string>
+    <string name="chip_unused">غير مستخدم</string>
+    <string name="chip_used">مستخدم</string>
+    <string name="chip_pending">معلّق</string>
+    <string name="sms_count_fmt">الإجمالي %1$d</string>
+    <string name="empty_sms">لا توجد معاملات SMS</string>
+
+    <string name="state_unassigned">لا يوجد مشروع مطابق</string>
+    <string name="state_ambiguous">ملكية غير محددة</string>
+    <string name="state_legacy_unverified">سجل قديم غير موثق</string>
+    <string name="state_pending_upload">بانتظار الرفع</string>
+    <string name="state_unused">غير مستخدم</string>
+    <string name="state_used">مستخدم</string>
+    <string name="state_auth_blocked">تم حظر التفويض</string>
+    <string name="state_upload_disabled">الرفع معطّل</string>
+    <string name="sms_proj_ambiguous_fmt">طابق %1$d مشاريع — المزامنة متوقفة مؤقتاً</string>
+    <string name="sms_proj_legacy_unverified">سجل قديم غير موثق — المزامنة متوقفة مؤقتاً</string>
+    <string name="sms_proj_unassigned">لم يطابق أي مرشح مشروع</string>
+    <string name="project_deleted_fallback">مشروع محذوف</string>
+
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">المبلغ: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">الوقت: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">الملكية: %1$s\n</string>
+    <string name="detail_status_line_fmt">الحالة: %1$s\n</string>
+    <string name="detail_project_line_fmt">المشروع: %1$s\n</string>
+    <string name="ownership_assigned">معيّن</string>
+    <string name="ownership_unassigned">غير معيّن</string>
+    <string name="ownership_ambiguous">متعارض</string>
+    <string name="ownership_legacy_unverified">قديم غير موثق</string>
+    <string name="sim_unknown">غير معروف</string>
+    <string name="btn_close">إغلاق</string>
+    <string name="btn_copy_trx">نسخ TrxID</string>
+    <string name="toast_copied">تم النسخ</string>
+
+    <string name="title_settings">الإعدادات</string>
+    <string name="section_projects">المشاريع</string>
+    <string name="btn_add_project">+ إضافة مشروع جديد</string>
+    <string name="section_language">اللغة</string>
+    <string name="row_language_title">لغة التطبيق</string>
+    <string name="row_language_sub">اختر من بين 30 لغة مدعومة</string>
+    <string name="lang_dialog_title">اختر اللغة</string>
+    <string name="lang_search_hint">ابحث عن لغة</string>
+    <string name="lang_system_default">لغة النظام الافتراضية</string>
+    <string name="toast_language_updated">تم تحديث اللغة</string>
+
+    <string name="section_permissions">الأذونات</string>
+    <string name="perm_sms_title">إذن SMS</string>
+    <string name="perm_sms_sub">مطلوب لقراءة رسائل bKash / Nagad / Rocket</string>
+    <string name="perm_battery_title">تعطيل تحسين البطارية</string>
+    <string name="perm_battery_sub">إبقاء المراقبة في الخلفية نشطة</string>
+    <string name="perm_notif_title">الإشعارات</string>
+    <string name="perm_notif_sub">إظهار إشعار المراقبة النشطة</string>
+    <string name="perm_keep_alive_title">العمل دائماً</string>
+    <string name="perm_keep_alive_sub">خدمة أمامية (ضرورية لأجهزة Xiaomi/Oppo/Vivo/Infinix/Samsung)</string>
+    <string name="perm_autostart_title">التشغيل التلقائي / إعدادات التطبيق</string>
+    <string name="perm_autostart_sub">تتطلب بعض الأجهزة تفعيل التشغيل التلقائي يدوياً</string>
+    <string name="btn_grant_all_perms">منح جميع الأذونات</string>
+
+    <string name="perm_badge_on">مفعّل</string>
+    <string name="perm_badge_allow">سماح</string>
+    <string name="perm_badge_unrestricted">غير مقيّد</string>
+    <string name="perm_badge_restricted">مقيّد</string>
+
+    <string name="section_actions">الإجراءات</string>
+    <string name="btn_sync_now">مزامنة الآن</string>
+    <string name="btn_clear_history">مسح السجل المحلي</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nيتم حفظ سجلات رسائل الدفع المشفرة لـ bKash / Nagad / Rocket محلياً فقط.</string>
+
+    <string name="project_state_off">متوقف مؤقتاً</string>
+    <string name="project_state_reauth">إعادة التحقق</string>
+    <string name="project_state_connected">متصل</string>
+    <string name="project_state_verifying">جارٍ التحقق</string>
+    <string name="project_endpoint_reauth">يتطلب إعادة التحقق</string>
+    <string name="project_endpoint_encrypted">نقطة نهاية مشفرة</string>
+    <string name="sim_any">أي شريحة SIM</string>
+    <string name="methods_all">كل الطرق</string>
+
+    <string name="dialog_project_add_title">مشروع جديد</string>
+    <string name="dialog_project_reauth_title">إعادة التحقق من المشروع</string>
+    <string name="dialog_project_edit_title">تعديل المشروع</string>
+    <string name="hint_project_name">اسم المشروع (مثال: متجري)</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">حفظ</string>
+    <string name="btn_cancel">إلغاء</string>
+
+    <string name="err_project_name_empty">أدخل اسم المشروع</string>
+    <string name="err_invalid_db_url">أدخل Database URL صالحاً يبدأ بـ https://</string>
+    <string name="err_reader_key_empty">أدخل Reader Key</string>
+    <string name="err_invalid_reader_key_format">أدخل تنسيق Reader Key صالحاً</string>
+    <string name="err_project_duplicate">تمت إضافة هذا المشروع بالفعل</string>
+    <string name="status_verifying">جارٍ التحقق...</string>
+    <string name="err_activation_contract_blocked">%1$s: مطلوب جلسة تفعيل مصادق عليها ومخصصة للمشروع. لا يمكن التفعيل باستخدام Reader Key وحده.</string>
+    <string name="err_reader_key_not_found">مفتاح غير صالح (غير موجود في قاعدة البيانات هذه)</string>
+    <string name="err_reader_key_disabled">هذا المفتاح معطّل</string>
+    <string name="err_verification_failed">فشل التحقق</string>
+
+    <string name="project_opt_edit">تعديل المشروع</string>
+    <string name="project_opt_pause">إيقاف مؤقت</string>
+    <string name="project_opt_resume">تفعيل</string>
+    <string name="project_opt_delete">حذف</string>
+    <string name="confirm_delete_title_fmt">حذف \"%1$s\"؟</string>
+    <string name="confirm_delete_message">لن يتم رفع رسائل SMS إلى هذا المشروع بعد الآن. تبقى بيانات الخادم كما هي.</string>
+    <string name="confirm_clear_title">مسح السجل المحلي؟</string>
+    <string name="confirm_clear_message">سيتم مسح القائمة الموجودة على هذا الهاتف فقط. تبقى بيانات الخادم وأرصدة المستخدمين كما هي.\n\nسيتم أيضاً إزالة أي سجلات SMS معلّقة لم تُرفع بعد.</string>
+    <string name="btn_clear_confirm">مسح</string>
+
+    <string name="toast_grant_sms_in_settings">امنح إذن SMS من الإعدادات</string>
+    <string name="toast_sms_already_granted">إذن SMS ممنوح بالفعل</string>
+    <string name="toast_notif_already_granted">إذن الإشعارات ممنوح بالفعل</string>
+    <string name="toast_battery_already_unrestricted">تحسين البطارية معطّل بالفعل</string>
+    <string name="toast_all_perms_granted">تم منح جميع الأذونات</string>
+    <string name="autostart_title">تفعيل التشغيل التلقائي</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: Security → Permissions → Autostart → فعّل NexOra-SMS-Reader\n\nOppo / Realme / Vivo: Settings → Battery → App battery management → NexOra-SMS-Reader → اسمح بالنشاط في الخلفية / Autostart\n\nSamsung: Settings → Battery → Background usage limits → أضف NexOra-SMS-Reader إلى \"Never sleeping apps\"\n\nInfinix / Tecno / itel: Phone Master → Auto-start management → فعّل NexOra-SMS-Reader؛ Settings → Battery → App launch → Manual → فعّل Auto-launch و Secondary launch و Run in background\n\nقم أيضاً بقفل (🔒) التطبيق في التطبيقات الأخيرة.</string>
+    <string name="btn_open_app_settings">فتح إعدادات التطبيق</string>
+
+    <string name="tamper_title">تنبيه سلامة التطبيق</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: لم يتم تكوين تثبيت شهادة الإصدار. تم حظر التحقق من الإصدار.</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: تم اكتشاف إعداد غير صالح لتثبيت شهادة الإصدار.</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: شهادة توقيع التصحيح غير مسموح بها في إصدارات الإنتاج.</string>
+    <string name="tamper_modified_msg">تم تعديل الحقوق الرسمية أو فحوصات الأمان. يرجى تثبيت الإصدار الرسمي.</string>
+    <string name="btn_ok">حسناً</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader قيد التشغيل</string>
+    <string name="notif_service_text">مراقبة رسائل bKash / Nagad / Rocket</string>
+
+    <string name="sync_err_invalid_app">فشل فحص سلامة التطبيق — ثبّت الإصدار الرسمي</string>
+    <string name="sync_err_storage_integrity">فشل التحقق من التخزين المحلي المشفر — توقفت المزامنة</string>
+    <string name="sync_err_no_active_projects">لم يتم تكوين أي مشاريع نشطة</string>
+    <string name="sync_success_fmt">اكتملت المزامنة • تم رفع %1$d</string>
+    <string name="sync_err_prefix_fmt">خطأ: %1$s</string>
+    <string name="err_http_server_fmt">خطأ في الخادم (%1$d)</string>
+    <string name="err_key_disabled">المفتاح معطّل أو محذوف</string>
+    <string name="err_no_internet">لا يوجد اتصال بالإنترنت</string>
+
+    <string name="cd_search_icon">بحث</string>
+    <string name="cd_chevron_next">فتح التفاصيل</string>
+    <string name="cd_keep_alive_switch">إبقاء خدمة المراقبة الأمامية قيد التشغيل</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="zero">لا توجد معاملات (%1$s)</item>
+        <item quantity="one">معاملة واحدة (%1$s)</item>
+        <item quantity="two">معاملتان (%1$s)</item>
+        <item quantity="few">%1$s معاملات</item>
+        <item quantity="many">%1$s معاملة</item>
+        <item quantity="other">الإجمالي %1$s معاملة</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="zero">لا توجد مشاريع نشطة (%1$s)</item>
+        <item quantity="one">مشروع نشط واحد (%1$s)</item>
+        <item quantity="two">مشروعان نشطان (%1$s)</item>
+        <item quantity="few">%1$s مشاريع نشطة</item>
+        <item quantity="many">%1$s مشروعاً نشطاً</item>
+        <item quantity="other">%1$s مشروع نشط</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="zero">اكتملت المزامنة • تم رفع %1$s</item>
+        <item quantity="one">اكتملت المزامنة • تم رفع %1$s</item>
+        <item quantity="two">اكتملت المزامنة • تم رفع %1$s</item>
+        <item quantity="few">اكتملت المزامنة • تم رفع %1$s</item>
+        <item quantity="many">اكتملت المزامنة • تم رفع %1$s</item>
+        <item quantity="other">اكتملت المزامنة • تم رفع %1$s</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="zero">لم يطابق أي مشروع (%1$s) — المزامنة متوقفة</item>
+        <item quantity="one">طابق %1$s مشروع — المزامنة متوقفة</item>
+        <item quantity="two">طابق مشروعين (%1$s) — المزامنة متوقفة</item>
+        <item quantity="few">طابق %1$s مشاريع — المزامنة متوقفة</item>
+        <item quantity="many">طابق %1$s مشروعاً — المزامنة متوقفة</item>
+        <item quantity="other">طابق %1$s مشروع — المزامنة متوقفة</item>
+    </plurals>
+</resources>

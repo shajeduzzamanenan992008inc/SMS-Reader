@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
-<!-- Default fallback resources (English). Any partial future locale automatically falls back here. -->
+<!-- Default fallback resources (English). Any partial resource automatically falls back here. -->
 <resources>
     <string name="app_name" translatable="false">NexOra-SMS-Reader</string>
 
@@ -32,12 +32,16 @@
     <string name="label_this_week">This Week</string>
     <string name="label_today_amount">Today\'s Amount</string>
     <string name="label_pending_on_phone">Queued on Phone (Pending)</string>
-    <string name="currency_amount_fmt">৳ %1$s</string>
+    <string name="default_zero">0</string>
+    <string name="default_currency_zero">৳ 0</string>
+    <string name="currency_amount_fmt" translatable="false">৳ %1$s</string>
     <string name="banner_sms_permission_missing">SMS permission is not granted. Open Settings to allow SMS permission.</string>
     <string name="banner_storage_integrity_failed">Local encrypted storage verification failed.</string>
     <string name="sync_never">Not synced yet</string>
     <string name="sync_last_at_fmt">Last sync: %1$s</string>
     <string name="sync_summary_fmt">%1$s • Active projects: %2$d</string>
+    <string name="sync_last_summary_fmt" translatable="false">%1$s • %2$s</string>
+    <string name="sync_project_error_fmt" translatable="false">%1$s: %2$s</string>
 
     <!-- Weekday short labels (Sun..Sat) -->
     <string name="weekday_sun">Sun</string>
@@ -57,7 +61,7 @@
     <string name="chip_pending">Pending</string>
     <string name="sms_count_fmt">Total %1$d</string>
     <string name="empty_sms">No SMS transactions</string>
-    <string name="sms_trx_fmt">TrxID: %1$s</string>
+    <string name="sms_trx_fmt" translatable="false">TrxID: %1$s</string>
 
     <!-- SMS Ownership & Sync States -->
     <string name="state_unassigned">No project matched</string>
@@ -68,7 +72,7 @@
     <string name="state_used">Used</string>
     <string name="state_auth_blocked">Authorization blocked</string>
     <string name="state_upload_disabled">Upload disabled</string>
-    <string name="sms_proj_assigned_fmt">%1$s: %2$s</string>
+    <string name="sms_proj_assigned_fmt" translatable="false">%1$s: %2$s</string>
     <string name="sms_proj_ambiguous_fmt">Matched %1$d projects — sync paused</string>
     <string name="sms_proj_legacy_unverified">Legacy record unverified — sync paused</string>
     <string name="sms_proj_unassigned">Did not match any project filter</string>
@@ -87,7 +91,7 @@
     <string name="ownership_ambiguous">Ambiguous</string>
     <string name="ownership_legacy_unverified">Legacy Unverified</string>
     <string name="sim_unknown">Unknown</string>
-    <string name="sim_slot_fmt">SIM %1$d</string>
+    <string name="sim_slot_fmt" translatable="false">SIM %1$d</string>
     <string name="btn_close">Close</string>
     <string name="btn_copy_trx">Copy TrxID</string>
     <string name="toast_copied">Copied</string>
@@ -98,10 +102,11 @@
     <string name="btn_add_project">+ Add New Project</string>
     <string name="section_language">Language</string>
     <string name="row_language_title">App Language</string>
-    <string name="row_language_sub">Switch between Bengali and English</string>
+    <string name="row_language_sub">Choose from 30 supported languages</string>
     <string name="lang_dialog_title">Choose Language</string>
-    <string name="lang_bn_native">বাংলা (বাংলাদেশ)</string>
-    <string name="lang_en_native">English</string>
+    <string name="lang_search_hint">Search language</string>
+    <string name="lang_bn_native" translatable="false">বাংলা (বাংলাদেশ)</string>
+    <string name="lang_en_native" translatable="false">English</string>
     <string name="lang_system_default">System Default</string>
     <string name="toast_language_updated">Language updated</string>
 
@@ -137,7 +142,7 @@
     <string name="project_endpoint_encrypted">Encrypted endpoint</string>
     <string name="sim_any">Any SIM</string>
     <string name="methods_all">All methods</string>
-    <string name="project_filter_fmt">%1$s • %2$s</string>
+    <string name="project_filter_fmt" translatable="false">%1$s • %2$s</string>
 
     <!-- Add / Edit Project Dialog -->
     <string name="dialog_project_add_title">New Project</string>
@@ -146,28 +151,24 @@
     <string name="hint_project_name">Project name (e.g. My Shop)</string>
     <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
-    <string name="label_sim_filter">Which SIM SMS should route to this project?</string>
-    <string name="sim_option_any">Any</string>
-    <string name="sim_option_1">SIM 1</string>
-    <string name="sim_option_2">SIM 2</string>
-    <string name="label_method_filter">Which payment methods? (Leave unchecked for all)</string>
-    <string name="method_bkash" translatable="false">bKash</string>
-    <string name="method_nagad" translatable="false">Nagad</string>
-    <string name="method_rocket" translatable="false">Rocket</string>
+    <string name="sim_option_1" translatable="false">SIM 1</string>
+    <string name="sim_option_2" translatable="false">SIM 2</string>
     <string name="btn_save">Save</string>
     <string name="btn_cancel">Cancel</string>
 
     <string name="err_project_name_empty">Enter a project name</string>
     <string name="err_invalid_db_url">Enter a valid Database URL starting with https://</string>
     <string name="err_reader_key_empty">Enter the Reader Key</string>
+    <string name="err_invalid_reader_key_format">Enter a valid Reader Key format</string>
     <string name="err_project_duplicate">This project is already added</string>
     <string name="status_verifying">Verifying...</string>
+    <string name="err_activation_contract_blocked">%1$s: Authenticated project-scoped activation session is required. A Reader Key alone cannot activate project access.</string>
     <string name="err_reader_key_not_found">Invalid key (not found in this database)</string>
     <string name="err_reader_key_disabled">This key is disabled</string>
     <string name="err_verification_failed">Verification failed</string>
 
     <!-- Project Options & Confirmations -->
-    <string name="project_opt_edit">Edit (Name / SIM / Methods)</string>
+    <string name="project_opt_edit">Edit Project</string>
     <string name="project_opt_pause">Pause temporarily</string>
     <string name="project_opt_resume">Enable</string>
     <string name="project_opt_delete">Delete</string>
@@ -190,11 +191,13 @@
     <!-- Integrity & Security Dialogs -->
     <string name="tamper_title">App Integrity Alert</string>
     <string name="tamper_release_cert_msg_fmt">%1$s: Release certificate pinning is not configured. Release verification is blocked.</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: Invalid release certificate pinning configuration detected.</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: Debug signing certificate is not permitted on release builds.</string>
     <string name="tamper_modified_msg">Official credits or security integrity checks were modified. Please install the official release.</string>
     <string name="btn_ok">OK</string>
 
     <!-- Background Service Notification -->
-    <string name="notif_channel_name">NexOra-SMS-Reader</string>
+    <string name="notif_channel_name" translatable="false">NexOra-SMS-Reader</string>
     <string name="notif_service_title">NexOra-SMS-Reader is running</string>
     <string name="notif_service_text">Monitoring bKash / Nagad / Rocket SMS</string>
 
@@ -212,4 +215,22 @@
     <string name="cd_search_icon">Search</string>
     <string name="cd_chevron_next">Open details</string>
     <string name="cd_keep_alive_switch">Keep foreground monitoring service running</string>
+
+    <!-- Plurals -->
+    <plurals name="sms_count_plurals">
+        <item quantity="one">%1$s transaction</item>
+        <item quantity="other">Total %1$s transactions</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="one">%1$s active project</item>
+        <item quantity="other">%1$s active projects</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="one">Sync complete • Uploaded %1$s</item>
+        <item quantity="other">Sync complete • Uploaded %1$s</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="one">Matched %1$s project — sync paused</item>
+        <item quantity="other">Matched %1$s projects — sync paused</item>
+    </plurals>
 </resources>

@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Malay (ms) complete UI localization -->
+<resources>
+    <string name="nav_home">Utama</string>
+    <string name="nav_sms">Transaksi</string>
+    <string name="nav_settings">Tetapan</string>
+
+    <string name="login_logo_desc">Logo NexOra-SMS-Reader</string>
+    <string name="login_subtitle">Tambah projek pertama anda menggunakan kunci panel admin\nuntuk bermula</string>
+    <string name="btn_add_project_first">Tambah Projek</string>
+
+    <string name="greeting_morning">Selamat Pagi</string>
+    <string name="greeting_afternoon">Selamat Tengah Hari</string>
+    <string name="greeting_evening">Selamat Petang</string>
+    <string name="greeting_night">Selamat Malam</string>
+    <string name="greeting_late_night">Selamat Malam</string>
+    <string name="status_online">NexOra-SMS-Reader • Dalam Talian</string>
+    <string name="status_offline">NexOra-SMS-Reader • Luar Talian</string>
+    <string name="btn_sync">Segerak</string>
+    <string name="cd_sync_button">Segerakkan transaksi sekarang</string>
+    <string name="cd_status_indicator">Status sambungan</string>
+    <string name="label_today_transactions">Transaksi Hari Ini</string>
+    <string name="label_usage_rate">Kadar Penggunaan</string>
+    <string name="label_unused_sms">SMS Belum Diguna</string>
+    <string name="label_used_sms">SMS Telah Diguna</string>
+    <string name="label_this_week">Minggu Ini</string>
+    <string name="label_today_amount">Jumlah Hari Ini</string>
+    <string name="label_pending_on_phone">Dalam Giliran di Telefon (Tergantung)</string>
+    <string name="default_zero">0</string>
+    <string name="default_currency_zero">৳ 0</string>
+    <string name="banner_sms_permission_missing">Kebenaran SMS tidak diberikan. Buka Tetapan untuk membenarkan SMS.</string>
+    <string name="banner_storage_integrity_failed">Pengesahan storan tempatan disulitkan gagal.</string>
+    <string name="sync_never">Belum disegerakkan lagi</string>
+    <string name="sync_last_at_fmt">Segerakan terakhir: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • Projek aktif: %2$d</string>
+
+    <string name="weekday_sun">Ahd</string>
+    <string name="weekday_mon">Isn</string>
+    <string name="weekday_tue">Sel</string>
+    <string name="weekday_wed">Rab</string>
+    <string name="weekday_thu">Kha</string>
+    <string name="weekday_fri">Jum</string>
+    <string name="weekday_sat">Sab</string>
+
+    <string name="title_transactions">Transaksi</string>
+    <string name="hint_search_sms">Cari TrxID atau amaun</string>
+    <string name="chip_all">Semua</string>
+    <string name="chip_unused">Belum Diguna</string>
+    <string name="chip_used">Telah Diguna</string>
+    <string name="chip_pending">Tergantung</string>
+    <string name="sms_count_fmt">Jumlah %1$d</string>
+    <string name="empty_sms">Tiada transaksi SMS</string>
+
+    <string name="state_unassigned">Tiada projek sepadan</string>
+    <string name="state_ambiguous">Pemilikan tidak jelas</string>
+    <string name="state_legacy_unverified">Rekod lama tidak disahkan</string>
+    <string name="state_pending_upload">Menunggu muat naik</string>
+    <string name="state_unused">Belum Diguna</string>
+    <string name="state_used">Telah Diguna</string>
+    <string name="state_auth_blocked">Pengesahan disekat</string>
+    <string name="state_upload_disabled">Muat naik dilumpuhkan</string>
+    <string name="sms_proj_ambiguous_fmt">Sepadan dengan %1$d projek — penyegerakan dijeda</string>
+    <string name="sms_proj_legacy_unverified">Rekod lama tidak disahkan — penyegerakan dijeda</string>
+    <string name="sms_proj_unassigned">Tidak sepadan dengan mana-mana penapis projek</string>
+    <string name="project_deleted_fallback">Projek Dipadam</string>
+
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">Amaun: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">Masa: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">Pemilikan: %1$s\n</string>
+    <string name="detail_status_line_fmt">Status: %1$s\n</string>
+    <string name="detail_project_line_fmt">Projek: %1$s\n</string>
+    <string name="ownership_assigned">Ditetapkan</string>
+    <string name="ownership_unassigned">Tidak Ditetapkan</string>
+    <string name="ownership_ambiguous">Tidak Jelas</string>
+    <string name="ownership_legacy_unverified">Lama Tidak Disahkan</string>
+    <string name="sim_unknown">Tidak diketahui</string>
+    <string name="btn_close">Tutup</string>
+    <string name="btn_copy_trx">Salin TrxID</string>
+    <string name="toast_copied">Disalin</string>
+
+    <string name="title_settings">Tetapan</string>
+    <string name="section_projects">Projek</string>
+    <string name="btn_add_project">+ Tambah Projek Baharu</string>
+    <string name="section_language">Bahasa</string>
+    <string name="row_language_title">Bahasa Aplikasi</string>
+    <string name="row_language_sub">Pilih daripada 30 bahasa yang disokong</string>
+    <string name="lang_dialog_title">Pilih Bahasa</string>
+    <string name="lang_search_hint">Cari bahasa</string>
+    <string name="lang_system_default">Lalai Sistem</string>
+    <string name="toast_language_updated">Bahasa dikemas kini</string>
+
+    <string name="section_permissions">Kebenaran</string>
+    <string name="perm_sms_title">Kebenaran SMS</string>
+    <string name="perm_sms_sub">Diperlukan untuk membaca SMS bKash / Nagad / Rocket</string>
+    <string name="perm_battery_title">Lumpuhkan Pengoptimuman Bateri</string>
+    <string name="perm_battery_sub">Pastikan pemantauan latar belakang aktif</string>
+    <string name="perm_notif_title">Pemberitahuan</string>
+    <string name="perm_notif_sub">Tunjukkan pemberitahuan pemantauan aktif</string>
+    <string name="perm_keep_alive_title">Sentiasa Berjalan</string>
+    <string name="perm_keep_alive_sub">Perkhidmatan latar depan (penting pada Xiaomi/Oppo/Vivo/Infinix/Samsung)</string>
+    <string name="perm_autostart_title">Mula Automatik / Tetapan Aplikasi</string>
+    <string name="perm_autostart_sub">Sesetengah peranti memerlukan Mula Automatik diaktifkan secara manual</string>
+    <string name="btn_grant_all_perms">Berikan Semua Kebenaran</string>
+
+    <string name="perm_badge_on">Aktif</string>
+    <string name="perm_badge_allow">Benarkan</string>
+    <string name="perm_badge_unrestricted">Tidak terhad</string>
+    <string name="perm_badge_restricted">Terhad</string>
+
+    <string name="section_actions">Tindakan</string>
+    <string name="btn_sync_now">Segerak Sekarang</string>
+    <string name="btn_clear_history">Padam Sejarah Tempatan</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nHanya rekod SMS pembayaran bKash / Nagad / Rocket yang disulitkan disimpan secara tempatan.</string>
+
+    <string name="project_state_off">Dijeda</string>
+    <string name="project_state_reauth">Sahkan Semula</string>
+    <string name="project_state_connected">Disambungkan</string>
+    <string name="project_state_verifying">Mengesahkan</string>
+    <string name="project_endpoint_reauth">Pengesahan semula diperlukan</string>
+    <string name="project_endpoint_encrypted">Titik akhir disulitkan</string>
+    <string name="sim_any">Mana-mana SIM</string>
+    <string name="methods_all">Semua kaedah</string>
+
+    <string name="dialog_project_add_title">Projek Baharu</string>
+    <string name="dialog_project_reauth_title">Sahkan Semula Projek</string>
+    <string name="dialog_project_edit_title">Sunting Projek</string>
+    <string name="hint_project_name">Nama projek (cth. Kedai Saya)</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">Simpan</string>
+    <string name="btn_cancel">Batal</string>
+
+    <string name="err_project_name_empty">Masukkan nama projek</string>
+    <string name="err_invalid_db_url">Masukkan Database URL sah yang bermula dengan https://</string>
+    <string name="err_reader_key_empty">Masukkan Reader Key</string>
+    <string name="err_invalid_reader_key_format">Masukkan format Reader Key yang sah</string>
+    <string name="err_project_duplicate">Projek ini telah ditambah</string>
+    <string name="status_verifying">Mengesahkan...</string>
+    <string name="err_activation_contract_blocked">%1$s: Sesi pengaktifan disahkan berskop projek diperlukan. Reader Key sahaja tidak boleh mengaktifkan akses projek.</string>
+    <string name="err_reader_key_not_found">Kunci tidak sah (tiada dalam pangkalan data ini)</string>
+    <string name="err_reader_key_disabled">Kunci ini dilumpuhkan</string>
+    <string name="err_verification_failed">Pengesahan gagal</string>
+
+    <string name="project_opt_edit">Sunting Projek</string>
+    <string name="project_opt_pause">Jeda sementara</string>
+    <string name="project_opt_resume">Aktifkan</string>
+    <string name="project_opt_delete">Padam</string>
+    <string name="confirm_delete_title_fmt">Padam \"%1$s\"?</string>
+    <string name="confirm_delete_message">SMS tidak lagi akan dimuat naik ke projek ini. Data pelayan kekal tidak berubah.</string>
+    <string name="confirm_clear_title">Padam sejarah tempatan?</string>
+    <string name="confirm_clear_message">Hanya senarai pada telefon ini akan dipadamkan. Data pelayan dan baki pengguna kekal tidak berubah.\n\nSebarang rekod SMS tergantung yang belum dimuat naik juga akan dipadamkan.</string>
+    <string name="btn_clear_confirm">Padam</string>
+
+    <string name="toast_grant_sms_in_settings">Berikan kebenaran SMS daripada Tetapan</string>
+    <string name="toast_sms_already_granted">Kebenaran SMS telah diberikan</string>
+    <string name="toast_notif_already_granted">Kebenaran pemberitahuan telah diberikan</string>
+    <string name="toast_battery_already_unrestricted">Pengoptimuman bateri telah dilumpuhkan</string>
+    <string name="toast_all_perms_granted">Semua kebenaran telah diberikan</string>
+    <string name="autostart_title">Aktifkan Mula Automatik</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: Security → Permissions → Autostart → Aktifkan NexOra-SMS-Reader\n\nOppo / Realme / Vivo: Settings → Battery → App battery management → NexOra-SMS-Reader → Benarkan aktiviti latar belakang / Autostart\n\nSamsung: Settings → Battery → Background usage limits → Tambah NexOra-SMS-Reader ke \"Never sleeping apps\"\n\nInfinix / Tecno / itel: Phone Master → Auto-start management → Aktifkan NexOra-SMS-Reader; Settings → Battery → App launch → Manual → Aktifkan Auto-launch, Secondary launch &amp; Run in background\n\nKunci (🔒) juga aplikasi dalam Aplikasi Terkini.</string>
+    <string name="btn_open_app_settings">Buka Tetapan Aplikasi</string>
+
+    <string name="tamper_title">Amaran Integriti Aplikasi</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: Penyematan sijil keluaran belum dikonfigurasi. Pengesahan keluaran disekat.</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: Konfigurasi penyematan sijil keluaran tidak sah dikesan.</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: Sijil tandatangan nyahpepijat tidak dibenarkan pada binaan keluaran.</string>
+    <string name="tamper_modified_msg">Kredit rasmi atau semakan integriti keselamatan telah diubah suai. Sila pasang keluaran rasmi.</string>
+    <string name="btn_ok">Baik</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader sedang berjalan</string>
+    <string name="notif_service_text">Memantau SMS bKash / Nagad / Rocket</string>
+
+    <string name="sync_err_invalid_app">Semakan integriti aplikasi gagal — pasang binaan rasmi</string>
+    <string name="sync_err_storage_integrity">Pengesahan storan tempatan disulitkan gagal — penyegerakan dihentikan</string>
+    <string name="sync_err_no_active_projects">Tiada projek aktif dikonfigurasi</string>
+    <string name="sync_success_fmt">Penyegerakan selesai • %1$d dimuat naik</string>
+    <string name="sync_err_prefix_fmt">Ralat: %1$s</string>
+    <string name="err_http_server_fmt">Ralat pelayan (%1$d)</string>
+    <string name="err_key_disabled">Kunci dilumpuhkan atau dipadamkan</string>
+    <string name="err_no_internet">Tiada sambungan internet</string>
+
+    <string name="cd_search_icon">Cari</string>
+    <string name="cd_chevron_next">Buka butiran</string>
+    <string name="cd_keep_alive_switch">Pastikan perkhidmatan pemantauan latar depan terus berjalan</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="other">Jumlah %1$s transaksi</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="other">%1$s projek aktif</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="other">Penyegerakan selesai • %1$s dimuat naik</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="other">Sepadan dengan %1$s projek — penyegerakan dijeda</item>
+    </plurals>
+</resources>

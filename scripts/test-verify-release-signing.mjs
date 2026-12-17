@@ -316,6 +316,8 @@ function createSharedFixture() {
     debugPass,
     releaseApkA,
     releaseApkB,
+    unsignedReleaseApk,
+    unsignedDebugApk,
     debugSignedReleaseApk,
     debugSignedDebugApk,
     aabA,
@@ -351,6 +353,7 @@ test('1. Matching APK certificate against keystore + alias PASSES', () => {
   );
   assert.equal(res.status, 0, res.stderr);
   assert.match(res.stdout, /Expected keystore certificate SHA-256 \(upload\):/);
+  assert.match(res.stdout, /RELEASE_SIGNING_STATUS=RELEASE_SIGNING_VERIFIED/);
   assert.match(res.stdout, /Signing verification completed cleanly/);
   assert.equal(res.stdout.includes(f.storePassA), false);
 });
@@ -367,7 +370,7 @@ test('2. Mismatched APK certificate against expected keystore FAILS', () => {
     { storePass: f.storePassA },
   );
   assert.notEqual(res.status, 0);
-  assert.match(res.stderr, /APK signer certificate SHA-256 .* does NOT match expected keystore certificate/);
+  assert.match(res.stderr, /RELEASE_CERTIFICATE_MISMATCH:.*APK signer certificate SHA-256 .* does NOT match expected keystore certificate/);
 });
 
 test('3. Matching AAB certificate against keystore + alias PASSES', () => {
@@ -383,6 +386,7 @@ test('3. Matching AAB certificate against keystore + alias PASSES', () => {
   );
   assert.equal(res.status, 0, res.stderr);
   assert.match(res.stdout, /AAB signer certificate SHA-256:/);
+  assert.match(res.stdout, /RELEASE_SIGNING_STATUS=RELEASE_SIGNING_VERIFIED/);
   assert.match(res.stdout, /Signing verification completed cleanly/);
 });
 
@@ -398,7 +402,7 @@ test('4. Mismatched AAB certificate against expected keystore FAILS', () => {
     { storePass: f.storePassA },
   );
   assert.notEqual(res.status, 0);
-  assert.match(res.stderr, /AAB signer certificate SHA-256 .* does NOT match expected keystore certificate/);
+  assert.match(res.stderr, /RELEASE_CERTIFICATE_MISMATCH:.*AAB signer certificate SHA-256 .* does NOT match expected keystore certificate/);
 });
 
 test('5. Missing keystore FAILS cleanly', () => {
@@ -565,4 +569,92 @@ test('13. Process exit-code handling propagates tool failure cleanly', (t) => {
     () => runAndroidTool(failingScript, [], { platform: 'linux' }),
     (err) => err.exitCode === 7 && /exited with status 7/.test(err.message),
   );
+});
+
+test('14. Custom non-"upload" alias release APK/AAB verification PASSES', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexora-custom-alias-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const pass = 'CustomAliasPass!55';
+  const ksCustom = createEphemeralKeystore(dir, 'custom.p12', {
+    alias: 'nexora_prod_key',
+    storePass: pass,
+    keyPass: pass,
+    dname: 'CN=NexOra Custom Alias,O=NexOra,C=US',
+  });
+  const customApk = signApk(f.unsignedReleaseApk, path.join(dir, 'custom-release.apk'), {
+    ksPath: ksCustom,
+    alias: 'nexora_prod_key',
+    storePass: pass,
+    keyPass: pass,
+  });
+  const res = runVerifier(
+    [
+      '--apk', customApk,
+      '--mapping', f.validMapping,
+      '--keystore', ksCustom,
+      '--alias', 'nexora_prod_key',
+      '--checksums', path.join(dir, 'checksums.sha256'),
+    ],
+    { storePass: pass },
+  );
+  assert.equal(res.status, 0, res.stderr);
+  assert.match(res.stdout, /RELEASE_SIGNING_STATUS=RELEASE_SIGNING_VERIFIED/);
+});
+
+test('15. Unsigned APK FAILS clearly', () => {
+  const res = runVerifier([
+    '--apk', f.unsignedReleaseApk,
+    '--mapping', f.validMapping,
+    '--keystore', f.ksA,
+    '--alias', 'upload',
+    '--checksums', f.checksums,
+  ], { storePass: f.storePassA });
+  assert.notEqual(res.status, 0);
+  assert.match(res.stderr, /RELEASE_SIGNING_NOT_CONFIGURED: APK is unsigned or failed signature verification/);
+});
+
+test('16. Debuggable APK rejected on release check without --allow-debug', () => {
+  const signedDebuggableWithRelKey = signApk(
+    f.unsignedDebugApk,
+    path.join(f.dir, 'signed-debuggable-release.apk'),
+    {
+      ksPath: f.ksA,
+      alias: 'upload',
+      storePass: f.storePassA,
+      keyPass: f.storePassA,
+    },
+  );
+  const res = runVerifier([
+    '--apk', signedDebuggableWithRelKey,
+    '--mapping', f.validMapping,
+    '--keystore', f.ksA,
+    '--alias', 'upload',
+    '--checksums', f.checksums,
+  ], { storePass: f.storePassA });
+  assert.notEqual(res.status, 0);
+  assert.match(res.stderr, /Release APK must NOT have android:debuggable enabled/);
+});
+
+test('17. APK containing bundled .env or .keystore secret file FAILS verification', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexora-secret-apk-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const tainted = path.join(dir, 'tainted-unsigned.apk');
+  fs.copyFileSync(f.unsignedReleaseApk, tainted);
+  fs.writeFileSync(path.join(dir, '.env'), 'STORE_PASSWORD=leaked\n');
+  execFileSync('zip', ['-q', tainted, '.env'], { cwd: dir });
+  const signedTainted = signApk(tainted, path.join(dir, 'tainted-signed.apk'), {
+    ksPath: f.ksA,
+    alias: 'upload',
+    storePass: f.storePassA,
+    keyPass: f.storePassA,
+  });
+  const res = runVerifier([
+    '--apk', signedTainted,
+    '--mapping', f.validMapping,
+    '--keystore', f.ksA,
+    '--alias', 'upload',
+    '--checksums', path.join(dir, 'checksums.sha256'),
+  ], { storePass: f.storePassA });
+  assert.notEqual(res.status, 0);
+  assert.match(res.stderr, /Sensitive file extension packaged inside/);
 });

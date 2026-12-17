@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Dutch (nl) complete UI localization -->
+<resources>
+    <string name="nav_home">Start</string>
+    <string name="nav_sms">Transacties</string>
+    <string name="nav_settings">Instellingen</string>
+
+    <string name="login_logo_desc">Logo van NexOra-SMS-Reader</string>
+    <string name="login_subtitle">Voeg uw eerste project toe met de sleutel van het beheerderspaneel\nom te beginnen</string>
+    <string name="btn_add_project_first">Project toevoegen</string>
+
+    <string name="greeting_morning">Goedemorgen</string>
+    <string name="greeting_afternoon">Goedemiddag</string>
+    <string name="greeting_evening">Goedenavond</string>
+    <string name="greeting_night">Goedenacht</string>
+    <string name="greeting_late_night">Goedenacht</string>
+    <string name="status_online">NexOra-SMS-Reader • Online</string>
+    <string name="status_offline">NexOra-SMS-Reader • Offline</string>
+    <string name="btn_sync">Synchroniseren</string>
+    <string name="cd_sync_button">Transacties nu synchroniseren</string>
+    <string name="cd_status_indicator">Verbindingsstatus</string>
+    <string name="label_today_transactions">Transacties vandaag</string>
+    <string name="label_usage_rate">Gebruikspercentage</string>
+    <string name="label_unused_sms">Ongebruikte SMS</string>
+    <string name="label_used_sms">Gebruikte SMS</string>
+    <string name="label_this_week">Deze week</string>
+    <string name="label_today_amount">Bedrag vandaag</string>
+    <string name="label_pending_on_phone">In wachtrij op telefoon (In behandeling)</string>
+    <string name="default_zero">0</string>
+    <string name="default_currency_zero">৳ 0</string>
+    <string name="banner_sms_permission_missing">SMS-toestemming is niet verleend. Open Instellingen om SMS-toestemming toe te staan.</string>
+    <string name="banner_storage_integrity_failed">Verificatie van lokale versleutelde opslag is mislukt.</string>
+    <string name="sync_never">Nog niet gesynchroniseerd</string>
+    <string name="sync_last_at_fmt">Laatste synchronisatie: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • Actieve projecten: %2$d</string>
+
+    <string name="weekday_sun">Zo</string>
+    <string name="weekday_mon">Ma</string>
+    <string name="weekday_tue">Di</string>
+    <string name="weekday_wed">Wo</string>
+    <string name="weekday_thu">Do</string>
+    <string name="weekday_fri">Vr</string>
+    <string name="weekday_sat">Za</string>
+
+    <string name="title_transactions">Transacties</string>
+    <string name="hint_search_sms">Zoek TrxID of bedrag</string>
+    <string name="chip_all">Alle</string>
+    <string name="chip_unused">Ongebruikt</string>
+    <string name="chip_used">Gebruikt</string>
+    <string name="chip_pending">In behandeling</string>
+    <string name="sms_count_fmt">Totaal %1$d</string>
+    <string name="empty_sms">Geen SMS-transacties</string>
+
+    <string name="state_unassigned">Geen overeenkomend project</string>
+    <string name="state_ambiguous">Onduidelijk eigendom</string>
+    <string name="state_legacy_unverified">Niet-geverifieerd oud record</string>
+    <string name="state_pending_upload">Wachten op upload</string>
+    <string name="state_unused">Ongebruikt</string>
+    <string name="state_used">Gebruikt</string>
+    <string name="state_auth_blocked">Autorisatie geblokkeerd</string>
+    <string name="state_upload_disabled">Uploaden uitgeschakeld</string>
+    <string name="sms_proj_ambiguous_fmt">Komt overeen met %1$d projecten — synchronisatie gepauzeerd</string>
+    <string name="sms_proj_legacy_unverified">Oud record niet geverifieerd — synchronisatie gepauzeerd</string>
+    <string name="sms_proj_unassigned">Komt niet overeen met een projectfilter</string>
+    <string name="project_deleted_fallback">Verwijderd project</string>
+
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">Bedrag: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">Tijd: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">Eigendom: %1$s\n</string>
+    <string name="detail_status_line_fmt">Status: %1$s\n</string>
+    <string name="detail_project_line_fmt">Project: %1$s\n</string>
+    <string name="ownership_assigned">Toegewezen</string>
+    <string name="ownership_unassigned">Niet toegewezen</string>
+    <string name="ownership_ambiguous">Onduidelijk</string>
+    <string name="ownership_legacy_unverified">Oud niet geverifieerd</string>
+    <string name="sim_unknown">Onbekend</string>
+    <string name="btn_close">Sluiten</string>
+    <string name="btn_copy_trx">TrxID kopiëren</string>
+    <string name="toast_copied">Gekopieerd</string>
+
+    <string name="title_settings">Instellingen</string>
+    <string name="section_projects">Projecten</string>
+    <string name="btn_add_project">+ Nieuw project toevoegen</string>
+    <string name="section_language">Taal</string>
+    <string name="row_language_title">App-taal</string>
+    <string name="row_language_sub">Kies uit 30 ondersteunde talen</string>
+    <string name="lang_dialog_title">Taal kiezen</string>
+    <string name="lang_search_hint">Taal zoeken</string>
+    <string name="lang_system_default">Systeemstandaard</string>
+    <string name="toast_language_updated">Taal bijgewerkt</string>
+
+    <string name="section_permissions">Machtigingen</string>
+    <string name="perm_sms_title">SMS-toestemming</string>
+    <string name="perm_sms_sub">Vereist om SMS van bKash / Nagad / Rocket te lezen</string>
+    <string name="perm_battery_title">Batterijoptimalisatie uitschakelen</string>
+    <string name="perm_battery_sub">Achtergrondcontrole actief houden</string>
+    <string name="perm_notif_title">Meldingen</string>
+    <string name="perm_notif_sub">Actieve controlemelding weergeven</string>
+    <string name="perm_keep_alive_title">Altijd actief houden</string>
+    <string name="perm_keep_alive_sub">Voorgrondservice (essentieel op Xiaomi/Oppo/Vivo/Infinix/Samsung)</string>
+    <string name="perm_autostart_title">Automatisch starten / App-instellingen</string>
+    <string name="perm_autostart_sub">Op sommige apparaten moet Automatisch starten handmatig worden ingeschakeld</string>
+    <string name="btn_grant_all_perms">Alle machtigingen verlenen</string>
+
+    <string name="perm_badge_on">Aan</string>
+    <string name="perm_badge_allow">Toestaan</string>
+    <string name="perm_badge_unrestricted">Onbeperkt</string>
+    <string name="perm_badge_restricted">Beperkt</string>
+
+    <string name="section_actions">Acties</string>
+    <string name="btn_sync_now">Nu synchroniseren</string>
+    <string name="btn_clear_history">Lokale geschiedenis wissen</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nAlleen versleutelde betaal-SMS-records van bKash / Nagad / Rocket worden lokaal opgeslagen.</string>
+
+    <string name="project_state_off">Gepauzeerd</string>
+    <string name="project_state_reauth">Opnieuw verifiëren</string>
+    <string name="project_state_connected">Verbonden</string>
+    <string name="project_state_verifying">Verifiëren</string>
+    <string name="project_endpoint_reauth">Opnieuw verifiëren vereist</string>
+    <string name="project_endpoint_encrypted">Versleuteld eindpunt</string>
+    <string name="sim_any">Elke SIM</string>
+    <string name="methods_all">Alle methoden</string>
+
+    <string name="dialog_project_add_title">Nieuw project</string>
+    <string name="dialog_project_reauth_title">Project opnieuw verifiëren</string>
+    <string name="dialog_project_edit_title">Project bewerken</string>
+    <string name="hint_project_name">Projectnaam (bijv. Mijn Winkel)</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">Opslaan</string>
+    <string name="btn_cancel">Annuleren</string>
+
+    <string name="err_project_name_empty">Voer een projectnaam in</string>
+    <string name="err_invalid_db_url">Voer een geldige Database URL in die begint met https://</string>
+    <string name="err_reader_key_empty">Voer de Reader Key in</string>
+    <string name="err_invalid_reader_key_format">Voer een geldig Reader Key-formaat in</string>
+    <string name="err_project_duplicate">Dit project is al toegevoegd</string>
+    <string name="status_verifying">Verifiëren...</string>
+    <string name="err_activation_contract_blocked">%1$s: Een geverifieerde activatiesessie met projectbereik is vereist. Een Reader Key alleen kan geen projecttoegang activeren.</string>
+    <string name="err_reader_key_not_found">Ongeldige sleutel (niet gevonden in deze database)</string>
+    <string name="err_reader_key_disabled">Deze sleutel is uitgeschakeld</string>
+    <string name="err_verification_failed">Verificatie mislukt</string>
+
+    <string name="project_opt_edit">Project bewerken</string>
+    <string name="project_opt_pause">Tijdelijk pauzeren</string>
+    <string name="project_opt_resume">Inschakelen</string>
+    <string name="project_opt_delete">Verwijderen</string>
+    <string name="confirm_delete_title_fmt">\"%1$s\" verwijderen?</string>
+    <string name="confirm_delete_message">SMS wordt niet meer naar dit project geüpload. Servergegevens blijven ongewijzigd.</string>
+    <string name="confirm_clear_title">Lokale geschiedenis wissen?</string>
+    <string name="confirm_clear_message">Alleen de lijst op deze telefoon wordt gewist. Servergegevens en gebruikerssaldi blijven ongewijzigd.\n\nEventuele nog niet geüploade SMS-records in de wachtrij worden ook verwijderd.</string>
+    <string name="btn_clear_confirm">Wissen</string>
+
+    <string name="toast_grant_sms_in_settings">Verleen SMS-toestemming via Instellingen</string>
+    <string name="toast_sms_already_granted">SMS-toestemming is al verleend</string>
+    <string name="toast_notif_already_granted">Meldingstoestemming is al verleend</string>
+    <string name="toast_battery_already_unrestricted">Batterijoptimalisatie is al uitgeschakeld</string>
+    <string name="toast_all_perms_granted">Alle machtigingen zijn verleend</string>
+    <string name="autostart_title">Automatisch starten inschakelen</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: Security → Permissions → Autostart → Schakel NexOra-SMS-Reader in\n\nOppo / Realme / Vivo: Settings → Battery → App battery management → NexOra-SMS-Reader → Achtergrondactiviteit / Autostart toestaan\n\nSamsung: Settings → Battery → Background usage limits → Voeg NexOra-SMS-Reader toe aan \"Never sleeping apps\"\n\nInfinix / Tecno / itel: Phone Master → Auto-start management → Schakel NexOra-SMS-Reader in; Settings → Battery → App launch → Manual → Schakel Auto-launch, Secondary launch en Run in background in\n\nVergrendel (🔒) de app ook in Recente apps.</string>
+    <string name="btn_open_app_settings">App-instellingen openen</string>
+
+    <string name="tamper_title">Waarschuwing app-integriteit</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: Pinning van releasecertificaat is niet geconfigureerd. Releaseverificatie geblokkeerd.</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: Ongeldige configuratie voor releasecertificaatpinning gedetecteerd.</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: Debug-ondertekeningscertificaat is niet toegestaan in release-builds.</string>
+    <string name="tamper_modified_msg">Officiële vermeldingen of beveiligingscontroles zijn gewijzigd. Installeer de officiële release.</string>
+    <string name="btn_ok">Akkoord</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader wordt uitgevoerd</string>
+    <string name="notif_service_text">SMS van bKash / Nagad / Rocket controleren</string>
+
+    <string name="sync_err_invalid_app">Integriteitscontrole van app mislukt — installeer de officiële build</string>
+    <string name="sync_err_storage_integrity">Verificatie van lokale versleutelde opslag mislukt — synchronisatie gestopt</string>
+    <string name="sync_err_no_active_projects">Geen actieve projecten geconfigureerd</string>
+    <string name="sync_success_fmt">Synchronisatie voltooid • %1$d geüpload</string>
+    <string name="sync_err_prefix_fmt">Fout: %1$s</string>
+    <string name="err_http_server_fmt">Serverfout (%1$d)</string>
+    <string name="err_key_disabled">Sleutel is uitgeschakeld of verwijderd</string>
+    <string name="err_no_internet">Geen internetverbinding</string>
+
+    <string name="cd_search_icon">Zoeken</string>
+    <string name="cd_chevron_next">Details openen</string>
+    <string name="cd_keep_alive_switch">Voorgrondcontroleservice actief houden</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="one">%1$s transactie</item>
+        <item quantity="other">Totaal %1$s transacties</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="one">%1$s actief project</item>
+        <item quantity="other">%1$s actieve projecten</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="one">Synchronisatie voltooid • %1$s geüpload</item>
+        <item quantity="other">Synchronisatie voltooid • %1$s geüpload</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="one">Komt overeen met %1$s project — synchronisatie gepauzeerd</item>
+        <item quantity="other">Komt overeen met %1$s projecten — synchronisatie gepauzeerd</item>
+    </plurals>
+</resources>

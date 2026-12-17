@@ -19,6 +19,8 @@ const projectRules = parsed.rules.projects['$projectId'];
 assert.equal(projectRules.ownerUid['.write'], false, 'Client writes to ownerUid must be blocked');
 assert.equal(projectRules['$other']['.validate'], false, 'Unlisted children under project must be rejected');
 assert.equal(projectRules.readers['$readerKey']['$other']['.validate'], false, 'Unlisted children under reader entry must be rejected');
+assert.equal(projectRules.readers['$readerKey'].active['.write'], false, 'Client writes to reader active flag must be blocked');
+assert.ok(projectRules.readers['$readerKey']['.read'].includes('auth != null') && projectRules.readers['$readerKey']['.read'].includes('$projectId'), 'Project reader read must require auth & project membership');
 
 const paymentRules = projectRules.payments;
 const readExpr = paymentRules['.read'];
@@ -148,6 +150,10 @@ const sampleDb = {
         'owner-alpha': 'owner',
         'user-alpha': 'reader',
       },
+      readers: {
+        'rk-alpha': { active: true, lastSeen: 1794531000000 },
+        'rk-disabled': { active: false, lastSeen: 1794531000000 },
+      },
       payments: {},
     },
     'proj-beta': {
@@ -159,6 +165,20 @@ const sampleDb = {
     },
   },
 };
+
+function evalReaderRead({ db, auth, projectId }) {
+  if (!auth || !auth.uid) return false;
+  return makeRoot(db).child('projects').child(projectId).child('members').child(auth.uid).exists();
+}
+
+function evalReaderHeartbeat({ db, auth, projectId, readerKey, value }) {
+  if (!auth || !auth.uid) return false;
+  const root = makeRoot(db);
+  const role = root.child('projects').child(projectId).child('members').child(auth.uid).val();
+  if (role !== 'owner' && role !== 'reader') return false;
+  if (root.child('projects').child(projectId).child('readers').child(readerKey).child('active').val() !== true) return false;
+  return (typeof value === 'number' && Number.isFinite(value)) || (typeof value === 'string' && value.length <= 32);
+}
 
 const validPayload = {
   trx: 'TRX9901A',
@@ -189,6 +209,11 @@ assert.equal(evalMemberWrite({ db: sampleDb, auth: { uid: 'attacker' }, projectI
 assert.equal(evalMemberWrite({ db: sampleDb, auth: { uid: 'user-alpha' }, projectId: 'proj-alpha', targetUid: 'user-alpha', newRole: 'owner' }), false, '12. Reader cannot self-promote to owner');
 assert.equal(evalMemberWrite({ db: sampleDb, auth: { uid: 'owner-alpha' }, projectId: 'proj-alpha', targetUid: 'owner-alpha', newRole: null }), false, '13. Owner cannot delete self and orphan project');
 assert.equal(evalMemberWrite({ db: sampleDb, auth: { uid: 'owner-alpha' }, projectId: 'proj-alpha', targetUid: 'new-reader', newRole: 'reader' }), true, '14. Owner can add reader');
+assert.equal(evalReaderRead({ db: sampleDb, auth: null, projectId: 'proj-alpha' }), false, '15. Unauth reader activation read denied');
+assert.equal(evalReaderRead({ db: sampleDb, auth: { uid: 'user-alpha' }, projectId: 'proj-beta' }), false, '16. Cross-project reader activation read denied');
+assert.equal(evalReaderRead({ db: sampleDb, auth: { uid: 'user-alpha' }, projectId: 'proj-alpha' }), true, '17. Authorized member reader activation read allowed');
+assert.equal(evalReaderHeartbeat({ db: sampleDb, auth: { uid: 'user-alpha' }, projectId: 'proj-alpha', readerKey: 'rk-alpha', value: 1794531655000 }), true, '18. Active reader heartbeat allowed');
+assert.equal(evalReaderHeartbeat({ db: sampleDb, auth: { uid: 'user-alpha' }, projectId: 'proj-alpha', readerKey: 'rk-disabled', value: 1794531655000 }), false, '19. Disabled reader heartbeat denied');
 
 for (const forbidden of ['body', 'sms_body', 'raw_body', 'message', 'otp', 'pin', 'auth_code']) {
   assert.ok(trxWriteExpr.includes(`!newData.hasChild('${forbidden}')`), `Rules must explicitly block ${forbidden}`);

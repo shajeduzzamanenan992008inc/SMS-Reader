@@ -17,7 +17,11 @@ public final class BackendAuthorization {
     private BackendAuthorization() {}
 
     public static final String CODE_BLOCKED = "SYNC_AUTHORIZATION_BLOCKED";
+    public static final String CODE_ACTIVATION_BLOCKED = "ACTIVATION_CONTRACT_BLOCKED";
     public static final String CODE_REAUTH_REQUIRED = "REAUTH_REQUIRED";
+
+    private static final java.util.regex.Pattern PROJECT_ID_PATTERN =
+            java.util.regex.Pattern.compile("^[A-Za-z0-9_-]{3,64}$");
 
     public enum AuthStatus {
         AUTHORIZED_PROJECT_SCOPED,
@@ -37,5 +41,21 @@ public final class BackendAuthorization {
 
     public static boolean canUploadSms(Project p) {
         return evaluate(p) == AuthStatus.AUTHORIZED_PROJECT_SCOPED;
+    }
+
+    public static boolean isValidProjectId(String backendProjectId) {
+        if (backendProjectId == null) return false;
+        return PROJECT_ID_PATTERN.matcher(backendProjectId.trim()).matches();
+    }
+
+    /**
+     * Authorizes reader activation / status reads ONLY when the device holds an
+     * authenticated, project-scoped backend session for a valid backend projectId.
+     * Unauthenticated root `/readers/{key}` lookups are permanently disallowed.
+     */
+    public static boolean canActivateReader(String backendProjectId, String authToken) {
+        return isValidProjectId(backendProjectId)
+                && authToken != null
+                && !authToken.trim().isEmpty();
     }
 }

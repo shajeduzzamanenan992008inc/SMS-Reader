@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- German (de) complete UI localization -->
+<resources>
+    <string name="nav_home">Start</string>
+    <string name="nav_sms">Transaktionen</string>
+    <string name="nav_settings">Einstellungen</string>
+
+    <string name="login_logo_desc">NexOra-SMS-Reader-Logo</string>
+    <string name="login_subtitle">Fügen Sie Ihr erstes Projekt mit dem Admin-Panel-Key\nhinzu, um zu starten</string>
+    <string name="btn_add_project_first">Projekt hinzufügen</string>
+
+    <string name="greeting_morning">Guten Morgen</string>
+    <string name="greeting_afternoon">Guten Tag</string>
+    <string name="greeting_evening">Guten Abend</string>
+    <string name="greeting_night">Gute Nacht</string>
+    <string name="greeting_late_night">Gute Nacht</string>
+    <string name="status_online">NexOra-SMS-Reader • Online</string>
+    <string name="status_offline">NexOra-SMS-Reader • Offline</string>
+    <string name="btn_sync">Abgleich</string>
+    <string name="cd_sync_button">Transaktionen jetzt synchronisieren</string>
+    <string name="cd_status_indicator">Verbindungsstatus</string>
+    <string name="label_today_transactions">Heutige Transaktionen</string>
+    <string name="label_usage_rate">Nutzungsrate</string>
+    <string name="label_unused_sms">Ungenutzte SMS</string>
+    <string name="label_used_sms">Genutzte SMS</string>
+    <string name="label_this_week">Diese Woche</string>
+    <string name="label_today_amount">Heutiger Betrag</string>
+    <string name="label_pending_on_phone">Auf Telefon wartend (Ausstehend)</string>
+    <string name="default_zero">0</string>
+    <string name="default_currency_zero">৳ 0</string>
+    <string name="banner_sms_permission_missing">SMS-Berechtigung fehlt. Öffnen Sie Einstellungen, um SMS zu erlauben.</string>
+    <string name="banner_storage_integrity_failed">Überprüfung des lokalen verschlüsselten Speichers fehlgeschlagen.</string>
+    <string name="sync_never">Noch nicht synchronisiert</string>
+    <string name="sync_last_at_fmt">Letzter Sync: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • Aktive Projekte: %2$d</string>
+
+    <string name="weekday_sun">So</string>
+    <string name="weekday_mon">Mo</string>
+    <string name="weekday_tue">Di</string>
+    <string name="weekday_wed">Mi</string>
+    <string name="weekday_thu">Do</string>
+    <string name="weekday_fri">Fr</string>
+    <string name="weekday_sat">Sa</string>
+
+    <string name="title_transactions">Transaktionen</string>
+    <string name="hint_search_sms">TrxID oder Betrag suchen</string>
+    <string name="chip_all">Alle</string>
+    <string name="chip_unused">Ungenutzt</string>
+    <string name="chip_used">Genutzt</string>
+    <string name="chip_pending">Ausstehend</string>
+    <string name="sms_count_fmt">Gesamt %1$d</string>
+    <string name="empty_sms">Keine SMS-Transaktionen</string>
+
+    <string name="state_unassigned">Kein passendes Projekt</string>
+    <string name="state_ambiguous">Mehrdeutige Zuordnung</string>
+    <string name="state_legacy_unverified">Altbestand ungeprüft</string>
+    <string name="state_pending_upload">Upload ausstehend</string>
+    <string name="state_unused">Ungenutzt</string>
+    <string name="state_used">Genutzt</string>
+    <string name="state_auth_blocked">Autorisierung blockiert</string>
+    <string name="state_upload_disabled">Upload deaktiviert</string>
+    <string name="sms_proj_ambiguous_fmt">%1$d passende Projekte — Sync pausiert</string>
+    <string name="sms_proj_legacy_unverified">Alt-Eintrag ungeprüft — Sync pausiert</string>
+    <string name="sms_proj_unassigned">Entsprach keinem Projektfilter</string>
+    <string name="project_deleted_fallback">Gelöschtes Projekt</string>
+
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">Betrag: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">Zeit: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">Eigentum: %1$s\n</string>
+    <string name="detail_status_line_fmt">Status: %1$s\n</string>
+    <string name="detail_project_line_fmt">Projekt: %1$s\n</string>
+    <string name="ownership_assigned">Zugewiesen</string>
+    <string name="ownership_unassigned">Nicht zugewiesen</string>
+    <string name="ownership_ambiguous">Mehrdeutig</string>
+    <string name="ownership_legacy_unverified">Altbestand ungeprüft</string>
+    <string name="sim_unknown">Unbekannt</string>
+    <string name="btn_close">Schließen</string>
+    <string name="btn_copy_trx">TrxID kopieren</string>
+    <string name="toast_copied">Kopiert</string>
+
+    <string name="title_settings">Einstellungen</string>
+    <string name="section_projects">Projekte</string>
+    <string name="btn_add_project">+ Neues Projekt hinzufügen</string>
+    <string name="section_language">Sprache</string>
+    <string name="row_language_title">App-Sprache</string>
+    <string name="row_language_sub">Aus 30 unterstützten Sprachen wählen</string>
+    <string name="lang_dialog_title">Sprache wählen</string>
+    <string name="lang_search_hint">Sprache suchen</string>
+    <string name="lang_system_default">Systemstandard</string>
+    <string name="toast_language_updated">Sprache aktualisiert</string>
+
+    <string name="section_permissions">Berechtigungen</string>
+    <string name="perm_sms_title">SMS-Berechtigung</string>
+    <string name="perm_sms_sub">Erforderlich zum Lesen von bKash / Nagad / Rocket SMS</string>
+    <string name="perm_battery_title">Akkuoptimierung deaktivieren</string>
+    <string name="perm_battery_sub">Hintergrundüberwachung aktiv halten</string>
+    <string name="perm_notif_title">Benachrichtigungen</string>
+    <string name="perm_notif_sub">Aktive Überwachungsbenachrichtigung anzeigen</string>
+    <string name="perm_keep_alive_title">Immer aktiv halten</string>
+    <string name="perm_keep_alive_sub">Vordergrunddienst (wesentlich auf Xiaomi/Oppo/Vivo/Infinix/Samsung)</string>
+    <string name="perm_autostart_title">Autostart / App-Einstellungen</string>
+    <string name="perm_autostart_sub">Einige Geräte erfordern manuelles Aktivieren von Autostart</string>
+    <string name="btn_grant_all_perms">Alle Berechtigungen erteilen</string>
+
+    <string name="perm_badge_on">An</string>
+    <string name="perm_badge_allow">Erlauben</string>
+    <string name="perm_badge_unrestricted">Unbeschränkt</string>
+    <string name="perm_badge_restricted">Eingeschränkt</string>
+
+    <string name="section_actions">Aktionen</string>
+    <string name="btn_sync_now">Jetzt synchronisieren</string>
+    <string name="btn_clear_history">Lokalen Verlauf löschen</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nNur verschlüsselte Zahlungs-SMS von bKash / Nagad / Rocket werden lokal gespeichert.</string>
+
+    <string name="project_state_off">Pausiert</string>
+    <string name="project_state_reauth">Neu anmelden</string>
+    <string name="project_state_connected">Verbunden</string>
+    <string name="project_state_verifying">Wird geprüft</string>
+    <string name="project_endpoint_reauth">Erneute Prüfung erforderlich</string>
+    <string name="project_endpoint_encrypted">Verschlüsselter Endpunkt</string>
+    <string name="sim_any">Beliebige SIM</string>
+    <string name="methods_all">Alle Methoden</string>
+
+    <string name="dialog_project_add_title">Neues Projekt</string>
+    <string name="dialog_project_reauth_title">Projekt neu prüfen</string>
+    <string name="dialog_project_edit_title">Projekt bearbeiten</string>
+    <string name="hint_project_name">Projektname (z. B. Mein Shop)</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">Speichern</string>
+    <string name="btn_cancel">Abbrechen</string>
+
+    <string name="err_project_name_empty">Projektnamen eingeben</string>
+    <string name="err_invalid_db_url">Gültige Database URL mit https:// eingeben</string>
+    <string name="err_reader_key_empty">Reader Key eingeben</string>
+    <string name="err_invalid_reader_key_format">Gültiges Reader Key-Format eingeben</string>
+    <string name="err_project_duplicate">Dieses Projekt ist bereits vorhanden</string>
+    <string name="status_verifying">Wird überprüft...</string>
+    <string name="err_activation_contract_blocked">%1$s: Authentifizierte projektbezogene Aktivierungssitzung erforderlich. Ein Reader Key allein reicht nicht aus.</string>
+    <string name="err_reader_key_not_found">Ungültiger Key (in dieser Datenbank nicht gefunden)</string>
+    <string name="err_reader_key_disabled">Dieser Key ist deaktiviert</string>
+    <string name="err_verification_failed">Überprüfung fehlgeschlagen</string>
+
+    <string name="project_opt_edit">Projekt bearbeiten</string>
+    <string name="project_opt_pause">Vorübergehend pausieren</string>
+    <string name="project_opt_resume">Aktivieren</string>
+    <string name="project_opt_delete">Löschen</string>
+    <string name="confirm_delete_title_fmt">\"%1$s\" löschen?</string>
+    <string name="confirm_delete_message">SMS werden nicht mehr in dieses Projekt hochgeladen. Serverdaten bleiben unverändert.</string>
+    <string name="confirm_clear_title">Lokalen Verlauf löschen?</string>
+    <string name="confirm_clear_message">Nur die Liste auf diesem Telefon wird gelöscht. Serverdaten und Guthaben bleiben unverändert.\n\nNoch nicht hochgeladene SMS werden ebenfalls entfernt.</string>
+    <string name="btn_clear_confirm">Löschen</string>
+
+    <string name="toast_grant_sms_in_settings">SMS-Berechtigung in den Einstellungen erteilen</string>
+    <string name="toast_sms_already_granted">SMS-Berechtigung bereits erteilt</string>
+    <string name="toast_notif_already_granted">Benachrichtigungsberechtigung bereits erteilt</string>
+    <string name="toast_battery_already_unrestricted">Akkuoptimierung ist bereits deaktiviert</string>
+    <string name="toast_all_perms_granted">Alle Berechtigungen wurden erteilt</string>
+    <string name="autostart_title">Autostart aktivieren</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: Sicherheit → Berechtigungen → Autostart → NexOra-SMS-Reader aktivieren\n\nOppo / Realme / Vivo: Einstellungen → Akku → App-Akkuverwaltung → NexOra-SMS-Reader → Hintergrundaktivität / Autostart erlauben\n\nSamsung: Einstellungen → Akku → Limits für Hintergrundnutzung → NexOra-SMS-Reader zu \"Nie in Standby\" hinzufügen\n\nInfinix / Tecno / itel: Phone Master → Autostart-Verwaltung → NexOra-SMS-Reader aktivieren; Einstellungen → Akku → App-Start → Manuell → Autostart, Sekundärstart &amp; Hintergrundausführung aktivieren\n\nSperren Sie (🔒) die App auch in den letzten Apps.</string>
+    <string name="btn_open_app_settings">App-Einstellungen öffnen</string>
+
+    <string name="tamper_title">App-Integritätswarnung</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: Release-Zertifikat-Pinning ist nicht konfiguriert. Verifizierung blockiert.</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: Ungültige Konfiguration für Zertifikat-Pinning erkannt.</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: Debug-Signaturzertifikat ist in Release-Builds nicht zulässig.</string>
+    <string name="tamper_modified_msg">Offizielle Credits oder Sicherheitsprüfungen wurden verändert. Bitte installieren Sie das offizielle Release.</string>
+    <string name="btn_ok">OK</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader läuft</string>
+    <string name="notif_service_text">Überwacht bKash / Nagad / Rocket SMS</string>
+
+    <string name="sync_err_invalid_app">App-Integritätsprüfung fehlgeschlagen — offiziellen Build installieren</string>
+    <string name="sync_err_storage_integrity">Lokaler verschlüsselter Speicher ungültig — Sync gestoppt</string>
+    <string name="sync_err_no_active_projects">Keine aktiven Projekte konfiguriert</string>
+    <string name="sync_success_fmt">Sync abgeschlossen • %1$d hochgeladen</string>
+    <string name="sync_err_prefix_fmt">Fehler: %1$s</string>
+    <string name="err_http_server_fmt">Serverfehler (%1$d)</string>
+    <string name="err_key_disabled">Key ist deaktiviert oder gelöscht</string>
+    <string name="err_no_internet">Keine Internetverbindung</string>
+
+    <string name="cd_search_icon">Suchen</string>
+    <string name="cd_chevron_next">Details öffnen</string>
+    <string name="cd_keep_alive_switch">Vordergrundüberwachungsdienst aktiv halten</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="one">%1$s Transaktion</item>
+        <item quantity="other">Gesamt %1$s Transaktionen</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="one">%1$s aktives Projekt</item>
+        <item quantity="other">%1$s aktive Projekte</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="one">Sync abgeschlossen • %1$s hochgeladen</item>
+        <item quantity="other">Sync abgeschlossen • %1$s hochgeladen</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="one">%1$s passendes Projekt — Sync pausiert</item>
+        <item quantity="other">%1$s passende Projekte — Sync pausiert</item>
+    </plurals>
+</resources>

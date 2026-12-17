@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Pashto (ps, RTL) complete UI localization -->
+<resources>
+    <string name="nav_home">کور</string>
+    <string name="nav_sms">معاملات</string>
+    <string name="nav_settings">تنظیمات</string>
+
+    <string name="login_logo_desc">د NexOra-SMS-Reader نښان</string>
+    <string name="login_subtitle">د پیل کولو لپاره د اډمین پینل کیلي په کارولو سره\nخپله لومړۍ پروژه اضافه کړئ</string>
+    <string name="btn_add_project_first">پروژه اضافه کړئ</string>
+
+    <string name="greeting_morning">سهار پخیر</string>
+    <string name="greeting_afternoon">مازدیګر پخیر</string>
+    <string name="greeting_evening">ماښام پخیر</string>
+    <string name="greeting_night">شپه پخیر</string>
+    <string name="greeting_late_night">شپه پخیر</string>
+    <string name="status_online">NexOra-SMS-Reader • آنلاین</string>
+    <string name="status_offline">NexOra-SMS-Reader • آفلاین</string>
+    <string name="btn_sync">همغږي</string>
+    <string name="cd_sync_button">معاملات همدا اوس همغږي کړئ</string>
+    <string name="cd_status_indicator">د اړیکې حالت</string>
+    <string name="label_today_transactions">د نن ورځې معاملات</string>
+    <string name="label_usage_rate">د کارونې کچه</string>
+    <string name="label_unused_sms">ناکارول شوي SMS</string>
+    <string name="label_used_sms">کارول شوي SMS</string>
+    <string name="label_this_week">دا اونۍ</string>
+    <string name="label_today_amount">د نن ورځې اندازه</string>
+    <string name="label_pending_on_phone">په تلیفون کې کتار (پاتې)</string>
+    <string name="default_zero">۰</string>
+    <string name="default_currency_zero">৳ ۰</string>
+    <string name="banner_sms_permission_missing">د SMS اجازه نه ده ورکړل شوې. د SMS اجازې لپاره تنظیمات پرانیزئ.</string>
+    <string name="banner_storage_integrity_failed">د محلي کوډ شوي ذخیره کولو تایید ناکام شو.</string>
+    <string name="sync_never">تر اوسه همغږي شوی نه دی</string>
+    <string name="sync_last_at_fmt">وروستۍ همغږي: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • فعالې پروژې: %2$d</string>
+
+    <string name="weekday_sun">یکش</string>
+    <string name="weekday_mon">دوش</string>
+    <string name="weekday_tue">سه‌ش</string>
+    <string name="weekday_wed">چهار</string>
+    <string name="weekday_thu">پنج</string>
+    <string name="weekday_fri">جمع</string>
+    <string name="weekday_sat">شنب</string>
+
+    <string name="title_transactions">معاملات</string>
+    <string name="hint_search_sms">د TrxID یا اندازه ولټوئ</string>
+    <string name="chip_all">ټول</string>
+    <string name="chip_unused">ناکارول شوي</string>
+    <string name="chip_used">کارول شوي</string>
+    <string name="chip_pending">پاتې</string>
+    <string name="sms_count_fmt">ټول %1$d</string>
+    <string name="empty_sms">هیڅ SMS معاملات نشته</string>
+
+    <string name="state_unassigned">هیڅ پروژه ورسره سمون نلري</string>
+    <string name="state_ambiguous">مبهم مالکیت</string>
+    <string name="state_legacy_unverified">پخوانی نا تایید شوی ریکارډ</string>
+    <string name="state_pending_upload">د پورته کولو په تمه</string>
+    <string name="state_unused">ناکارول شوی</string>
+    <string name="state_used">کارول شوی</string>
+    <string name="state_auth_blocked">واک بند شو</string>
+    <string name="state_upload_disabled">پورته کول بند دي</string>
+    <string name="sms_proj_ambiguous_fmt">له %1$d پروژو سره سمون لري — همغږي ودرول شوه</string>
+    <string name="sms_proj_legacy_unverified">پخوانی ریکارډ تایید شوی نه دی — همغږي ودرول شوه</string>
+    <string name="sms_proj_unassigned">له کومې پروژې فلټر سره سمون ونه موند</string>
+    <string name="project_deleted_fallback">حذف شوې پروژه</string>
+
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">اندازه: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">وخت: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">مالکیت: %1$s\n</string>
+    <string name="detail_status_line_fmt">حالت: %1$s\n</string>
+    <string name="detail_project_line_fmt">پروژه: %1$s\n</string>
+    <string name="ownership_assigned">ټاکل شوی</string>
+    <string name="ownership_unassigned">ناټاکل شوی</string>
+    <string name="ownership_ambiguous">مبهم</string>
+    <string name="ownership_legacy_unverified">پخوانی نا تایید شوی</string>
+    <string name="sim_unknown">نامعلوم</string>
+    <string name="btn_close">تړل</string>
+    <string name="btn_copy_trx">TrxID کاپي کړئ</string>
+    <string name="toast_copied">کاپي شو</string>
+
+    <string name="title_settings">تنظیمات</string>
+    <string name="section_projects">پروژې</string>
+    <string name="btn_add_project">+ نوې پروژه اضافه کړئ</string>
+    <string name="section_language">ژبه</string>
+    <string name="row_language_title">د اپلیکیشن ژبه</string>
+    <string name="row_language_sub">له 30 ملاتړ شویو ژبو څخه یوه وټاکئ</string>
+    <string name="lang_dialog_title">ژبه وټاکئ</string>
+    <string name="lang_search_hint">ژبه ولټوئ</string>
+    <string name="lang_system_default">د سیسټم اصلي</string>
+    <string name="toast_language_updated">ژبه تازه شوه</string>
+
+    <string name="section_permissions">اجازې</string>
+    <string name="perm_sms_title">د SMS اجازه</string>
+    <string name="perm_sms_sub">د bKash / Nagad / Rocket SMS لوستلو لپاره اړین دی</string>
+    <string name="perm_battery_title">د بیټرۍ اصلاح کول بند کړئ</string>
+    <string name="perm_battery_sub">شالید څارنه فعاله وساتئ</string>
+    <string name="perm_notif_title">خبرتیاوې</string>
+    <string name="perm_notif_sub">د فعالې څارنې خبرتیا وښایئ</string>
+    <string name="perm_keep_alive_title">تل چالان وساتئ</string>
+    <string name="perm_keep_alive_sub">مخکینی خدمت (په Xiaomi/Oppo/Vivo/Infinix/Samsung کې اړین دی)</string>
+    <string name="perm_autostart_title">خپلکاره پیل / د اپلیکیشن تنظیمات</string>
+    <string name="perm_autostart_sub">ځینې وسایل په لاسي ډول د خپلکاره پیل فعالولو ته اړتیا لري</string>
+    <string name="btn_grant_all_perms">ټولې اجازې ورکړئ</string>
+
+    <string name="perm_badge_on">روښانه</string>
+    <string name="perm_badge_allow">اجازه</string>
+    <string name="perm_badge_unrestricted">بې محدودیته</string>
+    <string name="perm_badge_restricted">محدود</string>
+
+    <string name="section_actions">کړنې</string>
+    <string name="btn_sync_now">همدا اوس همغږي کړئ</string>
+    <string name="btn_clear_history">محلي تاریخچه پاکه کړئ</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nیوازې کوډ شوي د bKash / Nagad / Rocket تادیې SMS ریکارډونه په محلي ډول ساتل کیږي.</string>
+
+    <string name="project_state_off">ځنډول شوی</string>
+    <string name="project_state_reauth">بیا تایید</string>
+    <string name="project_state_connected">وصل شوی</string>
+    <string name="project_state_verifying">تایید کیږي</string>
+    <string name="project_endpoint_reauth">بیا تایید ته اړتیا ده</string>
+    <string name="project_endpoint_encrypted">کوډ شوی پای ټکی</string>
+    <string name="sim_any">هر SIM</string>
+    <string name="methods_all">ټولې طریقې</string>
+
+    <string name="dialog_project_add_title">نوې پروژه</string>
+    <string name="dialog_project_reauth_title">پروژه بیا تایید کړئ</string>
+    <string name="dialog_project_edit_title">پروژه سمه کړئ</string>
+    <string name="hint_project_name">د پروژې نوم (لکه زما پلورنځی)</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">ساتل</string>
+    <string name="btn_cancel">لغوه</string>
+
+    <string name="err_project_name_empty">د پروژې نوم ولیکئ</string>
+    <string name="err_invalid_db_url">د https:// سره پیل کیدونکی سم Database URL ولیکئ</string>
+    <string name="err_reader_key_empty">Reader Key ولیکئ</string>
+    <string name="err_invalid_reader_key_format">د Reader Key سم فارمیټ ولیکئ</string>
+    <string name="err_project_duplicate">دا پروژه مخکې اضافه شوې ده</string>
+    <string name="status_verifying">تایید کیږي...</string>
+    <string name="err_activation_contract_blocked">%1$s: د پروژې پورې محدود تایید شوی فعالولو ناسته اړینه ده. یوازې Reader Key نشي کولی د پروژې لاسرسی فعال کړي.</string>
+    <string name="err_reader_key_not_found">ناسمه کیلي (په دې ډیټابیس کې ونه موندل شوه)</string>
+    <string name="err_reader_key_disabled">دا کیلي غیرفعاله ده</string>
+    <string name="err_verification_failed">تایید ناکام شو</string>
+
+    <string name="project_opt_edit">پروژه سمه کړئ</string>
+    <string name="project_opt_pause">په لنډمهاله توګه ودرول</string>
+    <string name="project_opt_resume">فعاله کړئ</string>
+    <string name="project_opt_delete">حذف کړئ</string>
+    <string name="confirm_delete_title_fmt">\"%1$s\" حذف شي؟</string>
+    <string name="confirm_delete_message">SMS به نور دې پروژې ته پورته نه شي. د سرور معلومات به بې بدله پاتې شي.</string>
+    <string name="confirm_clear_title">محلي تاریخچه پاکه شي؟</string>
+    <string name="confirm_clear_message">یوازې په دې تلیفون کې لیست به پاک شي. د سرور معلومات او د کاروونکو بیلانس به بې بدله پاتې شي.\n\nهر هغه پاتې SMS ریکارډونه چې تر اوسه پورته شوي نه دي هم به حذف شي.</string>
+    <string name="btn_clear_confirm">پاکول</string>
+
+    <string name="toast_grant_sms_in_settings">له تنظیماتو څخه د SMS اجازه ورکړئ</string>
+    <string name="toast_sms_already_granted">د SMS اجازه مخکې ورکړل شوې ده</string>
+    <string name="toast_notif_already_granted">د خبرتیا اجازه مخکې ورکړل شوې ده</string>
+    <string name="toast_battery_already_unrestricted">د بیټرۍ اصلاح کول مخکې بند شوي دي</string>
+    <string name="toast_all_perms_granted">ټولې اجازې ورکړل شوې دي</string>
+    <string name="autostart_title">خپلکاره پیل فعال کړئ</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: Security → Permissions → Autostart → NexOra-SMS-Reader فعال کړئ\n\nOppo / Realme / Vivo: Settings → Battery → App battery management → NexOra-SMS-Reader → شالید فعالیت / Autostart ته اجازه ورکړئ\n\nSamsung: Settings → Battery → Background usage limits → NexOra-SMS-Reader د \"Never sleeping apps\" کې اضافه کړئ\n\nInfinix / Tecno / itel: Phone Master → Auto-start management → NexOra-SMS-Reader فعال کړئ؛ Settings → Battery → App launch → Manual → Auto-launch، Secondary launch او Run in background فعال کړئ\n\nهمدارنګه اپلیکیشن په وروستیو اپلیکیشنونو کې قلف (🔒) کړئ.</string>
+    <string name="btn_open_app_settings">د اپلیکیشن تنظیمات خلاص کړئ</string>
+
+    <string name="tamper_title">د اپلیکیشن د بشپړتیا خبرتیا</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: د خپرونې سند پینینګ تنظیم شوی نه دی. د خپرونې تایید بند شوی دی.</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: د خپرونې سند پینینګ ناسم تنظیم وموندل شو.</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: د ډیبګ لاسلیک سند په خپرونې نسخو کې اجازه نلري.</string>
+    <string name="tamper_modified_msg">رسمي امتیازونه یا امنیتي بشپړتیا کتنې بدلې شوې دي. مهرباني وکړئ رسمي نسخه نصب کړئ.</string>
+    <string name="btn_ok">سمه ده</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader روان دی</string>
+    <string name="notif_service_text">د bKash / Nagad / Rocket SMS څارنه کوي</string>
+
+    <string name="sync_err_invalid_app">د اپلیکیشن بشپړتیا کتنه ناکامه شوه — رسمي نسخه نصب کړئ</string>
+    <string name="sync_err_storage_integrity">د محلي کوډ شوي ذخیره کولو تایید ناکام شو — همغږي ودرول شوه</string>
+    <string name="sync_err_no_active_projects">هیڅ فعاله پروژه تنظیم شوې نه ده</string>
+    <string name="sync_success_fmt">همغږي بشپړه شوه • %1$d پورته شول</string>
+    <string name="sync_err_prefix_fmt">تېروتنه: %1$s</string>
+    <string name="err_http_server_fmt">د سرور تېروتنه (%1$d)</string>
+    <string name="err_key_disabled">کیلي بنده یا حذف شوې ده</string>
+    <string name="err_no_internet">د انټرنیټ اړیکه نشته</string>
+
+    <string name="cd_search_icon">لټون</string>
+    <string name="cd_chevron_next">جزئیات خلاص کړئ</string>
+    <string name="cd_keep_alive_switch">د مخکیني څارنې خدمت روان وساتئ</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="one">%1$s معامله</item>
+        <item quantity="other">ټول %1$s معاملات</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="one">%1$s فعاله پروژه</item>
+        <item quantity="other">%1$s فعالې پروژې</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="one">همغږي بشپړه شوه • %1$s پورته شو</item>
+        <item quantity="other">همغږي بشپړه شوه • %1$s پورته شول</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="one">له %1$s پروژې سره سمون لري — همغږي ودرول شوه</item>
+        <item quantity="other">له %1$s پروژو سره سمون لري — همغږي ودرول شوه</item>
+    </plurals>
+</resources>

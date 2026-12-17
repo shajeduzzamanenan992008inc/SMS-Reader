@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432" fill="none" role="img" aria-labelledby="t d">
+<title id="t">NEX-ORA SMS Reader launcher background</title>
+<desc id="d">Android adaptive icon background layer.</desc>
+<defs><style>.sans{font-family:'Segoe UI','Helvetica Neue',Roboto,'Noto Sans',Arial,sans-serif}.mono{font-family:'JetBrains Mono','Fira Code','SF Mono',SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono','Liberation Mono','Courier New',monospace}</style><radialGradient id="bg" gradientUnits="userSpaceOnUse" cx="216" cy="150" r="340"><stop offset="0" stop-color="#0D3A47"/><stop offset="0.55" stop-color="#07202A"/><stop offset="1" stop-color="#030A0D"/></radialGradient><pattern id="dt" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.2" fill="#22D3EE" fill-opacity=".28"/></pattern></defs>
+<rect width="432" height="432" fill="url(#bg)"/><rect width="432" height="432" fill="url(#dt)"/>
+</svg>

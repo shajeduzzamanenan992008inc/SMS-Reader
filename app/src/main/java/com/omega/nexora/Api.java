@@ -74,14 +74,46 @@ public final class Api {
         }
     }
 
-    /** Preserved Status/Activation contract check. Does NOT grant SMS write permission. */
+    /**
+     * Legacy root `/readers/{key}` is permanently blocked by Firebase RTDB rules.
+     * Always fails closed without performing an unauthenticated network request.
+     */
     public static boolean isReaderActive(String db, String key) throws IOException {
-        return "true".equals(get(db, "readers/" + key + "/active"));
+        throw new SecurityException(BackendAuthorization.CODE_ACTIVATION_BLOCKED);
     }
 
-    /** Preserved Heartbeat contract. */
+    /** Project-scoped, authenticated reader active check under `/projects/{projectId}/readers/{key}/active`. */
+    public static boolean isReaderActive(String db, String backendProjectId, String key, String authToken)
+            throws IOException {
+        if (!BackendAuthorization.canActivateReader(backendProjectId, authToken)
+                || !ReaderActivation.isValidReaderKey(key)) {
+            throw new SecurityException(BackendAuthorization.CODE_ACTIVATION_BLOCKED);
+        }
+        String path = "projects/" + backendProjectId.trim() + "/readers/" + key.trim() + "/active";
+        return "true".equals(get(db, path, authToken.trim()));
+    }
+
+    /**
+     * Legacy root `/readers/{key}/lastSeen` is permanently blocked by Firebase RTDB rules.
+     * Always fails closed without performing an unauthenticated network request.
+     */
     public static void sendHeartbeat(String db, String key, String formattedTime) throws IOException {
-        put(db, "readers/" + key + "/lastSeen", "\"" + formattedTime + "\"");
+        throw new SecurityException(BackendAuthorization.CODE_ACTIVATION_BLOCKED);
+    }
+
+    /** Project-scoped, authenticated heartbeat update under `/projects/{projectId}/readers/{key}/lastSeen`. */
+    public static void sendHeartbeat(
+            String db,
+            String backendProjectId,
+            String key,
+            String formattedTime,
+            String authToken) throws IOException {
+        if (!BackendAuthorization.canActivateReader(backendProjectId, authToken)
+                || !ReaderActivation.isValidReaderKey(key)) {
+            throw new SecurityException(BackendAuthorization.CODE_ACTIVATION_BLOCKED);
+        }
+        String path = "projects/" + backendProjectId.trim() + "/readers/" + key.trim() + "/lastSeen";
+        put(db, path, JSONObject.quote(formattedTime != null ? formattedTime : ""), authToken.trim());
     }
 
     private static void write(HttpURLConnection c, String json) throws IOException {

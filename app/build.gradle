@@ -22,6 +22,18 @@ android {
             keyAlias "androiddebugkey"
             keyPassword "android"
         }
+        release {
+            def ksPath = System.getenv('KEYSTORE_PATH') ?: System.getenv('NEXORA_RELEASE_KEYSTORE')
+            def sPass = System.getenv('STORE_PASSWORD') ?: System.getenv('NEXORA_RELEASE_STORE_PASSWORD')
+            def kAlias = System.getenv('KEY_ALIAS') ?: System.getenv('NEXORA_RELEASE_KEY_ALIAS')
+            def kPass = System.getenv('KEY_PASSWORD') ?: System.getenv('NEXORA_RELEASE_KEY_PASSWORD')
+            if (ksPath && sPass && kAlias && kPass) {
+                storeFile file(ksPath)
+                storePassword sPass
+                keyAlias kAlias
+                keyPassword kPass
+            }
+        }
     }
 
     buildTypes {
@@ -32,6 +44,37 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            def ksPath = System.getenv('KEYSTORE_PATH') ?: System.getenv('NEXORA_RELEASE_KEYSTORE')
+            def sPass = System.getenv('STORE_PASSWORD') ?: System.getenv('NEXORA_RELEASE_STORE_PASSWORD')
+            def kAlias = System.getenv('KEY_ALIAS') ?: System.getenv('NEXORA_RELEASE_KEY_ALIAS')
+            def kPass = System.getenv('KEY_PASSWORD') ?: System.getenv('NEXORA_RELEASE_KEY_PASSWORD')
+            if (ksPath && sPass && kAlias && kPass) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    gradle.taskGraph.whenReady { taskGraph ->
+        def releasePackagingRequested = taskGraph.allTasks.any { t ->
+            t.name == 'assembleRelease' || t.name == 'bundleRelease' ||
+                t.name == 'packageRelease' || t.name == 'signReleaseBundle'
+        }
+        if (releasePackagingRequested) {
+            def ksPath = System.getenv('KEYSTORE_PATH') ?: System.getenv('NEXORA_RELEASE_KEYSTORE')
+            def sPass = System.getenv('STORE_PASSWORD') ?: System.getenv('NEXORA_RELEASE_STORE_PASSWORD')
+            def kAlias = System.getenv('KEY_ALIAS') ?: System.getenv('NEXORA_RELEASE_KEY_ALIAS')
+            def kPass = System.getenv('KEY_PASSWORD') ?: System.getenv('NEXORA_RELEASE_KEY_PASSWORD')
+            def missing = []
+            if (!ksPath?.trim()) missing << 'KEYSTORE_PATH'
+            if (!sPass?.trim()) missing << 'STORE_PASSWORD'
+            if (!kAlias?.trim()) missing << 'KEY_ALIAS'
+            if (!kPass?.trim()) missing << 'KEY_PASSWORD'
+            if (!missing.isEmpty()) {
+                throw new GradleException("RELEASE_SIGNING_NOT_CONFIGURED: Missing release signing environment variables: " + missing.join(', '))
+            }
+            if (!file(ksPath).exists()) {
+                throw new GradleException("RELEASE_SIGNING_NOT_CONFIGURED: Release keystore file does not exist at KEYSTORE_PATH.")
+            }
         }
     }
 

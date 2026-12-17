@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Japanese (ja) complete UI localization -->
+<resources>
+    <string name="nav_home">ホーム</string>
+    <string name="nav_sms">取引履歴</string>
+    <string name="nav_settings">設定</string>
+
+    <string name="login_logo_desc">NexOra-SMS-Reader ロゴ</string>
+    <string name="login_subtitle">管理パネルのキーを使って最初のプロジェクトを\n追加して開始しましょう</string>
+    <string name="btn_add_project_first">プロジェクトを追加</string>
+
+    <string name="greeting_morning">おはようございます</string>
+    <string name="greeting_afternoon">こんにちは</string>
+    <string name="greeting_evening">こんばんは</string>
+    <string name="greeting_night">おやすみなさい</string>
+    <string name="greeting_late_night">おやすみなさい</string>
+    <string name="status_online">NexOra-SMS-Reader • オンライン</string>
+    <string name="status_offline">NexOra-SMS-Reader • オフライン</string>
+    <string name="btn_sync">同期</string>
+    <string name="cd_sync_button">今すぐ取引を同期</string>
+    <string name="cd_status_indicator">接続ステータス</string>
+    <string name="label_today_transactions">本日の取引</string>
+    <string name="label_usage_rate">使用率</string>
+    <string name="label_unused_sms">未使用 SMS</string>
+    <string name="label_used_sms">使用済み SMS</string>
+    <string name="label_this_week">今週</string>
+    <string name="label_today_amount">本日の金額</string>
+    <string name="label_pending_on_phone">端末に待機中（保留）</string>
+    <string name="default_zero">0</string>
+    <string name="default_currency_zero">৳ 0</string>
+    <string name="banner_sms_permission_missing">SMS権限が付与されていません。設定を開いてSMS権限を許可してください。</string>
+    <string name="banner_storage_integrity_failed">ローカル暗号化ストレージの検証に失敗しました。</string>
+    <string name="sync_never">未同期</string>
+    <string name="sync_last_at_fmt">最終同期: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • 有効なプロジェクト: %2$d</string>
+
+    <string name="weekday_sun">日</string>
+    <string name="weekday_mon">月</string>
+    <string name="weekday_tue">火</string>
+    <string name="weekday_wed">水</string>
+    <string name="weekday_thu">木</string>
+    <string name="weekday_fri">金</string>
+    <string name="weekday_sat">土</string>
+
+    <string name="title_transactions">取引履歴</string>
+    <string name="hint_search_sms">TrxID または金額を検索</string>
+    <string name="chip_all">すべて</string>
+    <string name="chip_unused">未使用</string>
+    <string name="chip_used">使用済み</string>
+    <string name="chip_pending">保留中</string>
+    <string name="sms_count_fmt">合計 %1$d 件</string>
+    <string name="empty_sms">SMS取引はありません</string>
+
+    <string name="state_unassigned">一致するプロジェクトなし</string>
+    <string name="state_ambiguous">所有者が不明確</string>
+    <string name="state_legacy_unverified">旧記録未検証</string>
+    <string name="state_pending_upload">アップロード待ち</string>
+    <string name="state_unused">未使用</string>
+    <string name="state_used">使用済み</string>
+    <string name="state_auth_blocked">認証ブロック</string>
+    <string name="state_upload_disabled">アップロード無効</string>
+    <string name="sms_proj_ambiguous_fmt">%1$d 件のプロジェクトに一致 — 同期一時停止中</string>
+    <string name="sms_proj_legacy_unverified">旧記録が未検証 — 同期一時停止中</string>
+    <string name="sms_proj_unassigned">どのプロジェクトフィルターにも一致しませんでした</string>
+    <string name="project_deleted_fallback">削除済みプロジェクト</string>
+
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">金額: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">時刻: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">所有状態: %1$s\n</string>
+    <string name="detail_status_line_fmt">ステータス: %1$s\n</string>
+    <string name="detail_project_line_fmt">プロジェクト: %1$s\n</string>
+    <string name="ownership_assigned">割り当て済み</string>
+    <string name="ownership_unassigned">未割り当て</string>
+    <string name="ownership_ambiguous">不明確</string>
+    <string name="ownership_legacy_unverified">旧記録未検証</string>
+    <string name="sim_unknown">不明</string>
+    <string name="btn_close">閉じる</string>
+    <string name="btn_copy_trx">TrxID をコピー</string>
+    <string name="toast_copied">コピーしました</string>
+
+    <string name="title_settings">設定</string>
+    <string name="section_projects">プロジェクト</string>
+    <string name="btn_add_project">+ 新しいプロジェクトを追加</string>
+    <string name="section_language">言語</string>
+    <string name="row_language_title">アプリの言語</string>
+    <string name="row_language_sub">30の対応言語から選択</string>
+    <string name="lang_dialog_title">言語を選択</string>
+    <string name="lang_search_hint">言語を検索</string>
+    <string name="lang_system_default">システムのデフォルト</string>
+    <string name="toast_language_updated">言語を更新しました</string>
+
+    <string name="section_permissions">権限</string>
+    <string name="perm_sms_title">SMS 権限</string>
+    <string name="perm_sms_sub">bKash / Nagad / Rocket の SMS 読み取りに必要</string>
+    <string name="perm_battery_title">バッテリー最適化を無効化</string>
+    <string name="perm_battery_sub">バックグラウンド監視を維持します</string>
+    <string name="perm_notif_title">通知</string>
+    <string name="perm_notif_sub">監視中ステータス通知を表示</string>
+    <string name="perm_keep_alive_title">常時実行を維持</string>
+    <string name="perm_keep_alive_sub">フォアグラウンドサービス（Xiaomi/Oppo/Vivo/Infinix/Samsung では必須）</string>
+    <string name="perm_autostart_title">自動起動 / アプリ設定</string>
+    <string name="perm_autostart_sub">一部の端末では手動で自動起動を有効にする必要があります</string>
+    <string name="btn_grant_all_perms">すべての権限を許可</string>
+
+    <string name="perm_badge_on">オン</string>
+    <string name="perm_badge_allow">許可</string>
+    <string name="perm_badge_unrestricted">制限なし</string>
+    <string name="perm_badge_restricted">制限あり</string>
+
+    <string name="section_actions">操作</string>
+    <string name="btn_sync_now">今すぐ同期</string>
+    <string name="btn_clear_history">ローカル履歴を削除</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\n暗号化された bKash / Nagad / Rocket の決済 SMS 記録のみ端末に保存されます。</string>
+
+    <string name="project_state_off">一時停止</string>
+    <string name="project_state_reauth">再認証</string>
+    <string name="project_state_connected">接続済み</string>
+    <string name="project_state_verifying">検証中</string>
+    <string name="project_endpoint_reauth">再検証が必要です</string>
+    <string name="project_endpoint_encrypted">暗号化エンドポイント</string>
+    <string name="sim_any">すべての SIM</string>
+    <string name="methods_all">すべての方法</string>
+
+    <string name="dialog_project_add_title">新規プロジェクト</string>
+    <string name="dialog_project_reauth_title">プロジェクトを再検証</string>
+    <string name="dialog_project_edit_title">プロジェクトを編集</string>
+    <string name="hint_project_name">プロジェクト名（例：マイショップ）</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">保存</string>
+    <string name="btn_cancel">キャンセル</string>
+
+    <string name="err_project_name_empty">プロジェクト名を入力してください</string>
+    <string name="err_invalid_db_url">https:// で始まる有効な Database URL を入力してください</string>
+    <string name="err_reader_key_empty">Reader Key を入力してください</string>
+    <string name="err_invalid_reader_key_format">有効な形式の Reader Key を入力してください</string>
+    <string name="err_project_duplicate">このプロジェクトは既に追加されています</string>
+    <string name="status_verifying">検証中...</string>
+    <string name="err_activation_contract_blocked">%1$s: 認証済みのプロジェクト単位の有効化セッションが必要です。Reader Key のみではアクセスを有効化できません。</string>
+    <string name="err_reader_key_not_found">無効なキー（このデータベースに見つかりません）</string>
+    <string name="err_reader_key_disabled">このキーは無効化されています</string>
+    <string name="err_verification_failed">検証に失敗しました</string>
+
+    <string name="project_opt_edit">プロジェクトを編集</string>
+    <string name="project_opt_pause">一時停止</string>
+    <string name="project_opt_resume">有効にする</string>
+    <string name="project_opt_delete">削除</string>
+    <string name="confirm_delete_title_fmt">\"%1$s\" を削除しますか？</string>
+    <string name="confirm_delete_message">このプロジェクトへの SMS アップロードを停止します。サーバー側のデータは変更されません。</string>
+    <string name="confirm_clear_title">ローカル履歴を削除しますか？</string>
+    <string name="confirm_clear_message">この端末上のリストのみ削除されます。サーバーデータや残高は保持されます。\n\n未アップロードの待機中 SMS 記録も削除されます。</string>
+    <string name="btn_clear_confirm">削除</string>
+
+    <string name="toast_grant_sms_in_settings">設定から SMS 権限を許可してください</string>
+    <string name="toast_sms_already_granted">SMS 権限は既に許可されています</string>
+    <string name="toast_notif_already_granted">通知権限は既に許可されています</string>
+    <string name="toast_battery_already_unrestricted">バッテリー最適化は既に無効です</string>
+    <string name="toast_all_perms_granted">すべての権限が許可されています</string>
+    <string name="autostart_title">自動起動を有効にする</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: セキュリティ → 権限 → 自動起動 → NexOra-SMS-Reader をオン\n\nOppo / Realme / Vivo: 設定 → バッテリー → アプリのバッテリー管理 → NexOra-SMS-Reader → バックグラウンド動作 / 自動起動を許可\n\nSamsung: 設定 → バッテリー → バックグラウンド使用制限 → \"スリープしないアプリ\" に NexOra-SMS-Reader を追加\n\nInfinix / Tecno / itel: Phone Master → 自動起動管理 → NexOra-SMS-Reader をオン；設定 → バッテリー → アプリ起動 → 手動 → 自動起動・二次起動・バックグラウンド実行を有効化\n\nまた、最近のアプリ画面でアプリをロック（🔒）してください。</string>
+    <string name="btn_open_app_settings">アプリ設定を開く</string>
+
+    <string name="tamper_title">アプリの整合性警告</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: リリース証明書のピン留めが未設定です。リリース検証はブロックされました。</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: 無効なリリース証明書ピン留め設定が検出されました。</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: リリースビルドではデバッグ署名証明書を使用できません。</string>
+    <string name="tamper_modified_msg">公式クレジットまたはセキュリティ検証が改ざんされました。公式リリースをインストールしてください。</string>
+    <string name="btn_ok">了解</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader 実行中</string>
+    <string name="notif_service_text">bKash / Nagad / Rocket の SMS を監視しています</string>
+
+    <string name="sync_err_invalid_app">整合性チェック失敗 — 公式ビルドをインストールしてください</string>
+    <string name="sync_err_storage_integrity">ローカル暗号化ストレージの検証失敗 — 同期を停止しました</string>
+    <string name="sync_err_no_active_projects">有効なプロジェクトが設定されていません</string>
+    <string name="sync_success_fmt">同期完了 • %1$d 件アップロード</string>
+    <string name="sync_err_prefix_fmt">エラー: %1$s</string>
+    <string name="err_http_server_fmt">サーバーエラー (%1$d)</string>
+    <string name="err_key_disabled">キーは無効化または削除されています</string>
+    <string name="err_no_internet">インターネット接続がありません</string>
+
+    <string name="cd_search_icon">検索</string>
+    <string name="cd_chevron_next">詳細を開く</string>
+    <string name="cd_keep_alive_switch">フォアグラウンド監視サービスを実行したままにする</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="other">合計 %1$s 件の取引</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="other">有効なプロジェクト %1$s 件</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="other">同期完了 • %1$s 件アップロード</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="other">%1$s 件のプロジェクトに一致 — 同期一時停止中</item>
+    </plurals>
+</resources>

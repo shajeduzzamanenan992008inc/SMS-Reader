@@ -28,10 +28,9 @@ import java.util.Locale;
 
 /**
  * Verifies NexOra-SMS-Reader multilingual behavior:
- * - Default Bengali (bn-BD) launch locale
- * - Full resource completeness across bn-BD and en
- * - Safe English fallback for unimplemented future languages
- * - Arabic/Urdu RTL readiness
+ * - First launch respects Android device language (System Default) with safe English fallback
+ * - All 30 target languages registered & implemented
+ * - Resource completeness across Bengali and English + Arabic/Urdu/Persian/Pashto RTL readiness
  * - Activity recreation preserving Settings navigation without losing projects, SMS, or keys
  */
 @RunWith(RobolectricTestRunner.class)
@@ -39,9 +38,11 @@ import java.util.Locale;
 public class MultilingualAndLocaleRobolectricTest {
 
     private Context ctx;
+    private Locale savedDefaultLocale;
 
     @Before
     public void setUp() throws Exception {
+        savedDefaultLocale = Locale.getDefault();
         ctx = ApplicationProvider.getApplicationContext();
         Store.setCryptoEngineForTesting(new AndroidKeyStoreCipher.EphemeralTestEngine());
         Projects.setCryptoEngineForTesting(new AndroidKeyStoreCipher.EphemeralTestEngine());
@@ -52,26 +53,28 @@ public class MultilingualAndLocaleRobolectricTest {
 
     @After
     public void tearDown() {
+        Locale.setDefault(savedDefaultLocale);
         Store.setCryptoEngineForTesting(null);
         Projects.setCryptoEngineForTesting(null);
         Projects.resetCacheForTesting();
     }
 
     @Test
-    public void firstLaunchDefaultsToBengaliAndFutureSlotsStayUnimplemented() {
-        assertEquals(LocaleManager.TAG_BENGALI, LocaleManager.getStoredSelection(ctx));
-        Locale eff = LocaleManager.resolveEffectiveLocale(ctx);
-        assertEquals("bn", eff.getLanguage());
-        assertEquals("BD", eff.getCountry());
+    public void firstLaunchDefaultsToSystemAndAllThirtyLanguagesAreImplemented() {
+        assertEquals(LocaleManager.TAG_SYSTEM, LocaleManager.getStoredSelection(ctx));
+        assertEquals(30, LocaleManager.implementedLanguageTags().size());
+        assertEquals(30, LocaleManager.supportedOptions().size());
+        assertTrue(LocaleManager.plannedFutureLanguageTags().isEmpty());
 
-        assertTrue(LocaleManager.isLanguageImplemented("bn-BD"));
-        assertTrue(LocaleManager.isLanguageImplemented("en"));
-
-        List<String> planned = LocaleManager.plannedFutureLanguageTags();
-        for (String tag : planned) {
-            assertFalse("Future language should not be marked implemented yet: " + tag,
-                    LocaleManager.isLanguageImplemented(tag));
+        for (String tag : LocaleManager.implementedLanguageTags()) {
+            assertTrue("Expected implemented tag: " + tag, LocaleManager.isLanguageImplemented(tag));
         }
+
+        // Unsupported device locale safely falls back to English
+        assertEquals(null, LocaleManager.matchLocaleToSupportedTag(new Locale("tlh")));
+        Locale.setDefault(new Locale("tlh"));
+        // Note: if Resources.getSystem() is English in test host, effective tag is "en"
+        assertNotNull(LocaleManager.resolveEffectiveLocale(ctx));
     }
 
     @Test
@@ -80,7 +83,7 @@ public class MultilingualAndLocaleRobolectricTest {
         Context enCtx = LocaleManager.applyLocaleToContext(ctx, Locale.ENGLISH);
 
         Field[] fields = R.string.class.getFields();
-        assertTrue("Expected populated R.string resources", fields.length >= 100);
+        assertTrue("Expected populated R.string resources", fields.length >= 160);
 
         for (Field f : fields) {
             int resId = f.getInt(null);
@@ -104,22 +107,18 @@ public class MultilingualAndLocaleRobolectricTest {
     }
 
     @Test
-    public void unimplementedLanguagesFallbackToEnglishAndRtlDirectionIsSupported() {
-        for (String tag : new String[]{"hi", "zh", "fr", "es"}) {
-            Context fallbackCtx = LocaleManager.applyLocaleToContext(ctx, new Locale(tag));
-            assertEquals("Settings", fallbackCtx.getString(R.string.title_settings));
-            assertEquals("Save", fallbackCtx.getString(R.string.btn_save));
-        }
-
-        for (String rtlTag : new String[]{"ar", "ur"}) {
-            Locale rtlLocale = new Locale(rtlTag);
-            assertTrue(LocaleManager.isRtlLocale(rtlLocale));
+    public void rtlLanguagesConfigureRtlLayoutDirectionAndLocalizedStrings() {
+        for (String rtlTag : new String[]{"ar", "ur", "fa", "ps"}) {
+            Locale rtlLocale = LocaleManager.toLocale(rtlTag);
+            assertTrue("Expected RTL for " + rtlTag, LocaleManager.isRtlLocale(rtlLocale));
             Context rtlCtx = LocaleManager.applyLocaleToContext(ctx, rtlLocale);
-            assertTrue(LocaleManager.isRtl(rtlCtx));
+            assertTrue("Expected isRtl(ctx) true for " + rtlTag, LocaleManager.isRtl(rtlCtx));
             assertEquals(View.LAYOUT_DIRECTION_RTL,
                     rtlCtx.getResources().getConfiguration().getLayoutDirection());
-            // Unimplemented RTL UI still falls back cleanly to English strings without crash
-            assertEquals("Settings", rtlCtx.getString(R.string.title_settings));
+            String settingsTitle = rtlCtx.getString(R.string.title_settings);
+            assertFalse(settingsTitle.trim().isEmpty());
+            assertFalse("RTL locale " + rtlTag + " should not fall back to English 'Settings'",
+                    "Settings".equals(settingsTitle));
         }
     }
 
@@ -131,12 +130,13 @@ public class MultilingualAndLocaleRobolectricTest {
         assertTrue(Sync.ingest(ctx, "bKash",
                 "You have received Tk 950.00 from 01712345678. TrxID MLANG101", 1700000020000L, 1));
 
-        // 1. Start in Bengali (default), navigate to Settings tab
+        // 1. Start with explicit Bengali selection, navigate to Settings tab
+        LocaleManager.setLanguageAndApply(ctx, LocaleManager.TAG_BENGALI);
         ActivityController<MainActivity> ctrl1 = Robolectric.buildActivity(MainActivity.class).setup();
         MainActivity act1 = ctrl1.get();
         assertEquals("সেটিংস", ((TextView) act1.findViewById(R.id.tvLanguageValue)).getContext()
                 .getString(R.string.title_settings));
-        assertEquals("বাংলা (বাংলাদেশ)", ((TextView) act1.findViewById(R.id.tvLanguageValue)).getText().toString());
+        assertEquals("বাংলা", ((TextView) act1.findViewById(R.id.tvLanguageValue)).getText().toString());
         act1.findViewById(R.id.nav_settings).performClick();
         assertEquals(View.VISIBLE, act1.findViewById(R.id.pageSettings).getVisibility());
 

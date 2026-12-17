@@ -45,8 +45,11 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAddFirst"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
+            android:layout_height="wrap_content"
+            android:minHeight="54dp"
             android:layout_marginTop="36dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
             android:backgroundTint="@color/ios_blue"
             android:text="@string/btn_add_project_first"
             android:textAllCaps="false"

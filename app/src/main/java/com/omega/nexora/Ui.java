@@ -5,6 +5,8 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.widget.TextView;
 
+import java.text.DateFormat;
+import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -24,12 +26,66 @@ public final class Ui {
         tv.setPadding(dp(c, 10), dp(c, 4), dp(c, 10), dp(c, 4));
     }
 
+    /** Neutral ASCII amount string (used for search matching and internal non-UI logic). */
     public static String money(double v) {
         return v % 1.0 == 0.0 ? String.valueOf((long) v) : String.format(Locale.US, "%.2f", v);
     }
 
+    /** Locale-aware currency/amount number formatting for UI display. */
+    public static String money(Context ctx, double v) {
+        Locale loc = activeLocale(ctx);
+        NumberFormat nf = NumberFormat.getNumberInstance(loc);
+        if (v % 1.0 == 0.0) {
+            nf.setMaximumFractionDigits(0);
+            nf.setMinimumFractionDigits(0);
+        } else {
+            nf.setMinimumFractionDigits(2);
+            nf.setMaximumFractionDigits(2);
+        }
+        return nf.format(v);
+    }
+
+    /** Locale-aware integer counter formatting for KPIs and charts. */
+    public static String count(Context ctx, int value) {
+        return NumberFormat.getIntegerInstance(activeLocale(ctx)).format(value);
+    }
+
+    /** Locale-aware percentage display (handles RTL/Turkish percent sign placement). */
+    public static String percent(Context ctx, int percent) {
+        return NumberFormat.getPercentInstance(activeLocale(ctx)).format(percent / 100.0);
+    }
+
+    /** Neutral timestamp formatting. */
     public static String time(long ms) {
         return new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.US).format(new Date(ms));
+    }
+
+    /** Locale-aware date & time formatting for UI display. */
+    public static String time(Context ctx, long ms) {
+        return DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, activeLocale(ctx))
+                .format(new Date(ms));
+    }
+
+    /**
+     * Isolates inherently LTR technical tokens (TrxID, URLs, numeric strings) inside RTL sentences
+     * using Unicode First-Strong / LRI-PDI isolates so mixed-script punctuation never reorders.
+     */
+    public static String ltr(Context ctx, String token) {
+        if (token == null) return "";
+        if (ctx != null && LocaleManager.isRtl(ctx)) {
+            return "\u2066" + token + "\u2069";
+        }
+        return token;
+    }
+
+    public static Locale activeLocale(Context ctx) {
+        if (ctx == null) return Locale.ENGLISH;
+        android.os.LocaleList locales = ctx.getResources().getConfiguration().getLocales();
+        if (!locales.isEmpty()) {
+            Locale cfgLoc = locales.get(0);
+            if (cfgLoc != null) return cfgLoc;
+        }
+        return LocaleManager.resolveEffectiveLocale(ctx);
     }
 
     public static String methodName(String m) {

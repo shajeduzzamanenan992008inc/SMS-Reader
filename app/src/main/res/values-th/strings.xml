@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Thai (th) complete UI localization -->
+<resources>
+    <string name="nav_home">หน้าแรก</string>
+    <string name="nav_sms">ธุรกรรม</string>
+    <string name="nav_settings">การตั้งค่า</string>
+
+    <string name="login_logo_desc">โลโก้ NexOra-SMS-Reader</string>
+    <string name="login_subtitle">เพิ่มโปรเจกต์แรกของคุณด้วยคีย์แผงผู้ดูแล\nเพื่อเริ่มต้นใช้งาน</string>
+    <string name="btn_add_project_first">เพิ่มโปรเจกต์</string>
+
+    <string name="greeting_morning">สวัสดีตอนเช้า</string>
+    <string name="greeting_afternoon">สวัสดีตอนบ่าย</string>
+    <string name="greeting_evening">สวัสดีตอนเย็น</string>
+    <string name="greeting_night">ราตรีสวัสดิ์</string>
+    <string name="greeting_late_night">ราตรีสวัสดิ์</string>
+    <string name="status_online">NexOra-SMS-Reader • ออนไลน์</string>
+    <string name="status_offline">NexOra-SMS-Reader • ออฟไลน์</string>
+    <string name="btn_sync">ซิงค์</string>
+    <string name="cd_sync_button">ซิงค์ธุรกรรมทันที</string>
+    <string name="cd_status_indicator">สถานะการเชื่อมต่อ</string>
+    <string name="label_today_transactions">ธุรกรรมวันนี้</string>
+    <string name="label_usage_rate">อัตราการใช้งาน</string>
+    <string name="label_unused_sms">SMS ที่ยังไม่ใช้</string>
+    <string name="label_used_sms">SMS ที่ใช้แล้ว</string>
+    <string name="label_this_week">สัปดาห์นี้</string>
+    <string name="label_today_amount">ยอดเงินวันนี้</string>
+    <string name="label_pending_on_phone">คิวในโทรศัพท์ (รอดำเนินการ)</string>
+    <string name="default_zero">0</string>
+    <string name="default_currency_zero">৳ 0</string>
+    <string name="banner_sms_permission_missing">ยังไม่ได้ให้สิทธิ์ SMS เปิดการตั้งค่าเพื่ออนุญาตสิทธิ์ SMS</string>
+    <string name="banner_storage_integrity_failed">การตรวจสอบพื้นที่จัดเก็บข้อมูลที่เข้ารหัสในเครื่องล้มเหลว</string>
+    <string name="sync_never">ยังไม่เคยซิงค์</string>
+    <string name="sync_last_at_fmt">ซิงค์ล่าสุด: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • โปรเจกต์ที่ใช้งาน: %2$d</string>
+
+    <string name="weekday_sun">อา</string>
+    <string name="weekday_mon">จ</string>
+    <string name="weekday_tue">อ</string>
+    <string name="weekday_wed">พ</string>
+    <string name="weekday_thu">พฤ</string>
+    <string name="weekday_fri">ศ</string>
+    <string name="weekday_sat">ส</string>
+
+    <string name="title_transactions">ธุรกรรม</string>
+    <string name="hint_search_sms">ค้นหา TrxID หรือจำนวนเงิน</string>
+    <string name="chip_all">ทั้งหมด</string>
+    <string name="chip_unused">ยังไม่ใช้</string>
+    <string name="chip_used">ใช้แล้ว</string>
+    <string name="chip_pending">รอดำเนินการ</string>
+    <string name="sms_count_fmt">รวม %1$d</string>
+    <string name="empty_sms">ไม่มีธุรกรรม SMS</string>
+
+    <string name="state_unassigned">ไม่พบโปรเจกต์ที่ตรงกัน</string>
+    <string name="state_ambiguous">ความเป็นเจ้าของกำกวม</string>
+    <string name="state_legacy_unverified">ข้อมูลเก่าที่ยังไม่ยืนยัน</string>
+    <string name="state_pending_upload">รออัปโหลด</string>
+    <string name="state_unused">ยังไม่ใช้</string>
+    <string name="state_used">ใช้แล้ว</string>
+    <string name="state_auth_blocked">การอนุญาตถูกบล็อก</string>
+    <string name="state_upload_disabled">ปิดการอัปโหลด</string>
+    <string name="sms_proj_ambiguous_fmt">ตรงกับ %1$d โปรเจกต์ — หยุดซิงค์ชั่วคราว</string>
+    <string name="sms_proj_legacy_unverified">บันทึกเก่าที่ยังไม่ยืนยัน — หยุดซิงค์ชั่วคราว</string>
+    <string name="sms_proj_unassigned">ไม่ตรงกับตัวกรองโปรเจกต์ใดๆ</string>
+    <string name="project_deleted_fallback">โปรเจกต์ที่ถูกลบ</string>
+
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">จำนวนเงิน: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">เวลา: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">ความเป็นเจ้าของ: %1$s\n</string>
+    <string name="detail_status_line_fmt">สถานะ: %1$s\n</string>
+    <string name="detail_project_line_fmt">โปรเจกต์: %1$s\n</string>
+    <string name="ownership_assigned">กำหนดแล้ว</string>
+    <string name="ownership_unassigned">ยังไม่กำหนด</string>
+    <string name="ownership_ambiguous">กำกวม</string>
+    <string name="ownership_legacy_unverified">เก่าไม่ยืนยัน</string>
+    <string name="sim_unknown">ไม่ทราบ</string>
+    <string name="btn_close">ปิด</string>
+    <string name="btn_copy_trx">คัดลอก TrxID</string>
+    <string name="toast_copied">คัดลอกแล้ว</string>
+
+    <string name="title_settings">การตั้งค่า</string>
+    <string name="section_projects">โปรเจกต์</string>
+    <string name="btn_add_project">+ เพิ่มโปรเจกต์ใหม่</string>
+    <string name="section_language">ภาษา</string>
+    <string name="row_language_title">ภาษาของแอป</string>
+    <string name="row_language_sub">เลือกจาก 30 ภาษาที่รองรับ</string>
+    <string name="lang_dialog_title">เลือกภาษา</string>
+    <string name="lang_search_hint">ค้นหาภาษา</string>
+    <string name="lang_system_default">ค่าเริ่มต้นของระบบ</string>
+    <string name="toast_language_updated">อัปเดตภาษาแล้ว</string>
+
+    <string name="section_permissions">สิทธิ์</string>
+    <string name="perm_sms_title">สิทธิ์ SMS</string>
+    <string name="perm_sms_sub">จำเป็นเพื่ออ่าน SMS ของ bKash / Nagad / Rocket</string>
+    <string name="perm_battery_title">ปิดการเพิ่มประสิทธิภาพแบตเตอรี่</string>
+    <string name="perm_battery_sub">ให้การตรวจสอบเบื้องหลังทำงานอยู่เสมอ</string>
+    <string name="perm_notif_title">การแจ้งเตือน</string>
+    <string name="perm_notif_sub">แสดงการแจ้งเตือนการทำงานที่กำลังตรวจสอบ</string>
+    <string name="perm_keep_alive_title">ทำงานตลอดเวลา</string>
+    <string name="perm_keep_alive_sub">บริการเบื้องหน้า (จำเป็นบน Xiaomi/Oppo/Vivo/Infinix/Samsung)</string>
+    <string name="perm_autostart_title">เริ่มอัตโนมัติ / การตั้งค่าแอป</string>
+    <string name="perm_autostart_sub">อุปกรณ์บางรุ่นต้องเปิดใช้การเริ่มอัตโนมัติด้วยตนเอง</string>
+    <string name="btn_grant_all_perms">อนุญาตสิทธิ์ทั้งหมด</string>
+
+    <string name="perm_badge_on">เปิด</string>
+    <string name="perm_badge_allow">อนุญาต</string>
+    <string name="perm_badge_unrestricted">ไม่จำกัด</string>
+    <string name="perm_badge_restricted">จำกัด</string>
+
+    <string name="section_actions">การดำเนินการ</string>
+    <string name="btn_sync_now">ซิงค์ทันที</string>
+    <string name="btn_clear_history">ล้างประวัติในเครื่อง</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nระบบจะจัดเก็บเฉพาะบันทึก SMS การชำระเงินของ bKash / Nagad / Rocket ที่เข้ารหัสไว้ในเครื่องเท่านั้น</string>
+
+    <string name="project_state_off">หยุดชั่วคราว</string>
+    <string name="project_state_reauth">ยืนยันอีกครั้ง</string>
+    <string name="project_state_connected">เชื่อมต่อแล้ว</string>
+    <string name="project_state_verifying">กำลังตรวจสอบ</string>
+    <string name="project_endpoint_reauth">จำเป็นต้องยืนยันอีกครั้ง</string>
+    <string name="project_endpoint_encrypted">ปลายทางที่เข้ารหัส</string>
+    <string name="sim_any">SIM ใดก็ได้</string>
+    <string name="methods_all">ทุกวิธี</string>
+
+    <string name="dialog_project_add_title">โปรเจกต์ใหม่</string>
+    <string name="dialog_project_reauth_title">ยืนยันโปรเจกต์อีกครั้ง</string>
+    <string name="dialog_project_edit_title">แก้ไขโปรเจกต์</string>
+    <string name="hint_project_name">ชื่อโปรเจกต์ (เช่น ร้านของฉัน)</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">บันทึก</string>
+    <string name="btn_cancel">ยกเลิก</string>
+
+    <string name="err_project_name_empty">ป้อนชื่อโปรเจกต์</string>
+    <string name="err_invalid_db_url">ป้อน Database URL ที่ถูกต้องซึ่งขึ้นต้นด้วย https://</string>
+    <string name="err_reader_key_empty">ป้อน Reader Key</string>
+    <string name="err_invalid_reader_key_format">ป้อนรูปแบบ Reader Key ที่ถูกต้อง</string>
+    <string name="err_project_duplicate">เพิ่มโปรเจกต์นี้แล้ว</string>
+    <string name="status_verifying">กำลังตรวจสอบ...</string>
+    <string name="err_activation_contract_blocked">%1$s: จำเป็นต้องมีเซสชันการเปิดใช้งานเฉพาะโปรเจกต์ที่ผ่านการยืนยันตัวตน ไม่สามารถเปิดใช้งานด้วย Reader Key เพียงอย่างเดียว</string>
+    <string name="err_reader_key_not_found">คีย์ไม่ถูกต้อง (ไม่พบในฐานข้อมูลนี้)</string>
+    <string name="err_reader_key_disabled">คีย์นี้ถูกปิดใช้งาน</string>
+    <string name="err_verification_failed">การตรวจสอบล้มเหลว</string>
+
+    <string name="project_opt_edit">แก้ไขโปรเจกต์</string>
+    <string name="project_opt_pause">หยุดชั่วคราว</string>
+    <string name="project_opt_resume">เปิดใช้งาน</string>
+    <string name="project_opt_delete">ลบ</string>
+    <string name="confirm_delete_title_fmt">ลบ \"%1$s\" หรือไม่?</string>
+    <string name="confirm_delete_message">ระบบจะไม่อัปโหลด SMS ไปยังโปรเจกต์นี้อีก ข้อมูลบนเซิร์ฟเวอร์จะยังคงเหมือนเดิม</string>
+    <string name="confirm_clear_title">ล้างประวัติในเครื่องหรือไม่?</string>
+    <string name="confirm_clear_message">จะล้างเฉพาะรายการในโทรศัพท์เครื่องนี้เท่านั้น ข้อมูลบนเซิร์ฟเวอร์และยอดเงินผู้ใช้จะไม่เปลี่ยนแปลง\n\nบันทึก SMS ที่รอดำเนินการซึ่งยังไม่ได้อัปโหลดจะถูกลบออกด้วย</string>
+    <string name="btn_clear_confirm">ล้าง</string>
+
+    <string name="toast_grant_sms_in_settings">ให้สิทธิ์ SMS จากการตั้งค่า</string>
+    <string name="toast_sms_already_granted">ได้รับสิทธิ์ SMS แล้ว</string>
+    <string name="toast_notif_already_granted">ได้รับสิทธิ์การแจ้งเตือนแล้ว</string>
+    <string name="toast_battery_already_unrestricted">ปิดการเพิ่มประสิทธิภาพแบตเตอรี่แล้ว</string>
+    <string name="toast_all_perms_granted">ได้รับสิทธิ์ทั้งหมดแล้ว</string>
+    <string name="autostart_title">เปิดใช้งานการเริ่มอัตโนมัติ</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: Security → Permissions → Autostart → เปิดใช้งาน NexOra-SMS-Reader\n\nOppo / Realme / Vivo: Settings → Battery → App battery management → NexOra-SMS-Reader → อนุญาตการทำงานเบื้องหลัง / Autostart\n\nSamsung: Settings → Battery → Background usage limits → เพิ่ม NexOra-SMS-Reader ลงใน \"Never sleeping apps\"\n\nInfinix / Tecno / itel: Phone Master → Auto-start management → เปิดใช้งาน NexOra-SMS-Reader; Settings → Battery → App launch → Manual → เปิดใช้งาน Auto-launch, Secondary launch &amp; Run in background\n\nโปรดล็อก (🔒) แอปในแอปพลิเคชันล่าสุดด้วย</string>
+    <string name="btn_open_app_settings">เปิดการตั้งค่าแอป</string>
+
+    <string name="tamper_title">แจ้งเตือนความสมบูรณ์ของแอป</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: ยังไม่ได้ตั้งค่าการปักหมุดใบรับรองรุ่นวางจำหน่าย การตรวจสอบรุ่นวางจำหน่ายถูกบล็อก</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: ตรวจพบการตั้งค่าการปักหมุดใบรับรองรุ่นวางจำหน่ายไม่ถูกต้อง</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: ไม่อนุญาตให้ใช้ใบรับรองลงนามแบบดีบักในรุ่นวางจำหน่าย</string>
+    <string name="tamper_modified_msg">เครดิตอย่างเป็นทางการหรือการตรวจสอบความปลอดภัยถูกแก้ไข โปรดติดตั้งรุ่นอย่างเป็นทางการ</string>
+    <string name="btn_ok">ตกลง</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader กำลังทำงาน</string>
+    <string name="notif_service_text">กำลังตรวจสอบ SMS ของ bKash / Nagad / Rocket</string>
+
+    <string name="sync_err_invalid_app">การตรวจสอบความสมบูรณ์ของแอปล้มเหลว — โปรดติดตั้งรุ่นอย่างเป็นทางการ</string>
+    <string name="sync_err_storage_integrity">การตรวจสอบพื้นที่จัดเก็บเข้ารหัสในเครื่องล้มเหลว — หยุดการซิงค์</string>
+    <string name="sync_err_no_active_projects">ไม่มีโปรเจกต์ที่ใช้งานอยู่</string>
+    <string name="sync_success_fmt">ซิงค์เสร็จสมบูรณ์ • อัปโหลดแล้ว %1$d รายการ</string>
+    <string name="sync_err_prefix_fmt">ข้อผิดพลาด: %1$s</string>
+    <string name="err_http_server_fmt">ข้อผิดพลาดเซิร์ฟเวอร์ (%1$d)</string>
+    <string name="err_key_disabled">คีย์ถูกปิดใช้งานหรือถูกลบ</string>
+    <string name="err_no_internet">ไม่มีการเชื่อมต่ออินเทอร์เน็ต</string>
+
+    <string name="cd_search_icon">ค้นหา</string>
+    <string name="cd_chevron_next">เปิดรายละเอียด</string>
+    <string name="cd_keep_alive_switch">ให้บริการตรวจสอบเบื้องหน้าทำงานต่อไป</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="other">รวม %1$s ธุรกรรม</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="other">%1$s โปรเจกต์ที่ใช้งาน</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="other">ซิงค์เสร็จสมบูรณ์ • อัปโหลดแล้ว %1$s</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="other">ตรงกับ %1$s โปรเจกต์ — หยุดซิงค์ชั่วคราว</item>
+    </plurals>
+</resources>

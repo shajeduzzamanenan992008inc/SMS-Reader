@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Persian (fa, RTL) complete UI localization -->
+<resources>
+    <string name="nav_home">خانه</string>
+    <string name="nav_sms">تراکنش‌ها</string>
+    <string name="nav_settings">تنظیمات</string>
+
+    <string name="login_logo_desc">نشان NexOra-SMS-Reader</string>
+    <string name="login_subtitle">برای شروع، اولین پروژه خود را با کلید پنل مدیریت\nاضافه کنید</string>
+    <string name="btn_add_project_first">افزودن پروژه</string>
+
+    <string name="greeting_morning">صبح بخیر</string>
+    <string name="greeting_afternoon">عصر بخیر</string>
+    <string name="greeting_evening">شب بخیر</string>
+    <string name="greeting_night">شب خوش</string>
+    <string name="greeting_late_night">شب خوش</string>
+    <string name="status_online">NexOra-SMS-Reader • آنلاین</string>
+    <string name="status_offline">NexOra-SMS-Reader • آفلاین</string>
+    <string name="btn_sync">همگام‌سازی</string>
+    <string name="cd_sync_button">همگام‌سازی تراکنش‌ها اکنون</string>
+    <string name="cd_status_indicator">وضعیت اتصال</string>
+    <string name="label_today_transactions">تراکنش‌های امروز</string>
+    <string name="label_usage_rate">نرخ استفاده</string>
+    <string name="label_unused_sms">SMS استفاده‌نشده</string>
+    <string name="label_used_sms">SMS استفاده‌شده</string>
+    <string name="label_this_week">این هفته</string>
+    <string name="label_today_amount">مبلغ امروز</string>
+    <string name="label_pending_on_phone">در صف گوشی (در انتظار)</string>
+    <string name="default_zero">۰</string>
+    <string name="default_currency_zero">৳ ۰</string>
+    <string name="banner_sms_permission_missing">مجوز SMS داده نشده است. برای اجازه دادن به SMS، تنظیمات را باز کنید.</string>
+    <string name="banner_storage_integrity_failed">تأیید حافظه محلی رمزگذاری‌شده ناموفق بود.</string>
+    <string name="sync_never">هنوز همگام‌سازی نشده</string>
+    <string name="sync_last_at_fmt">آخرین همگام‌سازی: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • پروژه‌های فعال: %2$d</string>
+
+    <string name="weekday_sun">یک</string>
+    <string name="weekday_mon">دو</string>
+    <string name="weekday_tue">سه</string>
+    <string name="weekday_wed">چهار</string>
+    <string name="weekday_thu">پنج</string>
+    <string name="weekday_fri">جمعه</string>
+    <string name="weekday_sat">شنبه</string>
+
+    <string name="title_transactions">تراکنش‌ها</string>
+    <string name="hint_search_sms">جستجوی TrxID یا مبلغ</string>
+    <string name="chip_all">همه</string>
+    <string name="chip_unused">استفاده‌نشده</string>
+    <string name="chip_used">استفاده‌شده</string>
+    <string name="chip_pending">در انتظار</string>
+    <string name="sms_count_fmt">مجموع %1$d</string>
+    <string name="empty_sms">تراکنش SMS وجود ندارد</string>
+
+    <string name="state_unassigned">هیچ پروژه‌ای مطابقت ندارد</string>
+    <string name="state_ambiguous">مالکیت مبهم</string>
+    <string name="state_legacy_unverified">رکورد قدیمی تأییدنشده</string>
+    <string name="state_pending_upload">در انتظار بارگذاری</string>
+    <string name="state_unused">استفاده‌نشده</string>
+    <string name="state_used">استفاده‌شده</string>
+    <string name="state_auth_blocked">مجوز مسدود شد</string>
+    <string name="state_upload_disabled">بارگذاری غیرفعال است</string>
+    <string name="sms_proj_ambiguous_fmt">با %1$d پروژه مطابقت داشت — همگام‌سازی متوقف شد</string>
+    <string name="sms_proj_legacy_unverified">رکورد قدیمی تأیید نشده — همگام‌سازی متوقف شد</string>
+    <string name="sms_proj_unassigned">با هیچ فیلتر پروژه‌ای مطابقت نداشت</string>
+    <string name="project_deleted_fallback">پروژه حذف‌شده</string>
+
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">مبلغ: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">زمان: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">مالکیت: %1$s\n</string>
+    <string name="detail_status_line_fmt">وضعیت: %1$s\n</string>
+    <string name="detail_project_line_fmt">پروژه: %1$s\n</string>
+    <string name="ownership_assigned">تخصیص‌یافته</string>
+    <string name="ownership_unassigned">تخصیص‌نیافته</string>
+    <string name="ownership_ambiguous">مبهم</string>
+    <string name="ownership_legacy_unverified">قدیمی تأییدنشده</string>
+    <string name="sim_unknown">نامشخص</string>
+    <string name="btn_close">بستن</string>
+    <string name="btn_copy_trx">کپی TrxID</string>
+    <string name="toast_copied">کپی شد</string>
+
+    <string name="title_settings">تنظیمات</string>
+    <string name="section_projects">پروژه‌ها</string>
+    <string name="btn_add_project">+ افزودن پروژه جدید</string>
+    <string name="section_language">زبان</string>
+    <string name="row_language_title">زبان برنامه</string>
+    <string name="row_language_sub">از بین 30 زبان پشتیبانی‌شده انتخاب کنید</string>
+    <string name="lang_dialog_title">انتخاب زبان</string>
+    <string name="lang_search_hint">جستجوی زبان</string>
+    <string name="lang_system_default">پیش‌فرض سیستم</string>
+    <string name="toast_language_updated">زبان به‌روزرسانی شد</string>
+
+    <string name="section_permissions">مجوزها</string>
+    <string name="perm_sms_title">مجوز SMS</string>
+    <string name="perm_sms_sub">برای خواندن پیامک‌های bKash / Nagad / Rocket لازم است</string>
+    <string name="perm_battery_title">غیرفعال کردن بهینه‌سازی باتری</string>
+    <string name="perm_battery_sub">پایش در پس‌زمینه را فعال نگه دارید</string>
+    <string name="perm_notif_title">اعلان‌ها</string>
+    <string name="perm_notif_sub">نمایش اعلان پایش فعال</string>
+    <string name="perm_keep_alive_title">همیشه در حال اجرا</string>
+    <string name="perm_keep_alive_sub">سرویس پیش‌زمینه (ضروری در Xiaomi/Oppo/Vivo/Infinix/Samsung)</string>
+    <string name="perm_autostart_title">شروع خودکار / تنظیمات برنامه</string>
+    <string name="perm_autostart_sub">برخی دستگاه‌ها نیاز به فعال‌سازی دستی شروع خودکار دارند</string>
+    <string name="btn_grant_all_perms">اعطای همه مجوزها</string>
+
+    <string name="perm_badge_on">روشن</string>
+    <string name="perm_badge_allow">اجازه</string>
+    <string name="perm_badge_unrestricted">نامحدود</string>
+    <string name="perm_badge_restricted">محدود</string>
+
+    <string name="section_actions">اقدامات</string>
+    <string name="btn_sync_now">همگام‌سازی اکنون</string>
+    <string name="btn_clear_history">پاک کردن تاریخچه محلی</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nفقط سوابق رمزگذاری‌شده SMS پرداخت bKash / Nagad / Rocket به‌صورت محلی ذخیره می‌شوند.</string>
+
+    <string name="project_state_off">متوقف‌شده</string>
+    <string name="project_state_reauth">تأیید مجدد</string>
+    <string name="project_state_connected">متصل</string>
+    <string name="project_state_verifying">در حال تأیید</string>
+    <string name="project_endpoint_reauth">تأیید مجدد لازم است</string>
+    <string name="project_endpoint_encrypted">نقطه پایانی رمزگذاری‌شده</string>
+    <string name="sim_any">هر سیم‌کارت SIM</string>
+    <string name="methods_all">همه روش‌ها</string>
+
+    <string name="dialog_project_add_title">پروژه جدید</string>
+    <string name="dialog_project_reauth_title">تأیید مجدد پروژه</string>
+    <string name="dialog_project_edit_title">ویرایش پروژه</string>
+    <string name="hint_project_name">نام پروژه (مثلاً فروشگاه من)</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">ذخیره</string>
+    <string name="btn_cancel">لغو</string>
+
+    <string name="err_project_name_empty">نام پروژه را وارد کنید</string>
+    <string name="err_invalid_db_url">یک Database URL معتبر با شروع https:// وارد کنید</string>
+    <string name="err_reader_key_empty">Reader Key را وارد کنید</string>
+    <string name="err_invalid_reader_key_format">قالب معتبر Reader Key را وارد کنید</string>
+    <string name="err_project_duplicate">این پروژه قبلاً اضافه شده است</string>
+    <string name="status_verifying">در حال تأیید...</string>
+    <string name="err_activation_contract_blocked">%1$s: نشست فعال‌سازی احراز هویت‌شده و محدود به پروژه الزامی است. Reader Key به‌تنهایی نمی‌تواند دسترسی پروژه را فعال کند.</string>
+    <string name="err_reader_key_not_found">کلید نامعتبر است (در این پایگاه داده یافت نشد)</string>
+    <string name="err_reader_key_disabled">این کلید غیرفعال است</string>
+    <string name="err_verification_failed">تأیید ناموفق بود</string>
+
+    <string name="project_opt_edit">ویرایش پروژه</string>
+    <string name="project_opt_pause">توقف موقت</string>
+    <string name="project_opt_resume">فعال‌سازی</string>
+    <string name="project_opt_delete">حذف</string>
+    <string name="confirm_delete_title_fmt">\"%1$s\" حذف شود؟</string>
+    <string name="confirm_delete_message">پیامک‌ها دیگر به این پروژه بارگذاری نخواهند شد. داده‌های سرور بدون تغییر باقی می‌مانند.</string>
+    <string name="confirm_clear_title">تاریخچه محلی پاک شود؟</string>
+    <string name="confirm_clear_message">فقط فهرست روی این گوشی پاک می‌شود. داده‌های سرور و موجودی کاربران بدون تغییر می‌مانند.\n\nهرگونه رکورد SMS در انتظار که هنوز بارگذاری نشده نیز حذف خواهد شد.</string>
+    <string name="btn_clear_confirm">پاک کردن</string>
+
+    <string name="toast_grant_sms_in_settings">مجوز SMS را از تنظیمات بدهید</string>
+    <string name="toast_sms_already_granted">مجوز SMS از قبل داده شده است</string>
+    <string name="toast_notif_already_granted">مجوز اعلان از قبل داده شده است</string>
+    <string name="toast_battery_already_unrestricted">بهینه‌سازی باتری از قبل غیرفعال است</string>
+    <string name="toast_all_perms_granted">همه مجوزها داده شده است</string>
+    <string name="autostart_title">فعال‌سازی شروع خودکار</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: Security → Permissions → Autostart → برنامه NexOra-SMS-Reader را فعال کنید\n\nOppo / Realme / Vivo: Settings → Battery → App battery management → NexOra-SMS-Reader → فعالیت در پس‌زمینه / Autostart را مجاز کنید\n\nSamsung: Settings → Battery → Background usage limits → برنامه NexOra-SMS-Reader را به \"Never sleeping apps\" اضافه کنید\n\nInfinix / Tecno / itel: Phone Master → Auto-start management → برنامه NexOra-SMS-Reader را فعال کنید؛ Settings → Battery → App launch → Manual → گزینه‌های Auto-launch، Secondary launch و Run in background را فعال کنید\n\nهمچنین برنامه را در برنامه‌های اخیر قفل (🔒) کنید.</string>
+    <string name="btn_open_app_settings">باز کردن تنظیمات برنامه</string>
+
+    <string name="tamper_title">هشدار یکپارچگی برنامه</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: سنجاق‌کردن گواهی نسخه انتشار پیکربندی نشده است. تأیید انتشار مسدود شد.</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: پیکربندی نامعتبر سنجاق گواهی انتشار شناسایی شد.</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: گواهی امضای اشکال‌زدایی در ساخت‌های انتشار مجاز نیست.</string>
+    <string name="tamper_modified_msg">اعتبارهای رسمی یا بررسی‌های یکپارچگی امنیتی تغییر یافته‌اند. لطفاً نسخه رسمی را نصب کنید.</string>
+    <string name="btn_ok">تأیید</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader در حال اجراست</string>
+    <string name="notif_service_text">در حال پایش پیامک‌های bKash / Nagad / Rocket</string>
+
+    <string name="sync_err_invalid_app">بررسی یکپارچگی برنامه ناموفق بود — نسخه رسمی را نصب کنید</string>
+    <string name="sync_err_storage_integrity">تأیید حافظه محلی رمزگذاری‌شده ناموفق بود — همگام‌سازی متوقف شد</string>
+    <string name="sync_err_no_active_projects">هیچ پروژه فعالی پیکربندی نشده است</string>
+    <string name="sync_success_fmt">همگام‌سازی کامل شد • %1$d بارگذاری شد</string>
+    <string name="sync_err_prefix_fmt">خطا: %1$s</string>
+    <string name="err_http_server_fmt">خطای سرور (%1$d)</string>
+    <string name="err_key_disabled">کلید غیرفعال یا حذف شده است</string>
+    <string name="err_no_internet">اتصال اینترنت وجود ندارد</string>
+
+    <string name="cd_search_icon">جستجو</string>
+    <string name="cd_chevron_next">باز کردن جزئیات</string>
+    <string name="cd_keep_alive_switch">سرویس پایش پیش‌زمینه را فعال نگه دار</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="one">%1$s تراکنش</item>
+        <item quantity="other">مجموع %1$s تراکنش</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="one">%1$s پروژه فعال</item>
+        <item quantity="other">%1$s پروژه فعال</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="one">همگام‌سازی کامل شد • %1$s بارگذاری شد</item>
+        <item quantity="other">همگام‌سازی کامل شد • %1$s بارگذاری شد</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="one">با %1$s پروژه مطابقت داشت — همگام‌سازی متوقف شد</item>
+        <item quantity="other">با %1$s پروژه مطابقت داشت — همگام‌سازی متوقف شد</item>
+    </plurals>
+</resources>

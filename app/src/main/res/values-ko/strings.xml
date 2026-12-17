@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Korean (ko) complete UI localization -->
+<resources>
+    <string name="nav_home">홈</string>
+    <string name="nav_sms">거래 내역</string>
+    <string name="nav_settings">설정</string>
+
+    <string name="login_logo_desc">NexOra-SMS-Reader 로고</string>
+    <string name="login_subtitle">시작하려면 관리자 패널 키를 사용해\n첫 번째 프로젝트를 추가하세요</string>
+    <string name="btn_add_project_first">프로젝트 추가</string>
+
+    <string name="greeting_morning">좋은 아침입니다</string>
+    <string name="greeting_afternoon">좋은 오후입니다</string>
+    <string name="greeting_evening">좋은 저녁입니다</string>
+    <string name="greeting_night">안녕히 주무세요</string>
+    <string name="greeting_late_night">안녕히 주무세요</string>
+    <string name="status_online">NexOra-SMS-Reader • 온라인</string>
+    <string name="status_offline">NexOra-SMS-Reader • 오프라인</string>
+    <string name="btn_sync">동기화</string>
+    <string name="cd_sync_button">지금 거래 내역 동기화</string>
+    <string name="cd_status_indicator">연결 상태</string>
+    <string name="label_today_transactions">오늘의 거래</string>
+    <string name="label_usage_rate">사용률</string>
+    <string name="label_unused_sms">미사용 SMS</string>
+    <string name="label_used_sms">사용된 SMS</string>
+    <string name="label_this_week">이번 주</string>
+    <string name="label_today_amount">오늘의 금액</string>
+    <string name="label_pending_on_phone">휴대폰 대기열 (대기 중)</string>
+    <string name="default_zero">0</string>
+    <string name="default_currency_zero">৳ 0</string>
+    <string name="banner_sms_permission_missing">SMS 권한이 부여되지 않았습니다. 설정에서 SMS 권한을 허용하세요.</string>
+    <string name="banner_storage_integrity_failed">로컬 암호화 저장소 검증에 실패했습니다.</string>
+    <string name="sync_never">아직 동기화되지 않음</string>
+    <string name="sync_last_at_fmt">마지막 동기화: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • 활성 프로젝트: %2$d</string>
+
+    <string name="weekday_sun">일</string>
+    <string name="weekday_mon">월</string>
+    <string name="weekday_tue">화</string>
+    <string name="weekday_wed">수</string>
+    <string name="weekday_thu">목</string>
+    <string name="weekday_fri">금</string>
+    <string name="weekday_sat">토</string>
+
+    <string name="title_transactions">거래 내역</string>
+    <string name="hint_search_sms">TrxID 또는 금액 검색</string>
+    <string name="chip_all">전체</string>
+    <string name="chip_unused">미사용</string>
+    <string name="chip_used">사용됨</string>
+    <string name="chip_pending">대기 중</string>
+    <string name="sms_count_fmt">총 %1$d건</string>
+    <string name="empty_sms">SMS 거래 없음</string>
+
+    <string name="state_unassigned">일치하는 프로젝트 없음</string>
+    <string name="state_ambiguous">소유권 모호함</string>
+    <string name="state_legacy_unverified">이전 기록 미확인</string>
+    <string name="state_pending_upload">업로드 대기</string>
+    <string name="state_unused">미사용</string>
+    <string name="state_used">사용됨</string>
+    <string name="state_auth_blocked">인증 차단됨</string>
+    <string name="state_upload_disabled">업로드 비활성화됨</string>
+    <string name="sms_proj_ambiguous_fmt">%1$d개 프로젝트 일치 — 동기화 일시중지</string>
+    <string name="sms_proj_legacy_unverified">이전 기록 미확인 — 동기화 일시중지</string>
+    <string name="sms_proj_unassigned">프로젝트 필터와 일치하지 않음</string>
+    <string name="project_deleted_fallback">삭제된 프로젝트</string>
+
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">금액: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">시간: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">소유권: %1$s\n</string>
+    <string name="detail_status_line_fmt">상태: %1$s\n</string>
+    <string name="detail_project_line_fmt">프로젝트: %1$s\n</string>
+    <string name="ownership_assigned">할당됨</string>
+    <string name="ownership_unassigned">할당되지 않음</string>
+    <string name="ownership_ambiguous">모호함</string>
+    <string name="ownership_legacy_unverified">이전 기록 미확인</string>
+    <string name="sim_unknown">알 수 없음</string>
+    <string name="btn_close">닫기</string>
+    <string name="btn_copy_trx">TrxID 복사</string>
+    <string name="toast_copied">복사됨</string>
+
+    <string name="title_settings">설정</string>
+    <string name="section_projects">프로젝트</string>
+    <string name="btn_add_project">+ 새 프로젝트 추가</string>
+    <string name="section_language">언어</string>
+    <string name="row_language_title">앱 언어</string>
+    <string name="row_language_sub">지원되는 30개 언어 중에서 선택</string>
+    <string name="lang_dialog_title">언어 선택</string>
+    <string name="lang_search_hint">언어 검색</string>
+    <string name="lang_system_default">시스템 기본값</string>
+    <string name="toast_language_updated">언어가 업데이트되었습니다</string>
+
+    <string name="section_permissions">권한</string>
+    <string name="perm_sms_title">SMS 권한</string>
+    <string name="perm_sms_sub">bKash / Nagad / Rocket SMS 읽기에 필요</string>
+    <string name="perm_battery_title">배터리 최적화 끄기</string>
+    <string name="perm_battery_sub">백그라운드 모니터링을 활성 상태로 유지</string>
+    <string name="perm_notif_title">알림</string>
+    <string name="perm_notif_sub">활성 모니터링 알림 표시</string>
+    <string name="perm_keep_alive_title">항상 실행 유지</string>
+    <string name="perm_keep_alive_sub">포그라운드 서비스 (Xiaomi/Oppo/Vivo/Infinix/Samsung 필수)</string>
+    <string name="perm_autostart_title">자동 시작 / 앱 설정</string>
+    <string name="perm_autostart_sub">일부 기기에서는 자동 시작을 직접 활성화해야 합니다</string>
+    <string name="btn_grant_all_perms">모든 권한 허용</string>
+
+    <string name="perm_badge_on">켜짐</string>
+    <string name="perm_badge_allow">허용</string>
+    <string name="perm_badge_unrestricted">제한 없음</string>
+    <string name="perm_badge_restricted">제한됨</string>
+
+    <string name="section_actions">작업</string>
+    <string name="btn_sync_now">지금 동기화</string>
+    <string name="btn_clear_history">로컬 기록 지우기</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\n암호화된 bKash / Nagad / Rocket 결제 SMS 기록만 기기에 저장됩니다.</string>
+
+    <string name="project_state_off">일시중지</string>
+    <string name="project_state_reauth">재인증</string>
+    <string name="project_state_connected">연결됨</string>
+    <string name="project_state_verifying">확인 중</string>
+    <string name="project_endpoint_reauth">재확인이 필요합니다</string>
+    <string name="project_endpoint_encrypted">암호화된 엔드포인트</string>
+    <string name="sim_any">모든 SIM</string>
+    <string name="methods_all">모든 방식</string>
+
+    <string name="dialog_project_add_title">새 프로젝트</string>
+    <string name="dialog_project_reauth_title">프로젝트 재확인</string>
+    <string name="dialog_project_edit_title">프로젝트 편집</string>
+    <string name="hint_project_name">프로젝트 이름 (예: 내 상점)</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">저장</string>
+    <string name="btn_cancel">취소</string>
+
+    <string name="err_project_name_empty">프로젝트 이름을 입력하세요</string>
+    <string name="err_invalid_db_url">https://로 시작하는 유효한 Database URL을 입력하세요</string>
+    <string name="err_reader_key_empty">Reader Key를 입력하세요</string>
+    <string name="err_invalid_reader_key_format">유효한 형식의 Reader Key를 입력하세요</string>
+    <string name="err_project_duplicate">이 프로젝트는 이미 추가되었습니다</string>
+    <string name="status_verifying">확인 중...</string>
+    <string name="err_activation_contract_blocked">%1$s: 인증된 프로젝트별 활성화 세션이 필요합니다. Reader Key만으로는 접근을 활성화할 수 없습니다.</string>
+    <string name="err_reader_key_not_found">유효하지 않은 키 (이 데이터베이스에 없음)</string>
+    <string name="err_reader_key_disabled">이 키는 비활성화되었습니다</string>
+    <string name="err_verification_failed">확인 실패</string>
+
+    <string name="project_opt_edit">프로젝트 편집</string>
+    <string name="project_opt_pause">일시 중지</string>
+    <string name="project_opt_resume">활성화</string>
+    <string name="project_opt_delete">삭제</string>
+    <string name="confirm_delete_title_fmt">\"%1$s\"을(를) 삭제하시겠습니까?</string>
+    <string name="confirm_delete_message">이 프로젝트로 더 이상 SMS가 업로드되지 않습니다. 서버 데이터는 그대로 유지됩니다.</string>
+    <string name="confirm_clear_title">로컬 기록을 지우시겠습니까?</string>
+    <string name="confirm_clear_message">이 휴대폰의 목록만 지워집니다. 서버 데이터와 사용자 잔액은 유지됩니다.\n\n업로드 대기 중인 SMS 기록도 함께 제거됩니다.</string>
+    <string name="btn_clear_confirm">지우기</string>
+
+    <string name="toast_grant_sms_in_settings">설정에서 SMS 권한을 허용하세요</string>
+    <string name="toast_sms_already_granted">SMS 권한이 이미 허용되었습니다</string>
+    <string name="toast_notif_already_granted">알림 권한이 이미 허용되었습니다</string>
+    <string name="toast_battery_already_unrestricted">배터리 최적화가 이미 해제되어 있습니다</string>
+    <string name="toast_all_perms_granted">모든 권한이 허용되었습니다</string>
+    <string name="autostart_title">자동 시작 활성화</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: 보안 → 권한 → 자동 시작 → NexOra-SMS-Reader 켜기\n\nOppo / Realme / Vivo: 설정 → 배터리 → 앱 배터리 관리 → NexOra-SMS-Reader → 백그라운드 활동 / 자동 시작 허용\n\nSamsung: 설정 → 배터리 → 백그라운드 사용 제한 → \"절전 예외 앱\"에 NexOra-SMS-Reader 추가\n\nInfinix / Tecno / itel: Phone Master → 자동 시작 관리 → NexOra-SMS-Reader 켜기; 설정 → 배터리 → 앱 실행 → 수동 → 자동 실행, 보조 실행 및 백그라운드 실행 켜기\n\n또한 최근 앱 목록에서 앱을 잠그세요(🔒).</string>
+    <string name="btn_open_app_settings">앱 설정 열기</string>
+
+    <string name="tamper_title">앱 무결성 경고</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: 릴리스 인증서 고정이 구성되지 않았습니다. 릴리스 검증이 차단되었습니다.</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: 잘못된 릴리스 인증서 고정 구성이 감지되었습니다.</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: 릴리스 빌드에서는 디버그 서명 인증서가 허용되지 않습니다.</string>
+    <string name="tamper_modified_msg">공식 크레딧 또는 보안 검사가 변경되었습니다. 공식 빌드를 설치하세요.</string>
+    <string name="btn_ok">확인</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader 실행 중</string>
+    <string name="notif_service_text">bKash / Nagad / Rocket SMS 모니터링 중</string>
+
+    <string name="sync_err_invalid_app">앱 무결성 검사 실패 — 공식 빌드를 설치하세요</string>
+    <string name="sync_err_storage_integrity">로컬 암호화 저장소 검증 실패 — 동기화가 중지됨</string>
+    <string name="sync_err_no_active_projects">구성된 활성 프로젝트가 없습니다</string>
+    <string name="sync_success_fmt">동기화 완료 • %1$d건 업로드됨</string>
+    <string name="sync_err_prefix_fmt">오류: %1$s</string>
+    <string name="err_http_server_fmt">서버 오류 (%1$d)</string>
+    <string name="err_key_disabled">키가 비활성화되었거나 삭제되었습니다</string>
+    <string name="err_no_internet">인터넷 연결 없음</string>
+
+    <string name="cd_search_icon">검색</string>
+    <string name="cd_chevron_next">상세 정보 열기</string>
+    <string name="cd_keep_alive_switch">포그라운드 모니터링 서비스 실행 유지</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="other">총 %1$s건의 거래</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="other">활성 프로젝트 %1$s개</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="other">동기화 완료 • %1$s건 업로드됨</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="other">%1$s개 프로젝트 일치 — 동기화 일시중지</item>
+    </plurals>
+</resources>

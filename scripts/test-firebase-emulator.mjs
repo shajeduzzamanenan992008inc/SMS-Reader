@@ -90,6 +90,7 @@ try {
           },
           readers: {
             'rk-alpha': { active: true, lastSeen: 1794531000000 },
+            'rk-alpha-disabled': { active: false, lastSeen: 1794531000000 },
           },
           payments: {},
         },
@@ -163,6 +164,51 @@ try {
   assert.equal((await rtdbRequest({ path: '/projects/proj-alpha/readers/rk-alpha/lastSeen', method: 'PUT', authToken: readerJwt, body: 1794531655000 })).status, 200, 'Active reader can update lastSeen');
   assert.equal((await rtdbRequest({ path: '/projects/proj-alpha/members/uid-alice-owner', method: 'DELETE', authToken: aliceJwt })).status, 401, 'Owner cannot delete self and orphan project');
 
+  // 4b. Firebase Reader Activation Contract checks (/projects/$projectId/readers/$readerKey vs legacy /readers)
+  const activeReaderRes = await rtdbRequest({ path: '/projects/proj-alpha/readers/rk-alpha', method: 'GET', authToken: readerJwt });
+  assert.equal(activeReaderRes.status, 200, 'Authorized project reader activation read allowed');
+  assert.equal(activeReaderRes.body?.active, true, 'Active reader status readable by project member');
+
+  const disabledReaderRes = await rtdbRequest({ path: '/projects/proj-alpha/readers/rk-alpha-disabled', method: 'GET', authToken: aliceJwt });
+  assert.equal(disabledReaderRes.status, 200, 'Authorized owner can inspect disabled reader status');
+  assert.equal(disabledReaderRes.body?.active, false, 'Disabled reader reports active=false');
+
+  assert.equal(
+    (await rtdbRequest({ path: '/projects/proj-alpha/readers/rk-alpha-disabled/lastSeen', method: 'PUT', authToken: readerJwt, body: 1794531655000 })).status,
+    401,
+    'Disabled reader cannot send heartbeat lastSeen',
+  );
+  assert.equal(
+    (await rtdbRequest({ path: '/projects/proj-alpha/readers/rk-alpha-disabled/active', method: 'PUT', authToken: aliceJwt, body: true })).status,
+    401,
+    'Client cannot self-activate disabled reader',
+  );
+  assert.equal(
+    (await rtdbRequest({ path: '/projects/proj-alpha/readers/rk-alpha', method: 'GET' })).status,
+    401,
+    'Unauthenticated project-scoped reader activation read denied',
+  );
+  assert.equal(
+    (await rtdbRequest({ path: '/projects/proj-alpha/readers/rk-alpha', method: 'GET', authToken: strangerJwt })).status,
+    401,
+    'Non-member reader activation read denied',
+  );
+  assert.equal(
+    (await rtdbRequest({ path: '/projects/proj-alpha/readers/rk-alpha', method: 'GET', authToken: bobJwt })).status,
+    401,
+    'Cross-project reader activation read denied',
+  );
+  assert.equal(
+    (await rtdbRequest({ path: '/readers/rk-alpha', method: 'GET' })).status,
+    401,
+    'Legacy unauthenticated /readers read denied',
+  );
+  assert.equal(
+    (await rtdbRequest({ path: '/readers/rk-alpha', method: 'PUT', authToken: aliceJwt, body: { active: true } })).status,
+    401,
+    'Legacy /readers write denied even for authenticated owner',
+  );
+
   // 5. Cross-project read & write denied (Bob cannot access Alpha; projectId mismatch rejected)
   assert.equal((await rtdbRequest({ path: '/projects/proj-alpha/payments', method: 'GET', authToken: bobJwt })).status, 401, 'Cross-project read denied');
   assert.equal((await rtdbRequest({ path: '/projects/proj-alpha/payments/TRXEMU9903', method: 'PUT', authToken: bobJwt, body: { ...validPayment, trx: 'TRXEMU9903' } })).status, 401, 'Cross-project write denied');
@@ -212,7 +258,7 @@ try {
     'Reverting used true -> false rejected',
   );
 
-  console.log('ALL LIVE FIREBASE RTDB EMULATOR RULES TESTS PASSED (33 ASSERTIONS)');
+  console.log('ALL LIVE FIREBASE RTDB EMULATOR RULES TESTS PASSED (42 ASSERTIONS)');
 } catch (err) {
   console.error(`DIAGNOSTIC_STAGE=AUTHORIZATION_ASSERTION_FAILURE: ${err?.message || err}`);
   throw err;

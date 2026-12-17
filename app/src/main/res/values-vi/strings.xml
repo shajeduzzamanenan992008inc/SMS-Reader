@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan -->
+<!-- Vietnamese (vi) complete UI localization -->
+<resources>
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_sms">Giao dịch</string>
+    <string name="nav_settings">Cài đặt</string>
+
+    <string name="login_logo_desc">Biểu trưng NexOra-SMS-Reader</string>
+    <string name="login_subtitle">Thêm dự án đầu tiên bằng khóa bảng quản trị\nđể bắt đầu</string>
+    <string name="btn_add_project_first">Thêm dự án</string>
+
+    <string name="greeting_morning">Chào buổi sáng</string>
+    <string name="greeting_afternoon">Chào buổi chiều</string>
+    <string name="greeting_evening">Chào buổi tối</string>
+    <string name="greeting_night">Chúc ngủ ngon</string>
+    <string name="greeting_late_night">Chúc ngủ ngon</string>
+    <string name="status_online">NexOra-SMS-Reader • Trực tuyến</string>
+    <string name="status_offline">NexOra-SMS-Reader • Ngoại tuyến</string>
+    <string name="btn_sync">Đồng bộ</string>
+    <string name="cd_sync_button">Đồng bộ giao dịch ngay</string>
+    <string name="cd_status_indicator">Trạng thái kết nối</string>
+    <string name="label_today_transactions">Giao dịch hôm nay</string>
+    <string name="label_usage_rate">Tỷ lệ sử dụng</string>
+    <string name="label_unused_sms">SMS chưa dùng</string>
+    <string name="label_used_sms">SMS đã dùng</string>
+    <string name="label_this_week">Tuần này</string>
+    <string name="label_today_amount">Số tiền hôm nay</string>
+    <string name="label_pending_on_phone">Đang chờ trên điện thoại (Chờ xử lý)</string>
+    <string name="default_zero">0</string>
+    <string name="default_currency_zero">৳ 0</string>
+    <string name="banner_sms_permission_missing">Chưa cấp quyền SMS. Mở Cài đặt để cho phép quyền SMS.</string>
+    <string name="banner_storage_integrity_failed">Xác minh bộ nhớ cục bộ đã mã hóa thất bại.</string>
+    <string name="sync_never">Chưa đồng bộ</string>
+    <string name="sync_last_at_fmt">Đồng bộ lần cuối: %1$s</string>
+    <string name="sync_summary_fmt">%1$s • Dự án đang hoạt động: %2$d</string>
+
+    <string name="weekday_sun">CN</string>
+    <string name="weekday_mon">T2</string>
+    <string name="weekday_tue">T3</string>
+    <string name="weekday_wed">T4</string>
+    <string name="weekday_thu">T5</string>
+    <string name="weekday_fri">T6</string>
+    <string name="weekday_sat">T7</string>
+
+    <string name="title_transactions">Giao dịch</string>
+    <string name="hint_search_sms">Tìm TrxID hoặc số tiền</string>
+    <string name="chip_all">Tất cả</string>
+    <string name="chip_unused">Chưa dùng</string>
+    <string name="chip_used">Đã dùng</string>
+    <string name="chip_pending">Đang chờ</string>
+    <string name="sms_count_fmt">Tổng %1$d</string>
+    <string name="empty_sms">Không có giao dịch SMS</string>
+
+    <string name="state_unassigned">Không khớp dự án nào</string>
+    <string name="state_ambiguous">Quyền sở hữu không rõ ràng</string>
+    <string name="state_legacy_unverified">Bản ghi cũ chưa xác minh</string>
+    <string name="state_pending_upload">Chờ tải lên</string>
+    <string name="state_unused">Chưa dùng</string>
+    <string name="state_used">Đã dùng</string>
+    <string name="state_auth_blocked">Ủy quyền bị chặn</string>
+    <string name="state_upload_disabled">Đã tắt tải lên</string>
+    <string name="sms_proj_ambiguous_fmt">Khớp %1$d dự án — đã tạm dừng đồng bộ</string>
+    <string name="sms_proj_legacy_unverified">Bản ghi cũ chưa xác minh — đã tạm dừng đồng bộ</string>
+    <string name="sms_proj_unassigned">Không khớp với bộ lọc dự án nào</string>
+    <string name="project_deleted_fallback">Dự án đã xóa</string>
+
+    <string name="detail_trx_line_fmt">TrxID: %1$s\n</string>
+    <string name="detail_amount_line_fmt">Số tiền: ৳ %1$s\n</string>
+    <string name="detail_time_line_fmt">Thời gian: %1$s\n</string>
+    <string name="detail_sim_line_fmt">SIM: %1$s\n</string>
+    <string name="detail_ownership_line_fmt">Sở hữu: %1$s\n</string>
+    <string name="detail_status_line_fmt">Trạng thái: %1$s\n</string>
+    <string name="detail_project_line_fmt">Dự án: %1$s\n</string>
+    <string name="ownership_assigned">Đã gán</string>
+    <string name="ownership_unassigned">Chưa gán</string>
+    <string name="ownership_ambiguous">Không rõ ràng</string>
+    <string name="ownership_legacy_unverified">Cũ chưa xác minh</string>
+    <string name="sim_unknown">Không rõ</string>
+    <string name="btn_close">Đóng</string>
+    <string name="btn_copy_trx">Sao chép TrxID</string>
+    <string name="toast_copied">Đã sao chép</string>
+
+    <string name="title_settings">Cài đặt</string>
+    <string name="section_projects">Dự án</string>
+    <string name="btn_add_project">+ Thêm dự án mới</string>
+    <string name="section_language">Ngôn ngữ</string>
+    <string name="row_language_title">Ngôn ngữ ứng dụng</string>
+    <string name="row_language_sub">Chọn từ 30 ngôn ngữ được hỗ trợ</string>
+    <string name="lang_dialog_title">Chọn ngôn ngữ</string>
+    <string name="lang_search_hint">Tìm kiếm ngôn ngữ</string>
+    <string name="lang_system_default">Mặc định hệ thống</string>
+    <string name="toast_language_updated">Đã cập nhật ngôn ngữ</string>
+
+    <string name="section_permissions">Quyền</string>
+    <string name="perm_sms_title">Quyền SMS</string>
+    <string name="perm_sms_sub">Bắt buộc để đọc SMS bKash / Nagad / Rocket</string>
+    <string name="perm_battery_title">Tắt tối ưu hóa pin</string>
+    <string name="perm_battery_sub">Giữ giám sát nền luôn hoạt động</string>
+    <string name="perm_notif_title">Thông báo</string>
+    <string name="perm_notif_sub">Hiển thị thông báo giám sát đang hoạt động</string>
+    <string name="perm_keep_alive_title">Luôn chạy</string>
+    <string name="perm_keep_alive_sub">Dịch vụ tiền cảnh (cần thiết trên Xiaomi/Oppo/Vivo/Infinix/Samsung)</string>
+    <string name="perm_autostart_title">Tự khởi động / Cài đặt ứng dụng</string>
+    <string name="perm_autostart_sub">Một số thiết bị yêu cầu bật Tự khởi động thủ công</string>
+    <string name="btn_grant_all_perms">Cấp tất cả quyền</string>
+
+    <string name="perm_badge_on">Bật</string>
+    <string name="perm_badge_allow">Cho phép</string>
+    <string name="perm_badge_unrestricted">Không hạn chế</string>
+    <string name="perm_badge_restricted">Bị hạn chế</string>
+
+    <string name="section_actions">Thao tác</string>
+    <string name="btn_sync_now">Đồng bộ ngay</string>
+    <string name="btn_clear_history">Xóa lịch sử cục bộ</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nChỉ các bản ghi SMS thanh toán bKash / Nagad / Rocket được mã hóa mới được lưu cục bộ.</string>
+
+    <string name="project_state_off">Đã tạm dừng</string>
+    <string name="project_state_reauth">Xác thực lại</string>
+    <string name="project_state_connected">Đã kết nối</string>
+    <string name="project_state_verifying">Đang xác minh</string>
+    <string name="project_endpoint_reauth">Cần xác minh lại</string>
+    <string name="project_endpoint_encrypted">Điểm cuối được mã hóa</string>
+    <string name="sim_any">Mọi SIM</string>
+    <string name="methods_all">Tất cả phương thức</string>
+
+    <string name="dialog_project_add_title">Dự án mới</string>
+    <string name="dialog_project_reauth_title">Xác minh lại dự án</string>
+    <string name="dialog_project_edit_title">Chỉnh sửa dự án</string>
+    <string name="hint_project_name">Tên dự án (vd: Cửa hàng của tôi)</string>
+    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="btn_save">Lưu</string>
+    <string name="btn_cancel">Hủy</string>
+
+    <string name="err_project_name_empty">Nhập tên dự án</string>
+    <string name="err_invalid_db_url">Nhập Database URL hợp lệ bắt đầu bằng https://</string>
+    <string name="err_reader_key_empty">Nhập Reader Key</string>
+    <string name="err_invalid_reader_key_format">Nhập định dạng Reader Key hợp lệ</string>
+    <string name="err_project_duplicate">Dự án này đã được thêm</string>
+    <string name="status_verifying">Đang xác minh...</string>
+    <string name="err_activation_contract_blocked">%1$s: Cần có phiên kích hoạt phạm vi dự án đã được xác thực. Chỉ riêng Reader Key không thể kích hoạt quyền truy cập dự án.</string>
+    <string name="err_reader_key_not_found">Khóa không hợp lệ (không tìm thấy trong cơ sở dữ liệu này)</string>
+    <string name="err_reader_key_disabled">Khóa này đã bị vô hiệu hóa</string>
+    <string name="err_verification_failed">Xác minh thất bại</string>
+
+    <string name="project_opt_edit">Chỉnh sửa dự án</string>
+    <string name="project_opt_pause">Tạm dừng</string>
+    <string name="project_opt_resume">Bật</string>
+    <string name="project_opt_delete">Xóa</string>
+    <string name="confirm_delete_title_fmt">Xóa \"%1$s\"?</string>
+    <string name="confirm_delete_message">SMS sẽ không còn được tải lên dự án này nữa. Dữ liệu máy chủ vẫn không thay đổi.</string>
+    <string name="confirm_clear_title">Xóa lịch sử cục bộ?</string>
+    <string name="confirm_clear_message">Chỉ danh sách trên điện thoại này sẽ bị xóa. Dữ liệu máy chủ và số dư người dùng vẫn giữ nguyên.\n\nMọi bản ghi SMS đang chờ chưa tải lên cũng sẽ bị xóa.</string>
+    <string name="btn_clear_confirm">Xóa</string>
+
+    <string name="toast_grant_sms_in_settings">Cấp quyền SMS từ Cài đặt</string>
+    <string name="toast_sms_already_granted">Quyền SMS đã được cấp</string>
+    <string name="toast_notif_already_granted">Quyền thông báo đã được cấp</string>
+    <string name="toast_battery_already_unrestricted">Tối ưu hóa pin đã được tắt</string>
+    <string name="toast_all_perms_granted">Tất cả quyền đã được cấp</string>
+    <string name="autostart_title">Bật Tự khởi động</string>
+    <string name="autostart_message">Xiaomi / Redmi / Poco: Security → Permissions → Autostart → Bật NexOra-SMS-Reader\n\nOppo / Realme / Vivo: Settings → Battery → App battery management → NexOra-SMS-Reader → Cho phép hoạt động nền / Autostart\n\nSamsung: Settings → Battery → Background usage limits → Thêm NexOra-SMS-Reader vào \"Never sleeping apps\"\n\nInfinix / Tecno / itel: Phone Master → Auto-start management → Bật NexOra-SMS-Reader; Settings → Battery → App launch → Manual → Bật Auto-launch, Secondary launch &amp; Run in background\n\nĐồng thời khóa (🔒) ứng dụng trong Ứng dụng gần đây.</string>
+    <string name="btn_open_app_settings">Mở cài đặt ứng dụng</string>
+
+    <string name="tamper_title">Cảnh báo toàn vẹn ứng dụng</string>
+    <string name="tamper_release_cert_msg_fmt">%1$s: Chưa cấu hình ghim chứng chỉ bản phát hành. Xác minh bản phát hành bị chặn.</string>
+    <string name="tamper_invalid_cert_config_msg_fmt">%1$s: Phát hiện cấu hình ghim chứng chỉ phát hành không hợp lệ.</string>
+    <string name="tamper_debug_cert_on_release_msg_fmt">%1$s: Không cho phép chứng chỉ ký gỡ lỗi trên bản dựng phát hành.</string>
+    <string name="tamper_modified_msg">Thông tin ghi công chính thức hoặc kiểm tra toàn vẹn bảo mật đã bị sửa đổi. Vui lòng cài đặt bản phát hành chính thức.</string>
+    <string name="btn_ok">Đồng ý</string>
+
+    <string name="notif_service_title">NexOra-SMS-Reader đang chạy</string>
+    <string name="notif_service_text">Đang theo dõi SMS bKash / Nagad / Rocket</string>
+
+    <string name="sync_err_invalid_app">Kiểm tra toàn vẹn ứng dụng thất bại — hãy cài đặt bản dựng chính thức</string>
+    <string name="sync_err_storage_integrity">Xác minh bộ nhớ cục bộ đã mã hóa thất bại — đã dừng đồng bộ</string>
+    <string name="sync_err_no_active_projects">Chưa cấu hình dự án hoạt động nào</string>
+    <string name="sync_success_fmt">Đồng bộ hoàn tất • Đã tải lên %1$d</string>
+    <string name="sync_err_prefix_fmt">Lỗi: %1$s</string>
+    <string name="err_http_server_fmt">Lỗi máy chủ (%1$d)</string>
+    <string name="err_key_disabled">Khóa đã bị vô hiệu hóa hoặc bị xóa</string>
+    <string name="err_no_internet">Không có kết nối internet</string>
+
+    <string name="cd_search_icon">Tìm kiếm</string>
+    <string name="cd_chevron_next">Mở chi tiết</string>
+    <string name="cd_keep_alive_switch">Giữ dịch vụ giám sát tiền cảnh luôn chạy</string>
+
+    <plurals name="sms_count_plurals">
+        <item quantity="other">Tổng %1$s giao dịch</item>
+    </plurals>
+    <plurals name="active_projects_plurals">
+        <item quantity="other">%1$s dự án đang hoạt động</item>
+    </plurals>
+    <plurals name="sync_success_plurals">
+        <item quantity="other">Đồng bộ hoàn tất • Đã tải lên %1$s</item>
+    </plurals>
+    <plurals name="sms_proj_ambiguous_plurals">
+        <item quantity="other">Khớp %1$s dự án — đã tạm dừng đồng bộ</item>
+    </plurals>
+</resources>

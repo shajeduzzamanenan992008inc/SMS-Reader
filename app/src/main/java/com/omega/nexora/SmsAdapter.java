@@ -76,17 +76,17 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
         final Context ctx = h.itemView.getContext();
         String mn = Ui.methodName(s.method);
         h.methodName.setText(mn);
-        h.method.setText(mn.isEmpty() ? "" : mn.substring(0, 1).toUpperCase());
+        h.method.setText(mn.isEmpty() ? "" : mn.substring(0, 1).toUpperCase(java.util.Locale.ROOT));
         android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
         circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
         circle.setColor(android.graphics.Color.parseColor(Ui.methodColor(s.method)));
         h.method.setBackground(circle);
         h.method.setPadding(0, 0, 0, 0);
-        h.time.setText(Ui.time(s.time));
+        h.time.setText(Ui.ltr(ctx, Ui.time(ctx, s.time)));
 
         if (s.isPayment()) {
-            h.amount.setText(ctx.getString(R.string.currency_amount_fmt, Ui.money(s.amount)));
-            h.trx.setText(ctx.getString(R.string.sms_trx_fmt, s.trx));
+            h.amount.setText(Ui.ltr(ctx, ctx.getString(R.string.currency_amount_fmt, Ui.money(ctx, s.amount))));
+            h.trx.setText(ctx.getString(R.string.sms_trx_fmt, Ui.ltr(ctx, s.trx)));
             h.proj.setVisibility(View.VISIBLE);
 
             String label = stateLabel(ctx, s);
@@ -95,7 +95,8 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
                 h.proj.setText(ctx.getString(R.string.sms_proj_assigned_fmt,
                         n != null ? n : ctx.getString(R.string.project_deleted_fallback), label));
             } else if (s.ownershipState == Sms.OwnershipState.AMBIGUOUS) {
-                h.proj.setText(ctx.getString(R.string.sms_proj_ambiguous_fmt, s.candidateCount));
+                h.proj.setText(ctx.getResources().getQuantityString(
+                        R.plurals.sms_proj_ambiguous_plurals, s.candidateCount, Ui.count(ctx, s.candidateCount)));
             } else if (s.ownershipState == Sms.OwnershipState.LEGACY_UNVERIFIED) {
                 h.proj.setText(R.string.sms_proj_legacy_unverified);
             } else {
