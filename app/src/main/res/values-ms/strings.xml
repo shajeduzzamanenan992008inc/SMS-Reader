@@ -213,4 +213,11 @@
     <plurals name="sms_proj_ambiguous_plurals">
         <item quantity="other">Sepadan dengan %1$s projek — penyegerakan dijeda</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">Memulakan sesi selamat…</string>
+    <string name="shutdown_title">Menutup NexOra…</string>
+    <string name="shutdown_subtitle">Melindungi rekod disulitkan</string>
+    <string name="btn_exit_app">Keluar Aplikasi</string>
+    <string name="cd_brand_footer">Pengaki gelombang jenama NexOra</string>
+    <string name="footer_svg_subtitle">Kepintaran SMS &amp; pembayaran</string>
 </resources>

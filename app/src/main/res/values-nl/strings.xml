@@ -217,4 +217,11 @@
         <item quantity="one">Komt overeen met %1$s project — synchronisatie gepauzeerd</item>
         <item quantity="other">Komt overeen met %1$s projecten — synchronisatie gepauzeerd</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">Beveiligde sessie starten…</string>
+    <string name="shutdown_title">NexOra afsluiten…</string>
+    <string name="shutdown_subtitle">Versleutelde gegevens beveiligen</string>
+    <string name="btn_exit_app">App afsluiten</string>
+    <string name="cd_brand_footer">NexOra-golvenvoettekst</string>
+    <string name="footer_svg_subtitle">SMS- en betalingsanalyse</string>
 </resources>

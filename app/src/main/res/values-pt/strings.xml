@@ -221,4 +221,11 @@
         <item quantity="many">Correspondeu a %1$s projetos — sincronização pausada</item>
         <item quantity="other">Correspondeu a %1$s projetos — sincronização pausada</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">Iniciando sessão segura…</string>
+    <string name="shutdown_title">Encerrando o NexOra…</string>
+    <string name="shutdown_subtitle">Protegendo registros criptografados</string>
+    <string name="btn_exit_app">Sair do aplicativo</string>
+    <string name="cd_brand_footer">Rodapé visual NexOra</string>
+    <string name="footer_svg_subtitle">Inteligência de SMS e pagamentos</string>
 </resources>

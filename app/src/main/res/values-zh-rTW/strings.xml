@@ -213,4 +213,11 @@
     <plurals name="sms_proj_ambiguous_plurals">
         <item quantity="other">符合 %1$s 個專案 — 已暫停同步</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">正在啟動安全工作階段…</string>
+    <string name="shutdown_title">正在關閉 NexOra…</string>
+    <string name="shutdown_subtitle">正在保護加密記錄</string>
+    <string name="btn_exit_app">結束應用程式</string>
+    <string name="cd_brand_footer">NexOra 品牌波形頁尾</string>
+    <string name="footer_svg_subtitle">簡訊與付款智慧分析</string>
 </resources>

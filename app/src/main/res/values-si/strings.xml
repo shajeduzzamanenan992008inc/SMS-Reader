@@ -217,4 +217,11 @@
         <item quantity="one">ව්‍යාපෘති %1$s කට ගැලපුණි — සමමුහුර්තය විරාම ගැන්වීය</item>
         <item quantity="other">ව්‍යාපෘති %1$s කට ගැලපුණි — සමමුහුර්තය විරාම ගැන්වීය</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">ආරක්ෂිත සැසිය අරඹමින්…</string>
+    <string name="shutdown_title">NexOra වසමින් පවතී…</string>
+    <string name="shutdown_subtitle">සංකේතනය කළ වාර්තා සුරකිමින් පවතී</string>
+    <string name="btn_exit_app">යෙදුමෙන් පිටවන්න</string>
+    <string name="cd_brand_footer">NexOra සන්නාම තරංග පාදම</string>
+    <string name="footer_svg_subtitle">SMS සහ ගෙවීම් විශ්ලේෂණය</string>
 </resources>

@@ -225,4 +225,11 @@
         <item quantity="many">Dopasowano do %1$s projektów — synchronizacja wstrzymana</item>
         <item quantity="other">Dopasowano do %1$s projektów — synchronizacja wstrzymana</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">Uruchamianie bezpiecznej sesji…</string>
+    <string name="shutdown_title">Zamykanie NexOra…</string>
+    <string name="shutdown_subtitle">Zabezpieczanie zaszyfrowanych danych</string>
+    <string name="btn_exit_app">Zamknij aplikację</string>
+    <string name="cd_brand_footer">Stopka falowa marki NexOra</string>
+    <string name="footer_svg_subtitle">Analiza SMS i płatności</string>
 </resources>

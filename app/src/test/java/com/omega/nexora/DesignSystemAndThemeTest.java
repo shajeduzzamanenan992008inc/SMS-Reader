@@ -226,6 +226,99 @@ public class DesignSystemAndThemeTest {
         ctrl2.pause().stop().destroy();
     }
 
+    @Test
+    public void startupAnimationLasts4SecondsThenShowsFooterAndShutdownHidesFooterBefore4sExit() {
+        assertEquals(4000L, MotionHelper.DURATION_STARTUP_DELAY_MS);
+        assertEquals(4000L, MotionHelper.DURATION_SHUTDOWN_DELAY_MS);
+        MotionHelper.setReducedMotionForTesting(false);
+        boolean prevChoreographerPaused = org.robolectric.shadows.ShadowChoreographer.isPaused();
+        org.robolectric.shadows.ShadowChoreographer.setPaused(true);
+
+        try {
+            Projects.add(ctx, new Project("p1", "Wave Shop",
+                    "https://wave-shop.example.invalid", "RK-WAVE-1", 1, "bkash"));
+
+            ActivityController<MainActivity> ctrl = Robolectric.buildActivity(MainActivity.class).create().start().resume();
+            MainActivity act = ctrl.get();
+
+            View splashOverlay = act.findViewById(R.id.splashOverlay);
+            View footerContainer = act.findViewById(R.id.footerContainer);
+            View footerSvgView = act.findViewById(R.id.footerSvgView);
+            View shutdownOverlay = act.findViewById(R.id.shutdownOverlay);
+            assertNotNull(footerSvgView);
+
+            // During the 4-second startup animation: splash is visible, footer.svg is hidden
+            long t0 = android.os.SystemClock.uptimeMillis();
+            assertEquals("t0=" + t0 + " splash initial", View.VISIBLE, splashOverlay.getVisibility());
+            assertEquals("t0=" + t0 + " footer initial", View.GONE, footerContainer.getVisibility());
+            assertEquals("t0=" + t0 + " shutdown initial", View.GONE, shutdownOverlay.getVisibility());
+
+            // Mid-startup (at +2000ms, before 4s completes): splash still active, footer still hidden
+            ShadowLooper.idleMainLooper(2000L, java.util.concurrent.TimeUnit.MILLISECONDS);
+            long t1 = android.os.SystemClock.uptimeMillis();
+            assertEquals("t0=" + t0 + " t1=" + t1 + " splash mid-startup", View.VISIBLE, splashOverlay.getVisibility());
+            assertEquals("t0=" + t0 + " t1=" + t1 + " footer mid-startup", View.GONE, footerContainer.getVisibility());
+
+            // Advance past full 4s startup delay + fade: splash hides and footer.svg is shown
+            ShadowLooper.idleMainLooper(2500L, java.util.concurrent.TimeUnit.MILLISECONDS);
+            long t2 = android.os.SystemClock.uptimeMillis();
+            assertEquals("t0=" + t0 + " t1=" + t1 + " t2=" + t2
+                    + " alpha=" + splashOverlay.getAlpha()
+                    + " footer=" + footerContainer.getVisibility(),
+                    View.GONE, splashOverlay.getVisibility());
+            assertEquals("t2=" + t2 + " footer post-startup", View.VISIBLE, footerContainer.getVisibility());
+
+            // Persistent footer stays visible across Home, Transactions, and Settings tabs
+            act.findViewById(R.id.nav_sms).performClick();
+            ShadowLooper.shadowMainLooper().idle();
+            assertEquals(View.VISIBLE, footerContainer.getVisibility());
+
+            act.findViewById(R.id.nav_settings).performClick();
+            ShadowLooper.shadowMainLooper().idle();
+            assertEquals(View.VISIBLE, footerContainer.getVisibility());
+
+            // Trigger shutdown from Settings Exit button -> footer hides BEFORE 4s shutdown animation plays
+            act.findViewById(R.id.btnShutdown).performClick();
+            ShadowLooper.idleMainLooper(220L, java.util.concurrent.TimeUnit.MILLISECONDS);
+            long t3 = android.os.SystemClock.uptimeMillis();
+            assertEquals("t3=" + t3 + " footer pre-shutdown", View.GONE, footerContainer.getVisibility());
+            assertEquals("t3=" + t3 + " shutdown overlay", View.VISIBLE, shutdownOverlay.getVisibility());
+            assertFalse("Activity should remain open during 4-second shutdown animation", act.isFinishing());
+
+            // Mid-shutdown (at +2000ms into 4s shutdown animation): still animating, not finished yet
+            ShadowLooper.idleMainLooper(2000L, java.util.concurrent.TimeUnit.MILLISECONDS);
+            assertFalse("t=" + android.os.SystemClock.uptimeMillis() + " mid-shutdown", act.isFinishing());
+
+            // After full 4-second shutdown animation completes: activity finishes cleanly
+            ShadowLooper.idleMainLooper(2200L, java.util.concurrent.TimeUnit.MILLISECONDS);
+            assertTrue("t=" + android.os.SystemClock.uptimeMillis() + " post-shutdown", act.isFinishing());
+
+            ctrl.pause().stop().destroy();
+        } finally {
+            org.robolectric.shadows.ShadowChoreographer.setPaused(prevChoreographerPaused);
+        }
+    }
+
+    @Test
+    public void loginScreenShowsFooterSvgRightAfterStartupAndBackTriggersShutdown() {
+        MotionHelper.setReducedMotionForTesting(true);
+        ActivityController<MainActivity> ctrl = Robolectric.buildActivity(MainActivity.class).setup();
+        MainActivity act = ctrl.get();
+
+        // Reduced motion skips straight past 4s startup and shows footer.svg on Login screen
+        assertEquals(View.VISIBLE, act.findViewById(R.id.loginRoot).getVisibility());
+        assertEquals(View.GONE, act.findViewById(R.id.splashOverlay).getVisibility());
+        assertEquals(View.VISIBLE, act.findViewById(R.id.footerContainer).getVisibility());
+
+        // Hardware back on Login initiates shutdown -> hides footer & finishes cleanly
+        act.getOnBackPressedDispatcher().onBackPressed();
+        ShadowLooper.shadowMainLooper().idle();
+        assertEquals(View.GONE, act.findViewById(R.id.footerContainer).getVisibility());
+        assertTrue(act.isFinishing());
+
+        ctrl.pause().stop().destroy();
+    }
+
     private static void deleteAllFiles(File dir) {
         if (dir == null || !dir.exists()) return;
         File[] files = dir.listFiles();

@@ -217,4 +217,11 @@
         <item quantity="one">%1$s પ્રોજેક્ટ સાથે મેળ ખાધો — સિંક થોભાવાયું</item>
         <item quantity="other">%1$s પ્રોજેક્ટ્સ સાથે મેળ ખાધો — સિંક થોભાવાયું</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">સુરક્ષિત સત્ર શરૂ થઈ રહ્યું છે…</string>
+    <string name="shutdown_title">NexOra બંધ થઈ રહ્યું છે…</string>
+    <string name="shutdown_subtitle">એન્ક્રિપ્ટેડ રેકોર્ડ્સ સુરક્ષિત થઈ રહ્યા છે</string>
+    <string name="btn_exit_app">એપ બંધ કરો</string>
+    <string name="cd_brand_footer">NexOra બ્રાન્ડેડ વેવ ફૂટર</string>
+    <string name="footer_svg_subtitle">SMS અને ચુકવણી વિશ્લેષણ</string>
 </resources>

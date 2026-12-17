@@ -213,4 +213,11 @@
     <plurals name="sms_proj_ambiguous_plurals">
         <item quantity="other">Khớp %1$s dự án — đã tạm dừng đồng bộ</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">Đang khởi động phiên bảo mật…</string>
+    <string name="shutdown_title">Đang tắt NexOra…</string>
+    <string name="shutdown_subtitle">Đang bảo vệ dữ liệu đã mã hóa</string>
+    <string name="btn_exit_app">Thoát ứng dụng</string>
+    <string name="cd_brand_footer">Chân trang sóng thương hiệu NexOra</string>
+    <string name="footer_svg_subtitle">Phân tích SMS &amp; thanh toán</string>
 </resources>

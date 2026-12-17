@@ -217,4 +217,11 @@
         <item quantity="one">%1$s திட்டத்துடன் பொருந்தியது — ஒத்திசைவு இடைநிறுத்தப்பட்டது</item>
         <item quantity="other">%1$s திட்டங்களுடன் பொருந்தியது — ஒத்திசைவு இடைநிறுத்தப்பட்டது</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">பாதுகாப்பான அமர்வு தொடங்குகிறது…</string>
+    <string name="shutdown_title">NexOra மூடப்படுகிறது…</string>
+    <string name="shutdown_subtitle">மறைகுறியாக்கப்பட்ட பதிவுகள் பாதுகாக்கப்படுகின்றன</string>
+    <string name="btn_exit_app">செயலியை மூடு</string>
+    <string name="cd_brand_footer">NexOra அலை அடிக்குறிப்பு</string>
+    <string name="footer_svg_subtitle">SMS மற்றும் கட்டண பகுப்பாய்வு</string>
 </resources>

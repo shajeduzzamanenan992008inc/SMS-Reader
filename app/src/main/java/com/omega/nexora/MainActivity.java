@@ -22,9 +22,11 @@ import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -63,13 +65,16 @@ public class MainActivity extends AppCompatActivity {
     private String lastProjSig = "";
     private int strikes = 0;
     private boolean tampered = false;
+    private boolean shuttingDown = false;
     private SmsAdapter adapter;
     private ObjectAnimator beaconAnim;
     private boolean wasOnline = false;
 
     // views
     private View root, loginRoot, mainRoot, pageHome, pageSms, pageSettings, dotStatus;
-    private View splashOverlay, splashEmblem, emptyStateContainer, ivLoginLogo;
+    private View splashOverlay, splashEmblem, footerContainer, shutdownOverlay, shutdownEmblem;
+    private View emptyStateContainer, ivLoginLogo;
+    private ProgressBar startupProgress, shutdownProgress;
     private BrandFooterView brandLogin, brandMain;
     private BottomNavigationView bottomNav;
     private TextView tvGreeting, tvStatus, tvError, tvToday, tvUnused, tvUsed, tvTaka, tvPending, tvLastSync;
@@ -146,6 +151,11 @@ public class MainActivity extends AppCompatActivity {
         bottomNav = findViewById(R.id.bottomNav);
         splashOverlay = findViewById(R.id.splashOverlay);
         splashEmblem = findViewById(R.id.splashEmblem);
+        startupProgress = findViewById(R.id.startupProgress);
+        footerContainer = findViewById(R.id.footerContainer);
+        shutdownOverlay = findViewById(R.id.shutdownOverlay);
+        shutdownEmblem = findViewById(R.id.shutdownEmblem);
+        shutdownProgress = findViewById(R.id.shutdownProgress);
         ivLoginLogo = findViewById(R.id.ivLoginLogo);
 
         tvGreeting = findViewById(R.id.tvGreeting);
@@ -211,7 +221,22 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.rowKeep).setOnClickListener(v -> swKeepAlive.toggle());
         View rowAbout = findViewById(R.id.rowAbout);
         if (rowAbout != null) rowAbout.setOnClickListener(v -> showAboutDialog());
+        View btnShutdown = findViewById(R.id.btnShutdown);
+        if (btnShutdown != null) btnShutdown.setOnClickListener(v -> triggerShutdown());
         swKeepAlive.setOnCheckedChangeListener(keepListener);
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (shuttingDown) return;
+                if (Projects.hasAny(MainActivity.this) && selectedPage != 0) {
+                    bottomNav.setSelectedItemId(R.id.nav_home);
+                    showPage(0, true);
+                    return;
+                }
+                triggerShutdown();
+            }
+        });
 
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
@@ -233,11 +258,27 @@ public class MainActivity extends AppCompatActivity {
         refreshScreen();
 
         if (savedInstanceState == null) {
-            MotionHelper.playSplashDismiss(splashOverlay, splashEmblem);
+            MotionHelper.playStartupAnimation(
+                    splashOverlay, splashEmblem, startupProgress, footerContainer, null);
             if (!Projects.hasAny(this)) {
                 MotionHelper.animateEmblemPop(ivLoginLogo);
             }
+        } else if (footerContainer != null) {
+            footerContainer.setVisibility(View.VISIBLE);
+            footerContainer.setAlpha(1f);
         }
+    }
+
+    void triggerShutdown() {
+        if (shuttingDown || isFinishing()) return;
+        shuttingDown = true;
+        handler.removeCallbacks(loop);
+        MotionHelper.stopBeaconPulse(beaconAnim, dotStatus);
+        beaconAnim = null;
+        MotionHelper.playShutdownAnimation(
+                shutdownOverlay, shutdownEmblem, shutdownProgress, footerContainer, () -> {
+                    if (!isFinishing()) finish();
+                });
     }
 
     @Override
@@ -266,6 +307,15 @@ public class MainActivity extends AppCompatActivity {
         beaconAnim = null;
         wasOnline = false;
         super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacks(loop);
+        MotionHelper.cancelSequence(splashOverlay);
+        MotionHelper.cancelSequence(footerContainer);
+        MotionHelper.cancelSequence(shutdownOverlay);
+        super.onDestroy();
     }
 
     // =====================================================================

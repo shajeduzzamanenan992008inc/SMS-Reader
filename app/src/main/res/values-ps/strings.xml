@@ -217,4 +217,11 @@
         <item quantity="one">له %1$s پروژې سره سمون لري — همغږي ودرول شوه</item>
         <item quantity="other">له %1$s پروژو سره سمون لري — همغږي ودرول شوه</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">خوندي ناسته پیلېږي…</string>
+    <string name="shutdown_title">NexOra بندېږي…</string>
+    <string name="shutdown_subtitle">کوډ شوي ریکارډونه خوندي کېږي</string>
+    <string name="btn_exit_app">له اپلیکېشن ووځئ</string>
+    <string name="cd_brand_footer">د NexOra څپه‌ییز پاورقي</string>
+    <string name="footer_svg_subtitle">د پیغامونو او تادیاتو شننه</string>
 </resources>

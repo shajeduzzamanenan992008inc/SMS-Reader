@@ -217,4 +217,11 @@
         <item quantity="one">%1$s proje eşleşti — eşitleme duraklatıldı</item>
         <item quantity="other">%1$s proje eşleşti — eşitleme duraklatıldı</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">Güvenli oturum başlatılıyor…</string>
+    <string name="shutdown_title">NexOra kapatılıyor…</string>
+    <string name="shutdown_subtitle">Şifrelenmiş kayıtlar korunuyor</string>
+    <string name="btn_exit_app">Uygulamadan Çık</string>
+    <string name="cd_brand_footer">NexOra dalgalı alt bilgi</string>
+    <string name="footer_svg_subtitle">SMS ve ödeme analizi</string>
 </resources>

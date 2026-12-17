@@ -217,4 +217,11 @@
         <item quantity="one">%1$s پروجیکٹ میل کھایا — مطابقت روکی گئی</item>
         <item quantity="other">%1$s پروجیکٹس میل کھائے — مطابقت روکی گئی</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">محفوظ سیشن شروع ہو رہا ہے…</string>
+    <string name="shutdown_title">NexOra بند ہو رہا ہے…</string>
+    <string name="shutdown_subtitle">خفیہ ریکارڈ محفوظ کیے جا رہے ہیں</string>
+    <string name="btn_exit_app">ایپ بند کریں</string>
+    <string name="cd_brand_footer">NexOra برانڈڈ ویو فوٹر</string>
+    <string name="footer_svg_subtitle">ایس ایم ایس اور ادائیگیوں کا تجزیہ</string>
 </resources>

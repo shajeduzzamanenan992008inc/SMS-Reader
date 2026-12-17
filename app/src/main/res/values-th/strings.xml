@@ -213,4 +213,11 @@
     <plurals name="sms_proj_ambiguous_plurals">
         <item quantity="other">ตรงกับ %1$s โปรเจกต์ — หยุดซิงค์ชั่วคราว</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">กำลังเริ่มเซสชันที่ปลอดภัย…</string>
+    <string name="shutdown_title">กำลังปิด NexOra…</string>
+    <string name="shutdown_subtitle">กำลังปกป้องบันทึกที่เข้ารหัส</string>
+    <string name="btn_exit_app">ออกจากแอป</string>
+    <string name="cd_brand_footer">ส่วนท้ายคลื่นแบรนด์ NexOra</string>
+    <string name="footer_svg_subtitle">วิเคราะห์ SMS และการชำระเงิน</string>
 </resources>

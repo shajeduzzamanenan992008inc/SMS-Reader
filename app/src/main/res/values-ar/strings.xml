@@ -233,4 +233,11 @@
         <item quantity="many">طابق %1$s مشروعاً — المزامنة متوقفة</item>
         <item quantity="other">طابق %1$s مشروع — المزامنة متوقفة</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">جارٍ بدء الجلسة الآمنة…</string>
+    <string name="shutdown_title">جارٍ إيقاف NexOra…</string>
+    <string name="shutdown_subtitle">تأمين السجلات المشفرة</string>
+    <string name="btn_exit_app">إغلاق التطبيق</string>
+    <string name="cd_brand_footer">تذييل موجات NexOra</string>
+    <string name="footer_svg_subtitle">تحليل الرسائل والمدفوعات</string>
 </resources>

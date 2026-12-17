@@ -213,4 +213,11 @@
     <plurals name="sms_proj_ambiguous_plurals">
         <item quantity="other">%1$s 件のプロジェクトに一致 — 同期一時停止中</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">安全なセッションを開始しています…</string>
+    <string name="shutdown_title">NexOra を終了しています…</string>
+    <string name="shutdown_subtitle">暗号化データを保護しています</string>
+    <string name="btn_exit_app">アプリを終了</string>
+    <string name="cd_brand_footer">NexOra ブランドウェーブフッター</string>
+    <string name="footer_svg_subtitle">SMS・決済インテリジェンス</string>
 </resources>

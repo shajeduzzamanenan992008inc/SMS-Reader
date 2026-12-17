@@ -217,4 +217,11 @@
         <item quantity="one">%1$s प्रोजेक्ट मेल खाया — सिंक रुका</item>
         <item quantity="other">%1$s प्रोजेक्ट मेल खाए — सिंक रुका</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">सुरक्षित सत्र प्रारंभ हो रहा है…</string>
+    <string name="shutdown_title">NexOra बंद हो रहा है…</string>
+    <string name="shutdown_subtitle">एन्क्रिप्टेड रिकॉर्ड सुरक्षित किए जा रहे हैं</string>
+    <string name="btn_exit_app">ऐप बंद करें</string>
+    <string name="cd_brand_footer">NexOra ब्रांडेड वेव फ़ुटर</string>
+    <string name="footer_svg_subtitle">एसएमएस और भुगतान विश्लेषण</string>
 </resources>

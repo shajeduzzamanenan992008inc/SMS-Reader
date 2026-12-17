@@ -7,54 +7,82 @@
     android:layout_height="match_parent"
     android:background="@color/nx_canvas_bg">
 
-    <include android:id="@+id/loginRoot" layout="@layout/layout_login" />
-
     <LinearLayout
-        android:id="@+id/mainRoot"
+        android:id="@+id/appContentRoot"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:visibility="gone">
+        android:orientation="vertical">
 
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1">
 
-            <include android:id="@+id/pageHome" layout="@layout/page_home" />
-            <include android:id="@+id/pageSms" layout="@layout/page_sms" />
-            <include android:id="@+id/pageSettings" layout="@layout/page_settings" />
+            <include android:id="@+id/loginRoot" layout="@layout/layout_login" />
+
+            <LinearLayout
+                android:id="@+id/mainRoot"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1">
+
+                    <include android:id="@+id/pageHome" layout="@layout/page_home" />
+                    <include android:id="@+id/pageSms" layout="@layout/page_sms" />
+                    <include android:id="@+id/pageSettings" layout="@layout/page_settings" />
+                </FrameLayout>
+
+                <com.omega.nexora.BrandFooterView
+                    android:id="@+id/brandMain"
+                    android:layout_width="match_parent"
+                    android:layout_height="28dp" />
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/bg_glass_pill"
+                    android:elevation="8dp">
+
+                    <com.google.android.material.bottomnavigation.BottomNavigationView
+                        android:id="@+id/bottomNav"
+                        android:layout_width="match_parent"
+                        android:layout_height="62dp"
+                        android:background="@android:color/transparent"
+                        app:elevation="0dp"
+                        app:itemActiveIndicatorStyle="@style/IosTabIndicator"
+                        app:itemIconTint="@color/ios_tab"
+                        app:itemTextColor="@color/ios_tab"
+                        app:labelVisibilityMode="labeled"
+                        app:menu="@menu/bottom_nav" />
+                </FrameLayout>
+            </LinearLayout>
         </FrameLayout>
 
-        <com.omega.nexora.BrandFooterView
-            android:id="@+id/brandMain"
-            android:layout_width="match_parent"
-            android:layout_height="34dp" />
-
+        <!-- Persistent animated footer.svg banner: always shown AFTER startup animation and BEFORE shutdown animation -->
         <FrameLayout
+            android:id="@+id/footerContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="20dp"
-            android:layout_marginEnd="20dp"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_glass_pill"
-            android:elevation="8dp">
+            android:background="@color/nx_canvas_bg"
+            android:visibility="gone">
 
-            <com.google.android.material.bottomnavigation.BottomNavigationView
-                android:id="@+id/bottomNav"
+            <com.omega.nexora.NexoraFooterSvgView
+                android:id="@+id/footerSvgView"
                 android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:background="@android:color/transparent"
-                app:elevation="0dp"
-                app:itemActiveIndicatorStyle="@style/IosTabIndicator"
-                app:itemIconTint="@color/ios_tab"
-                app:itemTextColor="@color/ios_tab"
-                app:labelVisibilityMode="labeled"
-                app:menu="@menu/bottom_nav" />
+                android:layout_height="72dp"
+                android:contentDescription="@string/cd_brand_footer" />
         </FrameLayout>
     </LinearLayout>
 
-    <!-- Non-blocking cold-start branded splash overlay (respects reduced motion) -->
+    <!-- Non-blocking 4-second branded startup animation overlay -->
     <LinearLayout
         android:id="@+id/splashOverlay"
         android:layout_width="match_parent"
@@ -93,5 +121,78 @@
             android:text="@string/splash_tagline"
             android:textColor="@color/nx_primary_cyan"
             android:textSize="13sp" />
+
+        <ProgressBar
+            android:id="@+id/startupProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="180dp"
+            android:layout_height="6dp"
+            android:layout_marginTop="22dp"
+            android:max="100"
+            android:progress="0"
+            android:progressBackgroundTint="@color/nx_surface_stroke"
+            android:progressTint="@color/nx_primary_cyan" />
+
+        <TextView
+            android:id="@+id/tvStartupStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="@string/startup_status"
+            android:textColor="@color/nx_text_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- 4-second branded shutdown animation overlay (shown after footer.svg hides) -->
+    <LinearLayout
+        android:id="@+id/shutdownOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/nx_canvas_bg"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/shutdownEmblem"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:contentDescription="@string/login_logo_desc"
+            android:src="@drawable/ic_logo" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:letterSpacing="0.04"
+            android:text="@string/shutdown_title"
+            android:textColor="@color/nx_text_primary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="@string/shutdown_subtitle"
+            android:textColor="@color/nx_gold"
+            android:textSize="13sp" />
+
+        <ProgressBar
+            android:id="@+id/shutdownProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="180dp"
+            android:layout_height="6dp"
+            android:layout_marginTop="22dp"
+            android:max="100"
+            android:progress="100"
+            android:progressBackgroundTint="@color/nx_surface_stroke"
+            android:progressTint="@color/nx_gold" />
     </LinearLayout>
 </FrameLayout>

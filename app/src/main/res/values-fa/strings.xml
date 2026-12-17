@@ -217,4 +217,11 @@
         <item quantity="one">با %1$s پروژه مطابقت داشت — همگام‌سازی متوقف شد</item>
         <item quantity="other">با %1$s پروژه مطابقت داشت — همگام‌سازی متوقف شد</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">در حال آغاز نشست ایمن…</string>
+    <string name="shutdown_title">در حال بستن NexOra…</string>
+    <string name="shutdown_subtitle">ایمن‌سازی سوابق رمزگذاری‌شده</string>
+    <string name="btn_exit_app">خروج از برنامه</string>
+    <string name="cd_brand_footer">پاورقی موج‌دار برند NexOra</string>
+    <string name="footer_svg_subtitle">تحلیل پیامک و پرداخت‌ها</string>
 </resources>

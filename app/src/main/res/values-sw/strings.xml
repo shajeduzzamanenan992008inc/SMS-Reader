@@ -217,4 +217,11 @@
         <item quantity="one">Imelingana na mradi %1$s — usawazishaji umesimamishwa</item>
         <item quantity="other">Imelingana na miradi %1$s — usawazishaji umesimamishwa</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">Inaanzisha kipindi salama…</string>
+    <string name="shutdown_title">Inafunga NexOra…</string>
+    <string name="shutdown_subtitle">Inalinda rekodi zilizosimbwa kwa njia fiche</string>
+    <string name="btn_exit_app">Toka kwenye Programu</string>
+    <string name="cd_brand_footer">Kijachini cha mawimbi cha NexOra</string>
+    <string name="footer_svg_subtitle">Uchambuzi wa SMS na malipo</string>
 </resources>

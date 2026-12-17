@@ -232,6 +232,14 @@
     <string name="cd_language_icon">Language settings</string>
     <string name="cd_empty_inbox">No transactions illustration</string>
 
+        <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">Starting secure session…</string>
+    <string name="shutdown_title">Shutting down NexOra…</string>
+    <string name="shutdown_subtitle">Securing encrypted records</string>
+    <string name="btn_exit_app">Exit App</string>
+    <string name="cd_brand_footer">NexOra branded wave footer</string>
+    <string name="footer_svg_subtitle">SMS &amp; payment intelligence</string>
+
     <!-- Plurals -->
     <plurals name="sms_count_plurals">
         <item quantity="one">%1$s transaction</item>

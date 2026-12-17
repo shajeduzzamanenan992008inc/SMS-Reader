@@ -217,4 +217,11 @@
         <item quantity="one">%1$s passendes Projekt — Sync pausiert</item>
         <item quantity="other">%1$s passende Projekte — Sync pausiert</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">Sichere Sitzung wird gestartet…</string>
+    <string name="shutdown_title">NexOra wird beendet…</string>
+    <string name="shutdown_subtitle">Verschlüsselte Daten werden gesichert</string>
+    <string name="btn_exit_app">App beenden</string>
+    <string name="cd_brand_footer">NexOra-Wellenfußzeile</string>
+    <string name="footer_svg_subtitle">SMS- &amp; Zahlungsanalyse</string>
 </resources>

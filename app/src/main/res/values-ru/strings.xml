@@ -225,4 +225,11 @@
         <item quantity="many">Совпало %1$s проектов — синхронизация приостановлена</item>
         <item quantity="other">Совпало %1$s проекта — синхронизация приостановлена</item>
     </plurals>
+    <!-- Startup, Shutdown & Footer Wave Strings -->
+    <string name="startup_status">Запуск защищённой сессии…</string>
+    <string name="shutdown_title">Завершение работы NexOra…</string>
+    <string name="shutdown_subtitle">Сохранение зашифрованных записей</string>
+    <string name="btn_exit_app">Выйти из приложения</string>
+    <string name="cd_brand_footer">Фирменный нижний баннер NexOra</string>
+    <string name="footer_svg_subtitle">Аналитика SMS и платежей</string>
 </resources>
