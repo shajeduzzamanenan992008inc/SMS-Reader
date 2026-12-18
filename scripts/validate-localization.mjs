@@ -111,8 +111,13 @@ function parseStringsXml(filePath, fileLabel) {
     errors.push(`${fileLabel}: missing <resources> root tags`);
   }
 
-  // Remove XML comments
-  const noComments = content.replace(/<!--[\s\S]*?-->/g, '');
+  // Remove XML comments (iteratively, to avoid incomplete multi-character sanitization)
+  let noComments = content;
+  let previous;
+  do {
+    previous = noComments;
+    noComments = noComments.replace(/<!--[\s\S]*?-->/g, '');
+  } while (noComments !== previous);
 
   const strings = new Map();
   const strRegex = /<string\s+([^>]*?)>([\s\S]*?)<\/string>/g;
