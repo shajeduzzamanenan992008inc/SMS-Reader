@@ -203,7 +203,11 @@ function buildAndSignAab(dir, name, { ksPath, alias, storePass, keyPass }) {
   fs.mkdirSync(path.join(bundleContentDir, 'base', 'manifest'), { recursive: true });
   fs.writeFileSync(path.join(bundleContentDir, 'BundleConfig.pb'), 'dummy-bundle-config');
   fs.writeFileSync(path.join(bundleContentDir, 'base', 'manifest', 'AndroidManifest.xml'), 'dummy-manifest');
-  execFileSync('zip', ['-qr', aabPath, 'BundleConfig.pb', 'base'], { cwd: bundleContentDir });
+  if (process.platform === 'win32') {
+    execFileSync('jar', ['--create', '--file', aabPath, 'BundleConfig.pb', 'base'], { cwd: bundleContentDir });
+  } else {
+    execFileSync('zip', ['-qr', aabPath, 'BundleConfig.pb', 'base'], { cwd: bundleContentDir });
+  }
   execFileSync('jarsigner', [
     '-keystore',
     ksPath,
@@ -561,12 +565,17 @@ test('12. Missing Android SDK or missing apksigner produces clear diagnostics', 
 test('13. Process exit-code handling propagates tool failure cleanly', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexora-tool-rc-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const failingScript = path.join(dir, 'fail-tool.sh');
-  fs.writeFileSync(failingScript, '#!/usr/bin/env bash\necho "simulated failure" >&2\nexit 7\n');
-  fs.chmodSync(failingScript, 0o755);
+  const isWin = process.platform === 'win32';
+  const failingScript = path.join(dir, isWin ? 'fail-tool.cmd' : 'fail-tool.sh');
+  if (isWin) {
+    fs.writeFileSync(failingScript, '@echo off\r\necho simulated failure 1>&2\r\nexit /b 7\r\n');
+  } else {
+    fs.writeFileSync(failingScript, '#!/usr/bin/env bash\necho "simulated failure" >&2\nexit 7\n');
+    fs.chmodSync(failingScript, 0o755);
+  }
 
   assert.throws(
-    () => runAndroidTool(failingScript, [], { platform: 'linux' }),
+    () => runAndroidTool(failingScript, [], { platform: isWin ? 'win32' : 'linux' }),
     (err) => err.exitCode === 7 && /exited with status 7/.test(err.message),
   );
 });
@@ -641,7 +650,11 @@ test('17. APK containing bundled .env or .keystore secret file FAILS verificatio
   const tainted = path.join(dir, 'tainted-unsigned.apk');
   fs.copyFileSync(f.unsignedReleaseApk, tainted);
   fs.writeFileSync(path.join(dir, '.env'), 'STORE_PASSWORD=leaked\n');
-  execFileSync('zip', ['-q', tainted, '.env'], { cwd: dir });
+  if (process.platform === 'win32') {
+    execFileSync('jar', ['--update', '--file', tainted, '.env'], { cwd: dir });
+  } else {
+    execFileSync('zip', ['-q', tainted, '.env'], { cwd: dir });
+  }
   const signedTainted = signApk(tainted, path.join(dir, 'tainted-signed.apk'), {
     ksPath: f.ksA,
     alias: 'upload',
