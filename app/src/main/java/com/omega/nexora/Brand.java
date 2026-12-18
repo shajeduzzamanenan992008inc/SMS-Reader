@@ -16,7 +16,7 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 import javax.crypto.Cipher;
-import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
@@ -86,9 +86,9 @@ public final class Brand {
         try {
             byte[] key = MessageDigest.getInstance("SHA-256")
                     .digest((ctx.getPackageName() + SALT).getBytes(StandardCharsets.UTF_8));
-            Cipher c = Cipher.getInstance("AES/CBC/PKCS5Padding");
+            Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
             c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"),
-                    new IvParameterSpec(Base64.decode(IV, Base64.NO_WRAP)));
+                    new GCMParameterSpec(128, Base64.decode(IV, Base64.NO_WRAP)));
             String s = new String(c.doFinal(Base64.decode(CT, Base64.NO_WRAP)), StandardCharsets.UTF_8);
             String h = hex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8)));
             return h.equals(H1 + H2 + H3 + H4) ? s : null;
