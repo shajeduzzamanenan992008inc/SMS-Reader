@@ -1,0 +1,55 @@
+version: 2
+updates:
+  # ============================================================
+  # 1. Android / Gradle Dependencies (build.gradle, libs.versions.toml)
+  # ============================================================
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Dhaka"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "android"
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"
+    # সব ছোট/মাঝারি আপডেট আলাদা আলাদা PR না খুলে একসাথে গ্রুপ করে দিবে
+    groups:
+      gradle-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      androidx-updates:
+        patterns:
+          - "androidx.*"
+      kotlin-and-compose:
+        patterns:
+          - "org.jetbrains.kotlin.*"
+          - "androidx.compose.*"
+
+  # ============================================================
+  # 2. GitHub Actions Workflows (.github/workflows/*.yml)
+  # ============================================================
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Dhaka"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "ci"
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      github-actions-all:
+        patterns:
+          - "*"
