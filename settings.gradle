@@ -14,3 +14,43 @@ dependencyResolutionManagement {
 }
 rootProject.name = "NexOra-SMS-Reader"
 include ':app'
+
+// Dependabot security overrides for transitive build-tool dependencies
+// (Android Gradle Plugin and Kotlin Gradle Plugin classpaths).
+// These libraries are not used at app runtime; the overrides keep the
+// build tooling on patched releases without changing the AGP version.
+def forcedBuildToolDeps = [
+    'com.google.guava:guava'              : '33.8.0-jre',
+    'org.bouncycastle:bcprov-jdk18on'     : '1.85',
+    'org.bouncycastle:bcpkix-jdk18on'     : '1.85',
+    'org.bouncycastle:bcutil-jdk18on'     : '1.85',
+    'org.apache.commons:commons-lang3'    : '3.18.0',
+    'org.apache.httpcomponents:httpclient': '4.5.14',
+    'org.bitbucket.b_c:jose4j'            : '0.9.6',
+    'org.jdom:jdom2'                      : '2.0.6.1',
+]
+def forcedNettyVersion = '4.1.142.Final'
+def forcedKotlinVersion = '2.4.20'
+
+def configureBuildToolResolution = { configurations, boolean includeKotlin ->
+    configurations.configureEach { config ->
+        config.resolutionStrategy.eachDependency { details ->
+            def requested = details.requested
+            String key = "${requested.group}:${requested.name}".toString()
+            if (forcedBuildToolDeps.containsKey(key)) {
+                details.useVersion forcedBuildToolDeps[key]
+            } else if (requested.group == 'io.netty') {
+                details.useVersion forcedNettyVersion
+            } else if (includeKotlin && requested.group == 'org.jetbrains.kotlin' && requested.version == '2.2.10') {
+                details.useVersion forcedKotlinVersion
+            }
+        }
+    }
+}
+
+configureBuildToolResolution(buildscript.configurations, true)
+
+gradle.beforeProject { project ->
+    configureBuildToolResolution(project.buildscript.configurations, true)
+    configureBuildToolResolution(project.configurations, false)
+}
