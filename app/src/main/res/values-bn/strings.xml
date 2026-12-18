@@ -289,9 +289,9 @@
     <string name="state_retry_required">পুনঃচেষ্টা সারিবদ্ধ</string>
     <string name="state_failed">সিঙ্ক ব্যর্থ</string>
     <string name="tx_cleaned_tag">পেলোড পরিষ্কার</string>
-    <string name="telemetry_breakdown_fmt">ব্যর্থ: %1$s • অস্পষ্ট: %2$s • অনির্ধারিত: %3$s</string>
+    <string name="telemetry_breakdown_fmt">সিঙ্ক হচ্ছে: %1$s • ব্যর্থ: %2$s • অস্পষ্ট: %3$s • অনির্ধারিত: %4$s</string>
     <string name="telemetry_storage_fmt">স্টোরেজ: %1$s KB • পরিষ্কার কাঁচা এসএমএস: %2$s</string>
-    <string name="telemetry_active_identity_fmt">প্রজেক্ট: %1$s • %2$s • স্কিমা v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">প্রজেক্ট: %1$s • রিডার: %2$s • %3$s • স্কিমা v%4$s (%5$s)</string>
     <string name="project_opt_inspect">প্রজেক্ট ও রিডার পরিচয়</string>
     <string name="inspect_dialog_title">ক্যানোনিকাল প্রজেক্ট ও স্কিমা পরিচয়</string>
     <string name="inspect_body_fmt">প্রজেক্ট আইডি: %1$s\nপ্রজেক্টের নাম: %2$s\nক্যানোনিকাল নাম: %3$s\nরিডার আইডি: %4$s\nরিডারের নাম: %5$s\nরিডার কী আইডি: %6$s\nসক্রিয়করণ অবস্থা: %7$s\nকী অবস্থা: %8$s\nডাটাবেস প্রোভাইডার: %9$s\nস্কিমা সংস্করণ: %10$s (%11$s)\nসর্বশেষ যাচাই: %12$s</string>
@@ -362,4 +362,38 @@
     <string name="tx_type_cash_out">ক্যাশ আউট</string>
     <string name="tx_type_payment">পেমেন্ট</string>
     <string name="tx_type_confirmation">লেনদেন নিশ্চিতকরণ</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">ক্লাউড অ্যাকাউন্ট</string>
+    <string name="row_cloud_auth_title">Supabase অ্যাকাউন্ট সেশন</string>
+    <string name="row_cloud_auth_sub">স্কোপড টোকেন পেতে ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন</string>
+    <string name="cd_cloud_auth_icon">ক্লাউড অ্যাকাউন্ট সেশন আইকন</string>
+    <string name="auth_status_signed_out">সাইন আউট করা</string>
+    <string name="auth_status_signed_in_fmt">সাইন ইন করা হয়েছে: %1$s</string>
+    <string name="auth_dialog_title">Supabase অ্যাকাউন্ট সেশন</string>
+    <string name="auth_dialog_status_out">অবস্থা: সাইন ইন করা নেই</string>
+    <string name="auth_dialog_status_in_fmt">%1$s (%2$s) হিসেবে সাইন ইন করা</string>
+    <string name="hint_auth_supabase_url">Supabase HTTPS ইউআরএল (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">Supabase Anon / Publishable কী</string>
+    <string name="hint_auth_email">অ্যাকাউন্ট ইমেইল</string>
+    <string name="hint_auth_password">অ্যাকাউন্ট পাসওয়ার্ড</string>
+    <string name="btn_auth_sign_in">সাইন ইন</string>
+    <string name="btn_auth_sign_up">অ্যাকাউন্ট তৈরি করুন</string>
+    <string name="btn_auth_sign_out">সাইন আউট</string>
+    <string name="btn_auth_refresh">সেশন রিফ্রেশ করুন</string>
+    <string name="toast_auth_signed_in">Supabase সেশন যাচাইকৃত ও এনক্রিপ্ট করা হয়েছে</string>
+    <string name="toast_auth_signup_confirm">নিশ্চিতকরণ ইমেইল পাঠানো হয়েছে। সাইন ইন করার আগে ইনবক্স যাচাই করুন</string>
+    <string name="toast_auth_refreshed">Supabase সেশন টোকেন রিফ্রেশ হয়েছে</string>
+    <string name="toast_auth_signed_out">Supabase সেশন থেকে সাইন আউট হয়েছে</string>
+    <string name="toast_auth_failed_fmt">প্রমাণীকরণ ব্যর্থ: %1$s</string>
+    <string name="err_auth_fields_required">Supabase ইউআরএল, পাবলিশেবল কী, ইমেইল এবং পাসওয়ার্ড দিন</string>
+    <string name="err_project_name_mismatch_fmt">প্রবেশ করা প্রজেক্টের নাম ক্যানোনিকাল প্রজেক্ট \"%1$s\"-এর সাথে মেলে না। রিডার কী ব্যবহৃত হয়নি।</string>
+    <string name="err_project_name_mismatch">প্রবেশ করা প্রজেক্টের নাম ক্যানোনিকাল ব্যাকএন্ড প্রজেক্টের সাথে মেলে না। রিডার কী ব্যবহৃত হয়নি।</string>
+    <string name="err_reader_name_not_configured">রিডার কী-তে সার্ভার-নির্ধারিত রিডারের নাম অনুপস্থিত। রিডার কী ব্যবহৃত হয়নি।</string>
+    <string name="activation_summary_title">প্রজেক্ট ও রিডার সক্রিয় হয়েছে</string>
+    <string name="project_identity_summary_fmt">রিডার: %1$s • কী: %2$s • স্কিমা v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">লেনদেনের ধরন</string>
+    <string name="confirm_remote_delete_title">রিমোট মুছে ফেলা নিশ্চিত করুন</string>
+    <string name="confirm_remote_delete_message_fmt">এটি রিমোট ডাটাবেস থেকে নির্বাচিত %1$sটি রেকর্ড স্থায়ীভাবে মুছে ফেলবে। অ্যান্ড্রয়েড সিস্টেম এসএমএস ইনবক্স অক্ষত থাকবে। এগিয়ে যাবেন?</string>
+    <string name="btn_confirm_delete_remote">রিমোট মুছুন</string>
 </resources>

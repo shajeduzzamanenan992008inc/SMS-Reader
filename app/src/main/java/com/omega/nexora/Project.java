@@ -122,7 +122,9 @@ public class Project {
     public boolean hasCanonicalIdentityMismatch() {
         if ("REVOKED".equalsIgnoreCase(keyStatus)
                 || "INACTIVE".equalsIgnoreCase(activationStatus)
-                || "DELETED".equalsIgnoreCase(activationStatus)) {
+                || "DELETED".equalsIgnoreCase(activationStatus)
+                || "MISMATCH".equalsIgnoreCase(schemaCheckStatus)
+                || "IDENTITY_MISMATCH".equalsIgnoreCase(syncStateLabel)) {
             return true;
         }
         if (canonicalProjectName != null && !canonicalProjectName.trim().isEmpty()) {

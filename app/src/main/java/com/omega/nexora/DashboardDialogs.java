@@ -3,9 +3,11 @@ package com.omega.nexora;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.text.InputType;
+import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -27,26 +29,244 @@ import java.util.Set;
 
 /**
  * Interactive Dashboard Dialogs:
- * - Canonical Project & Schema Identity Inspector + Validate Schema trigger
+ * - Supabase Auth session management (Sign In, Sign Up, Token Refresh, Sign Out)
+ * - Canonical Project & Schema Identity Inspector + Post-Activation Summary + Validate Schema trigger
  * - Manual Payment Transaction creation (`MANUAL` source)
  * - Transaction Metadata editor (syncs permitted updates to Supabase)
- * - Multi-criteria Dashboard Filter builder
+ * - Multi-criteria Dashboard Filter builder (with Transaction Type)
  * - Local vs Remote vs Local+Remote deletion confirmations
  * - Safe Verified Cleanup confirmation
  */
 public final class DashboardDialogs {
     private DashboardDialogs() {}
 
-    public static String localizedTxType(Context ctx, String rawType) {
-        if (SmsParser.TX_CASH_IN.equals(rawType)) return ctx.getString(R.string.tx_type_cash_in);
-        if (SmsParser.TX_SEND_MONEY.equals(rawType)) return ctx.getString(R.string.tx_type_send_money);
-        if (SmsParser.TX_CASH_OUT.equals(rawType)) return ctx.getString(R.string.tx_type_cash_out);
-        if (SmsParser.TX_PAYMENT.equals(rawType)) return ctx.getString(R.string.tx_type_payment);
-        if (SmsParser.TX_CONFIRMATION.equals(rawType)) return ctx.getString(R.string.tx_type_confirmation);
-        return ctx.getString(R.string.tx_type_payment_received);
+    public static void showSupabaseAuthDialog(MainActivity act, Runnable onChanged) {
+        final SupabaseAuthManager.Session current = SupabaseAuthManager.loadSession(act);
+        ScrollView sv = new ScrollView(act);
+        LinearLayout box = new LinearLayout(act);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int padH = Ui.dp(act, 20);
+        box.setPadding(padH, Ui.dp(act, 8), padH, Ui.dp(act, 8));
+        sv.addView(box);
+
+        TextView tvStatus = new TextView(act);
+        tvStatus.setTextSize(13f);
+        if (current.isSignedIn()) {
+            tvStatus.setTextColor(ContextCompat.getColor(act, R.color.nx_mint));
+            tvStatus.setText(act.getString(R.string.auth_dialog_status_in_fmt,
+                    current.email.isEmpty() ? current.userId : current.email,
+                    Ui.ltr(act, current.supabaseUrl)));
+        } else {
+            tvStatus.setTextColor(ContextCompat.getColor(act, R.color.nx_text_secondary));
+            tvStatus.setText(R.string.auth_dialog_status_out);
+        }
+        tvStatus.setPadding(0, 0, 0, Ui.dp(act, 8));
+        box.addView(tvStatus);
+
+        String prefillUrl = current.supabaseUrl;
+        if (prefillUrl.isEmpty()) {
+            for (Project p : Projects.all(act)) {
+                if (p.isSupabaseBackend() && !p.resolvedHttpsEndpoint().isEmpty()) {
+                    prefillUrl = p.resolvedHttpsEndpoint();
+                    break;
+                }
+            }
+        }
+
+        EditText etUrl = styledInput(act, R.string.hint_auth_supabase_url,
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        if (!prefillUrl.isEmpty()) etUrl.setText(prefillUrl);
+        EditText etAnonKey = styledInput(act, R.string.hint_auth_publishable_key,
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        if (!current.publishableKey.isEmpty()) etAnonKey.setText(current.publishableKey);
+        EditText etEmail = styledInput(act, R.string.hint_auth_email,
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        if (!current.email.isEmpty()) etEmail.setText(current.email);
+        EditText etPass = styledInput(act, R.string.hint_auth_password,
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+
+        box.addView(etUrl);
+        box.addView(etAnonKey);
+        box.addView(etEmail);
+        box.addView(etPass);
+
+        TextView tvMsg = new TextView(act);
+        tvMsg.setTextColor(ContextCompat.getColor(act, R.color.nx_error));
+        tvMsg.setPadding(0, Ui.dp(act, 8), 0, 0);
+        box.addView(tvMsg);
+
+        TextView tvRefreshBtn = null;
+        if (current.isSignedIn() && !current.refreshToken.isEmpty()) {
+            tvRefreshBtn = new TextView(act);
+            tvRefreshBtn.setText(R.string.btn_auth_refresh);
+            tvRefreshBtn.setTextColor(ContextCompat.getColor(act, R.color.nx_primary_cyan));
+            tvRefreshBtn.setMinHeight(Ui.dp(act, 48));
+            tvRefreshBtn.setPadding(0, Ui.dp(act, 10), 0, Ui.dp(act, 4));
+            tvRefreshBtn.setClickable(true);
+            tvRefreshBtn.setFocusable(true);
+            box.addView(tvRefreshBtn);
+        }
+
+        MaterialAlertDialogBuilder b = new MaterialAlertDialogBuilder(act)
+                .setTitle(R.string.auth_dialog_title)
+                .setView(sv)
+                .setPositiveButton(R.string.btn_auth_sign_in, null)
+                .setNeutralButton(current.isSignedIn() ? R.string.btn_auth_sign_out : R.string.btn_auth_sign_up, null)
+                .setNegativeButton(R.string.btn_cancel, null);
+
+        AlertDialog dlg = b.create();
+        final TextView refreshActionView = tvRefreshBtn;
+        dlg.setOnShowListener(d -> {
+            View btnSignIn = dlg.getButton(DialogInterface.BUTTON_POSITIVE);
+            View btnNeutral = dlg.getButton(DialogInterface.BUTTON_NEUTRAL);
+
+            if (refreshActionView != null) {
+                refreshActionView.setOnClickListener(rv -> {
+                    refreshActionView.setEnabled(false);
+                    tvMsg.setTextColor(ContextCompat.getColor(act, R.color.nx_primary_cyan));
+                    tvMsg.setText(R.string.status_verifying);
+                    Thread t = new Thread(() -> {
+                        String err = "";
+                        try {
+                            SupabaseAuthManager.refreshSession(act);
+                        } catch (Exception e) {
+                            err = e.getMessage() != null ? SupabasePoolerConfig.scrubSecrets(e.getMessage()) : "ERROR";
+                        }
+                        final String fErr = err;
+                        act.runOnUiThread(() -> {
+                            refreshActionView.setEnabled(true);
+                            if (fErr.isEmpty()) {
+                                Toast.makeText(act, R.string.toast_auth_refreshed, Toast.LENGTH_SHORT).show();
+                                dlg.dismiss();
+                                if (onChanged != null) onChanged.run();
+                            } else {
+                                tvMsg.setTextColor(ContextCompat.getColor(act, R.color.nx_error));
+                                tvMsg.setText(act.getString(R.string.toast_auth_failed_fmt, fErr));
+                            }
+                        });
+                    }, "nexora-auth-refresh");
+                    t.setDaemon(true);
+                    t.start();
+                });
+            }
+
+            btnSignIn.setOnClickListener(v -> {
+                String u = etUrl.getText().toString().trim();
+                String k = etAnonKey.getText().toString().trim();
+                String em = etEmail.getText().toString().trim();
+                String pw = etPass.getText().toString();
+                if (u.isEmpty() || k.isEmpty() || em.isEmpty() || pw.isEmpty()) {
+                    tvMsg.setTextColor(ContextCompat.getColor(act, R.color.nx_error));
+                    tvMsg.setText(R.string.err_auth_fields_required);
+                    return;
+                }
+                btnSignIn.setEnabled(false);
+                btnNeutral.setEnabled(false);
+                tvMsg.setTextColor(ContextCompat.getColor(act, R.color.nx_primary_cyan));
+                tvMsg.setText(R.string.status_verifying);
+                Thread t = new Thread(() -> {
+                    String err = "";
+                    try {
+                        SupabaseAuthManager.signInWithPassword(act, u, k, em, pw);
+                    } catch (Exception e) {
+                        err = e.getMessage() != null ? SupabasePoolerConfig.scrubSecrets(e.getMessage()) : "ERROR";
+                    }
+                    final String fErr = err;
+                    act.runOnUiThread(() -> {
+                        btnSignIn.setEnabled(true);
+                        btnNeutral.setEnabled(true);
+                        if (fErr.isEmpty()) {
+                            Toast.makeText(act, R.string.toast_auth_signed_in, Toast.LENGTH_SHORT).show();
+                            dlg.dismiss();
+                            if (onChanged != null) onChanged.run();
+                        } else {
+                            tvMsg.setTextColor(ContextCompat.getColor(act, R.color.nx_error));
+                            tvMsg.setText(act.getString(R.string.toast_auth_failed_fmt, fErr));
+                        }
+                    });
+                }, "nexora-auth-signin");
+                t.setDaemon(true);
+                t.start();
+            });
+
+            btnNeutral.setOnClickListener(v -> {
+                if (current.isSignedIn()) {
+                    btnSignIn.setEnabled(false);
+                    btnNeutral.setEnabled(false);
+                    Thread t = new Thread(() -> {
+                        SupabaseAuthManager.signOut(act);
+                        act.runOnUiThread(() -> {
+                            Toast.makeText(act, R.string.toast_auth_signed_out, Toast.LENGTH_SHORT).show();
+                            dlg.dismiss();
+                            if (onChanged != null) onChanged.run();
+                        });
+                    }, "nexora-auth-signout");
+                    t.setDaemon(true);
+                    t.start();
+                    return;
+                }
+                String u = etUrl.getText().toString().trim();
+                String k = etAnonKey.getText().toString().trim();
+                String em = etEmail.getText().toString().trim();
+                String pw = etPass.getText().toString();
+                if (u.isEmpty() || k.isEmpty() || em.isEmpty() || pw.isEmpty()) {
+                    tvMsg.setTextColor(ContextCompat.getColor(act, R.color.nx_error));
+                    tvMsg.setText(R.string.err_auth_fields_required);
+                    return;
+                }
+                btnSignIn.setEnabled(false);
+                btnNeutral.setEnabled(false);
+                tvMsg.setTextColor(ContextCompat.getColor(act, R.color.nx_primary_cyan));
+                tvMsg.setText(R.string.status_verifying);
+                Thread t = new Thread(() -> {
+                    String err = "";
+                    boolean pendingConfirm = false;
+                    try {
+                        SupabaseAuthManager.AuthResult res = SupabaseAuthManager.signUpWithEmail(act, u, k, em, pw);
+                        pendingConfirm = res.confirmationPending;
+                    } catch (Exception e) {
+                        err = e.getMessage() != null ? SupabasePoolerConfig.scrubSecrets(e.getMessage()) : "ERROR";
+                    }
+                    final String fErr = err;
+                    final boolean fPending = pendingConfirm;
+                    act.runOnUiThread(() -> {
+                        btnSignIn.setEnabled(true);
+                        btnNeutral.setEnabled(true);
+                        if (!fErr.isEmpty()) {
+                            tvMsg.setTextColor(ContextCompat.getColor(act, R.color.nx_error));
+                            tvMsg.setText(act.getString(R.string.toast_auth_failed_fmt, fErr));
+                        } else if (fPending) {
+                            tvMsg.setTextColor(ContextCompat.getColor(act, R.color.nx_mint));
+                            tvMsg.setText(R.string.toast_auth_signup_confirm);
+                        } else {
+                            Toast.makeText(act, R.string.toast_auth_signed_in, Toast.LENGTH_SHORT).show();
+                            dlg.dismiss();
+                            if (onChanged != null) onChanged.run();
+                        }
+                    });
+                }, "nexora-auth-signup");
+                t.setDaemon(true);
+                t.start();
+            });
+        });
+
+        dlg.show();
+        GlowStyleHelper.styleDialog(dlg);
+        NexoraTypography.applyToTree(box);
     }
 
-    public static void showInspectProjectDialog(MainActivity act, Project p, Runnable onUpdated) {
+    public static void showActivationSuccessDialog(MainActivity act, Project p) {
+        if (p == null) return;
+        String body = formatCanonicalIdentityBody(act, p);
+        AlertDialog dlg = new MaterialAlertDialogBuilder(act)
+                .setTitle(R.string.activation_summary_title)
+                .setMessage(body)
+                .setPositiveButton(R.string.btn_ok, null)
+                .show();
+        GlowStyleHelper.styleDialog(dlg);
+    }
+
+    private static String formatCanonicalIdentityBody(MainActivity act, Project p) {
         String notAssigned = act.getString(R.string.not_assigned_value);
         String projId = !p.backendProjectId.isEmpty() ? p.backendProjectId : p.id;
         String canonicalName = !p.canonicalProjectName.isEmpty() ? p.canonicalProjectName : p.name;
@@ -61,7 +281,7 @@ public final class DashboardDialogs {
                 ? Ui.ltr(act, Ui.time(act, p.lastValidatedAt))
                 : act.getString(R.string.sync_never);
 
-        String msg = act.getString(
+        return act.getString(
                 R.string.inspect_body_fmt,
                 Ui.ltr(act, projId),
                 p.name,
@@ -76,6 +296,19 @@ public final class DashboardDialogs {
                 p.schemaCheckStatus,
                 validatedStr
         );
+    }
+
+    public static String localizedTxType(Context ctx, String rawType) {
+        if (SmsParser.TX_CASH_IN.equals(rawType)) return ctx.getString(R.string.tx_type_cash_in);
+        if (SmsParser.TX_SEND_MONEY.equals(rawType)) return ctx.getString(R.string.tx_type_send_money);
+        if (SmsParser.TX_CASH_OUT.equals(rawType)) return ctx.getString(R.string.tx_type_cash_out);
+        if (SmsParser.TX_PAYMENT.equals(rawType)) return ctx.getString(R.string.tx_type_payment);
+        if (SmsParser.TX_CONFIRMATION.equals(rawType)) return ctx.getString(R.string.tx_type_confirmation);
+        return ctx.getString(R.string.tx_type_payment_received);
+    }
+
+    public static void showInspectProjectDialog(MainActivity act, Project p, Runnable onUpdated) {
+        String msg = formatCanonicalIdentityBody(act, p);
 
         MaterialAlertDialogBuilder b = new MaterialAlertDialogBuilder(act)
                 .setTitle(R.string.inspect_dialog_title)
@@ -368,6 +601,30 @@ public final class DashboardDialogs {
         for (int i = 0; i < provIds.length; i++) if (provIds[i].equals(filter.provider)) spProv.setSelection(i);
         box.addView(spProv);
 
+        // Transaction type selector
+        final String[] txTypeIds = {
+                "",
+                SmsParser.TX_PAYMENT_RECEIVED,
+                SmsParser.TX_CASH_IN,
+                SmsParser.TX_SEND_MONEY,
+                SmsParser.TX_CASH_OUT,
+                SmsParser.TX_PAYMENT
+        };
+        String[] txTypeLabels = {
+                act.getString(R.string.filter_tx_type_label) + ": " + act.getString(R.string.filter_all_values),
+                localizedTxType(act, SmsParser.TX_PAYMENT_RECEIVED),
+                localizedTxType(act, SmsParser.TX_CASH_IN),
+                localizedTxType(act, SmsParser.TX_SEND_MONEY),
+                localizedTxType(act, SmsParser.TX_CASH_OUT),
+                localizedTxType(act, SmsParser.TX_PAYMENT)
+        };
+        Spinner spTxType = new Spinner(act);
+        spTxType.setAdapter(new ArrayAdapter<>(act, android.R.layout.simple_spinner_dropdown_item, txTypeLabels));
+        for (int i = 0; i < txTypeIds.length; i++) {
+            if (txTypeIds[i].equalsIgnoreCase(filter.transactionType)) spTxType.setSelection(i);
+        }
+        box.addView(spTxType);
+
         // Source selector
         final String[] srcIds = {"", Sms.SOURCE_SMS, Sms.SOURCE_MANUAL};
         String[] srcLabels = {
@@ -403,6 +660,7 @@ public final class DashboardDialogs {
                 .setPositiveButton(R.string.btn_apply_filters, (d, w) -> {
                     filter.projectId = projIds.get(Math.max(0, spProj.getSelectedItemPosition()));
                     filter.provider = provIds[Math.max(0, spProv.getSelectedItemPosition())];
+                    filter.transactionType = txTypeIds[Math.max(0, spTxType.getSelectedItemPosition())];
                     filter.sourceType = srcIds[Math.max(0, spSrc.getSelectedItemPosition())];
                     filter.dateRangeMode = Math.max(0, spDate.getSelectedItemPosition());
                     double min = 0.0;
@@ -432,7 +690,22 @@ public final class DashboardDialogs {
         };
         AlertDialog dlg = new MaterialAlertDialogBuilder(act)
                 .setTitle(R.string.delete_tx_scope_title)
-                .setItems(opts, (d, which) -> executeScopedDelete(act, targets, which, onDone))
+                .setItems(opts, (d, which) -> {
+                    if (which == 0) {
+                        executeScopedDelete(act, targets, which, onDone);
+                        return;
+                    }
+                    AlertDialog confirmDlg = new MaterialAlertDialogBuilder(act)
+                            .setTitle(R.string.confirm_remote_delete_title)
+                            .setMessage(act.getString(
+                                    R.string.confirm_remote_delete_message_fmt,
+                                    Ui.count(act, targets.size())))
+                            .setPositiveButton(R.string.btn_confirm_delete_remote,
+                                    (cd, cw) -> executeScopedDelete(act, targets, which, onDone))
+                            .setNegativeButton(R.string.btn_cancel, null)
+                            .show();
+                    GlowStyleHelper.styleDialog(confirmDlg);
+                })
                 .setNegativeButton(R.string.btn_cancel, null)
                 .show();
         GlowStyleHelper.styleDialog(dlg);

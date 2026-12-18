@@ -265,9 +265,9 @@
     <string name="state_retry_required">等待重试</string>
     <string name="state_failed">同步失败</string>
     <string name="tx_cleaned_tag">原文已清理</string>
-    <string name="telemetry_breakdown_fmt">失败: %1$s • 待定: %2$s • 未分配: %3$s</string>
+    <string name="telemetry_breakdown_fmt">同步中: %1$s • 失败: %2$s • 待定: %3$s • 未分配: %4$s</string>
     <string name="telemetry_storage_fmt">存储: %1$s KB • 已清理原始短信: %2$s</string>
-    <string name="telemetry_active_identity_fmt">项目: %1$s • %2$s • 架构 v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">项目: %1$s • 读取器: %2$s • %3$s • 架构 v%4$s (%5$s)</string>
     <string name="project_opt_inspect">项目与读取器标识</string>
     <string name="inspect_dialog_title">规范项目与架构标识</string>
     <string name="inspect_body_fmt">项目 ID: %1$s\n项目名称: %2$s\n规范名称: %3$s\n读取器 ID: %4$s\n读取器名称: %5$s\n读取器密钥 ID: %6$s\n激活状态: %7$s\n密钥状态: %8$s\n数据库提供商: %9$s\n架构版本: %10$s (%11$s)\n上次校验: %12$s</string>
@@ -338,4 +338,38 @@
     <string name="tx_type_cash_out">现金提现</string>
     <string name="tx_type_payment">付款</string>
     <string name="tx_type_confirmation">交易确认</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">云账户</string>
+    <string name="row_cloud_auth_title">Supabase 账户会话</string>
+    <string name="row_cloud_auth_sub">使用邮箱和密码登录以签发作用域令牌</string>
+    <string name="cd_cloud_auth_icon">云账户会话图标</string>
+    <string name="auth_status_signed_out">已登出</string>
+    <string name="auth_status_signed_in_fmt">已登录: %1$s</string>
+    <string name="auth_dialog_title">Supabase 账户会话</string>
+    <string name="auth_dialog_status_out">状态: 未登录</string>
+    <string name="auth_dialog_status_in_fmt">已登录为 %1$s (%2$s)</string>
+    <string name="hint_auth_supabase_url">Supabase HTTPS 地址 (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">Supabase 公开 / 可发布密钥</string>
+    <string name="hint_auth_email">账户邮箱</string>
+    <string name="hint_auth_password">账户密码</string>
+    <string name="btn_auth_sign_in">登录</string>
+    <string name="btn_auth_sign_up">创建账户</string>
+    <string name="btn_auth_sign_out">登出</string>
+    <string name="btn_auth_refresh">刷新会话</string>
+    <string name="toast_auth_signed_in">Supabase 会话已验证并加密</string>
+    <string name="toast_auth_signup_confirm">确认邮件已发送。请在登录前验证您的收件箱</string>
+    <string name="toast_auth_refreshed">Supabase 会话令牌已刷新</string>
+    <string name="toast_auth_signed_out">已登出 Supabase 会话</string>
+    <string name="toast_auth_failed_fmt">身份验证失败: %1$s</string>
+    <string name="err_auth_fields_required">请输入 Supabase URL、可发布密钥、邮箱和密码</string>
+    <string name="err_project_name_mismatch_fmt">输入的项目名称与规范项目 \"%1$s\" 不匹配。读取器密钥未被消耗。</string>
+    <string name="err_project_name_mismatch">输入的项目名称与服务器规范项目不匹配。读取器密钥未被消耗。</string>
+    <string name="err_reader_name_not_configured">读取器密钥缺少服务器配置的读取器名称。读取器密钥未被消耗。</string>
+    <string name="activation_summary_title">项目与读取器已激活</string>
+    <string name="project_identity_summary_fmt">读取器: %1$s • 密钥: %2$s • 架构 v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">交易类型</string>
+    <string name="confirm_remote_delete_title">确认远程删除</string>
+    <string name="confirm_remote_delete_message_fmt">这将从远程数据库中永久删除 %1$s 条选定记录。Android 系统短信收件箱不受影响。是否继续？</string>
+    <string name="btn_confirm_delete_remote">删除远程记录</string>
 </resources>

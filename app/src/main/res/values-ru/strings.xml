@@ -277,9 +277,9 @@
     <string name="state_retry_required">В очереди повтора</string>
     <string name="state_failed">Ошибка синхронизации</string>
     <string name="tx_cleaned_tag">Текст очищен</string>
-    <string name="telemetry_breakdown_fmt">Ошибки: %1$s • Неоднозначные: %2$s • Без проекта: %3$s</string>
+    <string name="telemetry_breakdown_fmt">Синхр.: %1$s • Ошибки: %2$s • Неоднозначные: %3$s • Без проекта: %4$s</string>
     <string name="telemetry_storage_fmt">Память: %1$s КБ • Очищено SMS: %2$s</string>
-    <string name="telemetry_active_identity_fmt">Проект: %1$s • %2$s • Схема v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">Проект: %1$s • Ридер: %2$s • %3$s • Схема v%4$s (%5$s)</string>
     <string name="project_opt_inspect">Идентичность проекта и ридера</string>
     <string name="inspect_dialog_title">Каноническая идентичность проекта и схемы</string>
     <string name="inspect_body_fmt">ID проекта: %1$s\nНазвание проекта: %2$s\nКаноническое имя: %3$s\nID ридера: %4$s\nИмя ридера: %5$s\nID ключа ридера: %6$s\nСтатус активации: %7$s\nСтатус ключа: %8$s\nПровайдер БД: %9$s\nВерсия схемы: %10$s (%11$s)\nПоследняя проверка: %12$s</string>
@@ -350,4 +350,38 @@
     <string name="tx_type_cash_out">Снятие наличных</string>
     <string name="tx_type_payment">Платёж</string>
     <string name="tx_type_confirmation">Подтверждение транзакции</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">Облачный аккаунт</string>
+    <string name="row_cloud_auth_title">Сессия аккаунта Supabase</string>
+    <string name="row_cloud_auth_sub">Войдите по e-mail и паролю для получения ограниченных токенов</string>
+    <string name="cd_cloud_auth_icon">Значок сессии облачного аккаунта</string>
+    <string name="auth_status_signed_out">Выход выполнен</string>
+    <string name="auth_status_signed_in_fmt">Вход: %1$s</string>
+    <string name="auth_dialog_title">Сессия аккаунта Supabase</string>
+    <string name="auth_dialog_status_out">Статус: вход не выполнен</string>
+    <string name="auth_dialog_status_in_fmt">Выполнен вход как %1$s (%2$s)</string>
+    <string name="hint_auth_supabase_url">HTTPS URL Supabase (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">Публичный / Anon ключ Supabase</string>
+    <string name="hint_auth_email">E-mail аккаунта</string>
+    <string name="hint_auth_password">Пароль аккаунта</string>
+    <string name="btn_auth_sign_in">Войти</string>
+    <string name="btn_auth_sign_up">Создать аккаунт</string>
+    <string name="btn_auth_sign_out">Выйти</string>
+    <string name="btn_auth_refresh">Обновить сессию</string>
+    <string name="toast_auth_signed_in">Сессия Supabase подтверждена и зашифрована</string>
+    <string name="toast_auth_signup_confirm">Письмо подтверждения отправлено. Подтвердите почту перед входом</string>
+    <string name="toast_auth_refreshed">Токен сессии Supabase обновлён</string>
+    <string name="toast_auth_signed_out">Выход из сессии Supabase выполнен</string>
+    <string name="toast_auth_failed_fmt">Ошибка аутентификации: %1$s</string>
+    <string name="err_auth_fields_required">Введите URL Supabase, публичный ключ, e-mail и пароль</string>
+    <string name="err_project_name_mismatch_fmt">Введённое имя проекта не совпадает с каноническим проектом \"%1$s\". Ключ ридера НЕ использован.</string>
+    <string name="err_project_name_mismatch">Введённое имя проекта не совпадает с каноническим проектом сервера. Ключ ридера НЕ использован.</string>
+    <string name="err_reader_name_not_configured">В ключе ридера отсутствует заданное на сервере имя ридера. Ключ ридера НЕ использован.</string>
+    <string name="activation_summary_title">Проект и ридер активированы</string>
+    <string name="project_identity_summary_fmt">Ридер: %1$s • Ключ: %2$s • Схема v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">Тип транзакции</string>
+    <string name="confirm_remote_delete_title">Подтвердите удаление на сервере</string>
+    <string name="confirm_remote_delete_message_fmt">Выбранные записи (%1$s) будут безвозвратно удалены из удалённой БД. Системные SMS Android останутся нетронутыми. Продолжить?</string>
+    <string name="btn_confirm_delete_remote">Удалить на сервере</string>
 </resources>

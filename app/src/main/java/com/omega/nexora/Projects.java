@@ -392,6 +392,30 @@ public final class Projects {
         }
     }
 
+    /** Updates encrypted bearer tokens for Supabase projects matching a refreshed Auth endpoint. */
+    public static synchronized void refreshSupabaseBearerToken(Context c, String endpointBaseUrl, String newToken) {
+        if (c == null || endpointBaseUrl == null || endpointBaseUrl.trim().isEmpty()
+                || newToken == null || newToken.trim().isEmpty()) {
+            return;
+        }
+        String normTarget = SupabaseAuthManager.normalizeUrl(endpointBaseUrl);
+        String cleanToken = newToken.trim();
+        boolean changed = false;
+        for (Project p : load(c)) {
+            if (p.isSupabaseBackend()) {
+                String ep = SupabaseAuthManager.normalizeUrl(p.resolvedHttpsEndpoint());
+                if (normTarget.equalsIgnoreCase(ep) && !cleanToken.equals(p.authToken)) {
+                    p.authToken = cleanToken;
+                    p.requiresReauth = !p.hasValidCredentials();
+                    changed = true;
+                }
+            }
+        }
+        if (changed) {
+            save(c);
+        }
+    }
+
     // --- Deleted Project Tombstone Registry (prevents mid-flight / delayed sync resurrection) ---
 
     private static synchronized void markDeletedInternal(Context c, String projectId) {

@@ -269,9 +269,9 @@
     <string name="state_retry_required">மறுமுயற்சி வரிசையில்</string>
     <string name="state_failed">ஒத்திசைவு தோல்வி</string>
     <string name="tx_cleaned_tag">உரை சுத்தமானது</string>
-    <string name="telemetry_breakdown_fmt">தோல்வி: %1$s • தெளிவற்றது: %2$s • ஒதுக்கப்படாதது: %3$s</string>
+    <string name="telemetry_breakdown_fmt">ஒத்திசைக்கிறது: %1$s • தோல்வி: %2$s • தெளிவற்றது: %3$s • ஒதுக்கப்படாதது: %4$s</string>
     <string name="telemetry_storage_fmt">சேமிப்பகம்: %1$s KB • சுத்தமான மூல SMS: %2$s</string>
-    <string name="telemetry_active_identity_fmt">திட்டம்: %1$s • %2$s • திட்டவரைவு v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">திட்டம்: %1$s • வாசிப்பான்: %2$s • %3$s • திட்டவரைவு v%4$s (%5$s)</string>
     <string name="project_opt_inspect">திட்டம் &amp; வாசிப்பான் அடையாளம்</string>
     <string name="inspect_dialog_title">நியமத் திட்டம் &amp; திட்டவரைவு அடையாளம்</string>
     <string name="inspect_body_fmt">திட்ட ஐடி: %1$s\nதிட்டப் பெயர்: %2$s\nநியமப் பெயர்: %3$s\nவாசிப்பான் ஐடி: %4$s\nவாசிப்பான் பெயர்: %5$s\nவாசிப்பான் சாவி ஐடி: %6$s\nசெயலாக்க நிலை: %7$s\nசாவி நிலை: %8$s\nதரவுத்தள வழங்குநர்: %9$s\nதிட்டவரைவு பதிப்பு: %10$s (%11$s)\nகடைசி சரிபார்ப்பு: %12$s</string>
@@ -342,4 +342,38 @@
     <string name="tx_type_cash_out">ரொக்க எடுப்பு</string>
     <string name="tx_type_payment">கட்டணம்</string>
     <string name="tx_type_confirmation">பரிவர்த்தனை உறுதிப்படுத்தல்</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">கிளவுட் கணக்கு</string>
+    <string name="row_cloud_auth_title">Supabase கணக்கு அமர்வு</string>
+    <string name="row_cloud_auth_sub">வரையறுக்கப்பட்ட டோக்கன்களைப் பெற மின்னஞ்சல் மற்றும் கடவுச்சொல்லுடன் உள்நுழையவும்</string>
+    <string name="cd_cloud_auth_icon">கிளவுட் கணக்கு அமர்வு ஐகான்</string>
+    <string name="auth_status_signed_out">வெளியேறியது</string>
+    <string name="auth_status_signed_in_fmt">உள்நுழைந்தது: %1$s</string>
+    <string name="auth_dialog_title">Supabase கணக்கு அமர்வு</string>
+    <string name="auth_dialog_status_out">நிலை: உள்நுழையவில்லை</string>
+    <string name="auth_dialog_status_in_fmt">%1$s (%2$s) ஆக உள்நுழைந்துள்ளது</string>
+    <string name="hint_auth_supabase_url">Supabase HTTPS முகவரி (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">Supabase பொது / வெளியிடக்கூடிய சாவி</string>
+    <string name="hint_auth_email">கணக்கு மின்னஞ்சல்</string>
+    <string name="hint_auth_password">கணக்கு கடவுச்சொல்</string>
+    <string name="btn_auth_sign_in">உள்நுழை</string>
+    <string name="btn_auth_sign_up">கணக்கை உருவாக்கு</string>
+    <string name="btn_auth_sign_out">வெளியேறு</string>
+    <string name="btn_auth_refresh">அமர்வைப் புதுப்பி</string>
+    <string name="toast_auth_signed_in">Supabase அமர்வு அங்கீகரிக்கப்பட்டு மறைகுறியாக்கப்பட்டது</string>
+    <string name="toast_auth_signup_confirm">உறுதிப்படுத்தல் மின்னஞ்சல் அனுப்பப்பட்டது. உள்நுழைவதற்கு முன் இன்பாக்ஸைச் சரிபார்க்கவும்</string>
+    <string name="toast_auth_refreshed">Supabase அமர்வு டோக்கன் புதுப்பிக்கப்பட்டது</string>
+    <string name="toast_auth_signed_out">Supabase அமர்விலிருந்து வெளியேறியது</string>
+    <string name="toast_auth_failed_fmt">அங்கீகாரம் தோல்வி: %1$s</string>
+    <string name="err_auth_fields_required">Supabase URL, வெளியிடக்கூடிய சாவி, மின்னஞ்சல் மற்றும் கடவுச்சொல்லை உள்ளிடவும்</string>
+    <string name="err_project_name_mismatch_fmt">உள்ளிட்ட திட்டப் பெயர் நியமத் திட்டம் \"%1$s\" உடன் பொருந்தவில்லை. வாசிப்பான் சாவி பயன்படுத்தப்படவில்லை.</string>
+    <string name="err_project_name_mismatch">உள்ளிட்ட திட்டப் பெயர் நியம சேவையகத் திட்டத்துடன் பொருந்தவில்லை. வாசிப்பான் சாவி பயன்படுத்தப்படவில்லை.</string>
+    <string name="err_reader_name_not_configured">வாசிப்பான் சாவியில் சேவையகத்தில் அமைக்கப்பட்ட வாசிப்பான் பெயர் இல்லை. வாசிப்பான் சாவி பயன்படுத்தப்படவில்லை.</string>
+    <string name="activation_summary_title">திட்டம் &amp; வாசிப்பான் செயல்படுத்தப்பட்டது</string>
+    <string name="project_identity_summary_fmt">வாசிப்பான்: %1$s • சாவி: %2$s • திட்டவரைவு v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">பரிவர்த்தனை வகை</string>
+    <string name="confirm_remote_delete_title">தொலைநிலை நீக்கத்தை உறுதிசெய்</string>
+    <string name="confirm_remote_delete_message_fmt">இது தொலைநிலை தரவுத்தளத்திலிருந்து தேர்ந்தெடுக்கப்பட்ட %1$s பதிவுகளை நிரந்தரமாக நீக்கும். Android கணினி SMS இன்பாக்ஸ் பாதுகாப்பாக இருக்கும். தொடரவா?</string>
+    <string name="btn_confirm_delete_remote">தொலைநிலையை நீக்கு</string>
 </resources>

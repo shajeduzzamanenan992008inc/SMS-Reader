@@ -43,6 +43,14 @@
                 android:textSize="12sp" />
 
             <TextView
+                android:id="@+id/tvPrjIdentity"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/nx_text_secondary"
+                android:textSize="11sp" />
+
+            <TextView
                 android:id="@+id/tvPrjFilter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

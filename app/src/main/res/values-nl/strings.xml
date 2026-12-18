@@ -269,9 +269,9 @@
     <string name="state_retry_required">In wachtrij voor herhaling</string>
     <string name="state_failed">Synchronisatie mislukt</string>
     <string name="tx_cleaned_tag">Tekst opgeschoond</string>
-    <string name="telemetry_breakdown_fmt">Mislukt: %1$s • Dubbelzinnig: %2$s • Niet toegewezen: %3$s</string>
+    <string name="telemetry_breakdown_fmt">Synchroniseren: %1$s • Mislukt: %2$s • Dubbelzinnig: %3$s • Niet toegewezen: %4$s</string>
     <string name="telemetry_storage_fmt">Opslag: %1$s KB • Opgeschoonde ruwe sms: %2$s</string>
-    <string name="telemetry_active_identity_fmt">Projectnaam: %1$s • %2$s • Schema v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">Projectnaam: %1$s • Lezer: %2$s • %3$s • Schema v%4$s (%5$s)</string>
     <string name="project_opt_inspect">Project- &amp; lezeridentiteit</string>
     <string name="inspect_dialog_title">Canonieke project- &amp; schema-identiteit</string>
     <string name="inspect_body_fmt">Project-ID: %1$s\nProjectnaam: %2$s\nCanonieke naam: %3$s\nLezer-ID: %4$s\nLezernaam: %5$s\nLezersleutel-ID: %6$s\nActiveringsstatus: %7$s\nSleutelstatus: %8$s\nDatabaseprovider: %9$s\nSchemaversie: %10$s (%11$s)\nLaatst gevalideerd: %12$s</string>
@@ -342,4 +342,38 @@
     <string name="tx_type_cash_out">Contant opnemen</string>
     <string name="tx_type_payment">Betaling</string>
     <string name="tx_type_confirmation">Transactiebevestiging</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">Cloudaccount</string>
+    <string name="row_cloud_auth_title">Supabase-accountsessie</string>
+    <string name="row_cloud_auth_sub">Meld u aan met e-mailadres &amp; wachtwoord voor beperkte tokens</string>
+    <string name="cd_cloud_auth_icon">Pictogram cloudaccountsessie</string>
+    <string name="auth_status_signed_out">Afgemeld</string>
+    <string name="auth_status_signed_in_fmt">Aangemeld: %1$s</string>
+    <string name="auth_dialog_title">Supabase-accountsessie</string>
+    <string name="auth_dialog_status_out">Status: Niet aangemeld</string>
+    <string name="auth_dialog_status_in_fmt">Aangemeld als %1$s (%2$s)</string>
+    <string name="hint_auth_supabase_url">Supabase HTTPS-URL (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">Openbare / publiceerbare Supabase-sleutel</string>
+    <string name="hint_auth_email">E-mailadres account</string>
+    <string name="hint_auth_password">Wachtwoord account</string>
+    <string name="btn_auth_sign_in">Aanmelden</string>
+    <string name="btn_auth_sign_up">Account aanmaken</string>
+    <string name="btn_auth_sign_out">Afmelden</string>
+    <string name="btn_auth_refresh">Sessie vernieuwen</string>
+    <string name="toast_auth_signed_in">Supabase-sessie geverifieerd en versleuteld</string>
+    <string name="toast_auth_signup_confirm">Bevestigingsmail verzonden. Controleer uw inbox voordat u inlogt</string>
+    <string name="toast_auth_refreshed">Supabase-sessietoken vernieuwd</string>
+    <string name="toast_auth_signed_out">Afgemeld van Supabase-sessie</string>
+    <string name="toast_auth_failed_fmt">Authenticatie mislukt: %1$s</string>
+    <string name="err_auth_fields_required">Voer Supabase-URL, publiceerbare sleutel, e-mail en wachtwoord in</string>
+    <string name="err_project_name_mismatch_fmt">Ingevoerde projectnaam komt niet overeen met canoniek project \"%1$s\". Lezersleutel is NIET verbruikt.</string>
+    <string name="err_project_name_mismatch">Ingevoerde projectnaam komt niet overeen met canoniek serverproject. Lezersleutel is NIET verbruikt.</string>
+    <string name="err_reader_name_not_configured">Lezersleutel mist een op de server ingestelde lezernaam. Lezersleutel is NIET verbruikt.</string>
+    <string name="activation_summary_title">Project &amp; lezer geactiveerd</string>
+    <string name="project_identity_summary_fmt">Lezer: %1$s • Sleutel: %2$s • Schema v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">Transactietype</string>
+    <string name="confirm_remote_delete_title">Extern verwijderen bevestigen</string>
+    <string name="confirm_remote_delete_message_fmt">Dit verwijdert %1$s geselecteerde record(s) definitief uit de externe database. Android-systeem-sms blijft onaangeroerd. Doorgaan?</string>
+    <string name="btn_confirm_delete_remote">Extern verwijderen</string>
 </resources>

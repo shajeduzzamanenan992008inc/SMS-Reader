@@ -273,9 +273,9 @@
     <string name="state_retry_required">In coda per nuovo tentativo</string>
     <string name="state_failed">Sincronizzazione fallita</string>
     <string name="tx_cleaned_tag">Testo pulito</string>
-    <string name="telemetry_breakdown_fmt">Fallite: %1$s • Ambigue: %2$s • Non assegnate: %3$s</string>
+    <string name="telemetry_breakdown_fmt">Sincronizzazione: %1$s • Fallite: %2$s • Ambigue: %3$s • Non assegnate: %4$s</string>
     <string name="telemetry_storage_fmt">Archivio: %1$s KB • SMS grezzi puliti: %2$s</string>
-    <string name="telemetry_active_identity_fmt">Progetto: %1$s • %2$s • Schema v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">Progetto: %1$s • Lettore: %2$s • %3$s • Schema v%4$s (%5$s)</string>
     <string name="project_opt_inspect">Identità progetto e lettore</string>
     <string name="inspect_dialog_title">Identità canonica progetto e schema</string>
     <string name="inspect_body_fmt">ID progetto: %1$s\nNome progetto: %2$s\nNome canonico: %3$s\nID lettore: %4$s\nNome lettore: %5$s\nID chiave lettore: %6$s\nStato attivazione: %7$s\nStato chiave: %8$s\nFornitore database: %9$s\nVersione schema: %10$s (%11$s)\nUltima convalida: %12$s</string>
@@ -346,4 +346,38 @@
     <string name="tx_type_cash_out">Prelievo contanti</string>
     <string name="tx_type_payment">Pagamento</string>
     <string name="tx_type_confirmation">Conferma transazione</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">Account cloud</string>
+    <string name="row_cloud_auth_title">Sessione account Supabase</string>
+    <string name="row_cloud_auth_sub">Accedi con e-mail e password per ottenere token con ambito</string>
+    <string name="cd_cloud_auth_icon">Icona sessione account cloud</string>
+    <string name="auth_status_signed_out">Disconnesso</string>
+    <string name="auth_status_signed_in_fmt">Connesso: %1$s</string>
+    <string name="auth_dialog_title">Sessione account Supabase</string>
+    <string name="auth_dialog_status_out">Stato: Non connesso</string>
+    <string name="auth_dialog_status_in_fmt">Connesso come %1$s (%2$s)</string>
+    <string name="hint_auth_supabase_url">URL HTTPS Supabase (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">Chiave pubblica / Anon Supabase</string>
+    <string name="hint_auth_email">E-mail account</string>
+    <string name="hint_auth_password">Password account</string>
+    <string name="btn_auth_sign_in">Accedi</string>
+    <string name="btn_auth_sign_up">Crea account</string>
+    <string name="btn_auth_sign_out">Esci</string>
+    <string name="btn_auth_refresh">Aggiorna sessione</string>
+    <string name="toast_auth_signed_in">Sessione Supabase autenticata e crittografata</string>
+    <string name="toast_auth_signup_confirm">E-mail di conferma inviata. Verifica la posta prima di accedere</string>
+    <string name="toast_auth_refreshed">Token di sessione Supabase aggiornato</string>
+    <string name="toast_auth_signed_out">Disconnesso dalla sessione Supabase</string>
+    <string name="toast_auth_failed_fmt">Autenticazione non riuscita: %1$s</string>
+    <string name="err_auth_fields_required">Inserisci URL Supabase, chiave pubblica, e-mail e password</string>
+    <string name="err_project_name_mismatch_fmt">Il nome progetto inserito non corrisponde al progetto canonico \"%1$s\". La chiave lettore NON è stata consumata.</string>
+    <string name="err_project_name_mismatch">Il nome progetto inserito non corrisponde al progetto canonico sul server. La chiave lettore NON è stata consumata.</string>
+    <string name="err_reader_name_not_configured">La chiave lettore non ha un nome lettore configurato sul server. La chiave lettore NON è stata consumata.</string>
+    <string name="activation_summary_title">Progetto e lettore attivati</string>
+    <string name="project_identity_summary_fmt">Lettore: %1$s • Chiave: %2$s • Schema v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">Tipo di transazione</string>
+    <string name="confirm_remote_delete_title">Conferma eliminazione remota</string>
+    <string name="confirm_remote_delete_message_fmt">Questa operazione elimina definitivamente %1$s record selezionati dal database remoto. La casella SMS Android resta intatta. Continuare?</string>
+    <string name="btn_confirm_delete_remote">Elimina remoto</string>
 </resources>

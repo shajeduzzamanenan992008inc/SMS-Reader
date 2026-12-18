@@ -269,9 +269,9 @@
     <string name="state_retry_required">د بیا هڅې په کتار کې</string>
     <string name="state_failed">همغږي ناکامه شوه</string>
     <string name="tx_cleaned_tag">متن پاک شوی</string>
-    <string name="telemetry_breakdown_fmt">ناکام: %1$s • مبهم: %2$s • ناټاکل شوي: %3$s</string>
+    <string name="telemetry_breakdown_fmt">همغږي کیږي: %1$s • ناکام: %2$s • مبهم: %3$s • ناټاکل شوي: %4$s</string>
     <string name="telemetry_storage_fmt">زېرمه: %1$s KB • پاک شوي خام SMS: %2$s</string>
-    <string name="telemetry_active_identity_fmt">پروژه: %1$s • %2$s • سکیما v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">پروژه: %1$s • لوستونکی: %2$s • %3$s • سکیما v%4$s (%5$s)</string>
     <string name="project_opt_inspect">د پروژې او لوستونکي هویت</string>
     <string name="inspect_dialog_title">معیاري پروژې او سکیما هویت</string>
     <string name="inspect_body_fmt">د پروژې ID: %1$s\nد پروژې نوم: %2$s\nمعیاري نوم: %3$s\nد لوستونکي ID: %4$s\nد لوستونکي نوم: %5$s\nد لوستونکي کیلي ID: %6$s\nد فعالولو حالت: %7$s\nد کیلي حالت: %8$s\nد ډیټابیس چمتوکوونکی: %9$s\nد سکیما نسخه: %10$s (%11$s)\nوروستی تایید: %12$s</string>
@@ -342,4 +342,38 @@
     <string name="tx_type_cash_out">نغدي ایستل</string>
     <string name="tx_type_payment">تادیه</string>
     <string name="tx_type_confirmation">د راکړې ورکړې تایید</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">کلاوډ حساب</string>
+    <string name="row_cloud_auth_title">د Supabase حساب ناسته</string>
+    <string name="row_cloud_auth_sub">د محدودو ټوکنو ترلاسه کولو لپاره په برېښنالیک او پټنوم سره ننوځئ</string>
+    <string name="cd_cloud_auth_icon">د کلاوډ حساب ناستې انځور</string>
+    <string name="auth_status_signed_out">وتلی</string>
+    <string name="auth_status_signed_in_fmt">ننوتلی: %1$s</string>
+    <string name="auth_dialog_title">د Supabase حساب ناسته</string>
+    <string name="auth_dialog_status_out">حالت: ننوتلی نه دی</string>
+    <string name="auth_dialog_status_in_fmt">د %1$s (%2$s) په توګه ننوتلی</string>
+    <string name="hint_auth_supabase_url">د Supabase HTTPS پته (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">د Supabase عامه / خپریدونکې کیلي</string>
+    <string name="hint_auth_email">د حساب برېښنالیک</string>
+    <string name="hint_auth_password">د حساب پټنوم</string>
+    <string name="btn_auth_sign_in">ننوتل</string>
+    <string name="btn_auth_sign_up">حساب جوړول</string>
+    <string name="btn_auth_sign_out">وتل</string>
+    <string name="btn_auth_refresh">ناسته تازه کول</string>
+    <string name="toast_auth_signed_in">د Supabase ناسته تایید او کوډ شوې</string>
+    <string name="toast_auth_signup_confirm">د تایید برېښنالیک واستول شو. له ننوتلو مخکې خپل ان باکس تایید کړئ</string>
+    <string name="toast_auth_refreshed">د Supabase ناستې ټوکن تازه شو</string>
+    <string name="toast_auth_signed_out">د Supabase ناستې څخه ووتلئ</string>
+    <string name="toast_auth_failed_fmt">تصدیق ناکام شو: %1$s</string>
+    <string name="err_auth_fields_required">د Supabase پته، خپریدونکې کیلي، برېښنالیک او پټنوم دننه کړئ</string>
+    <string name="err_project_name_mismatch_fmt">ننوتل شوی د پروژې نوم له معیاري پروژې \"%1$s\" سره سمون نه خوري. د لوستونکي کیلي نه ده کارول شوې.</string>
+    <string name="err_project_name_mismatch">ننوتل شوی د پروژې نوم له معیاري سرور پروژې سره سمون نه خوري. د لوستونکي کیلي نه ده کارول شوې.</string>
+    <string name="err_reader_name_not_configured">د لوستونکي کیلي په سرور کې تنظیم شوی د لوستونکي نوم نه لري. د لوستونکي کیلي نه ده کارول شوې.</string>
+    <string name="activation_summary_title">پروژه او لوستونکی فعال شول</string>
+    <string name="project_identity_summary_fmt">لوستونکی: %1$s • کیلي: %2$s • سکیما v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">د راکړې ورکړې ډول</string>
+    <string name="confirm_remote_delete_title">د لیرې ړنګولو تایید</string>
+    <string name="confirm_remote_delete_message_fmt">دا به له لیرې ډیټابیس څخه %1$s ټاکل شوي ریکارډونه تل لپاره ړنګ کړي. د انډرایډ سیسټم SMS ان باکس خوندي پاتې کیږي. دوام ورکوئ؟</string>
+    <string name="btn_confirm_delete_remote">لیرې ړنګول</string>
 </resources>

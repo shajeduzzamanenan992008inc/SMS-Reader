@@ -265,9 +265,9 @@
     <string name="state_retry_required">Đang chờ thử lại</string>
     <string name="state_failed">Đồng bộ thất bại</string>
     <string name="tx_cleaned_tag">Đã dọn nội dung</string>
-    <string name="telemetry_breakdown_fmt">Lỗi: %1$s • Mơ hồ: %2$s • Chưa gán: %3$s</string>
+    <string name="telemetry_breakdown_fmt">Đang đồng bộ: %1$s • Lỗi: %2$s • Mơ hồ: %3$s • Chưa gán: %4$s</string>
     <string name="telemetry_storage_fmt">Lưu trữ: %1$s KB • SMS thô đã dọn: %2$s</string>
-    <string name="telemetry_active_identity_fmt">Dự án: %1$s • %2$s • Lược đồ v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">Dự án: %1$s • Trình đọc: %2$s • %3$s • Lược đồ v%4$s (%5$s)</string>
     <string name="project_opt_inspect">Danh tính dự án &amp; trình đọc</string>
     <string name="inspect_dialog_title">Danh tính chuẩn của dự án &amp; lược đồ</string>
     <string name="inspect_body_fmt">ID dự án: %1$s\nTên dự án: %2$s\nTên chuẩn: %3$s\nID trình đọc: %4$s\nTên trình đọc: %5$s\nID khóa trình đọc: %6$s\nTrạng thái kích hoạt: %7$s\nTrạng thái khóa: %8$s\nNhà cung cấp CSDL: %9$s\nPhiên bản lược đồ: %10$s (%11$s)\nXác thực lần cuối: %12$s</string>
@@ -338,4 +338,38 @@
     <string name="tx_type_cash_out">Rút tiền mặt</string>
     <string name="tx_type_payment">Thanh toán</string>
     <string name="tx_type_confirmation">Xác nhận giao dịch</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">Tài khoản đám mây</string>
+    <string name="row_cloud_auth_title">Phiên tài khoản Supabase</string>
+    <string name="row_cloud_auth_sub">Đăng nhập bằng email &amp; mật khẩu để cấp mã thông báo giới hạn phạm vi</string>
+    <string name="cd_cloud_auth_icon">Biểu tượng phiên tài khoản đám mây</string>
+    <string name="auth_status_signed_out">Đã đăng xuất</string>
+    <string name="auth_status_signed_in_fmt">Đã đăng nhập: %1$s</string>
+    <string name="auth_dialog_title">Phiên tài khoản Supabase</string>
+    <string name="auth_dialog_status_out">Trạng thái: Chưa đăng nhập</string>
+    <string name="auth_dialog_status_in_fmt">Đăng nhập với %1$s (%2$s)</string>
+    <string name="hint_auth_supabase_url">URL HTTPS Supabase (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">Khóa công khai / Anon Supabase</string>
+    <string name="hint_auth_email">Email tài khoản</string>
+    <string name="hint_auth_password">Mật khẩu tài khoản</string>
+    <string name="btn_auth_sign_in">Đăng nhập</string>
+    <string name="btn_auth_sign_up">Tạo tài khoản</string>
+    <string name="btn_auth_sign_out">Đăng xuất</string>
+    <string name="btn_auth_refresh">Làm mới phiên</string>
+    <string name="toast_auth_signed_in">Phiên Supabase đã được xác thực và mã hóa</string>
+    <string name="toast_auth_signup_confirm">Đã gửi email xác nhận. Vui lòng kiểm tra hộp thư trước khi đăng nhập</string>
+    <string name="toast_auth_refreshed">Đã làm mới mã phiên Supabase</string>
+    <string name="toast_auth_signed_out">Đã đăng xuất khỏi phiên Supabase</string>
+    <string name="toast_auth_failed_fmt">Xác thực thất bại: %1$s</string>
+    <string name="err_auth_fields_required">Nhập URL Supabase, khóa công khai, email và mật khẩu</string>
+    <string name="err_project_name_mismatch_fmt">Tên dự án đã nhập không khớp với dự án chuẩn \"%1$s\". Khóa Trình đọc KHÔNG bị tiêu thụ.</string>
+    <string name="err_project_name_mismatch">Tên dự án đã nhập không khớp với dự án chuẩn trên máy chủ. Khóa Trình đọc KHÔNG bị tiêu thụ.</string>
+    <string name="err_reader_name_not_configured">Khóa Trình đọc thiếu Tên Trình đọc do máy chủ cấu hình. Khóa Trình đọc KHÔNG bị tiêu thụ.</string>
+    <string name="activation_summary_title">Đã kích hoạt Dự án &amp; Trình đọc</string>
+    <string name="project_identity_summary_fmt">Trình đọc: %1$s • Khóa: %2$s • Lược đồ v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">Loại giao dịch</string>
+    <string name="confirm_remote_delete_title">Xác nhận xóa từ xa</string>
+    <string name="confirm_remote_delete_message_fmt">Thao tác này xóa vĩnh viễn %1$s bản ghi đã chọn khỏi cơ sở dữ liệu từ xa. Hộp thư SMS hệ thống Android vẫn nguyên vẹn. Tiếp tục?</string>
+    <string name="btn_confirm_delete_remote">Xóa từ xa</string>
 </resources>

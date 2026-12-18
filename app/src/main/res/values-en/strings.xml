@@ -290,9 +290,9 @@
     <string name="state_retry_required">Retry queued</string>
     <string name="state_failed">Sync failed</string>
     <string name="tx_cleaned_tag">Payload cleaned</string>
-    <string name="telemetry_breakdown_fmt">Failed: %1$s • Ambiguous: %2$s • Unassigned: %3$s</string>
+    <string name="telemetry_breakdown_fmt">Syncing: %1$s • Failed: %2$s • Ambiguous: %3$s • Unassigned: %4$s</string>
     <string name="telemetry_storage_fmt">Storage: %1$s KB • Cleaned raw SMS: %2$s</string>
-    <string name="telemetry_active_identity_fmt">Project: %1$s • %2$s • Schema v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">Project: %1$s • Reader: %2$s • %3$s • Schema v%4$s (%5$s)</string>
     <string name="project_opt_inspect">Project &amp; Reader Identity</string>
     <string name="inspect_dialog_title">Canonical Project &amp; Schema Identity</string>
     <string name="inspect_body_fmt">Project ID: %1$s\nProject Name: %2$s\nCanonical Name: %3$s\nReader ID: %4$s\nReader Name: %5$s\nReader Key ID: %6$s\nActivation Status: %7$s\nKey Status: %8$s\nDatabase Provider: %9$s\nSchema Version: %10$s (%11$s)\nLast Validated: %12$s</string>
@@ -363,4 +363,38 @@
     <string name="tx_type_cash_out">Cash Out</string>
     <string name="tx_type_payment">Payment</string>
     <string name="tx_type_confirmation">Transaction Confirmation</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">Cloud Account</string>
+    <string name="row_cloud_auth_title">Supabase Account Session</string>
+    <string name="row_cloud_auth_sub">Sign in with email &amp; password to issue scoped tokens</string>
+    <string name="cd_cloud_auth_icon">Cloud account session icon</string>
+    <string name="auth_status_signed_out">Signed out</string>
+    <string name="auth_status_signed_in_fmt">Signed in: %1$s</string>
+    <string name="auth_dialog_title">Supabase Account Session</string>
+    <string name="auth_dialog_status_out">Status: Not signed in</string>
+    <string name="auth_dialog_status_in_fmt">Signed in as %1$s (%2$s)</string>
+    <string name="hint_auth_supabase_url">Supabase HTTPS URL (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">Supabase Anon / Publishable Key</string>
+    <string name="hint_auth_email">Account Email</string>
+    <string name="hint_auth_password">Account Password</string>
+    <string name="btn_auth_sign_in">Sign In</string>
+    <string name="btn_auth_sign_up">Create Account</string>
+    <string name="btn_auth_sign_out">Sign Out</string>
+    <string name="btn_auth_refresh">Refresh Session</string>
+    <string name="toast_auth_signed_in">Supabase session authenticated and encrypted</string>
+    <string name="toast_auth_signup_confirm">Confirmation email sent. Verify your inbox before signing in</string>
+    <string name="toast_auth_refreshed">Supabase session token refreshed</string>
+    <string name="toast_auth_signed_out">Signed out of Supabase session</string>
+    <string name="toast_auth_failed_fmt">Authentication failed: %1$s</string>
+    <string name="err_auth_fields_required">Enter Supabase URL, publishable key, email, and password</string>
+    <string name="err_project_name_mismatch_fmt">Entered project name does not match canonical project \"%1$s\". Reader Key was NOT consumed.</string>
+    <string name="err_project_name_mismatch">Entered project name does not match canonical backend project. Reader Key was NOT consumed.</string>
+    <string name="err_reader_name_not_configured">Reader Key is missing a server-configured Reader Name. Reader Key was NOT consumed.</string>
+    <string name="activation_summary_title">Project &amp; Reader Activated</string>
+    <string name="project_identity_summary_fmt">Reader: %1$s • Key: %2$s • Schema v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">Transaction Type</string>
+    <string name="confirm_remote_delete_title">Confirm Remote Deletion</string>
+    <string name="confirm_remote_delete_message_fmt">This permanently deletes %1$s selected record(s) from the remote database. Android system SMS Inbox is untouched. Continue?</string>
+    <string name="btn_confirm_delete_remote">Delete Remote</string>
 </resources>

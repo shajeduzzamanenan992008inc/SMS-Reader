@@ -1,5 +1,7 @@
 package com.omega.nexora;
 
+import android.content.Context;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -24,6 +26,7 @@ public final class Api {
     private Api() {}
 
     private static volatile boolean allowLoopbackForTesting = false;
+    private static volatile Context authContext = null;
 
     static void setAllowLoopbackForTesting(boolean allow) {
         allowLoopbackForTesting = allow;
@@ -31,6 +34,12 @@ public final class Api {
 
     static boolean isAllowLoopbackForTesting() {
         return allowLoopbackForTesting;
+    }
+
+    public static void initAuthContext(Context ctx) {
+        if (ctx != null) {
+            authContext = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+        }
     }
 
     static String validateEndpoint(String db) throws IOException {
@@ -169,26 +178,57 @@ public final class Api {
             JSONObject body,
             String bearerToken,
             String apiKeyHeader) throws IOException {
+        return postSupabaseRpcInternal(baseHttpsUrl, rpcName, body, bearerToken, apiKeyHeader, true);
+    }
+
+    private static String postSupabaseRpcInternal(
+            String baseHttpsUrl,
+            String rpcName,
+            JSONObject body,
+            String bearerToken,
+            String apiKeyHeader,
+            boolean allowRefreshRetry) throws IOException {
         String base = validateEndpoint(baseHttpsUrl);
         if (rpcName == null || rpcName.trim().isEmpty() || rpcName.contains("/") || rpcName.contains("..")) {
             throw new IOException("Invalid Supabase RPC name");
         }
-        if (bearerToken == null || bearerToken.trim().isEmpty()) {
+        String effectiveBearer = bearerToken != null ? bearerToken.trim() : "";
+        Context ctx = authContext;
+        if (effectiveBearer.isEmpty() && ctx != null) {
+            effectiveBearer = SupabaseAuthManager.getEffectiveBearerToken(ctx, base);
+        }
+        if (effectiveBearer.isEmpty()) {
             throw new SecurityException(BackendAuthorization.CODE_ACTIVATION_BLOCKED);
+        }
+        String resolvedApiKey = apiKeyHeader != null ? apiKeyHeader.trim() : "";
+        if (resolvedApiKey.isEmpty() && ctx != null) {
+            resolvedApiKey = SupabaseAuthManager.getPublishableKeyForEndpoint(ctx, base);
         }
         String url = base + "/rest/v1/rpc/" + rpcName.trim();
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setRequestMethod("POST");
         c.setConnectTimeout(10000);
         c.setReadTimeout(10000);
-        c.setRequestProperty("Authorization", "Bearer " + bearerToken.trim());
+        c.setRequestProperty("Authorization", "Bearer " + effectiveBearer);
         c.setRequestProperty("Accept", "application/json");
-        if (apiKeyHeader != null && !apiKeyHeader.trim().isEmpty()) {
-            c.setRequestProperty("apikey", apiKeyHeader.trim());
+        if (!resolvedApiKey.isEmpty()) {
+            c.setRequestProperty("apikey", resolvedApiKey);
         }
         try {
             write(c, body != null ? body.toString() : "{}");
             int code = c.getResponseCode();
+            if (code == 401 && allowRefreshRetry && ctx != null) {
+                SupabaseAuthManager.Session current = SupabaseAuthManager.loadSession(ctx);
+                if (current.isSignedIn() && current.matchesEndpoint(base) && !current.refreshToken.isEmpty()) {
+                    try {
+                        SupabaseAuthManager.Session refreshed = SupabaseAuthManager.refreshSession(ctx);
+                        if (refreshed.isSignedIn()) {
+                            return postSupabaseRpcInternal(
+                                    baseHttpsUrl, rpcName, body, refreshed.accessToken, resolvedApiKey, false);
+                        }
+                    } catch (Exception ignored) { }
+                }
+            }
             if (code < 200 || code >= 300) {
                 String err = SupabasePoolerConfig.scrubSecrets(readStream(c.getErrorStream()));
                 throw new HttpError(code, err);
@@ -280,7 +320,7 @@ public final class Api {
 
     /** Calls non-destructive `inspect_and_init_nexora_schema` RPC and returns canonical JSON status + identity. */
     public static JSONObject inspectSupabaseSchema(Project p) throws IOException {
-        if (!BackendAuthorization.canUploadSms(p)) {
+        if (!BackendAuthorization.canVerifyOrManageSupabaseProject(p)) {
             throw new SecurityException(BackendAuthorization.CODE_BLOCKED);
         }
         try {
@@ -304,7 +344,7 @@ public final class Api {
     }
 
     public static JSONObject verifySupabaseIdentity(Project p) throws IOException {
-        if (!BackendAuthorization.canUploadSms(p)) {
+        if (!BackendAuthorization.canVerifyOrManageSupabaseProject(p)) {
             throw new SecurityException(BackendAuthorization.CODE_BLOCKED);
         }
         try {
@@ -326,7 +366,7 @@ public final class Api {
     }
 
     public static JSONObject renameSupabaseProject(Project p, String newName) throws IOException {
-        if (!BackendAuthorization.canUploadSms(p)) {
+        if (!BackendAuthorization.canVerifyOrManageSupabaseProject(p)) {
             throw new SecurityException(BackendAuthorization.CODE_BLOCKED);
         }
         try {

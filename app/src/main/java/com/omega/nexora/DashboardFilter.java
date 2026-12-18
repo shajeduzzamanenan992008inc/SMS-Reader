@@ -15,15 +15,17 @@ public class DashboardFilter {
     public static final int DATE_LAST_7D = 2;
     public static final int DATE_LAST_30D = 3;
 
-    public String projectId = "";    // "" = all projects
-    public String provider = "";     // "" = all, or bkash / nagad / rocket
-    public String sourceType = "";   // "" = all, or SMS / MANUAL
+    public String projectId = "";       // "" = all projects
+    public String provider = "";        // "" = all, or bkash / nagad / rocket
+    public String transactionType = ""; // "" = all, or PAYMENT_RECEIVED / CASH_IN / SEND_MONEY / CASH_OUT / PAYMENT
+    public String sourceType = "";      // "" = all, or SMS / MANUAL
     public int dateRangeMode = DATE_ALL;
     public double minAmount = 0.0;
 
     public void reset() {
         projectId = "";
         provider = "";
+        transactionType = "";
         sourceType = "";
         dateRangeMode = DATE_ALL;
         minAmount = 0.0;
@@ -32,13 +34,14 @@ public class DashboardFilter {
     public boolean hasExtraFilters() {
         return !projectId.isEmpty()
                 || !provider.isEmpty()
+                || !transactionType.isEmpty()
                 || !sourceType.isEmpty()
                 || dateRangeMode != DATE_ALL
                 || minAmount > 0.0;
     }
 
     public String signature() {
-        return projectId + "|" + provider + "|" + sourceType + "|" + dateRangeMode + "|" + minAmount;
+        return projectId + "|" + provider + "|" + transactionType + "|" + sourceType + "|" + dateRangeMode + "|" + minAmount;
     }
 
     public boolean matches(Context ctx, Sms s, String query, int chipId) {
@@ -68,6 +71,9 @@ public class DashboardFilter {
             return false;
         }
         if (!provider.isEmpty() && !provider.equalsIgnoreCase(s.method)) {
+            return false;
+        }
+        if (!transactionType.isEmpty() && !transactionType.equalsIgnoreCase(s.transactionType)) {
             return false;
         }
         if (!sourceType.isEmpty() && !sourceType.equalsIgnoreCase(s.sourceType)) {

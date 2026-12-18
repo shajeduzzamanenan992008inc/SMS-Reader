@@ -285,9 +285,9 @@
     <string name="state_retry_required">في قائمة إعادة المحاولة</string>
     <string name="state_failed">فشلت المزامنة</string>
     <string name="tx_cleaned_tag">تم تنظيف النص</string>
-    <string name="telemetry_breakdown_fmt">فاشلة: %1$s • غامضة: %2$s • غير معينة: %3$s</string>
+    <string name="telemetry_breakdown_fmt">جاري المزامنة: %1$s • فاشلة: %2$s • غامضة: %3$s • غير معينة: %4$s</string>
     <string name="telemetry_storage_fmt">التخزين: %1$s كيلوبايت • الرسائل المنظفة: %2$s</string>
-    <string name="telemetry_active_identity_fmt">المشروع: %1$s • %2$s • المخطط v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">المشروع: %1$s • القارئ: %2$s • %3$s • المخطط v%4$s (%5$s)</string>
     <string name="project_opt_inspect">هوية المشروع والقارئ</string>
     <string name="inspect_dialog_title">الهوية المعيارية للمشروع والمخطط</string>
     <string name="inspect_body_fmt">معرّف المشروع: %1$s\nاسم المشروع: %2$s\nالاسم المعياري: %3$s\nمعرّف القارئ: %4$s\nاسم القارئ: %5$s\nمعرّف مفتاح القارئ: %6$s\nحالة التفعيل: %7$s\nحالة المفتاح: %8$s\nمزود قاعدة البيانات: %9$s\nإصدار المخطط: %10$s (%11$s)\nآخر تحقق: %12$s</string>
@@ -358,4 +358,38 @@
     <string name="tx_type_cash_out">سحب نقدي</string>
     <string name="tx_type_payment">دفع</string>
     <string name="tx_type_confirmation">تأكيد المعاملة</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">حساب السحابة</string>
+    <string name="row_cloud_auth_title">جلسة حساب Supabase</string>
+    <string name="row_cloud_auth_sub">سجّل الدخول بالبريد الإلكتروني وكلمة المرور لإصدار رموز بنطاق محدد</string>
+    <string name="cd_cloud_auth_icon">أيقونة جلسة حساب السحابة</string>
+    <string name="auth_status_signed_out">تم تسجيل الخروج</string>
+    <string name="auth_status_signed_in_fmt">مسجّل الدخول: %1$s</string>
+    <string name="auth_dialog_title">جلسة حساب Supabase</string>
+    <string name="auth_dialog_status_out">الحالة: غير مسجّل الدخول</string>
+    <string name="auth_dialog_status_in_fmt">مسجّل الدخول كـ %1$s (%2$s)</string>
+    <string name="hint_auth_supabase_url">رابط Supabase HTTPS (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">مفتاح Supabase العام / القابل للنشر</string>
+    <string name="hint_auth_email">البريد الإلكتروني للحساب</string>
+    <string name="hint_auth_password">كلمة مرور الحساب</string>
+    <string name="btn_auth_sign_in">تسجيل الدخول</string>
+    <string name="btn_auth_sign_up">إنشاء حساب</string>
+    <string name="btn_auth_sign_out">تسجيل الخروج</string>
+    <string name="btn_auth_refresh">تحديث الجلسة</string>
+    <string name="toast_auth_signed_in">تمت مصادقة جلسة Supabase وتشفيرها</string>
+    <string name="toast_auth_signup_confirm">تم إرسال بريد التأكيد. تحقّق من بريدك قبل تسجيل الدخول</string>
+    <string name="toast_auth_refreshed">تم تحديث رمز جلسة Supabase</string>
+    <string name="toast_auth_signed_out">تم تسجيل الخروج من جلسة Supabase</string>
+    <string name="toast_auth_failed_fmt">فشلت المصادقة: %1$s</string>
+    <string name="err_auth_fields_required">أدخل رابط Supabase والمفتاح العام والبريد الإلكتروني وكلمة المرور</string>
+    <string name="err_project_name_mismatch_fmt">اسم المشروع المدخل لا يطابق المشروع المعياري \"%1$s\". لم يُستهلك مفتاح القارئ.</string>
+    <string name="err_project_name_mismatch">اسم المشروع المدخل لا يطابق المشروع المعياري في الخادم. لم يُستهلك مفتاح القارئ.</string>
+    <string name="err_reader_name_not_configured">مفتاح القارئ يفتقد اسم القارئ المُعدّ على الخادم. لم يُستهلك مفتاح القارئ.</string>
+    <string name="activation_summary_title">تم تفعيل المشروع والقارئ</string>
+    <string name="project_identity_summary_fmt">القارئ: %1$s • المفتاح: %2$s • المخطط v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">نوع المعاملة</string>
+    <string name="confirm_remote_delete_title">تأكيد الحذف البعيد</string>
+    <string name="confirm_remote_delete_message_fmt">سيؤدي هذا إلى حذف %1$s سجلاً محدداً نهائياً من قاعدة البيانات البعيدة. سيبقى صندوق رسائل النظام في أندرويد سليماً. متابعة؟</string>
+    <string name="btn_confirm_delete_remote">حذف البعيد</string>
 </resources>

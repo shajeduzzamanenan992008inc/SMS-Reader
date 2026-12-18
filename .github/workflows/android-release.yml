@@ -58,11 +58,12 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run Static Security & Signing Verifier Checks
+      - name: Run Static Security, Localization & Signing Verifier Checks
         run: |
           set -euo pipefail
           ./scripts/security-gate.sh --require-git
           node --test scripts/test-security-gate.mjs
+          node scripts/validate-localization.mjs
           node scripts/validate-firebase-rules.mjs
           node scripts/validate-supabase-migrations.mjs
           node --test scripts/test-verify-release-signing.mjs

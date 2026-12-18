@@ -22,6 +22,7 @@ const MIGRATIONS = [
   'supabase/migrations/202611230004_nexora_owner_bootstrap_and_isolation_hardening.sql',
   'supabase/migrations/202612170005_nexora_one_time_reader_keys_and_batch_sync.sql',
   'supabase/migrations/202612180006_nexora_schema_init_identity_and_payment_fields.sql',
+  'supabase/migrations/202612180007_nexora_preflight_identity_and_deep_schema.sql',
 ];
 
 async function loadPGlite() {
@@ -104,19 +105,21 @@ try {
   `);
 
   // 1 & 2. Fresh database initialization & sequential migration execution (0001 -> 0005)
-  for (const relPath of MIGRATIONS.slice(0, -1)) {
+  for (const relPath of MIGRATIONS.slice(0, -2)) {
     await db.exec(fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8'));
   }
 
   // 3a. Re-execution idempotency across 0001 -> 0005 before 0006 widens RPC return signature
-  for (const relPath of MIGRATIONS.slice(0, -1)) {
+  for (const relPath of MIGRATIONS.slice(0, -2)) {
     await db.exec(fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8'));
   }
 
-  // 3b. Apply migration 0006 and verify re-execution idempotency
-  const m6Path = MIGRATIONS[MIGRATIONS.length - 1];
+  // 3b. Apply migration 0006 and migration 0007, verifying 0007 re-execution idempotency
+  const m6Path = MIGRATIONS[MIGRATIONS.length - 2];
+  const m7Path = MIGRATIONS[MIGRATIONS.length - 1];
   await db.exec(fs.readFileSync(path.join(REPO_ROOT, m6Path), 'utf8'));
-  await db.exec(fs.readFileSync(path.join(REPO_ROOT, m6Path), 'utf8'));
+  await db.exec(fs.readFileSync(path.join(REPO_ROOT, m7Path), 'utf8'));
+  await db.exec(fs.readFileSync(path.join(REPO_ROOT, m7Path), 'utf8'));
 
   // Verify FORCE ROW LEVEL SECURITY, zero anon grants, and SECURITY DEFINER search_path lock
   const rlsRows = (
@@ -163,6 +166,8 @@ try {
     'rename_nexora_project',
     'update_nexora_payment_metadata',
     'delete_nexora_payment_remote',
+    'normalize_nexora_identity_text',
+    'preflight_nexora_reader_key',
   ];
   const pgFuncs = (
     await db.query(
@@ -504,10 +509,10 @@ try {
   const wrongUserProof = 'nonce-wrong-33334444';
 
   await db.query(
-    `INSERT INTO public.nexora_reader_keys (project_id, key_hash, key_prefix, status)
+    `INSERT INTO public.nexora_reader_keys (project_id, key_hash, key_prefix, reader_name, status)
      VALUES
-       ($1, encode(digest(convert_to($2, 'UTF8'), 'sha256'), 'hex'), 'RK-ONCE', 'UNUSED'),
-       ($1, encode(digest(convert_to($3, 'UTF8'), 'sha256'), 'hex'), 'RK-RVK', 'REVOKED')`,
+       ($1, encode(digest(convert_to($2, 'UTF8'), 'sha256'), 'hex'), 'RK-ONCE', 'Primary Android Reader', 'UNUSED'),
+       ($1, encode(digest(convert_to($3, 'UTF8'), 'sha256'), 'hex'), 'RK-RVK', 'Revoked Reader', 'REVOKED')`,
     [alphaRpc.id, ONE_TIME_KEY, REVOKED_KEY],
   );
 
@@ -707,8 +712,8 @@ try {
   );
   const GAMMA_KEY = 'RK-GAMMA-0006';
   await db.query(
-    `INSERT INTO public.nexora_reader_keys (project_id, key_hash, key_prefix, status)
-     VALUES ($1, encode(digest(convert_to($2, 'UTF8'), 'sha256'), 'hex'), 'RK-GAMM', 'UNUSED')`,
+    `INSERT INTO public.nexora_reader_keys (project_id, key_hash, key_prefix, reader_name, status)
+     VALUES ($1, encode(digest(convert_to($2, 'UTF8'), 'sha256'), 'hex'), 'RK-GAMM', 'Gamma Android Reader', 'UNUSED')`,
     [gammaProj.id, GAMMA_KEY],
   );
   const gammaConsumed = (
@@ -719,10 +724,10 @@ try {
   assert.equal(gammaConsumed.project_id, gammaProj.id);
   assert.equal(gammaConsumed.project_name, 'PG Gamma');
   assert.ok(gammaConsumed.reader_id);
-  assert.equal(gammaConsumed.reader_name, null, 'reader_name must remain NULL when not provided by key generator');
+  assert.equal(gammaConsumed.reader_name, 'Gamma Android Reader');
   assert.equal(gammaConsumed.activation_status, 'ACTIVE');
   assert.equal(gammaConsumed.key_status, 'USED');
-  assert.equal(gammaConsumed.schema_version, 6);
+  assert.equal(gammaConsumed.schema_version, 7);
 
   const schemaCheck = (
     await asRole('authenticated', ALICE, (tx) =>
@@ -730,9 +735,15 @@ try {
     )
   ).rows[0].res;
   assert.equal(schemaCheck.ok, true);
-  assert.equal(schemaCheck.schema_version, 6);
+  assert.equal(schemaCheck.schema_version, 7);
   assert.equal(schemaCheck.identity.database_provider, 'SUPABASE_POOLER_TX');
-  assert.equal(schemaCheck.identity.reader_name, null);
+  assert.equal(schemaCheck.identity.reader_name, 'Gamma Android Reader');
+  assert.deepEqual(schemaCheck.missing_tables, []);
+  assert.deepEqual(schemaCheck.missing_columns, []);
+  assert.deepEqual(schemaCheck.invalid_column_types, []);
+  assert.deepEqual(schemaCheck.nullable_violations, []);
+  assert.deepEqual(schemaCheck.missing_constraints, []);
+  assert.deepEqual(schemaCheck.missing_indexes, []);
 
   const renamedId = (
     await asRole('authenticated', ALICE, (tx) =>
@@ -794,7 +805,156 @@ try {
   ).rows[0].res;
   assert.equal(remoteDeleted.deleted, true);
 
-  console.log('ALL REAL POSTGRESQL MIGRATION, RLS, ONE-TIME-KEY, BATCH-SYNC, IMMUTABILITY, QUARANTINE & OWNER-BOOTSTRAP ASSERTIONS PASSED');
+  // 25. Migration 0007: Read-only preflight RPC, reader_name requirement, project_name mismatch guard before consumption, and deep schema diagnostics
+  const deltaProj = await asRole('authenticated', ALICE, async (tx) =>
+    (await tx.query("SELECT * FROM public.create_nexora_project('pg-delta', 'PG Delta')")).rows[0],
+  );
+  const DELTA_UNNAMED_KEY = 'RK-DELTA-NONAME';
+  const DELTA_NAMED_KEY = 'RK-DELTA-NAMED';
+  await db.query(
+    `INSERT INTO public.nexora_reader_keys (project_id, key_hash, key_prefix, reader_name, status)
+     VALUES
+       ($1, encode(digest(convert_to($2, 'UTF8'), 'sha256'), 'hex'), 'RK-DLTN', NULL, 'UNUSED'),
+       ($1, encode(digest(convert_to($3, 'UTF8'), 'sha256'), 'hex'), 'RK-DLTY', 'Delta Store Reader', 'UNUSED')`,
+    [deltaProj.id, DELTA_UNNAMED_KEY, DELTA_NAMED_KEY],
+  );
+
+  // 25a. Preflight & consumption fail safely when reader_name is NULL without consuming key
+  const preflightUnnamed = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query("SELECT public.preflight_nexora_reader_key($1, 'dev-delta-1', 'PG Delta') AS res", [DELTA_UNNAMED_KEY]),
+    )
+  ).rows[0].res;
+  assert.equal(preflightUnnamed.ok, false);
+  assert.equal(preflightUnnamed.error_code, 'READER_NAME_NOT_CONFIGURED');
+
+  await assert.rejects(
+    () =>
+      asRole('authenticated', ALICE, (tx) =>
+        tx.query("SELECT * FROM public.consume_nexora_reader_key($1, 'dev-delta-1', 'proof-delta-1', 'PG Delta')", [DELTA_UNNAMED_KEY]),
+      ),
+    (e) => e.code === '22023' && /READER_NAME_NOT_CONFIGURED/.test(e.message),
+  );
+  const unnamedStillUnused = (
+    await db.query("SELECT status FROM public.nexora_reader_keys WHERE key_prefix = 'RK-DLTN'")
+  ).rows[0];
+  assert.equal(unnamedStillUnused.status, 'UNUSED', 'Key missing reader_name must remain UNUSED after rejection');
+
+  // 25b. Non-member preflight denies access without leaking project_name or reader_name
+  const nonMemberPreflight = (
+    await asRole('authenticated', BOB, (tx) =>
+      tx.query("SELECT public.preflight_nexora_reader_key($1, 'dev-bob-1', 'PG Delta') AS res", [DELTA_NAMED_KEY]),
+    )
+  ).rows[0].res;
+  assert.equal(nonMemberPreflight.ok, false);
+  assert.equal(nonMemberPreflight.error_code, 'PERMISSION_DENIED');
+  assert.equal(nonMemberPreflight.project_name, undefined);
+  assert.equal(nonMemberPreflight.reader_name, undefined);
+
+  // 25c. Mismatched project name blocks preflight AND consumption while keeping key UNUSED
+  const mismatchPreflight = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query("SELECT public.preflight_nexora_reader_key($1, 'dev-delta-1', 'Wrong Project Name') AS res", [DELTA_NAMED_KEY]),
+    )
+  ).rows[0].res;
+  assert.equal(mismatchPreflight.ok, false);
+  assert.equal(mismatchPreflight.error_code, 'PROJECT_NAME_MISMATCH');
+  assert.equal(mismatchPreflight.project_name, 'PG Delta');
+
+  await assert.rejects(
+    () =>
+      asRole('authenticated', ALICE, (tx) =>
+        tx.query("SELECT * FROM public.consume_nexora_reader_key($1, 'dev-delta-1', 'proof-delta-2', 'Wrong Project Name')", [DELTA_NAMED_KEY]),
+      ),
+    (e) => e.code === '22023' && /PROJECT_NAME_MISMATCH/.test(e.message),
+  );
+  const namedStillUnusedAfterMismatch = (
+    await db.query("SELECT status FROM public.nexora_reader_keys WHERE key_prefix = 'RK-DLTY'")
+  ).rows[0];
+  assert.equal(namedStillUnusedAfterMismatch.status, 'UNUSED', 'Project name mismatch must NEVER consume one-time key');
+
+  // 25d. Read-only preflight passes on normalized match ('  pg   delta  ') and still leaves key UNUSED
+  const validPreflight = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query("SELECT public.preflight_nexora_reader_key($1, 'dev-delta-1', '  pg   delta  ') AS res", [DELTA_NAMED_KEY]),
+    )
+  ).rows[0].res;
+  assert.equal(validPreflight.ok, true);
+  assert.equal(validPreflight.project_name, 'PG Delta');
+  assert.equal(validPreflight.reader_name, 'Delta Store Reader');
+  assert.equal(validPreflight.key_status, 'UNUSED');
+  assert.equal(
+    (await db.query("SELECT status FROM public.nexora_reader_keys WHERE key_prefix = 'RK-DLTY'")).rows[0].status,
+    'UNUSED',
+    'Read-only preflight must NOT consume key',
+  );
+
+  // 25e. Actual consumption succeeds with matching normalized name
+  const deltaConsumed = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query("SELECT * FROM public.consume_nexora_reader_key($1, 'dev-delta-1', 'proof-delta-2', '  PG   DELTA  ')", [DELTA_NAMED_KEY]),
+    )
+  ).rows[0];
+  assert.equal(deltaConsumed.activated, true);
+  assert.equal(deltaConsumed.status, 'USED');
+  assert.equal(deltaConsumed.project_name, 'PG Delta');
+  assert.equal(deltaConsumed.reader_name, 'Delta Store Reader');
+
+  // 25f. Safe non-destructive schema auto-initialization preserves rows & fixes missing index;
+  //      incompatible column types are never altered silently and fail closed (ok=false)
+  const deltaBatchRes = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query(
+        'SELECT public.ingest_nexora_payments_batch($1, $2::jsonb) AS results',
+        [
+          deltaProj.id,
+          JSON.stringify([
+            {
+              trx: 'DELTA_INIT_TRX1',
+              method: 'bkash',
+              amount: 999.0,
+              receivedAt: 1794534000000,
+              idempotencyKey: 'idemp-delta-init-1',
+              integritySeal: 'abcdef0123456789abcdef0123456789',
+            },
+          ]),
+        ],
+      ),
+    )
+  ).rows[0].results;
+  assert.equal(deltaBatchRes[0].status, 'SYNCED');
+
+  await db.exec('DROP INDEX public.idx_nexora_payments_project_tx_type;');
+  const repairedSchema = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query("SELECT public.inspect_and_init_nexora_schema($1, 'SUPABASE_REST') AS res", [deltaProj.id]),
+    )
+  ).rows[0].res;
+  assert.equal(repairedSchema.ok, true);
+  assert.ok(repairedSchema.initialized_items.includes('index:idx_nexora_payments_project_tx_type'));
+  assert.deepEqual(repairedSchema.missing_indexes, []);
+
+  // Verify existing data row was preserved untouched during auto-initialization
+  const preservedRows = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query("SELECT trx, amount::numeric::float8 AS amt FROM public.nexora_payments WHERE project_id = $1 AND trx = 'DELTA_INIT_TRX1'", [deltaProj.id]),
+    )
+  ).rows;
+  assert.equal(preservedRows.length, 1);
+  assert.equal(preservedRows[0].amt, 999);
+
+  // Verify incompatible column type fails closed without silent alteration (tested inside rolled-back tx)
+  await db.exec('BEGIN; ALTER TABLE public.nexora_payments ALTER COLUMN amount TYPE integer USING amount::integer;');
+  const incompatibleTypeSchema = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query("SELECT public.inspect_and_init_nexora_schema($1, 'SUPABASE_REST') AS res", [deltaProj.id]),
+    )
+  ).rows[0].res;
+  await db.exec('ROLLBACK;');
+  assert.equal(incompatibleTypeSchema.ok, false);
+  assert.ok(incompatibleTypeSchema.invalid_column_types.includes('nexora_payments.amount:integer!=numeric'));
+
+  console.log('ALL REAL POSTGRESQL MIGRATION, RLS, ONE-TIME-KEY, PREFLIGHT, AUTO-INIT, BATCH-SYNC, IMMUTABILITY, QUARANTINE & OWNER-BOOTSTRAP ASSERTIONS PASSED');
 } finally {
   if (db) {
     await db.close().catch(() => {});

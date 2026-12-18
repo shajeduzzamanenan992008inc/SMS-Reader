@@ -269,9 +269,9 @@
     <string name="state_retry_required">ફરી પ્રયાસ કતારમાં</string>
     <string name="state_failed">સિંક નિષ્ફળ</string>
     <string name="tx_cleaned_tag">પેલોડ સાફ</string>
-    <string name="telemetry_breakdown_fmt">નિષ્ફળ: %1$s • અસ્પષ્ટ: %2$s • અનિયુક્ત: %3$s</string>
+    <string name="telemetry_breakdown_fmt">સિંક થઈ રહ્યું છે: %1$s • નિષ્ફળ: %2$s • અસ્પષ્ટ: %3$s • અનિયુક્ત: %4$s</string>
     <string name="telemetry_storage_fmt">સ્ટોરેજ: %1$s KB • સાફ કાચા SMS: %2$s</string>
-    <string name="telemetry_active_identity_fmt">પ્રોજેક્ટ: %1$s • %2$s • સ્કીમા v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">પ્રોજેક્ટ: %1$s • રીડર: %2$s • %3$s • સ્કીમા v%4$s (%5$s)</string>
     <string name="project_opt_inspect">પ્રોજેક્ટ અને રીડર ઓળખ</string>
     <string name="inspect_dialog_title">કેનોનિકલ પ્રોજેક્ટ અને સ્કીમા ઓળખ</string>
     <string name="inspect_body_fmt">પ્રોજેક્ટ ID: %1$s\nપ્રોજેક્ટ નામ: %2$s\nકેનોનિકલ નામ: %3$s\nરીડર ID: %4$s\nરીડર નામ: %5$s\nરીડર કી ID: %6$s\nસક્રિયકરણ સ્થિતિ: %7$s\nકી સ્થિતિ: %8$s\nડેટાબેઝ પ્રદાતા: %9$s\nસ્કીમા આવૃત્તિ: %10$s (%11$s)\nછેલ્લી ચકાસણી: %12$s</string>
@@ -342,4 +342,38 @@
     <string name="tx_type_cash_out">કેશ આઉટ</string>
     <string name="tx_type_payment">ચુકવણી</string>
     <string name="tx_type_confirmation">વ્યવહાર પુષ્ટિ</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">ક્લાઉડ ખાતું</string>
+    <string name="row_cloud_auth_title">Supabase ખાતા સત્ર</string>
+    <string name="row_cloud_auth_sub">સ્કોપ્ડ ટોકન મેળવવા ઇમેઇલ અને પાસવર્ડથી સાઇન ઇન કરો</string>
+    <string name="cd_cloud_auth_icon">ક્લાઉડ ખાતા સત્ર આઇકન</string>
+    <string name="auth_status_signed_out">સાઇન આઉટ</string>
+    <string name="auth_status_signed_in_fmt">સાઇન ઇન: %1$s</string>
+    <string name="auth_dialog_title">Supabase ખાતા સત્ર</string>
+    <string name="auth_dialog_status_out">સ્થિતિ: સાઇન ઇન નથી</string>
+    <string name="auth_dialog_status_in_fmt">%1$s (%2$s) તરીકે સાઇન ઇન</string>
+    <string name="hint_auth_supabase_url">Supabase HTTPS સરનામું (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">Supabase પબ્લિશેબલ / એનોન કી</string>
+    <string name="hint_auth_email">ખાતા ઇમેઇલ</string>
+    <string name="hint_auth_password">ખાતા પાસવર્ડ</string>
+    <string name="btn_auth_sign_in">સાઇન ઇન</string>
+    <string name="btn_auth_sign_up">ખાતું બનાવો</string>
+    <string name="btn_auth_sign_out">સાઇન આઉટ</string>
+    <string name="btn_auth_refresh">સત્ર રિફ્રેશ કરો</string>
+    <string name="toast_auth_signed_in">Supabase સત્ર પ્રમાણિત અને એન્ક્રિપ્ટ થયું</string>
+    <string name="toast_auth_signup_confirm">પુષ્ટિ ઇમેઇલ મોકલાયો. સાઇન ઇન કરતાં પહેલાં ઇનબૉક્સ ચકાસો</string>
+    <string name="toast_auth_refreshed">Supabase સત્ર ટોકન રિફ્રેશ થયું</string>
+    <string name="toast_auth_signed_out">Supabase સત્રમાંથી સાઇન આઉટ થયું</string>
+    <string name="toast_auth_failed_fmt">પ્રમાણીકરણ નિષ્ફળ: %1$s</string>
+    <string name="err_auth_fields_required">Supabase URL, પબ્લિશેબલ કી, ઇમેઇલ અને પાસવર્ડ દાખલ કરો</string>
+    <string name="err_project_name_mismatch_fmt">દાખલ કરેલ પ્રોજેક્ટ નામ કેનોનિકલ પ્રોજેક્ટ \"%1$s\" સાથે મેળ ખાતું નથી. રીડર કી વપરાઈ નથી.</string>
+    <string name="err_project_name_mismatch">દાખલ કરેલ પ્રોજેક્ટ નામ કેનોનિકલ બેકએન્ડ પ્રોજેક્ટ સાથે મેળ ખાતું નથી. રીડર કી વપરાઈ નથી.</string>
+    <string name="err_reader_name_not_configured">રીડર કીમાં સર્વર-ગોઠવેલ રીડર નામ નથી. રીડર કી વપરાઈ નથી.</string>
+    <string name="activation_summary_title">પ્રોજેક્ટ અને રીડર સક્રિય થયા</string>
+    <string name="project_identity_summary_fmt">રીડર: %1$s • કી: %2$s • સ્કીમા v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">વ્યવહાર પ્રકાર</string>
+    <string name="confirm_remote_delete_title">રિમોટ કાઢી નાખવાની પુષ્ટિ કરો</string>
+    <string name="confirm_remote_delete_message_fmt">આ રિમોટ ડેટાબેઝમાંથી પસંદ કરેલ %1$s રેકોર્ડ કાયમી ધોરણે કાઢી નાખશે. Android સિસ્ટમ SMS ઇનબૉક્સ સુરક્ષિત રહેશે. ચાલુ રાખવું?</string>
+    <string name="btn_confirm_delete_remote">રિમોટ કાઢો</string>
 </resources>

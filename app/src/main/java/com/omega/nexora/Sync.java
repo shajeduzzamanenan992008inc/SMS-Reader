@@ -111,6 +111,7 @@ public final class Sync {
     }
 
     private static SyncResult flushLocked(Context ctx) {
+        Api.initAuthContext(ctx);
         Context loc = LocaleManager.wrap(ctx);
         try { SmsInbox.scan(ctx); } catch (Exception ignored) { }
 
@@ -229,13 +230,19 @@ public final class Sync {
     /** Validates schema readiness and canonical identity alignment for Supabase projects before syncing. */
     static boolean verifySchemaAndIdentityNow(Context ctx, Project p) throws IOException {
         if (p == null || !p.isSupabaseBackend()) return true;
+        Api.initAuthContext(ctx);
         JSONObject res = Api.inspectSupabaseSchema(p);
         if (!res.optBoolean("ok", false)) {
+            final String diag = summarizeSchemaDiagnostics(res);
             Projects.update(ctx, p.id, x -> {
                 x.schemaCheckStatus = "FAILED";
-                x.lastError = BackendAuthorization.CODE_SCHEMA_INVALID;
+                x.lastError = diag.isEmpty()
+                        ? BackendAuthorization.CODE_SCHEMA_INVALID
+                        : BackendAuthorization.CODE_SCHEMA_INVALID + ": " + diag;
             });
-            throw new SecurityException(BackendAuthorization.CODE_SCHEMA_INVALID);
+            throw new SecurityException(diag.isEmpty()
+                    ? BackendAuthorization.CODE_SCHEMA_INVALID
+                    : BackendAuthorization.CODE_SCHEMA_INVALID + ": " + diag);
         }
         int ver = res.optInt("schema_version", p.schemaVersion);
         JSONObject idObj = res.optJSONObject("identity");
@@ -260,6 +267,22 @@ public final class Sync {
             if (!serverProjName.isEmpty() && p.name != null && !serverProjName.equals(p.name.trim())) {
                 Projects.update(ctx, p.id, x -> {
                     x.canonicalProjectName = serverProjName;
+                    x.schemaCheckStatus = "MISMATCH";
+                    x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
+                });
+                throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
+            }
+            if (!serverReaderId.isEmpty() && p.readerId != null && !p.readerId.trim().isEmpty()
+                    && !serverReaderId.equals(p.readerId.trim())) {
+                Projects.update(ctx, p.id, x -> {
+                    x.schemaCheckStatus = "MISMATCH";
+                    x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
+                });
+                throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
+            }
+            if (p.readerName != null && !p.readerName.trim().isEmpty()
+                    && !serverReaderName.equals(p.readerName.trim())) {
+                Projects.update(ctx, p.id, x -> {
                     x.schemaCheckStatus = "MISMATCH";
                     x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
                 });
@@ -299,6 +322,29 @@ public final class Sync {
             x.updatedAt = System.currentTimeMillis();
         });
         return true;
+    }
+
+    static String summarizeSchemaDiagnostics(JSONObject res) {
+        if (res == null) return "";
+        StringBuilder sb = new StringBuilder();
+        appendDiagArray(sb, "tables", res.optJSONArray("missing_tables"));
+        appendDiagArray(sb, "cols", res.optJSONArray("missing_columns"));
+        appendDiagArray(sb, "types", res.optJSONArray("invalid_column_types"));
+        appendDiagArray(sb, "nullable", res.optJSONArray("nullable_violations"));
+        appendDiagArray(sb, "constraints", res.optJSONArray("missing_constraints"));
+        appendDiagArray(sb, "indexes", res.optJSONArray("missing_indexes"));
+        return sb.toString();
+    }
+
+    private static void appendDiagArray(StringBuilder sb, String label, JSONArray arr) {
+        if (arr == null || arr.length() == 0) return;
+        if (sb.length() > 0) sb.append("; ");
+        sb.append(label).append("=[");
+        for (int i = 0; i < arr.length(); i++) {
+            if (i > 0) sb.append(",");
+            sb.append(arr.optString(i, ""));
+        }
+        sb.append("]");
     }
 
     static int syncAuthorizedProject(Context ctx, final Project p, List<Sms> snapshot) throws IOException {

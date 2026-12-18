@@ -55,10 +55,10 @@
 <table align="center">
   <tr>
     <td align="center"><h3>67</h3><sub>root design &amp;<br />icon assets</sub></td>
-    <td align="center"><h3>37</h3><sub>production Java<br />classes</sub></td>
-    <td align="center"><h3>13</h3><sub>Java test<br />classes</sub></td>
-    <td align="center"><h3>93</h3><sub>engineering<br />documents</sub></td>
-    <td align="center"><h3>4</h3><sub>Supabase SQL<br />migrations</sub></td>
+    <td align="center"><h3>51</h3><sub>production Java<br />classes</sub></td>
+    <td align="center"><h3>16</h3><sub>Java test<br />classes</sub></td>
+    <td align="center"><h3>108</h3><sub>engineering<br />documents</sub></td>
+    <td align="center"><h3>7</h3><sub>Supabase SQL<br />migrations</sub></td>
     <td align="center"><h3>30</h3><sub>implemented<br />UI languages</sub></td>
   </tr>
 </table>
@@ -99,7 +99,7 @@
 The canonical Android implementation is **Java 17 with AndroidX and Material Components**, not Kotlin/Jetpack Compose. The UI is an Android Views application with Home, Transactions, and Settings sections. The repository also contains Firebase Realtime Database rules, a trusted-server owner bootstrap script, Supabase SQL migrations, security/test scripts, and engineering reports.
 
 > [!IMPORTANT]
-> The local capture, parser, project ownership, encrypted storage, payload validation, and fail-closed authorization logic are present in the repository. **The current app UI does not provision the complete authenticated project-scoped upload credentials**, and its Reader-Key verification path conflicts with the checked-in Firebase rules. Therefore, do not interpret the presence of upload code as proof that production payment sync is currently active. See [Known Integration Gates](#known-integration-gates).
+> Local capture, `PAYMENT_ONLY` parsing, single-project ownership, encrypted Room + Keystore storage, encrypted Supabase Auth session management (`SupabaseAuthManager`), read-only Reader Key preflight checks, deep PostgreSQL schema validation (`schema_version = 7`), payload sanitization, and fail-closed authorization logic are all implemented and verified offline in the repository. **Live cloud synchronization, live Supabase Cloud project provisioning, and physical dual-SIM OEM hardware QA have NOT been executed in this container** and require owner deployment of migrations `0001`–`0007`, production `Brand.CERT` pinning, and release keystore signing. See [Known Integration Gates](#known-integration-gates).
 
 ### Project Identity
 
@@ -107,8 +107,8 @@ The canonical Android implementation is **Java 17 with AndroidX and Material Com
 |---|---|
 | **Product name** | NexOra-SMS-Reader |
 | **Package / application ID** | `com.omega.nexora` |
-| **Build version** | `1.0` (`versionCode 1`, from `app/build.gradle`) |
-| **About-screen label** | `v1.1` in the current string resource — metadata mismatch to reconcile |
+| **Build version** | `1.1` (`versionCode 2`, matching `app/build.gradle` and `about_text`) |
+| **About-screen label** | `v1.1` (synchronized with `app/build.gradle`) |
 | **Category** | Android SMS Reader / MFS Payment Intake |
 | **Supported providers** | bKash · Nagad · Rocket (including Rocket/DBBL sender patterns) |
 | **Android** | `minSdk 24` · `compileSdk 36` · `targetSdk 36` |
@@ -903,7 +903,7 @@ All **30 target languages** are implemented with 100% resource parity (validated
 
 ### Test Coverage in the Repository
 
-The Phase 2.3.2 repository includes **66 unit and Robolectric tests** across **12 test classes**:
+The Phase 2.5 repository includes **85 unit and Robolectric tests** across **16 test classes**:
 
 | Test class | Tests | Coverage |
 |---|---:|---|
@@ -918,8 +918,12 @@ The Phase 2.3.2 repository includes **66 unit and Robolectric tests** across **1
 | `ReaderActivationAndDialogTest` | 6 | Project-scoped `ReaderActivation` fail-closed contract & 3-field dialog enforcement |
 | `ThirtyLanguageLocalizationTest` | 8 | Full 30-language resource parity, RTL/LTR behavior, and plurals |
 | `DesignSystemAndThemeTest` | 7 | `ThemeManager` Light/Dark/System tokens, `MotionHelper`, and UI state tests |
-| `Phase232UiAndAnimationTest` | 6 | Visible Language pills across screens, `CosmicBackgroundView` touch/lifecycle & Reduce Motion toggle, script-safe `Orbitron`/`Inter` fallback, Light/Dark glow tokens, RTL & KPI counters |
-| **Total** | **66** | **Verified locally via Gradle + Robolectric (`@Config(sdk = 36)`)** |
+| `Phase232UiAndAnimationTest` | 6 | Visible Language pills across screens, `CosmicBackgroundView`, typography, RTL & KPI counters |
+| `Phase233AuditTest` | 5 | Audit & Phase 2.3.3 structural verification checks |
+| `ProductionUpgradeVerificationTest` | 5 | Telemetry breakdown, transaction filtering & production storage checks |
+| `Phase24LifecycleAndSyncTest` | 5 | One-time Reader Key lifecycle, Supabase Pooler formats, Room offline storage (>65 records), WorkManager sync & quarantine |
+| `Phase25GapClosureTest` | 4 | `SupabaseAuthManager` encrypted session + 401 refresh retry, preflight name/`reader_name` gates, deep schema v7 diagnostics & Cloud Auth UI |
+| **Total** | **85** | **Verified locally via Gradle + Robolectric (`@Config(sdk = 36)`)** |
 
 ### Local Verification Commands
 
@@ -936,18 +940,15 @@ node scripts/validate-localization.mjs
 # Debug APK
 ./gradlew :app:assembleDebug --no-daemon --max-workers=1 --console=plain
 
-# Release Java compilation + R8 shrinking (not equivalent to a signed release)
-./gradlew :app:compileReleaseJavaWithJavac :app:minifyReleaseWithR8 --no-daemon --max-workers=1 --console=plain
+# Release Java compilation
+./gradlew :app:compileReleaseJavaWithJavac --no-daemon --max-workers=1 --console=plain
 
 # Repo security gate and its Node regression suite
 ./scripts/security-gate.sh
 node --test scripts/test-security-gate.mjs
 
-# Firebase rules and emulator verification
+# Firebase rules and Supabase PostgreSQL validation
 node scripts/validate-firebase-rules.mjs
-./scripts/run-firebase-emulator-ci.sh
-
-# Supabase migration / PGlite validation
 node scripts/validate-supabase-migrations.mjs
 node scripts/test-supabase-pglite.mjs
 ```
@@ -956,11 +957,11 @@ node scripts/test-supabase-pglite.mjs
 
 | Domain | Status |
 |---|---|
-| 30-language resource validator (`validate-localization.mjs`) | Verified locally (`0` errors across `30` locales and `187` keys). |
-| Unit + Robolectric (`66/66`) | Verified locally (`compileSdk 36`, Robolectric SDK 36). |
+| 30-language resource validator (`validate-localization.mjs`) | Verified locally (`0` errors across `30` locales, `330` keys, and `4` plurals blocks). |
+| Unit + Robolectric (`85/85`) | Verified locally (`compileSdk 36`, Robolectric SDK 36). |
 | Android lint & debug APK build | Verified locally (`assembleDebug` + `lintDebug`). |
-| Visual rendering on live Android Emulator / OEM hardware | **NOT VERIFIED** in container environment (no emulator/ADB available; see [Phase 2.3.2 Visual QA Report](docs/phase-2.3.2/VISUAL-QA-REPORT.md)). |
-| Firebase rule validation / Supabase migrations | Automated local checks; live production backend deployment is not verified here. |
+| Visual rendering on live Android Emulator / OEM hardware | **NOT VERIFIED** in container environment (no emulator/ADB available). |
+| Firebase rule validation / Supabase migrations (`0001`–`0007`) | Automated local checks (`PGlite` PostgreSQL `19.0`); live production cloud deployment is not verified here. |
 | Physical dual-SIM OEM QA, `Brand.CERT`, & release keystore signing | Owner-side configuration and physical-device QA required prior to distribution. |
 
 ---
@@ -969,15 +970,9 @@ node scripts/test-supabase-pglite.mjs
 
 These material items reflect the current checked-in source and must be resolved on the owner/backend side before describing the Reader as production-synchronized.
 
-### 1. Project-scoped credential provisioning is intentionally fail-closed in the UI
+### 1. Live Supabase Cloud & External `NexOra-Database-key-Gen` Deployment
 
-`MainActivity.showProjectDialog()` calls `ReaderActivation.verify(url, key, backendProjectId, authToken)`, which enforces the project-scoped path:
-
-```text
-GET /projects/{backendProjectId}/readers/{readerKey}
-```
-
-Legacy root `/readers/{readerKey}` has `.read: false` and `.write: false` in `firebase/database.rules.json`. Because the add/edit-project dialog preserves the strict 3-field form (Project Name, Database URL, Reader Key) and does not yet execute a user sign-in / token-exchange flow to populate `backendProjectId` and `authToken`, unprovisioned additions intentionally fail closed with `ACTIVATION_CONTRACT_BLOCKED`, and `Sync` returns `SYNC_AUTHORIZATION_BLOCKED` with **zero unauthorized payment writes**.
+In-app Supabase Authentication (`SupabaseAuthManager`, Onboarding `btnAuthLogin`, Settings `cardCloudAuth`) and Supabase preflight/activation RPCs (`preflight_nexora_reader_key`, `consume_nexora_reader_key`, `inspect_and_init_nexora_schema` v7) are implemented and verified against local HTTP mocks and `PGlite` PostgreSQL `19.0`. Firebase RTDB fallback (`GET /projects/{backendProjectId}/readers/{readerKey}`) remains fail-closed when unauthenticated (`ACTIVATION_CONTRACT_BLOCKED`), and live end-to-end tests against deployed Supabase Cloud + external `NexOra-Database-key-Gen` require owner-side migration deployment.
 
 ### 2. Release certificate fingerprint (`Brand.CERT`) is not configured
 
@@ -987,20 +982,19 @@ Legacy root `/readers/{readerKey}` has `.read: false` and `.write: false` in `fi
 
 `app/build.gradle` configures `signingConfigs.release` via `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` (and fails release packaging if unset). Supply verified release secrets in protected CI environments before publishing signed APK/AAB artifacts.
 
-### 4. Version label mismatch
+### 4. GitHub Actions Run `50262314065` Pre-Runner Allocation Failure
 
-`app/build.gradle` declares `versionName "1.0"`, while the `about_text` string resource displays `v1.1`. Align Gradle `versionName` and UI metadata when cutting a release.
+Previously observed CI failure (`Runner ID: 0`, `Steps: empty`, `Conclusion: failure`) occurred before any workflow step executed on GitHub Actions (runner-allocation / account billing or quota / repo Actions permissions gate). Both `.github/workflows/android-ci.yml` and `.github/workflows/android-release.yml` also now enforce `node scripts/validate-localization.mjs` alongside security, signing, Firebase, and PGlite gates.
 
 ---
 
 ## Owner Actions Before Production
 
-1. **Implement authenticated project identity:** integrate sign-in / token-exchange provisioning to issue scoped `backendProjectId` + `authToken` credentials; keep privileged Admin/service credentials on the trusted server only.
+1. **Implement authenticated project identity:** deploy Supabase migrations `0001`–`0007` and live `NexOra-Database-key-Gen` provisioning so `backendProjectId` + scoped tokens + `reader_name` are populated on live projects.
 2. **Configure `Brand.CERT`:** enter the actual production signing-certificate SHA-256 after release key creation and verify mismatch/tamper behavior.
 3. **Supply release signing secrets:** configure `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in protected CI secrets and verify the generated APK and AAB signatures.
-4. **Reconcile version metadata:** align Gradle `versionName` (`1.0`) and `about_text` (`v1.1`).
-5. **Deploy backend policy & verify CI:** deploy Firebase RTDB rules / Supabase schema migrations in target environments and confirm green GitHub Actions runs on `main`.
-6. **Perform physical-device QA:** verify live visual rendering (Light/Dark + RTL), bKash/Nagad/Rocket sender formats, Bengali SMS parsing, SIM slot attribution, and OEM background behavior on supported Android devices.
+4. **Restore GitHub Actions runner availability & re-run CI:** verify repository Actions permissions/runner quota so `.github/workflows/android-ci.yml` executes beyond `Runner ID: 0` on `main`.
+5. **Perform physical-device QA:** verify live visual rendering (Light/Dark + RTL), bKash/Nagad/Rocket sender formats, Bengali SMS parsing, SIM slot attribution, and OEM background behavior on supported Android devices.
 
 ---
 
@@ -1009,9 +1003,9 @@ Legacy root `/readers/{readerKey}` has `.read: false` and `.write: false` in `fi
 ```text
 SMS-Reader/
 ├── app/
-│   ├── src/main/java/com/omega/nexora/   # Java Android application (36 classes)
+│   ├── src/main/java/com/omega/nexora/   # Java Android application (51 classes)
 │   ├── src/main/res/                    # Cosmic UI layouts, Day/Night tokens, Orbitron/Inter fonts, 30 locales
-│   ├── src/test/java/com/omega/nexora/  # JUnit + Robolectric tests (12 suites)
+│   ├── src/test/java/com/omega/nexora/  # JUnit + Robolectric tests (16 suites)
 │   └── build.gradle
 ├── assets/                              # 35 root brand & README SVG/PNG/Web assets + assets/headers/
 ├── android/                             # Play Store icon, adaptive mipmap layers, themed icons & SVG sources
@@ -1023,11 +1017,13 @@ SMS-Reader/
 │   ├── phase-2.1/                       # Phase 2.1 acceptance reports
 │   ├── phase-2.2/                       # Firebase Reader Activation & Dialog hardening reports
 │   ├── phase-2.3/                       # 30-Language globalization & QA reports
-│   └── phase-2.3.2/                     # Cosmic animated UI, Glow system, Typography & Language repair reports
+│   ├── phase-2.3.2/                     # Cosmic animated UI, Glow system, Typography & Language repair reports
+│   ├── phase-2.4/                       # One-Time Reader Key, Pooler, Room & WorkManager reports
+│   └── phase-2.5/                       # Phase 2.5 Gap Matrix, Security Audit, CI Analysis & Verification reports
 ├── firebase/
 │   ├── database.rules.json
 │   └── bootstrap/provisionProjectOwner.mjs
-├── supabase/migrations/                 # Four SQL migrations
+├── supabase/migrations/                 # Seven SQL migrations (0001–0007)
 ├── scripts/                             # Security, localization, emulator, migration, signing checks
 ├── .github/workflows/                   # Android CI and signed release workflows
 ├── gradle/wrapper/                      # Gradle 9.3.1 wrapper
@@ -1040,6 +1036,13 @@ SMS-Reader/
 ---
 
 ## Documentation
+
+### Phase 2.5 Gap Closure & End-to-End Payment Integration
+
+- [Phase 2.5 Gap Matrix](docs/phase-2.5/PHASE-2.5-GAP-MATRIX.md)
+- [Phase 2.5 Verification Report](docs/phase-2.5/PHASE-2.5-VERIFICATION-REPORT.md)
+- [Phase 2.5 Security Audit](docs/phase-2.5/SECURITY-AUDIT-PHASE-2.5.md)
+- [CI Run 50262314065 Analysis](docs/phase-2.5/CI-RUN-50262314065-ANALYSIS.md)
 
 ### Phase 2.3.2 Cosmic Animated UI, Typography & Language Control
 

@@ -265,9 +265,9 @@
     <string name="state_retry_required">Antrean coba ulang</string>
     <string name="state_failed">Sinkronisasi gagal</string>
     <string name="tx_cleaned_tag">Muatan dibersihkan</string>
-    <string name="telemetry_breakdown_fmt">Gagal: %1$s • Ambigu: %2$s • Belum ditetapkan: %3$s</string>
+    <string name="telemetry_breakdown_fmt">Menyinkronkan: %1$s • Gagal: %2$s • Ambigu: %3$s • Belum ditetapkan: %4$s</string>
     <string name="telemetry_storage_fmt">Penyimpanan: %1$s KB • SMS mentah dibersihkan: %2$s</string>
-    <string name="telemetry_active_identity_fmt">Proyek: %1$s • %2$s • Skema v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">Proyek: %1$s • Pembaca: %2$s • %3$s • Skema v%4$s (%5$s)</string>
     <string name="project_opt_inspect">Identitas Proyek &amp; Pembaca</string>
     <string name="inspect_dialog_title">Identitas Kanonik Proyek &amp; Skema</string>
     <string name="inspect_body_fmt">ID Proyek: %1$s\nNama Proyek: %2$s\nNama Kanonik: %3$s\nID Pembaca: %4$s\nNama Pembaca: %5$s\nID Kunci Pembaca: %6$s\nStatus Aktivasi: %7$s\nStatus Kunci: %8$s\nPenyedia Basis Data: %9$s\nVersi Skema: %10$s (%11$s)\nValidasi Terakhir: %12$s</string>
@@ -338,4 +338,38 @@
     <string name="tx_type_cash_out">Tarik Tunai</string>
     <string name="tx_type_payment">Pembayaran</string>
     <string name="tx_type_confirmation">Konfirmasi Transaksi</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">Akun Cloud</string>
+    <string name="row_cloud_auth_title">Sesi Akun Supabase</string>
+    <string name="row_cloud_auth_sub">Masuk dengan email &amp; kata sandi untuk mendapatkan token terbatas</string>
+    <string name="cd_cloud_auth_icon">Ikon sesi akun cloud</string>
+    <string name="auth_status_signed_out">Keluar</string>
+    <string name="auth_status_signed_in_fmt">Masuk: %1$s</string>
+    <string name="auth_dialog_title">Sesi Akun Supabase</string>
+    <string name="auth_dialog_status_out">Status: Belum masuk</string>
+    <string name="auth_dialog_status_in_fmt">Masuk sebagai %1$s (%2$s)</string>
+    <string name="hint_auth_supabase_url">URL HTTPS Supabase (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">Kunci Publik / Anon Supabase</string>
+    <string name="hint_auth_email">Email Akun</string>
+    <string name="hint_auth_password">Kata Sandi Akun</string>
+    <string name="btn_auth_sign_in">Masuk</string>
+    <string name="btn_auth_sign_up">Buat Akun</string>
+    <string name="btn_auth_sign_out">Keluar</string>
+    <string name="btn_auth_refresh">Segarkan Sesi</string>
+    <string name="toast_auth_signed_in">Sesi Supabase diautentikasi dan dienkripsi</string>
+    <string name="toast_auth_signup_confirm">Email konfirmasi terkirim. Verifikasi kotak masuk Anda sebelum masuk</string>
+    <string name="toast_auth_refreshed">Token sesi Supabase disegarkan</string>
+    <string name="toast_auth_signed_out">Keluar dari sesi Supabase</string>
+    <string name="toast_auth_failed_fmt">Autentikasi gagal: %1$s</string>
+    <string name="err_auth_fields_required">Masukkan URL Supabase, kunci publik, email, dan kata sandi</string>
+    <string name="err_project_name_mismatch_fmt">Nama proyek yang dimasukkan tidak cocok dengan proyek kanonik \"%1$s\". Kunci Pembaca TIDAK digunakan.</string>
+    <string name="err_project_name_mismatch">Nama proyek yang dimasukkan tidak cocok dengan proyek kanonik backend. Kunci Pembaca TIDAK digunakan.</string>
+    <string name="err_reader_name_not_configured">Kunci Pembaca tidak memiliki Nama Pembaca yang diatur server. Kunci Pembaca TIDAK digunakan.</string>
+    <string name="activation_summary_title">Proyek &amp; Pembaca Diaktifkan</string>
+    <string name="project_identity_summary_fmt">Pembaca: %1$s • Kunci: %2$s • Skema v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">Jenis Transaksi</string>
+    <string name="confirm_remote_delete_title">Konfirmasi Hapus Jarak Jauh</string>
+    <string name="confirm_remote_delete_message_fmt">Ini menghapus permanen %1$s catatan terpilih dari basis data jarak jauh. Kotak masuk SMS sistem Android tetap utuh. Lanjutkan?</string>
+    <string name="btn_confirm_delete_remote">Hapus Jarak Jauh</string>
 </resources>

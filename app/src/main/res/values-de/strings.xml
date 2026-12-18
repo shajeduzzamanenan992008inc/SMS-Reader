@@ -269,9 +269,9 @@
     <string name="state_retry_required">Wiederholung eingereiht</string>
     <string name="state_failed">Synchronisierung fehlgeschlagen</string>
     <string name="tx_cleaned_tag">Text bereinigt</string>
-    <string name="telemetry_breakdown_fmt">Fehlgeschlagen: %1$s • Mehrdeutig: %2$s • Nicht zugewiesen: %3$s</string>
+    <string name="telemetry_breakdown_fmt">Synchronisiert: %1$s • Fehlgeschlagen: %2$s • Mehrdeutig: %3$s • Nicht zugewiesen: %4$s</string>
     <string name="telemetry_storage_fmt">Speicher: %1$s KB • Bereinigte Roh-SMS: %2$s</string>
-    <string name="telemetry_active_identity_fmt">Projekt: %1$s • %2$s • Schema v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">Projekt: %1$s • Reader: %2$s • %3$s • Schema v%4$s (%5$s)</string>
     <string name="project_opt_inspect">Projekt- &amp; Reader-Identität</string>
     <string name="inspect_dialog_title">Kanonische Projekt- &amp; Schema-Identität</string>
     <string name="inspect_body_fmt">Projekt-ID: %1$s\nProjektname: %2$s\nKanonischer Name: %3$s\nReader-ID: %4$s\nReader-Name: %5$s\nReader-Key-ID: %6$s\nAktivierungsstatus: %7$s\nSchlüsselstatus: %8$s\nDatenbankanbieter: %9$s\nSchemaversion: %10$s (%11$s)\nZuletzt geprüft: %12$s</string>
@@ -342,4 +342,38 @@
     <string name="tx_type_cash_out">Auszahlung</string>
     <string name="tx_type_payment">Zahlung</string>
     <string name="tx_type_confirmation">Transaktionsbestätigung</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">Cloud-Konto</string>
+    <string name="row_cloud_auth_title">Supabase-Kontositzung</string>
+    <string name="row_cloud_auth_sub">Mit E-Mail &amp; Passwort anmelden, um bereichsbezogene Tokens auszustellen</string>
+    <string name="cd_cloud_auth_icon">Cloud-Kontositzungssymbol</string>
+    <string name="auth_status_signed_out">Abgemeldet</string>
+    <string name="auth_status_signed_in_fmt">Angemeldet: %1$s</string>
+    <string name="auth_dialog_title">Supabase-Kontositzung</string>
+    <string name="auth_dialog_status_out">Status: Nicht angemeldet</string>
+    <string name="auth_dialog_status_in_fmt">Angemeldet als %1$s (%2$s)</string>
+    <string name="hint_auth_supabase_url">Supabase HTTPS-URL (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">Veröffentlichbarer Supabase- / Anon-Schlüssel</string>
+    <string name="hint_auth_email">Konto-E-Mail</string>
+    <string name="hint_auth_password">Konto-Passwort</string>
+    <string name="btn_auth_sign_in">Anmelden</string>
+    <string name="btn_auth_sign_up">Konto erstellen</string>
+    <string name="btn_auth_sign_out">Abmelden</string>
+    <string name="btn_auth_refresh">Sitzung aktualisieren</string>
+    <string name="toast_auth_signed_in">Supabase-Sitzung authentifiziert und verschlüsselt</string>
+    <string name="toast_auth_signup_confirm">Bestätigungs-E-Mail gesendet. Postfach vor der Anmeldung prüfen</string>
+    <string name="toast_auth_refreshed">Supabase-Sitzungstoken aktualisiert</string>
+    <string name="toast_auth_signed_out">Von Supabase-Sitzung abgemeldet</string>
+    <string name="toast_auth_failed_fmt">Authentifizierung fehlgeschlagen: %1$s</string>
+    <string name="err_auth_fields_required">Supabase-URL, öffentlichen Schlüssel, E-Mail und Passwort eingeben</string>
+    <string name="err_project_name_mismatch_fmt">Der eingegebene Projektname stimmt nicht mit dem kanonischen Projekt \"%1$s\" überein. Reader-Key wurde NICHT verbraucht.</string>
+    <string name="err_project_name_mismatch">Der eingegebene Projektname stimmt nicht mit dem kanonischen Server-Projekt überein. Reader-Key wurde NICHT verbraucht.</string>
+    <string name="err_reader_name_not_configured">Dem Reader-Key fehlt ein serverseitig konfigurierter Reader-Name. Reader-Key wurde NICHT verbraucht.</string>
+    <string name="activation_summary_title">Projekt &amp; Reader aktiviert</string>
+    <string name="project_identity_summary_fmt">Reader: %1$s • Schlüssel: %2$s • Schema v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">Transaktionstyp</string>
+    <string name="confirm_remote_delete_title">Remote-Löschung bestätigen</string>
+    <string name="confirm_remote_delete_message_fmt">Dadurch werden %1$s ausgewählte Datensätze dauerhaft aus der Remote-Datenbank gelöscht. Der Android-SMS-Posteingang bleibt unberührt. Fortfahren?</string>
+    <string name="btn_confirm_delete_remote">Remote löschen</string>
 </resources>

@@ -70,6 +70,86 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Cloud Account / Supabase Session Section -->
+        <TextView
+            style="@style/IosSectionHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:tag="nx_display"
+            android:text="@string/section_cloud_account" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardCloudAuth"
+            style="@style/IosCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp">
+
+            <LinearLayout
+                android:id="@+id/rowCloudAuth"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="start|center_vertical"
+                android:minHeight="60dp"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="10dp">
+
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_icon_tile"
+                    android:contentDescription="@string/cd_cloud_auth_icon"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_key"
+                    app:tint="@color/nx_mint" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/IosRowTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/row_cloud_auth_title" />
+
+                    <TextView
+                        android:id="@+id/tvCloudAuthSub"
+                        style="@style/IosRowSub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/row_cloud_auth_sub" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvCloudAuthStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:text="@string/auth_status_signed_out"
+                    android:textColor="@color/nx_primary_cyan"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="@string/cd_chevron_next"
+                    android:src="@drawable/ic_chevron" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- Appearance / Theme Section -->
         <TextView
             style="@style/IosSectionHeader"

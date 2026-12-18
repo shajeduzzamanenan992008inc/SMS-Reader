@@ -41,6 +41,15 @@ public final class BackendAuthorization {
         return evaluate(p) == AuthStatus.AUTHORIZED_PROJECT_SCOPED;
     }
 
+    /**
+     * Schema inspection, identity re-verification, and rename reconciliation may run even when
+     * the project is currently flagged IDENTITY_MISMATCH so the user can recover without deleting it.
+     */
+    public static boolean canVerifyOrManageSupabaseProject(Project p) {
+        AuthStatus st = evaluate(p);
+        return st == AuthStatus.AUTHORIZED_PROJECT_SCOPED || st == AuthStatus.IDENTITY_MISMATCH;
+    }
+
     public static boolean isValidProjectId(String backendProjectId) {
         if (backendProjectId == null) return false;
         return PROJECT_ID_PATTERN.matcher(backendProjectId.trim()).matches();

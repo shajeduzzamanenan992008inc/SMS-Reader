@@ -269,9 +269,9 @@
     <string name="state_retry_required">Yeniden deneme kuyruğunda</string>
     <string name="state_failed">Eşitleme başarısız</string>
     <string name="tx_cleaned_tag">Metin temizlendi</string>
-    <string name="telemetry_breakdown_fmt">Başarısız: %1$s • Belirsiz: %2$s • Atanmamış: %3$s</string>
+    <string name="telemetry_breakdown_fmt">Eşitleniyor: %1$s • Başarısız: %2$s • Belirsiz: %3$s • Atanmamış: %4$s</string>
     <string name="telemetry_storage_fmt">Depolama: %1$s KB • Temizlenen ham SMS: %2$s</string>
-    <string name="telemetry_active_identity_fmt">Proje: %1$s • %2$s • Şema v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">Proje: %1$s • Okuyucu: %2$s • %3$s • Şema v%4$s (%5$s)</string>
     <string name="project_opt_inspect">Proje ve Okuyucu Kimliği</string>
     <string name="inspect_dialog_title">Kurallı Proje ve Şema Kimliği</string>
     <string name="inspect_body_fmt">Proje Kimliği: %1$s\nProje Adı: %2$s\nKurallı Ad: %3$s\nOkuyucu Kimliği: %4$s\nOkuyucu Adı: %5$s\nOkuyucu Anahtar Kimliği: %6$s\nEtkinleştirme Durumu: %7$s\nAnahtar Durumu: %8$s\nVeritabanı Sağlayıcısı: %9$s\nŞema Sürümü: %10$s (%11$s)\nSon Doğrulama: %12$s</string>
@@ -342,4 +342,38 @@
     <string name="tx_type_cash_out">Nakit Çekme</string>
     <string name="tx_type_payment">Ödeme</string>
     <string name="tx_type_confirmation">İşlem Onayı</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">Bulut Hesabı</string>
+    <string name="row_cloud_auth_title">Supabase Hesap Oturumu</string>
+    <string name="row_cloud_auth_sub">Kapsamlı belirteçler almak için e-posta ve şifreyle oturum açın</string>
+    <string name="cd_cloud_auth_icon">Bulut hesap oturumu simgesi</string>
+    <string name="auth_status_signed_out">Oturum kapalı</string>
+    <string name="auth_status_signed_in_fmt">Oturum açık: %1$s</string>
+    <string name="auth_dialog_title">Supabase Hesap Oturumu</string>
+    <string name="auth_dialog_status_out">Durum: Oturum açılmadı</string>
+    <string name="auth_dialog_status_in_fmt">%1$s (%2$s) olarak oturum açıldı</string>
+    <string name="hint_auth_supabase_url">Supabase HTTPS Adresi (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">Supabase Genel / Yayınlanabilir Anahtar</string>
+    <string name="hint_auth_email">Hesap E-postası</string>
+    <string name="hint_auth_password">Hesap Şifresi</string>
+    <string name="btn_auth_sign_in">Oturum Aç</string>
+    <string name="btn_auth_sign_up">Hesap Oluştur</string>
+    <string name="btn_auth_sign_out">Oturumu Kapat</string>
+    <string name="btn_auth_refresh">Oturumu Yenile</string>
+    <string name="toast_auth_signed_in">Supabase oturumu doğrulandı ve şifrelendi</string>
+    <string name="toast_auth_signup_confirm">Onay e-postası gönderildi. Oturum açmadan önce gelen kutunuzu doğrulayın</string>
+    <string name="toast_auth_refreshed">Supabase oturum belirteci yenilendi</string>
+    <string name="toast_auth_signed_out">Supabase oturumu kapatıldı</string>
+    <string name="toast_auth_failed_fmt">Kimlik doğrulama başarısız: %1$s</string>
+    <string name="err_auth_fields_required">Supabase URL, yayınlanabilir anahtar, e-posta ve şifreyi girin</string>
+    <string name="err_project_name_mismatch_fmt">Girilen proje adı kurallı proje \"%1$s\" ile eşleşmiyor. Okuyucu Anahtarı KULLANILMADI.</string>
+    <string name="err_project_name_mismatch">Girilen proje adı kurallı sunucu projesiyle eşleşmiyor. Okuyucu Anahtarı KULLANILMADI.</string>
+    <string name="err_reader_name_not_configured">Okuyucu Anahtarında sunucu tarafından yapılandırılmış Okuyucu Adı eksik. Okuyucu Anahtarı KULLANILMADI.</string>
+    <string name="activation_summary_title">Proje ve Okuyucu Etkinleştirildi</string>
+    <string name="project_identity_summary_fmt">Okuyucu: %1$s • Anahtar: %2$s • Şema v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">İşlem Türü</string>
+    <string name="confirm_remote_delete_title">Uzak Silmeyi Onayla</string>
+    <string name="confirm_remote_delete_message_fmt">Bu işlem seçili %1$s kaydı uzak veritabanından kalıcı olarak siler. Android sistem SMS Gelen Kutusu korunur. Devam edilsin mi?</string>
+    <string name="btn_confirm_delete_remote">Uzağı Sil</string>
 </resources>

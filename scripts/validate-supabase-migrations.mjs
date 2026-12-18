@@ -10,6 +10,7 @@ const m3 = fs.readFileSync(path.join(migrationsDir, '202611230003_legacy_body_co
 const m4 = fs.readFileSync(path.join(migrationsDir, '202611230004_nexora_owner_bootstrap_and_isolation_hardening.sql'), 'utf8');
 const m5 = fs.readFileSync(path.join(migrationsDir, '202612170005_nexora_one_time_reader_keys_and_batch_sync.sql'), 'utf8');
 const m6 = fs.readFileSync(path.join(migrationsDir, '202612180006_nexora_schema_init_identity_and_payment_fields.sql'), 'utf8');
+const m7 = fs.readFileSync(path.join(migrationsDir, '202612180007_nexora_preflight_identity_and_deep_schema.sql'), 'utf8');
 
 // 1. Static SQL schema & RLS invariant assertions across all 5 migrations
 assert.ok(m1.includes('FORCE ROW LEVEL SECURITY'), 'Migration 0001 must enforce FORCE ROW LEVEL SECURITY');
@@ -60,6 +61,16 @@ assert.ok(m6.includes('CREATE OR REPLACE FUNCTION public.delete_nexora_payment_r
 assert.ok(m6.includes('CREATE OR REPLACE FUNCTION public.update_nexora_payment_metadata'), 'Migration 0006 must define update_nexora_payment_metadata');
 assert.ok(m6.includes('REVOKE ALL ON FUNCTION public.verify_nexora_project_identity(uuid) FROM PUBLIC, anon'), 'verify_nexora_project_identity must revoke anon');
 assert.ok(m6.includes('REVOKE ALL ON FUNCTION public.inspect_and_init_nexora_schema(uuid, text) FROM PUBLIC, anon'), 'inspect_and_init_nexora_schema must revoke anon');
+
+assert.ok(m7.includes('CREATE OR REPLACE FUNCTION public.preflight_nexora_reader_key'), 'Migration 0007 must define preflight_nexora_reader_key');
+assert.ok(m7.includes('REVOKE ALL ON FUNCTION public.preflight_nexora_reader_key(text, text, text) FROM PUBLIC, anon'), 'preflight_nexora_reader_key must revoke anon');
+assert.ok(m7.includes('READER_NAME_NOT_CONFIGURED'), 'Migration 0007 must enforce reader_name presence before consumption');
+assert.ok(m7.includes('PROJECT_NAME_MISMATCH'), 'Migration 0007 must enforce canonical project_name consistency');
+assert.ok(m7.includes('REVOKE ALL ON FUNCTION public.consume_nexora_reader_key(text, text, text, text) FROM PUBLIC, anon'), '4-arg consume_nexora_reader_key must revoke anon');
+assert.ok(m7.includes('invalid_column_types'), 'Migration 0007 must verify column data types');
+assert.ok(m7.includes('initialized_items'), 'Migration 0007 must perform safe non-destructive schema auto-initialization');
+assert.ok(m7.includes('missing_constraints'), 'Migration 0007 must verify critical table constraints');
+assert.ok(m7.includes('missing_indexes'), 'Migration 0007 must verify critical table indexes');
 
 // 2. Behavioral RLS & Owner Bootstrap simulation across all 14 Phase 6.5 scenarios
 class SupabasePolicyHarness {

@@ -30,6 +30,9 @@ public final class ReaderActivation {
     public static final String CODE_KEY_ALREADY_USED = "READER_KEY_ALREADY_USED";
     public static final String CODE_KEY_REVOKED = "READER_KEY_REVOKED";
     public static final String CODE_PROJECT_INACTIVE = "PROJECT_INACTIVE_OR_DELETED";
+    public static final String CODE_PROJECT_NAME_MISMATCH = "PROJECT_NAME_MISMATCH";
+    public static final String CODE_READER_NAME_NOT_CONFIGURED = "READER_NAME_NOT_CONFIGURED";
+    public static final String CODE_SCHEMA_INVALID = BackendAuthorization.CODE_SCHEMA_INVALID;
 
     private static final Pattern READER_KEY_PATTERN = Pattern.compile("^[A-Za-z0-9_-]{4,64}$");
 
@@ -39,6 +42,9 @@ public final class ReaderActivation {
         KEY_DISABLED,
         KEY_ALREADY_USED,
         PROJECT_INACTIVE,
+        PROJECT_NAME_MISMATCH,
+        READER_NAME_NOT_CONFIGURED,
+        SCHEMA_VALIDATION_FAILED,
         INVALID_ENDPOINT,
         INVALID_KEY_FORMAT,
         ACTIVATION_CONTRACT_BLOCKED,
@@ -157,8 +163,13 @@ public final class ReaderActivation {
         }
 
         static Result fail(Status status, int httpCode, String errorCode, IOException ioError) {
+            return failWithProjectName(status, httpCode, errorCode, "", ioError);
+        }
+
+        static Result failWithProjectName(
+                Status status, int httpCode, String errorCode, String canonicalProjectName, IOException ioError) {
             return new Result(status, httpCode, errorCode != null ? errorCode : "", ioError,
-                    "", "", "", "", "", "INACTIVE", "UNKNOWN", "", 0,
+                    "", canonicalProjectName != null ? canonicalProjectName : "", "", "", "", "INACTIVE", "UNKNOWN", "", 0,
                     "", "", "", SupabasePoolerConfig.ConnectionType.HTTPS_GATEWAY,
                     "", "", "", false, 0L);
         }
@@ -250,6 +261,19 @@ public final class ReaderActivation {
             String authToken,
             String deviceId,
             String recoveryNonce) {
+        return activateOneTimeProject(
+                ctx, rawConnInput, rawKey, backendProjectId, authToken, deviceId, recoveryNonce, null);
+    }
+
+    public static Result activateOneTimeProject(
+            Context ctx,
+            String rawConnInput,
+            String rawKey,
+            String backendProjectId,
+            String authToken,
+            String deviceId,
+            String recoveryNonce,
+            String expectedProjectName) {
         final SupabasePoolerConfig cfg;
         try {
             cfg = SupabasePoolerConfig.parse(rawConnInput, Api.isAllowLoopbackForTesting());
@@ -257,7 +281,8 @@ public final class ReaderActivation {
             return Result.fail(Status.INVALID_ENDPOINT, 0, "INVALID_ENDPOINT",
                     new IOException(SupabasePoolerConfig.scrubSecrets(e.getMessage())));
         }
-        return activateWithConfig(ctx, cfg, rawKey, backendProjectId, authToken, deviceId, recoveryNonce);
+        return activateWithConfig(
+                ctx, cfg, rawKey, backendProjectId, authToken, deviceId, recoveryNonce, expectedProjectName);
     }
 
     static Result activateWithConfig(
@@ -268,6 +293,22 @@ public final class ReaderActivation {
             String authToken,
             String deviceId,
             String recoveryNonce) {
+        return activateWithConfig(
+                ctx, cfg, rawKey, backendProjectId, authToken, deviceId, recoveryNonce, null);
+    }
+
+    static Result activateWithConfig(
+            Context ctx,
+            SupabasePoolerConfig cfg,
+            String rawKey,
+            String backendProjectId,
+            String authToken,
+            String deviceId,
+            String recoveryNonce,
+            String expectedProjectName) {
+        if (ctx != null) {
+            Api.initAuthContext(ctx);
+        }
         if (cfg == null) {
             return Result.fail(Status.INVALID_ENDPOINT, 0, "INVALID_ENDPOINT", null);
         }
@@ -279,6 +320,11 @@ public final class ReaderActivation {
         String key = rawKey != null ? rawKey.trim() : "";
         if (!isValidReaderKey(key)) {
             return Result.fail(Status.INVALID_KEY_FORMAT, 0, CODE_INVALID_KEY_FORMAT, null);
+        }
+
+        String effectiveAuthToken = authToken != null ? authToken.trim() : "";
+        if (effectiveAuthToken.isEmpty() && cfg.isSupabase() && ctx != null) {
+            effectiveAuthToken = SupabaseAuthManager.getEffectiveBearerToken(ctx, cfg.httpsBaseUrl);
         }
 
         String fingerprint = Projects.fingerprintReaderKey(key);
@@ -293,10 +339,10 @@ public final class ReaderActivation {
             return Result.fail(Status.KEY_ALREADY_USED, 409, CODE_KEY_ALREADY_USED, null);
         }
 
-        if (cfg.isSupabase() && !BackendAuthorization.canConsumeSupabaseReaderKey(authToken)) {
+        if (cfg.isSupabase() && !BackendAuthorization.canConsumeSupabaseReaderKey(effectiveAuthToken)) {
             return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 0, CODE_ACTIVATION_BLOCKED, null);
         }
-        if (!cfg.isSupabase() && !BackendAuthorization.canActivateReader(backendProjectId, authToken)) {
+        if (!cfg.isSupabase() && !BackendAuthorization.canActivateReader(backendProjectId, effectiveAuthToken)) {
             return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 0, CODE_ACTIVATION_BLOCKED, null);
         }
 
@@ -316,10 +362,20 @@ public final class ReaderActivation {
                 : ("dev-" + UUID.randomUUID().toString().substring(0, 12));
 
         if (cfg.isSupabase()) {
-            return activateViaSupabaseRpc(ctx, cfg, key, fingerprint, authToken.trim(), devId, nonce);
+            PreflightOutcome preflight = preflightSupabaseKey(ctx, cfg, key, fingerprint, effectiveAuthToken, devId, expectedProjectName);
+            if (preflight.failure != null) {
+                return preflight.failure;
+            }
+            if (!preflight.projectId.isEmpty()) {
+                Result schemaErr = inspectAndInitSchemaBeforeConsume(ctx, cfg, preflight.projectId, effectiveAuthToken, fingerprint);
+                if (schemaErr != null) {
+                    return schemaErr;
+                }
+            }
+            return activateViaSupabaseRpc(ctx, cfg, key, fingerprint, effectiveAuthToken, devId, nonce, expectedProjectName);
         }
 
-        Result fb = verify(cfg.httpsBaseUrl, key, backendProjectId, authToken);
+        Result fb = verify(cfg.httpsBaseUrl, key, backendProjectId, effectiveAuthToken);
         if (!fb.isActivated()) {
             if (ctx != null && (fb.status == Status.KEY_ALREADY_USED
                     || fb.status == Status.KEY_DISABLED
@@ -343,7 +399,7 @@ public final class ReaderActivation {
                 "USED",
                 cfg.type.wireName,
                 0,
-                authToken.trim(),
+                effectiveAuthToken,
                 cfg.httpsBaseUrl,
                 cfg.canonicalInput,
                 cfg.type,
@@ -355,6 +411,152 @@ public final class ReaderActivation {
         );
     }
 
+    private static final class PreflightOutcome {
+        final Result failure;
+        final String projectId;
+
+        PreflightOutcome(Result failure, String projectId) {
+            this.failure = failure;
+            this.projectId = projectId != null ? projectId : "";
+        }
+    }
+
+    /**
+     * Read-only preflight RPC (`preflight_nexora_reader_key`) before consuming any one-time key.
+     * Captures canonical `project_id` so schema inspection & safe init can run prior to consumption.
+     */
+    private static PreflightOutcome preflightSupabaseKey(
+            Context ctx,
+            SupabasePoolerConfig cfg,
+            String key,
+            String fingerprint,
+            String authToken,
+            String deviceId,
+            String expectedProjectName) {
+        try {
+            JSONObject body = new JSONObject()
+                    .put("p_reader_key", key.toUpperCase(Locale.US))
+                    .put("p_device_id", deviceId);
+            if (expectedProjectName != null && !expectedProjectName.trim().isEmpty()) {
+                body.put("p_expected_project_name", expectedProjectName.trim());
+            }
+            String rawResp = Api.postSupabaseRpc(cfg.httpsBaseUrl, "preflight_nexora_reader_key", body, authToken, "");
+            String trimmed = rawResp != null ? rawResp.trim() : "";
+            if (!trimmed.startsWith("{")) {
+                return new PreflightOutcome(null, "");
+            }
+            JSONObject obj = new JSONObject(trimmed);
+            if (obj.optBoolean("ok", true)) {
+                return new PreflightOutcome(null, optNullableString(obj, "project_id"));
+            }
+            String errCode = optNullableString(obj, "error_code");
+            String canonicalName = optNullableString(obj, "project_name");
+            if (CODE_PROJECT_NAME_MISMATCH.equals(errCode)) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                return new PreflightOutcome(
+                        Result.failWithProjectName(Status.PROJECT_NAME_MISMATCH, 400, CODE_PROJECT_NAME_MISMATCH, canonicalName, null),
+                        "");
+            }
+            if (CODE_READER_NAME_NOT_CONFIGURED.equals(errCode)) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                return new PreflightOutcome(
+                        Result.failWithProjectName(Status.READER_NAME_NOT_CONFIGURED, 400, CODE_READER_NAME_NOT_CONFIGURED, canonicalName, null),
+                        "");
+            }
+            if (CODE_KEY_ALREADY_USED.equals(errCode)) {
+                if (ctx != null) {
+                    Projects.recordConsumedReaderKey(ctx, fingerprint);
+                    Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                }
+                return new PreflightOutcome(Result.fail(Status.KEY_ALREADY_USED, 409, CODE_KEY_ALREADY_USED, null), "");
+            }
+            if (CODE_KEY_REVOKED.equals(errCode)) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                return new PreflightOutcome(Result.fail(Status.KEY_DISABLED, 403, CODE_KEY_REVOKED, null), "");
+            }
+            if (CODE_PROJECT_INACTIVE.equals(errCode)) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                return new PreflightOutcome(Result.fail(Status.PROJECT_INACTIVE, 403, CODE_PROJECT_INACTIVE, null), "");
+            }
+            if ("READER_KEY_NOT_FOUND".equals(errCode)) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                return new PreflightOutcome(Result.fail(Status.KEY_NOT_FOUND, 404, "KEY_NOT_FOUND", null), "");
+            }
+            if ("PERMISSION_DENIED".equals(errCode)) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                return new PreflightOutcome(Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 403, CODE_ACTIVATION_BLOCKED, null), "");
+            }
+            return new PreflightOutcome(
+                    Result.fail(Status.NETWORK_ERROR, 400, !errCode.isEmpty() ? errCode : "PREFLIGHT_FAILED", null),
+                    "");
+        } catch (HttpError he) {
+            // Backward compatibility: pre-0007 servers or minimal mocks that do not expose preflight RPC return 404.
+            if (he.code == 404) {
+                return new PreflightOutcome(null, "");
+            }
+            if (he.code == 401 || he.code == 403) {
+                return new PreflightOutcome(Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, he.code, CODE_ACTIVATION_BLOCKED, he), "");
+            }
+            return new PreflightOutcome(Result.fail(Status.NETWORK_ERROR, he.code, "HTTP_" + he.code, he), "");
+        } catch (IOException ioe) {
+            return new PreflightOutcome(
+                    Result.fail(Status.NETWORK_ERROR, 0, "NETWORK_ERROR",
+                            new IOException(SupabasePoolerConfig.scrubSecrets(ioe.getMessage()))),
+                    "");
+        } catch (Exception e) {
+            return new PreflightOutcome(null, "");
+        }
+    }
+
+    /**
+     * Inspects and safely auto-initializes missing remote structures via `inspect_and_init_nexora_schema`
+     * BEFORE consuming the one-time Reader Key (`consume_nexora_reader_key`).
+     */
+    private static Result inspectAndInitSchemaBeforeConsume(
+            Context ctx,
+            SupabasePoolerConfig cfg,
+            String projectId,
+            String authToken,
+            String fingerprint) {
+        try {
+            JSONObject body = new JSONObject()
+                    .put("p_project_id", projectId)
+                    .put("p_database_provider", cfg.type.wireName);
+            String rawResp = Api.postSupabaseRpc(cfg.httpsBaseUrl, "inspect_and_init_nexora_schema", body, authToken, "");
+            String trimmed = rawResp != null ? rawResp.trim() : "";
+            if (!trimmed.startsWith("{")) {
+                return null;
+            }
+            JSONObject obj = new JSONObject(trimmed);
+            if (obj.optBoolean("ok", true)) {
+                return null;
+            }
+            if (ctx != null) {
+                Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+            }
+            String diag = Sync.summarizeSchemaDiagnostics(obj);
+            return Result.fail(
+                    Status.SCHEMA_VALIDATION_FAILED,
+                    422,
+                    CODE_SCHEMA_INVALID,
+                    new IOException(diag.isEmpty() ? CODE_SCHEMA_INVALID : diag)
+            );
+        } catch (HttpError he) {
+            if (he.code == 404) {
+                return null;
+            }
+            if (he.code == 401 || he.code == 403) {
+                return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, he.code, CODE_ACTIVATION_BLOCKED, he);
+            }
+            return Result.fail(Status.NETWORK_ERROR, he.code, "HTTP_" + he.code, he);
+        } catch (IOException ioe) {
+            return Result.fail(Status.NETWORK_ERROR, 0, "NETWORK_ERROR",
+                    new IOException(SupabasePoolerConfig.scrubSecrets(ioe.getMessage())));
+        } catch (Exception e) {
+            return Result.fail(Status.SCHEMA_VALIDATION_FAILED, 422, CODE_SCHEMA_INVALID, null);
+        }
+    }
+
     private static Result activateViaSupabaseRpc(
             Context ctx,
             SupabasePoolerConfig cfg,
@@ -362,12 +564,16 @@ public final class ReaderActivation {
             String fingerprint,
             String authToken,
             String deviceId,
-            String nonce) {
+            String nonce,
+            String expectedProjectName) {
         try {
             JSONObject body = new JSONObject()
                     .put("p_reader_key", key.toUpperCase(Locale.US))
                     .put("p_device_id", deviceId)
                     .put("p_recovery_proof", nonce);
+            if (expectedProjectName != null && !expectedProjectName.trim().isEmpty()) {
+                body.put("p_expected_project_name", expectedProjectName.trim());
+            }
             String rawResp = Api.postSupabaseRpc(cfg.httpsBaseUrl, "consume_nexora_reader_key", body, authToken, "");
             JSONObject row;
             String trimmed = rawResp != null ? rawResp.trim() : "";
@@ -432,6 +638,14 @@ public final class ReaderActivation {
             );
         } catch (HttpError he) {
             String detail = he.detail != null ? he.detail : "";
+            if (detail.contains(CODE_PROJECT_NAME_MISMATCH)) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                return Result.fail(Status.PROJECT_NAME_MISMATCH, he.code, CODE_PROJECT_NAME_MISMATCH, he);
+            }
+            if (detail.contains(CODE_READER_NAME_NOT_CONFIGURED)) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                return Result.fail(Status.READER_NAME_NOT_CONFIGURED, he.code, CODE_READER_NAME_NOT_CONFIGURED, he);
+            }
             if (detail.contains(CODE_KEY_ALREADY_USED) || he.code == 409) {
                 if (ctx != null) {
                     Projects.recordConsumedReaderKey(ctx, fingerprint);

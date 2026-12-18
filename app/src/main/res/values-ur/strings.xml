@@ -269,9 +269,9 @@
     <string name="state_retry_required">دوبارہ کوشش قطار میں</string>
     <string name="state_failed">مطابقت ناکام</string>
     <string name="tx_cleaned_tag">پے لوڈ صاف</string>
-    <string name="telemetry_breakdown_fmt">ناکام: %1$s • مبہم: %2$s • غیر تفویض: %3$s</string>
+    <string name="telemetry_breakdown_fmt">مطابقت جاری: %1$s • ناکام: %2$s • مبہم: %3$s • غیر تفویض: %4$s</string>
     <string name="telemetry_storage_fmt">اسٹوریج: %1$s KB • صاف خام SMS: %2$s</string>
-    <string name="telemetry_active_identity_fmt">پروجیکٹ: %1$s • %2$s • اسکیما v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">پروجیکٹ: %1$s • ریڈر: %2$s • %3$s • اسکیما v%4$s (%5$s)</string>
     <string name="project_opt_inspect">پروجیکٹ اور ریڈر شناخت</string>
     <string name="inspect_dialog_title">مستند پروجیکٹ اور اسکیما شناخت</string>
     <string name="inspect_body_fmt">پروجیکٹ آئی ڈی: %1$s\nپروجیکٹ کا نام: %2$s\nمستند نام: %3$s\nریڈر آئی ڈی: %4$s\nریڈر کا نام: %5$s\nریڈر کی آئی ڈی: %6$s\nفعالیت کی صورتحال: %7$s\nکی کی صورتحال: %8$s\nڈیٹابیس فراہم کنندہ: %9$s\nاسکیما ورژن: %10$s (%11$s)\nآخری تصدیق: %12$s</string>
@@ -342,4 +342,38 @@
     <string name="tx_type_cash_out">کیش آؤٹ</string>
     <string name="tx_type_payment">ادائیگی</string>
     <string name="tx_type_confirmation">لین دین کی تصدیق</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">کلاؤڈ اکاؤنٹ</string>
+    <string name="row_cloud_auth_title">Supabase اکاؤنٹ سیشن</string>
+    <string name="row_cloud_auth_sub">اسکوپڈ ٹوکن حاصل کرنے کے لیے ای میل اور پاس ورڈ سے سائن ان کریں</string>
+    <string name="cd_cloud_auth_icon">کلاؤڈ اکاؤنٹ سیشن آئیکن</string>
+    <string name="auth_status_signed_out">سائن آؤٹ</string>
+    <string name="auth_status_signed_in_fmt">سائن ان: %1$s</string>
+    <string name="auth_dialog_title">Supabase اکاؤنٹ سیشن</string>
+    <string name="auth_dialog_status_out">حالت: سائن ان نہیں</string>
+    <string name="auth_dialog_status_in_fmt">%1$s (%2$s) کے طور پر سائن ان</string>
+    <string name="hint_auth_supabase_url">Supabase HTTPS پتہ (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">Supabase پبلش ایبل / اینون کی</string>
+    <string name="hint_auth_email">اکاؤنٹ ای میل</string>
+    <string name="hint_auth_password">اکاؤنٹ پاس ورڈ</string>
+    <string name="btn_auth_sign_in">سائن ان</string>
+    <string name="btn_auth_sign_up">اکاؤنٹ بنائیں</string>
+    <string name="btn_auth_sign_out">سائن آؤٹ</string>
+    <string name="btn_auth_refresh">سیشن ریفریش کریں</string>
+    <string name="toast_auth_signed_in">Supabase سیشن کی تصدیق اور انکرپشن ہو گئی</string>
+    <string name="toast_auth_signup_confirm">تصدیقی ای میل بھیج دی گئی۔ سائن ان کرنے سے پہلے ان باکس کی تصدیق کریں</string>
+    <string name="toast_auth_refreshed">Supabase سیشن ٹوکن ریفریش ہو گیا</string>
+    <string name="toast_auth_signed_out">Supabase سیشن سے سائن آؤٹ ہو گیا</string>
+    <string name="toast_auth_failed_fmt">توثیق ناکام: %1$s</string>
+    <string name="err_auth_fields_required">Supabase URL، پبلش ایبل کی، ای میل اور پاس ورڈ درج کریں</string>
+    <string name="err_project_name_mismatch_fmt">درج کردہ پروجیکٹ نام مستند پروجیکٹ \"%1$s\" سے مطابقت نہیں رکھتا۔ ریڈر کی استعمال نہیں ہوئی۔</string>
+    <string name="err_project_name_mismatch">درج کردہ پروجیکٹ نام مستند بیک اینڈ پروجیکٹ سے مطابقت نہیں رکھتا۔ ریڈر کی استعمال نہیں ہوئی۔</string>
+    <string name="err_reader_name_not_configured">ریڈر کی میں سرور پر ترتیب دیا گیا ریڈر نام موجود نہیں ہے۔ ریڈر کی استعمال نہیں ہوئی۔</string>
+    <string name="activation_summary_title">پروجیکٹ اور ریڈر فعال ہو گئے</string>
+    <string name="project_identity_summary_fmt">ریڈر: %1$s • کی: %2$s • اسکیما v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">لین دین کی قسم</string>
+    <string name="confirm_remote_delete_title">ریموٹ حذف کرنے کی تصدیق کریں</string>
+    <string name="confirm_remote_delete_message_fmt">یہ ریموٹ ڈیٹابیس سے %1$s منتخب ریکارڈز کو مستقل طور پر حذف کر دے گا۔ اینڈرائیڈ سسٹم SMS ان باکس محفوظ رہے گا۔ جاری رکھیں؟</string>
+    <string name="btn_confirm_delete_remote">ریموٹ حذف کریں</string>
 </resources>

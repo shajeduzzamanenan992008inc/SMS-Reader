@@ -269,9 +269,9 @@
     <string name="state_retry_required">در صف تلاش مجدد</string>
     <string name="state_failed">همگام‌سازی ناموفق</string>
     <string name="tx_cleaned_tag">متن پاکسازی شد</string>
-    <string name="telemetry_breakdown_fmt">ناموفق: %1$s • مبهم: %2$s • تخصیص‌نیافته: %3$s</string>
+    <string name="telemetry_breakdown_fmt">در حال همگام‌سازی: %1$s • ناموفق: %2$s • مبهم: %3$s • تخصیص‌نیافته: %4$s</string>
     <string name="telemetry_storage_fmt">فضای ذخیره: %1$s کیلوبایت • پیامک خام پاکشده: %2$s</string>
-    <string name="telemetry_active_identity_fmt">پروژه: %1$s • %2$s • طرحواره v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">پروژه: %1$s • خواننده: %2$s • %3$s • طرحواره v%4$s (%5$s)</string>
     <string name="project_opt_inspect">هویت پروژه و خواننده</string>
     <string name="inspect_dialog_title">هویت متعارف پروژه و طرحواره</string>
     <string name="inspect_body_fmt">شناسه پروژه: %1$s\nنام پروژه: %2$s\nنام متعارف: %3$s\nشناسه خواننده: %4$s\nنام خواننده: %5$s\nشناسه کلید خواننده: %6$s\nوضعیت فعال‌سازی: %7$s\nوضعیت کلید: %8$s\nارائه‌دهنده پایگاه داده: %9$s\nنسخه طرحواره: %10$s (%11$s)\nآخرین اعتبارسنجی: %12$s</string>
@@ -342,4 +342,38 @@
     <string name="tx_type_cash_out">برداشت نقدی</string>
     <string name="tx_type_payment">پرداخت</string>
     <string name="tx_type_confirmation">تایید تراکنش</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">حساب ابری</string>
+    <string name="row_cloud_auth_title">نشست حساب Supabase</string>
+    <string name="row_cloud_auth_sub">برای دریافت توکن‌های محدود شده با ایمیل و رمز عبور وارد شوید</string>
+    <string name="cd_cloud_auth_icon">نماد نشست حساب ابری</string>
+    <string name="auth_status_signed_out">خارج شده</string>
+    <string name="auth_status_signed_in_fmt">وارد شده: %1$s</string>
+    <string name="auth_dialog_title">نشست حساب Supabase</string>
+    <string name="auth_dialog_status_out">وضعیت: وارد نشده</string>
+    <string name="auth_dialog_status_in_fmt">وارد شده با %1$s (%2$s)</string>
+    <string name="hint_auth_supabase_url">نشانی HTTPS سوپابیس (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">کلید عمومی / قابل انتشار Supabase</string>
+    <string name="hint_auth_email">ایمیل حساب</string>
+    <string name="hint_auth_password">رمز عبور حساب</string>
+    <string name="btn_auth_sign_in">ورود</string>
+    <string name="btn_auth_sign_up">ایجاد حساب</string>
+    <string name="btn_auth_sign_out">خروج</string>
+    <string name="btn_auth_refresh">تازه‌سازی نشست</string>
+    <string name="toast_auth_signed_in">نشست Supabase احراز هویت و رمزگذاری شد</string>
+    <string name="toast_auth_signup_confirm">ایمیل تایید ارسال شد. پیش از ورود صندوق پیام خود را تایید کنید</string>
+    <string name="toast_auth_refreshed">توکن نشست Supabase تازه‌سازی شد</string>
+    <string name="toast_auth_signed_out">از نشست Supabase خارج شدید</string>
+    <string name="toast_auth_failed_fmt">احراز هویت ناموفق: %1$s</string>
+    <string name="err_auth_fields_required">نشانی Supabase، کلید قابل انتشار، ایمیل و رمز عبور را وارد کنید</string>
+    <string name="err_project_name_mismatch_fmt">نام پروژه واردشده با پروژه متعارف \"%1$s\" مطابقت ندارد. کلید خواننده مصرف نشد.</string>
+    <string name="err_project_name_mismatch">نام پروژه واردشده با پروژه متعارف سرور مطابقت ندارد. کلید خواننده مصرف نشد.</string>
+    <string name="err_reader_name_not_configured">کلید خواننده فاقد نام خواننده تنظیم‌شده در سرور است. کلید خواننده مصرف نشد.</string>
+    <string name="activation_summary_title">پروژه و خواننده فعال شد</string>
+    <string name="project_identity_summary_fmt">خواننده: %1$s • کلید: %2$s • طرحواره v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">نوع تراکنش</string>
+    <string name="confirm_remote_delete_title">تایید حذف راه‌دور</string>
+    <string name="confirm_remote_delete_message_fmt">این کار %1$s رکورد انتخاب‌شده را برای همیشه از پایگاه داده راه‌دور حذف می‌کند. صندوق پیامک سیستم اندروید دست‌نخورده می‌ماند. ادامه می‌دهید؟</string>
+    <string name="btn_confirm_delete_remote">حذف راه‌دور</string>
 </resources>

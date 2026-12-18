@@ -265,9 +265,9 @@
     <string name="state_retry_required">อยู่ในคิวลองใหม่</string>
     <string name="state_failed">ซิงค์ล้มเหลว</string>
     <string name="tx_cleaned_tag">ล้างข้อความดิบแล้ว</string>
-    <string name="telemetry_breakdown_fmt">ล้มเหลว: %1$s • คลุมเครือ: %2$s • ยังไม่ระบุ: %3$s</string>
+    <string name="telemetry_breakdown_fmt">กำลังซิงค์: %1$s • ล้มเหลว: %2$s • คลุมเครือ: %3$s • ยังไม่ระบุ: %4$s</string>
     <string name="telemetry_storage_fmt">พื้นที่จัดเก็บ: %1$s KB • SMS ดิบที่ล้างแล้ว: %2$s</string>
-    <string name="telemetry_active_identity_fmt">โปรเจกต์: %1$s • %2$s • สคีมา v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">โปรเจกต์: %1$s • ตัวอ่าน: %2$s • %3$s • สคีมา v%4$s (%5$s)</string>
     <string name="project_opt_inspect">ข้อมูลระบุตัวตนโปรเจกต์และตัวอ่าน</string>
     <string name="inspect_dialog_title">ข้อมูลระบุตัวตนมาตรฐานของโปรเจกต์และสคีมา</string>
     <string name="inspect_body_fmt">รหัสโปรเจกต์: %1$s\nชื่อโปรเจกต์: %2$s\nชื่อมาตรฐาน: %3$s\nรหัสตัวอ่าน: %4$s\nชื่อตัวอ่าน: %5$s\nรหัสคีย์ตัวอ่าน: %6$s\nสถานะการเปิดใช้งาน: %7$s\nสถานะคีย์: %8$s\nผู้ให้บริการฐานข้อมูล: %9$s\nเวอร์ชันสคีมา: %10$s (%11$s)\nตรวจสอบล่าสุด: %12$s</string>
@@ -338,4 +338,38 @@
     <string name="tx_type_cash_out">ถอนเงินสด</string>
     <string name="tx_type_payment">ชำระเงิน</string>
     <string name="tx_type_confirmation">ยืนยันธุรกรรม</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">บัญชีคลาวด์</string>
+    <string name="row_cloud_auth_title">เซสชันบัญชี Supabase</string>
+    <string name="row_cloud_auth_sub">ลงชื่อเข้าใช้ด้วยอีเมลและรหัสผ่านเพื่อรับโทเค็นแบบกำหนดขอบเขต</string>
+    <string name="cd_cloud_auth_icon">ไอคอนเซสชันบัญชีคลาวด์</string>
+    <string name="auth_status_signed_out">ออกจากระบบแล้ว</string>
+    <string name="auth_status_signed_in_fmt">เข้าสู่ระบบ: %1$s</string>
+    <string name="auth_dialog_title">เซสชันบัญชี Supabase</string>
+    <string name="auth_dialog_status_out">สถานะ: ยังไม่ได้เข้าสู่ระบบ</string>
+    <string name="auth_dialog_status_in_fmt">เข้าสู่ระบบเป็น %1$s (%2$s)</string>
+    <string name="hint_auth_supabase_url">URL HTTPS ของ Supabase (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">คีย์สาธารณะ / Anon ของ Supabase</string>
+    <string name="hint_auth_email">อีเมลบัญชี</string>
+    <string name="hint_auth_password">รหัสผ่านบัญชี</string>
+    <string name="btn_auth_sign_in">เข้าสู่ระบบ</string>
+    <string name="btn_auth_sign_up">สร้างบัญชี</string>
+    <string name="btn_auth_sign_out">ออกจากระบบ</string>
+    <string name="btn_auth_refresh">รีเฟรชเซสชัน</string>
+    <string name="toast_auth_signed_in">ยืนยันตัวตนและเข้ารหัสเซสชัน Supabase แล้ว</string>
+    <string name="toast_auth_signup_confirm">ส่งอีเมลยืนยันแล้ว โปรดตรวจสอบกล่องจดหมายก่อนเข้าสู่ระบบ</string>
+    <string name="toast_auth_refreshed">รีเฟรชโทเค็นเซสชัน Supabase แล้ว</string>
+    <string name="toast_auth_signed_out">ออกจากเซสชัน Supabase แล้ว</string>
+    <string name="toast_auth_failed_fmt">การยืนยันตัวตนล้มเหลว: %1$s</string>
+    <string name="err_auth_fields_required">กรอก Supabase URL, คีย์สาธารณะ, อีเมล และรหัสผ่าน</string>
+    <string name="err_project_name_mismatch_fmt">ชื่อโปรเจกต์ที่กรอกไม่ตรงกับโปรเจกต์มาตรฐาน \"%1$s\" คีย์ตัวอ่านไม่ได้ถูกใช้งาน</string>
+    <string name="err_project_name_mismatch">ชื่อโปรเจกต์ที่กรอกไม่ตรงกับโปรเจกต์มาตรฐานบนเซิร์ฟเวอร์ คีย์ตัวอ่านไม่ได้ถูกใช้งาน</string>
+    <string name="err_reader_name_not_configured">คีย์ตัวอ่านไม่มีชื่อตัวอ่านที่กำหนดไว้บนเซิร์ฟเวอร์ คีย์ตัวอ่านไม่ได้ถูกใช้งาน</string>
+    <string name="activation_summary_title">เปิดใช้งานโปรเจกต์และตัวอ่านแล้ว</string>
+    <string name="project_identity_summary_fmt">ตัวอ่าน: %1$s • คีย์: %2$s • สคีมา v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">ประเภทธุรกรรม</string>
+    <string name="confirm_remote_delete_title">ยืนยันการลบระยะไกล</string>
+    <string name="confirm_remote_delete_message_fmt">การดำเนินการนี้จะลบ %1$s รายการที่เลือกออกจากฐานข้อมูลระยะไกลอย่างถาวร กล่องข้อความ SMS ระบบ Android จะยังคงปลอดภัย ดำเนินการต่อหรือไม่?</string>
+    <string name="btn_confirm_delete_remote">ลบระยะไกล</string>
 </resources>

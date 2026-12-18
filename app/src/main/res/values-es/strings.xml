@@ -273,9 +273,9 @@
     <string name="state_retry_required">En cola de reintento</string>
     <string name="state_failed">Sincronización fallida</string>
     <string name="tx_cleaned_tag">Carga limpia</string>
-    <string name="telemetry_breakdown_fmt">Fallidos: %1$s • Ambiguos: %2$s • Sin asignar: %3$s</string>
+    <string name="telemetry_breakdown_fmt">Sincronizando: %1$s • Fallidos: %2$s • Ambiguos: %3$s • Sin asignar: %4$s</string>
     <string name="telemetry_storage_fmt">Almacenamiento: %1$s KB • SMS sin procesar limpios: %2$s</string>
-    <string name="telemetry_active_identity_fmt">Proyecto: %1$s • %2$s • Esquema v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">Proyecto: %1$s • Lector: %2$s • %3$s • Esquema v%4$s (%5$s)</string>
     <string name="project_opt_inspect">Identidad del proyecto y lector</string>
     <string name="inspect_dialog_title">Identidad canónica del proyecto y esquema</string>
     <string name="inspect_body_fmt">ID del proyecto: %1$s\nNombre del proyecto: %2$s\nNombre canónico: %3$s\nID del lector: %4$s\nNombre del lector: %5$s\nID de clave del lector: %6$s\nEstado de activación: %7$s\nEstado de la clave: %8$s\nProveedor de base de datos: %9$s\nVersión del esquema: %10$s (%11$s)\nÚltima validación: %12$s</string>
@@ -346,4 +346,38 @@
     <string name="tx_type_cash_out">Retiro en efectivo</string>
     <string name="tx_type_payment">Pago</string>
     <string name="tx_type_confirmation">Confirmación de transacción</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">Cuenta en la nube</string>
+    <string name="row_cloud_auth_title">Sesión de cuenta Supabase</string>
+    <string name="row_cloud_auth_sub">Inicie sesión con correo y contraseña para emitir tokens con alcance</string>
+    <string name="cd_cloud_auth_icon">Icono de sesión de cuenta en la nube</string>
+    <string name="auth_status_signed_out">Sesión cerrada</string>
+    <string name="auth_status_signed_in_fmt">Conectado: %1$s</string>
+    <string name="auth_dialog_title">Sesión de cuenta Supabase</string>
+    <string name="auth_dialog_status_out">Estado: No conectado</string>
+    <string name="auth_dialog_status_in_fmt">Conectado como %1$s (%2$s)</string>
+    <string name="hint_auth_supabase_url">URL HTTPS de Supabase (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">Clave pública / Anon de Supabase</string>
+    <string name="hint_auth_email">Correo de la cuenta</string>
+    <string name="hint_auth_password">Contraseña de la cuenta</string>
+    <string name="btn_auth_sign_in">Iniciar sesión</string>
+    <string name="btn_auth_sign_up">Crear cuenta</string>
+    <string name="btn_auth_sign_out">Cerrar sesión</string>
+    <string name="btn_auth_refresh">Actualizar sesión</string>
+    <string name="toast_auth_signed_in">Sesión de Supabase autenticada y cifrada</string>
+    <string name="toast_auth_signup_confirm">Correo de confirmación enviado. Verifique su bandeja antes de iniciar sesión</string>
+    <string name="toast_auth_refreshed">Token de sesión de Supabase actualizado</string>
+    <string name="toast_auth_signed_out">Sesión de Supabase cerrada</string>
+    <string name="toast_auth_failed_fmt">Error de autenticación: %1$s</string>
+    <string name="err_auth_fields_required">Ingrese URL de Supabase, clave pública, correo y contraseña</string>
+    <string name="err_project_name_mismatch_fmt">El nombre del proyecto ingresado no coincide con el proyecto canónico \"%1$s\". La clave del lector NO fue consumida.</string>
+    <string name="err_project_name_mismatch">El nombre del proyecto ingresado no coincide con el proyecto canónico del servidor. La clave del lector NO fue consumida.</string>
+    <string name="err_reader_name_not_configured">La clave del lector no tiene un nombre de lector configurado en el servidor. La clave del lector NO fue consumida.</string>
+    <string name="activation_summary_title">Proyecto y lector activados</string>
+    <string name="project_identity_summary_fmt">Lector: %1$s • Clave: %2$s • Esquema v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">Tipo de transacción</string>
+    <string name="confirm_remote_delete_title">Confirmar eliminación remota</string>
+    <string name="confirm_remote_delete_message_fmt">Esto elimina permanentemente %1$s registro(s) seleccionado(s) de la base de datos remota. La bandeja de SMS de Android permanece intacta. ¿Continuar?</string>
+    <string name="btn_confirm_delete_remote">Eliminar remoto</string>
 </resources>

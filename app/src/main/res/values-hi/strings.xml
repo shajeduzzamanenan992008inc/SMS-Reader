@@ -269,9 +269,9 @@
     <string name="state_retry_required">पुनः प्रयास कतार में</string>
     <string name="state_failed">सिंक विफल</string>
     <string name="tx_cleaned_tag">पेलोड साफ़</string>
-    <string name="telemetry_breakdown_fmt">विफल: %1$s • अस्पष्ट: %2$s • अनिर्दिष्ट: %3$s</string>
+    <string name="telemetry_breakdown_fmt">सिंक हो रहा है: %1$s • विफल: %2$s • अस्पष्ट: %3$s • अनिर्दिष्ट: %4$s</string>
     <string name="telemetry_storage_fmt">स्टोरेज: %1$s KB • साफ़ कच्चा SMS: %2$s</string>
-    <string name="telemetry_active_identity_fmt">प्रोजेक्ट: %1$s • %2$s • स्कीमा v%3$s (%4$s)</string>
+    <string name="telemetry_active_identity_fmt">प्रोजेक्ट: %1$s • रीडर: %2$s • %3$s • स्कीमा v%4$s (%5$s)</string>
     <string name="project_opt_inspect">प्रोजेक्ट व रीडर पहचान</string>
     <string name="inspect_dialog_title">कैनोनिकल प्रोजेक्ट व स्कीमा पहचान</string>
     <string name="inspect_body_fmt">प्रोजेक्ट आईडी: %1$s\nप्रोजेक्ट नाम: %2$s\nकैनोनिकल नाम: %3$s\nरीडर आईडी: %4$s\nरीडर नाम: %5$s\nरीडर की आईडी: %6$s\nसक्रियण स्थिति: %7$s\nकी स्थिति: %8$s\nडेटाबेस प्रदाता: %9$s\nस्कीमा संस्करण: %10$s (%11$s)\nअंतिम सत्यापन: %12$s</string>
@@ -342,4 +342,38 @@
     <string name="tx_type_cash_out">कैश आउट</string>
     <string name="tx_type_payment">भुगतान</string>
     <string name="tx_type_confirmation">लेनदेन पुष्टि</string>
+
+    <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
+    <string name="section_cloud_account">क्लाउड खाता</string>
+    <string name="row_cloud_auth_title">Supabase खाता सत्र</string>
+    <string name="row_cloud_auth_sub">स्कोप्ड टोकन प्राप्त करने के लिए ईमेल व पासवर्ड से साइन इन करें</string>
+    <string name="cd_cloud_auth_icon">क्लाउड खाता सत्र आइकन</string>
+    <string name="auth_status_signed_out">साइन आउट</string>
+    <string name="auth_status_signed_in_fmt">साइन इन: %1$s</string>
+    <string name="auth_dialog_title">Supabase खाता सत्र</string>
+    <string name="auth_dialog_status_out">स्थिति: साइन इन नहीं है</string>
+    <string name="auth_dialog_status_in_fmt">%1$s (%2$s) के रूप में साइन इन</string>
+    <string name="hint_auth_supabase_url">Supabase HTTPS पता (https://xxx.supabase.co)</string>
+    <string name="hint_auth_publishable_key">Supabase पब्लिशेबल / एनॉन की</string>
+    <string name="hint_auth_email">खाता ईमेल</string>
+    <string name="hint_auth_password">खाता पासवर्ड</string>
+    <string name="btn_auth_sign_in">साइन इन</string>
+    <string name="btn_auth_sign_up">खाता बनाएँ</string>
+    <string name="btn_auth_sign_out">साइन आउट</string>
+    <string name="btn_auth_refresh">सत्र रीफ़्रेश करें</string>
+    <string name="toast_auth_signed_in">Supabase सत्र प्रमाणित और एन्क्रिप्ट हो गया</string>
+    <string name="toast_auth_signup_confirm">पुष्टिकरण ईमेल भेजा गया। साइन इन करने से पहले इनबॉक्स सत्यापित करें</string>
+    <string name="toast_auth_refreshed">Supabase सत्र टोकन रीफ़्रेश हो गया</string>
+    <string name="toast_auth_signed_out">Supabase सत्र से साइन आउट हो गया</string>
+    <string name="toast_auth_failed_fmt">प्रमाणीकरण विफल: %1$s</string>
+    <string name="err_auth_fields_required">Supabase URL, पब्लिशेबल की, ईमेल और पासवर्ड दर्ज करें</string>
+    <string name="err_project_name_mismatch_fmt">दर्ज प्रोजेक्ट नाम कैनोनिकल प्रोजेक्ट \"%1$s\" से मेल नहीं खाता। रीडर की उपयोग नहीं की गई।</string>
+    <string name="err_project_name_mismatch">दर्ज प्रोजेक्ट नाम कैनोनिकल बैकएंड प्रोजेक्ट से मेल नहीं खाता। रीडर की उपयोग नहीं की गई।</string>
+    <string name="err_reader_name_not_configured">रीडर की में सर्वर-कॉन्फ़िगर रीडर नाम अनुपस्थित है। रीडर की उपयोग नहीं की गई।</string>
+    <string name="activation_summary_title">प्रोजेक्ट और रीडर सक्रिय</string>
+    <string name="project_identity_summary_fmt">रीडर: %1$s • की: %2$s • स्कीमा v%3$s (%4$s)</string>
+    <string name="filter_tx_type_label">लेनदेन प्रकार</string>
+    <string name="confirm_remote_delete_title">रिमोट हटाने की पुष्टि करें</string>
+    <string name="confirm_remote_delete_message_fmt">यह रिमोट डेटाबेस से %1$s चयनित रिकॉर्ड स्थायी रूप से हटा देगा। Android सिस्टम SMS इनबॉक्स सुरक्षित रहेगा। जारी रखें?</string>
+    <string name="btn_confirm_delete_remote">रिमोट हटाएँ</string>
 </resources>

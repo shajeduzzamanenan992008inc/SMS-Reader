@@ -91,7 +91,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvGreeting, tvStatus, tvError, tvToday, tvUnused, tvUsed, tvTaka, tvPending, tvLastSync;
     private TextView tvDbTotal, tvDbPending, tvDbSynced, tvDbBlocked, tvWorkerState;
     private TextView tvDbBreakdown, tvDbProviders, tvDbStorage, tvActiveIdentity;
-    private TextView tvLangLogin, tvLangHome, tvLangSms;
+    private TextView tvLangLogin, tvLangHome, tvLangSms, tvAuthLogin;
     private RingView ring;
     private BarChartView chart;
     private EditText etSearch;
@@ -101,6 +101,7 @@ public class MainActivity extends AppCompatActivity {
     private RecyclerView rvSms;
     private LinearLayout projectList;
     private TextView stSms, stBattery, stNotif, tvAbout, tvLanguageValue, tvThemeValue, tvSmsScopeValue;
+    private TextView tvCloudAuthSub, tvCloudAuthStatus;
     private SwitchCompat swKeepAlive, swReducedMotion;
     private final DashboardFilter dashboardFilter = new DashboardFilter();
 
@@ -163,6 +164,7 @@ public class MainActivity extends AppCompatActivity {
             selectedPage = savedInstanceState.getInt(STATE_PAGE, 0);
         }
         setContentView(R.layout.activity_main);
+        Api.initAuthContext(this);
         ThemeManager.configureSystemBars(this);
         if (!Brand.valid(this)) { tamper(); return; }
 
@@ -210,6 +212,7 @@ public class MainActivity extends AppCompatActivity {
         tvActiveIdentity = findViewById(R.id.tvActiveIdentity);
         tvWorkerState = findViewById(R.id.tvWorkerState);
         tvLangLogin = findViewById(R.id.tvLangLogin);
+        tvAuthLogin = findViewById(R.id.tvAuthLogin);
         tvLangHome = findViewById(R.id.tvLangHome);
         tvLangSms = findViewById(R.id.tvLangSms);
 
@@ -223,6 +226,8 @@ public class MainActivity extends AppCompatActivity {
         emptyStateContainer = findViewById(R.id.emptyStateContainer);
 
         projectList = findViewById(R.id.projectList);
+        tvCloudAuthSub = findViewById(R.id.tvCloudAuthSub);
+        tvCloudAuthStatus = findViewById(R.id.tvCloudAuthStatus);
         tvThemeValue = findViewById(R.id.tvThemeValue);
         tvLanguageValue = findViewById(R.id.tvLanguageValue);
         stSms = findViewById(R.id.stSms);
@@ -254,9 +259,11 @@ public class MainActivity extends AppCompatActivity {
 
         View btnAddFirst = findViewById(R.id.btnAddFirst);
         View btnSync = findViewById(R.id.btnSync);
+        View btnAuthLogin = findViewById(R.id.btnAuthLogin);
         View btnLangLogin = findViewById(R.id.btnLangLogin);
         View btnLangHome = findViewById(R.id.btnLangHome);
         View btnLangSms = findViewById(R.id.btnLangSms);
+        View rowCloudAuth = findViewById(R.id.rowCloudAuth);
         View rowLanguage = findViewById(R.id.rowLanguage);
         View btnTxFilter = findViewById(R.id.btnTxFilter);
         View btnAddManual = findViewById(R.id.btnAddManual);
@@ -315,6 +322,12 @@ public class MainActivity extends AppCompatActivity {
         if (rowReducedMotion != null && swReducedMotion != null) {
             rowReducedMotion.setOnClickListener(v -> swReducedMotion.toggle());
         }
+        if (btnAuthLogin != null) {
+            btnAuthLogin.setOnClickListener(v -> DashboardDialogs.showSupabaseAuthDialog(this, this::renderCloudAuthStatus));
+        }
+        if (rowCloudAuth != null) {
+            rowCloudAuth.setOnClickListener(v -> DashboardDialogs.showSupabaseAuthDialog(this, this::renderCloudAuthStatus));
+        }
         if (btnLangLogin != null) btnLangLogin.setOnClickListener(v -> showLanguageDialog());
         if (btnLangHome != null) btnLangHome.setOnClickListener(v -> showLanguageDialog());
         if (btnLangSms != null) btnLangSms.setOnClickListener(v -> showLanguageDialog());
@@ -338,9 +351,9 @@ public class MainActivity extends AppCompatActivity {
 
         // Apply Phase 2.3.2 cosmic glow cards, tactile feedback, input focus halos & multilingual-safe typography
         applyPhase232Styling(
-                btnAddFirst, btnSync, btnLangLogin, btnLangHome, btnLangSms,
+                btnAddFirst, btnSync, btnAuthLogin, btnLangLogin, btnLangHome, btnLangSms,
                 btnTxFilter, btnAddManual, btnRetryFailed, btnSafeCleanup, btnBulkSelect,
-                rowLanguage, rowTheme, rowReducedMotion, rowAbout, btnShutdown,
+                rowCloudAuth, rowLanguage, rowTheme, rowReducedMotion, rowAbout, btnShutdown,
                 findViewById(R.id.btnAddProject), findViewById(R.id.btnAllPerm),
                 findViewById(R.id.btnSyncNow), findViewById(R.id.btnClear),
                 findViewById(R.id.rowSms), rowSmsScope, findViewById(R.id.rowBattery),
@@ -461,7 +474,7 @@ public class MainActivity extends AppCompatActivity {
         }
         int[] standardCardIds = {
                 R.id.cardUnused, R.id.cardUsed, R.id.cardWeekly, R.id.cardAmount, R.id.cardPending,
-                R.id.cardDbTelemetry, R.id.cardSmsList, R.id.cardProjects, R.id.cardAppearance,
+                R.id.cardDbTelemetry, R.id.cardSmsList, R.id.cardProjects, R.id.cardCloudAuth, R.id.cardAppearance,
                 R.id.cardLanguage, R.id.cardPermissions, R.id.cardActions, R.id.cardAbout
         };
         for (int id : standardCardIds) {
@@ -592,6 +605,7 @@ public class MainActivity extends AppCompatActivity {
         loginRoot.setVisibility(has ? View.GONE : View.VISIBLE);
         mainRoot.setVisibility(has ? View.VISIBLE : View.GONE);
         renderLanguageBadges();
+        renderCloudAuthStatus();
         if (cosmicBackground != null) {
             cosmicBackground.setScreenOffset(has ? selectedPage * 0.5f : 0f);
         }
@@ -603,6 +617,35 @@ public class MainActivity extends AppCompatActivity {
             MotionHelper.animateEmblemPop(ivLoginLogo);
         }
         syncAmbientVisuals();
+    }
+
+    private void renderCloudAuthStatus() {
+        SupabaseAuthManager.Session s = SupabaseAuthManager.loadSession(this);
+        if (tvAuthLogin != null) {
+            if (s.isSignedIn()) {
+                String label = !s.email.isEmpty() ? s.maskedEmail() : getString(R.string.auth_status_signed_in_fmt, "");
+                tvAuthLogin.setText(label);
+            } else {
+                tvAuthLogin.setText(R.string.btn_auth_sign_in);
+            }
+        }
+        if (tvCloudAuthStatus != null) {
+            if (s.isSignedIn()) {
+                tvCloudAuthStatus.setText(R.string.perm_badge_on);
+                GlowStyleHelper.styleGlowPill(tvCloudAuthStatus, R.color.nx_mint, R.color.nx_mint_surface);
+            } else {
+                tvCloudAuthStatus.setText(R.string.auth_status_signed_out);
+                GlowStyleHelper.styleGlowPill(tvCloudAuthStatus, R.color.nx_text_muted, R.color.nx_neutral_surface);
+            }
+        }
+        if (tvCloudAuthSub != null) {
+            if (s.isSignedIn()) {
+                tvCloudAuthSub.setText(getString(R.string.auth_status_signed_in_fmt,
+                        !s.email.isEmpty() ? s.email : s.userId));
+            } else {
+                tvCloudAuthSub.setText(R.string.row_cloud_auth_sub);
+            }
+        }
     }
 
     private void showPage(int i, boolean animate) {
@@ -942,7 +985,7 @@ public class MainActivity extends AppCompatActivity {
                 }
 
                 final String backendProjectId = existing != null ? existing.backendProjectId : "";
-                final String authToken = existing != null ? existing.authToken : "";
+                final String explicitToken = existing != null ? existing.authToken : "";
                 final String nonce = existing != null ? existing.activationNonce : "";
                 final String deviceId = Prefs.installationDeviceId(this);
 
@@ -951,12 +994,27 @@ public class MainActivity extends AppCompatActivity {
                 tvMsg.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.nx_primary_cyan));
                 tvMsg.setText(R.string.status_verifying);
                 new Thread(() -> {
+                    String effectiveToken = explicitToken;
+                    if ((effectiveToken == null || effectiveToken.trim().isEmpty()) && cfg.isSupabase()) {
+                        effectiveToken = SupabaseAuthManager.getEffectiveBearerToken(
+                                MainActivity.this, cfg.httpsBaseUrl);
+                    }
                     ReaderActivation.Result res = ReaderActivation.activateOneTimeProject(
-                            MainActivity.this, rawConn, key, backendProjectId, authToken, deviceId, nonce);
+                            MainActivity.this, rawConn, key, backendProjectId, effectiveToken, deviceId, nonce, name);
                     final boolean ok = res.isActivated();
                     final String msg;
                     if (ok) {
                         msg = "";
+                    } else if (res.status == ReaderActivation.Status.PROJECT_NAME_MISMATCH) {
+                        msg = !res.backendProjectName.isEmpty()
+                                ? getString(R.string.err_project_name_mismatch_fmt, res.backendProjectName)
+                                : getString(R.string.err_project_name_mismatch);
+                    } else if (res.status == ReaderActivation.Status.READER_NAME_NOT_CONFIGURED) {
+                        msg = getString(R.string.err_reader_name_not_configured);
+                    } else if (res.status == ReaderActivation.Status.SCHEMA_VALIDATION_FAILED) {
+                        String diag = (res.ioError != null && res.ioError.getMessage() != null && !res.ioError.getMessage().isEmpty())
+                                ? res.ioError.getMessage() : ReaderActivation.CODE_SCHEMA_INVALID;
+                        msg = getString(R.string.toast_schema_validation_failed, diag);
                     } else if (res.status == ReaderActivation.Status.KEY_ALREADY_USED) {
                         msg = getString(R.string.err_reader_key_already_used);
                     } else if (res.status == ReaderActivation.Status.ACTIVATION_CONTRACT_BLOCKED) {
@@ -1009,6 +1067,8 @@ public class MainActivity extends AppCompatActivity {
                                 lastProjSig = ""; lastListSig = "";
                                 renderAll();
                                 dlg.dismiss();
+                                Project updatedProj = Projects.findById(this, existing.id);
+                                DashboardDialogs.showActivationSuccessDialog(this, updatedProj);
                                 syncAsync(false);
                             } else {
                                 boolean first = !Projects.hasAny(this);
@@ -1039,6 +1099,7 @@ public class MainActivity extends AppCompatActivity {
                                 SyncScheduler.enqueueForProject(this, localId);
                                 dlg.dismiss();
                                 afterProjectAdded(first);
+                                DashboardDialogs.showActivationSuccessDialog(this, created);
                             }
                         } else {
                             btn.setEnabled(true);
@@ -1281,6 +1342,7 @@ public class MainActivity extends AppCompatActivity {
         }
         if (tvDbBreakdown != null) {
             tvDbBreakdown.setText(getString(R.string.telemetry_breakdown_fmt,
+                    Ui.count(this, stats.syncingCount),
                     Ui.count(this, stats.failedCount),
                     Ui.count(this, stats.ambiguousCount),
                     Ui.count(this, stats.unassignedCount)));
@@ -1308,8 +1370,13 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
             if (firstActive != null) {
+                String projDisplay = !firstActive.canonicalProjectName.isEmpty()
+                        ? firstActive.canonicalProjectName : firstActive.name;
+                String readerDisplay = !firstActive.readerName.isEmpty()
+                        ? firstActive.readerName : getString(R.string.reader_name_gap);
                 tvActiveIdentity.setText(getString(R.string.telemetry_active_identity_fmt,
-                        firstActive.name,
+                        projDisplay,
+                        readerDisplay,
                         firstActive.providerLabel(this),
                         Ui.count(this, firstActive.schemaVersion),
                         firstActive.schemaCheckStatus));
@@ -1428,6 +1495,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void renderSettings() {
         renderProjects();
+        renderCloudAuthStatus();
         if (tvThemeValue != null) {
             tvThemeValue.setText(ThemeManager.label(this, ThemeManager.getStoredMode(this)));
         }
@@ -1456,7 +1524,9 @@ public class MainActivity extends AppCompatActivity {
         List<Project> list = Projects.all(this);
         StringBuilder sig = new StringBuilder();
         for (Project p : list) {
-            sig.append(p.id).append(p.name).append(p.active).append(p.lastError)
+            sig.append(p.id).append(p.name).append(p.canonicalProjectName)
+                    .append(p.readerName).append(p.readerId).append(p.keyStatus).append(p.activationStatus)
+                    .append(p.active).append(p.lastError)
                     .append(p.requiresReauth).append(p.slot).append(p.methods)
                     .append(p.schemaCheckStatus).append(p.schemaVersion).append(p.lastOk > 0).append('|');
         }
@@ -1467,8 +1537,19 @@ public class MainActivity extends AppCompatActivity {
         int idx = 0;
         for (final Project p : list) {
             View row = getLayoutInflater().inflate(R.layout.item_project, projectList, false);
-            ((TextView) row.findViewById(R.id.tvPrjName)).setText(p.name);
+            String titleName = !p.canonicalProjectName.isEmpty() ? p.canonicalProjectName : p.name;
+            ((TextView) row.findViewById(R.id.tvPrjName)).setText(titleName);
             ((TextView) row.findViewById(R.id.tvPrjHost)).setText(p.providerLabel(this) + " • " + p.maskedEndpoint(this));
+            TextView tvIdentity = row.findViewById(R.id.tvPrjIdentity);
+            if (tvIdentity != null) {
+                String readerLabel = !p.readerName.isEmpty()
+                        ? p.readerName : getString(R.string.reader_name_gap);
+                tvIdentity.setText(getString(R.string.project_identity_summary_fmt,
+                        readerLabel,
+                        p.keyStatus,
+                        Ui.count(this, p.schemaVersion),
+                        p.activationStatus));
+            }
             ((TextView) row.findViewById(R.id.tvPrjFilter)).setText(p.filterText(this));
             TextView st = row.findViewById(R.id.tvPrjState);
             if (!p.active) {

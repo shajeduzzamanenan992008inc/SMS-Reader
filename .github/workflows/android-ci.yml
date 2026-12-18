@@ -67,11 +67,12 @@ jobs:
             fi
           fi
 
-      - name: Static Security, Privacy, Secret & Play Policy Hygiene Gate
+      - name: Static Security, Privacy, Secret, Localization & Play Policy Hygiene Gate
         run: |
           set -euo pipefail
           ./scripts/security-gate.sh --require-git
           node --test scripts/test-security-gate.mjs
+          node scripts/validate-localization.mjs
 
       - name: Install Pinned Firebase CLI for Database Emulator
         run: npm install -g firebase-tools@15.35.0
