@@ -22,7 +22,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Robolectric 4.16.1 Android 16 (sdk = [36]) framework JARs contain Java 21 bytecode
       # (class file version 65.0), which fails with UnsupportedClassVersionError on JDK 17.
