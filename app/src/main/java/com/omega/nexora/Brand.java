@@ -60,8 +60,8 @@ public final class Brand {
     }
 
     private static final String SALT = "NEXORA::SMS::READER::v1";
-    private static final String IV = "88EzNBe5e5a/ElpW2JDBBg==";
-    private static final String CT = "VD5y5TR7Oxf8lVBnxvP6qqpdv3s3+SfQJU9DJRFXNKc=";
+    private static final String IV = "83ij8Di3/TWWye3h";
+    private static final String CT = "WirE5ROliwQ9mOIHwx4n8qVqrj5Lz1GSDLK3eL1a/z23GBWI/aso2YQfLIKN";
     private static final String H1 = "8a734473234f06c8";
     private static final String H2 = "830768120df3f517";
     private static final String H3 = "aa08540e83ebc533";

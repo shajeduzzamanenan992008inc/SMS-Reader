@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
 import javax.crypto.Cipher;
-import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
 /**
@@ -66,8 +66,8 @@ public class IdentityMigrationTest {
     @Test
     public void brandCreditDecryptsOnlyForNexOraPackage() throws Exception {
         String salt = "NEXORA::SMS::READER::v1";
-        String iv = "88EzNBe5e5a/ElpW2JDBBg==";
-        String ct = "VD5y5TR7Oxf8lVBnxvP6qqpdv3s3+SfQJU9DJRFXNKc=";
+        String iv = "83ij8Di3/TWWye3h";
+        String ct = "WirE5ROliwQ9mOIHwx4n8qVqrj5Lz1GSDLK3eL1a/z23GBWI/aso2YQfLIKN";
         String expected = "Powered by Shajeduzzaman Enan";
 
         String decrypted = decrypt("com.omega.nexora", salt, iv, ct);
@@ -82,9 +82,9 @@ public class IdentityMigrationTest {
         try {
             byte[] key = MessageDigest.getInstance("SHA-256")
                     .digest((pkg + salt).getBytes(StandardCharsets.UTF_8));
-            Cipher c = Cipher.getInstance("AES/CBC/PKCS5Padding");
+            Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
             c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"),
-                    new IvParameterSpec(java.util.Base64.getDecoder().decode(ivB64)));
+                    new GCMParameterSpec(128, java.util.Base64.getDecoder().decode(ivB64)));
             return new String(c.doFinal(java.util.Base64.getDecoder().decode(ctB64)),
                     StandardCharsets.UTF_8);
         } catch (Exception e) {
