@@ -19,6 +19,7 @@ public final class PaymentPayload {
     private PaymentPayload() {}
 
     private static final Set<String> ALLOWED_PROVIDERS = new HashSet<>(Arrays.asList("bkash", "nagad", "rocket"));
+    private static final Set<String> ALLOWED_DIRECTIONS = new HashSet<>(Arrays.asList("CREDIT", "DEBIT"));
     private static final Set<String> FORBIDDEN_KEYS = new HashSet<>(Arrays.asList(
             "body", "sms_body", "raw_body", "message", "otp", "pin", "auth_code", "smsBody"
     ));
@@ -34,6 +35,10 @@ public final class PaymentPayload {
         }
         if (!ALLOWED_PROVIDERS.contains(s.method)) {
             throw new IllegalArgumentException("Unsupported provider: " + s.method);
+        }
+        String dir = s.direction != null && !s.direction.trim().isEmpty() ? s.direction.trim().toUpperCase(Locale.US) : "CREDIT";
+        if (!ALLOWED_DIRECTIONS.contains(dir)) {
+            throw new IllegalArgumentException("Invalid transaction direction: " + dir);
         }
         if (!SmsParser.isValidTrxId(s.trx)) {
             throw new IllegalArgumentException("Invalid transaction ID");
@@ -63,18 +68,46 @@ public final class PaymentPayload {
         if (integritySeal == null || integritySeal.length() < 16 || integritySeal.length() > 128) {
             throw new IllegalArgumentException("Valid integritySeal (16..128 chars) is required");
         }
+        String dir = (s.direction != null && "DEBIT".equalsIgnoreCase(s.direction.trim())) ? "DEBIT" : "CREDIT";
+        String txType = (s.transactionType != null && !s.transactionType.trim().isEmpty())
+                ? s.transactionType.trim().toUpperCase(Locale.US)
+                : ("DEBIT".equals(dir) ? SmsParser.TX_PAYMENT : SmsParser.TX_PAYMENT_RECEIVED);
+        String srcType = "MANUAL".equalsIgnoreCase(s.sourceType) ? "MANUAL" : "SMS";
+        String cur = (s.currency != null && s.currency.trim().length() >= 3) ? s.currency.trim().toUpperCase(Locale.US) : "BDT";
+
         JSONObject json = new JSONObject();
         json.put("trx", s.trx);
         json.put("method", s.method);
         json.put("amount", s.amount);
+        json.put("currency", cur);
         json.put("receivedAt", s.time);
         json.put("used", false);
         json.put("projectId", backendProjectId.trim());
         json.put("integritySeal", integritySeal);
-        json.put("direction", "CREDIT");
+        json.put("direction", dir);
+        json.put("transactionType", txType);
+        json.put("sourceType", srcType);
         json.put("timeDisplay", formatDisplayTime(s.time));
+        if (s.slot >= 0 && s.slot <= 2) {
+            json.put("simSlot", s.slot);
+        }
         if (s.from != null && !s.from.isEmpty() && s.from.length() <= 128) {
             json.put("sender", s.from);
+        }
+        if (s.receiverNumber != null && !s.receiverNumber.isEmpty() && s.receiverNumber.length() <= 128) {
+            json.put("receiverNumber", s.receiverNumber);
+        }
+        if (s.accountNumber != null && !s.accountNumber.isEmpty() && s.accountNumber.length() <= 128) {
+            json.put("accountNumber", s.accountNumber);
+        }
+        if (s.balance >= 0.0) {
+            json.put("balance", s.balance);
+        }
+        if (s.transactionAt > 0L) {
+            json.put("transactionAt", s.transactionAt);
+        }
+        if (s.originalTimezone != null && !s.originalTimezone.isEmpty() && s.originalTimezone.length() <= 64) {
+            json.put("originalTimezone", s.originalTimezone);
         }
         assertNoForbiddenKeys(json);
         return json;

@@ -20,6 +20,8 @@ const MIGRATIONS = [
   'supabase/migrations/202611230002_nexora_payments_project_scoped_rls.sql',
   'supabase/migrations/202611230003_legacy_body_column_quarantine.sql',
   'supabase/migrations/202611230004_nexora_owner_bootstrap_and_isolation_hardening.sql',
+  'supabase/migrations/202612170005_nexora_one_time_reader_keys_and_batch_sync.sql',
+  'supabase/migrations/202612180006_nexora_schema_init_identity_and_payment_fields.sql',
 ];
 
 async function loadPGlite() {
@@ -101,15 +103,20 @@ try {
     GRANT USAGE ON SCHEMA public TO authenticated;
   `);
 
-  // 1 & 2. Fresh database initialization & sequential migration execution (0001 -> 0004)
-  for (const relPath of MIGRATIONS) {
+  // 1 & 2. Fresh database initialization & sequential migration execution (0001 -> 0005)
+  for (const relPath of MIGRATIONS.slice(0, -1)) {
     await db.exec(fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8'));
   }
 
-  // 3. Re-execution idempotency across all 4 migrations
-  for (const relPath of MIGRATIONS) {
+  // 3a. Re-execution idempotency across 0001 -> 0005 before 0006 widens RPC return signature
+  for (const relPath of MIGRATIONS.slice(0, -1)) {
     await db.exec(fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8'));
   }
+
+  // 3b. Apply migration 0006 and verify re-execution idempotency
+  const m6Path = MIGRATIONS[MIGRATIONS.length - 1];
+  await db.exec(fs.readFileSync(path.join(REPO_ROOT, m6Path), 'utf8'));
+  await db.exec(fs.readFileSync(path.join(REPO_ROOT, m6Path), 'utf8'));
 
   // Verify FORCE ROW LEVEL SECURITY, zero anon grants, and SECURITY DEFINER search_path lock
   const rlsRows = (
@@ -122,7 +129,7 @@ try {
       ORDER BY relname;
     `)
   ).rows;
-  assert.equal(rlsRows.length, 4, 'Expected 4 nexora_* tables');
+  assert.equal(rlsRows.length, 6, 'Expected 6 nexora_* tables');
   for (const r of rlsRows) {
     assert.equal(r.relrowsecurity, true, `${r.relname} must enable RLS`);
     assert.equal(r.relforcerowsecurity, true, `${r.relname} must enforce FORCE ROW LEVEL SECURITY`);
@@ -147,6 +154,15 @@ try {
     'create_nexora_project',
     'protect_last_nexora_project_owner',
     'enforce_nexora_payment_immutability',
+    'prevent_nexora_reader_key_reactivation',
+    'consume_nexora_reader_key',
+    'deactivate_nexora_project',
+    'ingest_nexora_payments_batch',
+    'verify_nexora_project_identity',
+    'inspect_and_init_nexora_schema',
+    'rename_nexora_project',
+    'update_nexora_payment_metadata',
+    'delete_nexora_payment_remote',
   ];
   const pgFuncs = (
     await db.query(
@@ -171,7 +187,7 @@ try {
       Array.isArray(fn.proconfig) && fn.proconfig.includes('search_path=pg_catalog, public'),
       `${fn.proname} must lock search_path=pg_catalog, public`,
     );
-    if (fn.proname !== 'enforce_nexora_payment_immutability') {
+    if (fn.proname !== 'enforce_nexora_payment_immutability' && fn.proname !== 'prevent_nexora_reader_key_reactivation') {
       assert.equal(fn.prosecdef, true, `${fn.proname} must be SECURITY DEFINER`);
     }
   }
@@ -481,7 +497,304 @@ try {
     (e) => e.code === '42501',
   );
 
-  console.log('ALL REAL POSTGRESQL MIGRATION, RLS, IMMUTABILITY, QUARANTINE & OWNER-BOOTSTRAP ASSERTIONS PASSED');
+  // 21. Migration 0005: One-Time Atomic Reader Key Consumption, Lost-Response Recovery, Trigger Immutability
+  const ONE_TIME_KEY = 'RK-ONCE-9001';
+  const REVOKED_KEY = 'RK-RVK-9002';
+  const RECOVERY_PROOF = 'nonce-recovery-11112222';
+  const wrongUserProof = 'nonce-wrong-33334444';
+
+  await db.query(
+    `INSERT INTO public.nexora_reader_keys (project_id, key_hash, key_prefix, status)
+     VALUES
+       ($1, encode(digest(convert_to($2, 'UTF8'), 'sha256'), 'hex'), 'RK-ONCE', 'UNUSED'),
+       ($1, encode(digest(convert_to($3, 'UTF8'), 'sha256'), 'hex'), 'RK-RVK', 'REVOKED')`,
+    [alphaRpc.id, ONE_TIME_KEY, REVOKED_KEY],
+  );
+
+  // Anon & non-member blocked on nexora_reader_keys and consume_nexora_reader_key
+  await assert.rejects(
+    () => asRole('anon', null, (tx) => tx.query('SELECT * FROM public.nexora_reader_keys')),
+    (e) => e.code === '42501',
+  );
+  await assert.rejects(
+    () => asRole('anon', null, (tx) => tx.query("SELECT * FROM public.consume_nexora_reader_key($1, 'dev-anon', $2)", [ONE_TIME_KEY, RECOVERY_PROOF])),
+    (e) => e.code === '42501',
+  );
+  assert.equal(
+    (await asRole('authenticated', BOB, (tx) => tx.query('SELECT id FROM public.nexora_reader_keys WHERE project_id = $1', [alphaRpc.id]))).rows.length,
+    0,
+  );
+  await assert.rejects(
+    () => asRole('authenticated', BOB, (tx) => tx.query("SELECT * FROM public.consume_nexora_reader_key($1, 'dev-bob', $2)", [ONE_TIME_KEY, RECOVERY_PROOF])),
+    (e) => e.code === '42501',
+  );
+
+  // Owner cannot directly update nexora_reader_keys status (no INSERT/UPDATE grants)
+  await assert.rejects(
+    () => asRole('authenticated', ALICE, (tx) => tx.query("UPDATE public.nexora_reader_keys SET status = 'UNUSED' WHERE project_id = $1", [alphaRpc.id])),
+    (e) => e.code === '42501',
+  );
+
+  // Revoked key fails permanently with 42501
+  await assert.rejects(
+    () => asRole('authenticated', ALICE, (tx) => tx.query("SELECT * FROM public.consume_nexora_reader_key($1, 'dev-alice-1', $2)", [REVOKED_KEY, RECOVERY_PROOF])),
+    (e) => e.code === '42501' && /READER_KEY_REVOKED/.test(e.message),
+  );
+
+  // Missing key fails with P0002 (does not affect existing keys)
+  await assert.rejects(
+    () => asRole('authenticated', ALICE, (tx) => tx.query("SELECT * FROM public.consume_nexora_reader_key('RK-MISSING-0', 'dev-alice-1', $1)", [RECOVERY_PROOF])),
+    (e) => e.code === 'P0002',
+  );
+
+  // First atomic consumption succeeds (activated=true, recovered=false, status='USED')
+  const consumed = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query("SELECT * FROM public.consume_nexora_reader_key($1, 'dev-alice-1', $2)", [ONE_TIME_KEY, RECOVERY_PROOF]),
+    )
+  ).rows[0];
+  assert.equal(consumed.activated, true);
+  assert.equal(consumed.recovered, false);
+  assert.equal(consumed.project_id, alphaRpc.id);
+  assert.equal(consumed.status, 'USED');
+  assert.ok(consumed.consumed_at);
+
+  // Verify installation registered via ON CONFLICT upsert target
+  const inst = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query("SELECT device_id, revoked FROM public.nexora_reader_installations WHERE project_id = $1 AND device_id = 'dev-alice-1'", [alphaRpc.id]),
+    )
+  ).rows;
+  assert.equal(inst.length, 1);
+  assert.equal(inst[0].revoked, false);
+
+  // Second attempt with DIFFERENT proof or different device or empty proof MUST fail with 23505 (READER_KEY_ALREADY_USED)
+  await assert.rejects(
+    () => asRole('authenticated', ALICE, (tx) => tx.query("SELECT * FROM public.consume_nexora_reader_key($1, 'dev-alice-1', $2)", [ONE_TIME_KEY, wrongUserProof])),
+    (e) => e.code === '23505' && /READER_KEY_ALREADY_USED/.test(e.message),
+  );
+  await assert.rejects(
+    () => asRole('authenticated', ALICE, (tx) => tx.query("SELECT * FROM public.consume_nexora_reader_key($1, 'dev-alice-2', $2)", [ONE_TIME_KEY, RECOVERY_PROOF])),
+    (e) => e.code === '23505' && /READER_KEY_ALREADY_USED/.test(e.message),
+  );
+  await assert.rejects(
+    () => asRole('authenticated', ALICE, (tx) => tx.query("SELECT * FROM public.consume_nexora_reader_key($1, 'dev-alice-1', NULL)", [ONE_TIME_KEY])),
+    (e) => e.code === '23505' && /READER_KEY_ALREADY_USED/.test(e.message),
+  );
+
+  // Idempotent lost-response recovery for SAME user + SAME device + SAME proof succeeds (recovered=true)
+  const recovered = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query("SELECT * FROM public.consume_nexora_reader_key($1, 'dev-alice-1', $2)", [ONE_TIME_KEY, RECOVERY_PROOF]),
+    )
+  ).rows[0];
+  assert.equal(recovered.activated, true);
+  assert.equal(recovered.recovered, true);
+  assert.equal(recovered.status, 'USED');
+
+  // Immutability trigger blocks reverting USED -> UNUSED even with superuser/definer privilege
+  await assert.rejects(
+    () => db.query("UPDATE public.nexora_reader_keys SET status = 'UNUSED' WHERE project_id = $1", [alphaRpc.id]),
+    (e) => e.code === '42501',
+  );
+  await assert.rejects(
+    () => db.query("UPDATE public.nexora_reader_keys SET consumed_device_id = 'tampered' WHERE project_id = $1 AND status = 'USED'", [alphaRpc.id]),
+    (e) => e.code === '42501',
+  );
+
+  // 22. Migration 0005: ingest_nexora_payments_batch (partial acks, duplicate reporting, raw field blocking)
+  const batchInput = [
+    {
+      trx: 'BATCHTRX01',
+      method: 'bkash',
+      amount: 320.5,
+      receivedAt: 1794532000000,
+      idempotencyKey: 'idemp-batch-01',
+      integritySeal: '0123456789abcdef0123456789abcdef',
+      sender: '01700000011',
+      category: 'MONEY_RECEIVED',
+      sourceDeviceId: 'dev-alice-1',
+    },
+    {
+      trx: 'BATCHTRX01',
+      method: 'bkash',
+      amount: 320.5,
+      receivedAt: 1794532000000,
+      idempotencyKey: 'idemp-batch-01',
+      integritySeal: '0123456789abcdef0123456789abcdef',
+      sender: '01700000011',
+    },
+    {
+      trx: '',
+      method: 'bkash',
+      amount: -10,
+      receivedAt: 1794532000001,
+      idempotencyKey: 'idemp-batch-bad',
+      integritySeal: 'short',
+    },
+  ];
+
+  const batchRes = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query('SELECT public.ingest_nexora_payments_batch($1, $2::jsonb) AS results', [alphaRpc.id, JSON.stringify(batchInput)]),
+    )
+  ).rows[0].results;
+  assert.equal(batchRes.length, 3);
+  assert.equal(batchRes[0].status, 'SYNCED');
+  assert.equal(batchRes[0].used, false);
+  assert.ok(batchRes[0].serverId);
+  assert.equal(batchRes[1].status, 'DUPLICATE_SYNCED');
+  assert.equal(batchRes[1].serverId, batchRes[0].serverId);
+  assert.equal(batchRes[2].status, 'REJECTED');
+  assert.equal(batchRes[2].error, 'INVALID_RECORD');
+
+  // Re-send after server marks row used=true -> DUPLICATE_SYNCED reflects used=true
+  await asRole('authenticated', ALICE, (tx) =>
+    tx.query("UPDATE public.nexora_payments SET used = true, used_by = 'order-b1' WHERE id = $1::uuid", [batchRes[0].serverId]),
+  );
+  const dupUsedRes = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query('SELECT public.ingest_nexora_payments_batch($1, $2::jsonb) AS results', [alphaRpc.id, JSON.stringify([batchInput[0]])]),
+    )
+  ).rows[0].results;
+  assert.equal(dupUsedRes[0].status, 'DUPLICATE_SYNCED');
+  assert.equal(dupUsedRes[0].used, true);
+
+  // Forbidden raw SMS fields inside batch RPC rejected with 42501
+  for (const forbiddenKey of ['body', 'sms_body', 'raw_body', 'message', 'otp', 'pin', 'auth_code']) {
+    const poisoned = [{ ...batchInput[0], idempotencyKey: 'idemp-poison', trx: 'POISON1', [forbiddenKey]: 'secret' }];
+    await assert.rejects(
+      () => asRole('authenticated', ALICE, (tx) => tx.query('SELECT public.ingest_nexora_payments_batch($1, $2::jsonb)', [alphaRpc.id, JSON.stringify(poisoned)])),
+      (e) => e.code === '42501',
+    );
+  }
+
+  // Non-member blocked from calling ingest_nexora_payments_batch on Alpha
+  await assert.rejects(
+    () => asRole('authenticated', BOB, (tx) => tx.query('SELECT public.ingest_nexora_payments_batch($1, $2::jsonb)', [alphaRpc.id, JSON.stringify([batchInput[0]])])),
+    (e) => e.code === '42501',
+  );
+
+  // 23. Migration 0005: deactivate_nexora_project blocks further key consumption & payment ingest, preserves USED state permanently
+  const deactivated = (
+    await asRole('authenticated', ALICE, (tx) => tx.query('SELECT public.deactivate_nexora_project($1) AS ok', [alphaRpc.id]))
+  ).rows[0].ok;
+  assert.equal(deactivated, true);
+
+  const projAfterDeact = (
+    await asRole('authenticated', ALICE, (tx) => tx.query('SELECT active, deleted_at FROM public.nexora_projects WHERE id = $1', [alphaRpc.id]))
+  ).rows[0];
+  assert.equal(projAfterDeact.active, false);
+  assert.ok(projAfterDeact.deleted_at);
+
+  const keyRowAfterDeact = (
+    await asRole('authenticated', ALICE, (tx) => tx.query('SELECT status FROM public.nexora_reader_keys WHERE key_prefix = $1', ['RK-ONCE']))
+  ).rows[0];
+  assert.equal(keyRowAfterDeact.status, 'USED', 'Deactivating project must NEVER restore USED key to UNUSED');
+
+  await assert.rejects(
+    () => asRole('authenticated', ALICE, (tx) => tx.query('SELECT public.ingest_nexora_payments_batch($1, $2::jsonb)', [alphaRpc.id, JSON.stringify([batchInput[0]])])),
+    (e) => e.code === '42501' && /PROJECT_INACTIVE_OR_DELETED/.test(e.message),
+  );
+  await assert.rejects(
+    () => asRole('authenticated', ALICE, (tx) => tx.query("SELECT * FROM public.consume_nexora_reader_key($1, 'dev-alice-1', $2)", [ONE_TIME_KEY, RECOVERY_PROOF])),
+    (e) => e.code === '42501' && /PROJECT_INACTIVE_OR_DELETED/.test(e.message),
+  );
+
+  // 24. Migration 0006: schema inspection, canonical identity (NULL reader_name preservation), rename, DEBIT/MANUAL batch & remote edit/delete
+  const gammaProj = await asRole('authenticated', ALICE, async (tx) =>
+    (await tx.query("SELECT * FROM public.create_nexora_project('pg-gamma', 'PG Gamma')")).rows[0],
+  );
+  const GAMMA_KEY = 'RK-GAMMA-0006';
+  await db.query(
+    `INSERT INTO public.nexora_reader_keys (project_id, key_hash, key_prefix, status)
+     VALUES ($1, encode(digest(convert_to($2, 'UTF8'), 'sha256'), 'hex'), 'RK-GAMM', 'UNUSED')`,
+    [gammaProj.id, GAMMA_KEY],
+  );
+  const gammaConsumed = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query("SELECT * FROM public.consume_nexora_reader_key($1, 'dev-gamma-1', 'proof-gamma-1111')", [GAMMA_KEY]),
+    )
+  ).rows[0];
+  assert.equal(gammaConsumed.project_id, gammaProj.id);
+  assert.equal(gammaConsumed.project_name, 'PG Gamma');
+  assert.ok(gammaConsumed.reader_id);
+  assert.equal(gammaConsumed.reader_name, null, 'reader_name must remain NULL when not provided by key generator');
+  assert.equal(gammaConsumed.activation_status, 'ACTIVE');
+  assert.equal(gammaConsumed.key_status, 'USED');
+  assert.equal(gammaConsumed.schema_version, 6);
+
+  const schemaCheck = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query("SELECT public.inspect_and_init_nexora_schema($1, 'SUPABASE_POOLER_TX') AS res", [gammaProj.id]),
+    )
+  ).rows[0].res;
+  assert.equal(schemaCheck.ok, true);
+  assert.equal(schemaCheck.schema_version, 6);
+  assert.equal(schemaCheck.identity.database_provider, 'SUPABASE_POOLER_TX');
+  assert.equal(schemaCheck.identity.reader_name, null);
+
+  const renamedId = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query("SELECT public.rename_nexora_project($1, 'PG Gamma Renamed') AS id", [gammaProj.id]),
+    )
+  ).rows[0].id;
+  assert.equal(renamedId.project_name, 'PG Gamma Renamed');
+
+  const debitManualBatch = [
+    {
+      trx: 'GAMMA_DEBIT_1',
+      method: 'bkash',
+      direction: 'DEBIT',
+      transactionType: 'SEND_MONEY',
+      amount: 450.0,
+      balance: 1200.5,
+      currency: 'BDT',
+      sender: '01711112222',
+      receiverNumber: '01822223333',
+      simSlot: 1,
+      sourceType: 'MANUAL',
+      receivedAt: 1794533000000,
+      transactionAt: 1794532995000,
+      originalTimezone: 'Asia/Dhaka',
+      idempotencyKey: 'idemp-gamma-1',
+      integritySeal: 'abcdef0123456789abcdef0123456789',
+    },
+  ];
+  const debitRes = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query('SELECT public.ingest_nexora_payments_batch($1, $2::jsonb) AS results', [gammaProj.id, JSON.stringify(debitManualBatch)]),
+    )
+  ).rows[0].results;
+  assert.equal(debitRes[0].status, 'SYNCED');
+  assert.equal(debitRes[0].sourceType, 'MANUAL');
+
+  const edited = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query(
+        'SELECT public.update_nexora_payment_metadata($1, $2, $3::jsonb) AS res',
+        [gammaProj.id, 'GAMMA_DEBIT_1', JSON.stringify({ receiverNumber: '01933334444', amount: 475.0 })],
+      ),
+    )
+  ).rows[0].res;
+  assert.equal(edited.updated, true);
+
+  // Reader (non-owner) cannot remote delete; Owner can remote delete
+  await asRole('authenticated', ALICE, (tx) =>
+    tx.query("INSERT INTO public.nexora_project_members (project_id, user_id, role) VALUES ($1, $2, 'reader')", [gammaProj.id, CHARLIE]),
+  );
+  await assert.rejects(
+    () => asRole('authenticated', CHARLIE, (tx) => tx.query("SELECT public.delete_nexora_payment_remote($1, 'GAMMA_DEBIT_1')", [gammaProj.id])),
+    (e) => e.code === '42501',
+  );
+  const remoteDeleted = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query("SELECT public.delete_nexora_payment_remote($1, 'GAMMA_DEBIT_1') AS res", [gammaProj.id]),
+    )
+  ).rows[0].res;
+  assert.equal(remoteDeleted.deleted, true);
+
+  console.log('ALL REAL POSTGRESQL MIGRATION, RLS, ONE-TIME-KEY, BATCH-SYNC, IMMUTABILITY, QUARANTINE & OWNER-BOOTSTRAP ASSERTIONS PASSED');
 } finally {
   if (db) {
     await db.close().catch(() => {});

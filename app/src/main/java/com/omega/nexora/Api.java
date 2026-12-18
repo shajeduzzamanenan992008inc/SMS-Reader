@@ -249,7 +249,11 @@ public final class Api {
                 String seal = integritySealsBySmsId.get(s.id);
                 JSONObject item = PaymentPayload.buildProjectScoped(s, p.id, p.backendProjectId, seal);
                 item.put("idempotencyKey", s.idempotencyKey);
-                item.put("category", s.scopeCategory != null && !s.scopeCategory.isEmpty() ? s.scopeCategory : "MONEY_RECEIVED");
+                item.put("category", s.scopeCategory != null && !s.scopeCategory.isEmpty()
+                        ? s.scopeCategory : SmsRedactor.CAT_PAYMENT_CREDIT);
+                if (p.readerId != null && !p.readerId.trim().isEmpty()) {
+                    item.put("readerId", p.readerId.trim());
+                }
                 if (deviceId != null && !deviceId.isEmpty()) {
                     item.put("sourceDeviceId", deviceId);
                 }
@@ -271,6 +275,127 @@ public final class Api {
             throw e;
         } catch (Exception e) {
             throw new IOException("Supabase batch sync failed: " + SupabasePoolerConfig.scrubSecrets(e.getMessage()));
+        }
+    }
+
+    /** Calls non-destructive `inspect_and_init_nexora_schema` RPC and returns canonical JSON status + identity. */
+    public static JSONObject inspectSupabaseSchema(Project p) throws IOException {
+        if (!BackendAuthorization.canUploadSms(p)) {
+            throw new SecurityException(BackendAuthorization.CODE_BLOCKED);
+        }
+        try {
+            JSONObject body = new JSONObject()
+                    .put("p_project_id", p.backendProjectId)
+                    .put("p_database_provider", p.connectionType != null ? p.connectionType : "");
+            String raw = postSupabaseRpc(
+                    p.resolvedHttpsEndpoint(),
+                    "inspect_and_init_nexora_schema",
+                    body,
+                    p.authToken,
+                    ""
+            );
+            String trimmed = raw != null ? raw.trim() : "";
+            return trimmed.startsWith("{") ? new JSONObject(trimmed) : new JSONObject();
+        } catch (IOException | SecurityException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IOException("Schema validation failed: " + SupabasePoolerConfig.scrubSecrets(e.getMessage()));
+        }
+    }
+
+    public static JSONObject verifySupabaseIdentity(Project p) throws IOException {
+        if (!BackendAuthorization.canUploadSms(p)) {
+            throw new SecurityException(BackendAuthorization.CODE_BLOCKED);
+        }
+        try {
+            JSONObject body = new JSONObject().put("p_project_id", p.backendProjectId);
+            String raw = postSupabaseRpc(
+                    p.resolvedHttpsEndpoint(),
+                    "verify_nexora_project_identity",
+                    body,
+                    p.authToken,
+                    ""
+            );
+            String trimmed = raw != null ? raw.trim() : "";
+            return trimmed.startsWith("{") ? new JSONObject(trimmed) : new JSONObject();
+        } catch (IOException | SecurityException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IOException("Identity verification failed: " + SupabasePoolerConfig.scrubSecrets(e.getMessage()));
+        }
+    }
+
+    public static JSONObject renameSupabaseProject(Project p, String newName) throws IOException {
+        if (!BackendAuthorization.canUploadSms(p)) {
+            throw new SecurityException(BackendAuthorization.CODE_BLOCKED);
+        }
+        try {
+            JSONObject body = new JSONObject()
+                    .put("p_project_id", p.backendProjectId)
+                    .put("p_new_name", newName != null ? newName.trim() : "");
+            String raw = postSupabaseRpc(
+                    p.resolvedHttpsEndpoint(),
+                    "rename_nexora_project",
+                    body,
+                    p.authToken,
+                    ""
+            );
+            String trimmed = raw != null ? raw.trim() : "";
+            return trimmed.startsWith("{") ? new JSONObject(trimmed) : new JSONObject();
+        } catch (IOException | SecurityException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IOException("Project rename failed: " + SupabasePoolerConfig.scrubSecrets(e.getMessage()));
+        }
+    }
+
+    public static JSONObject updateSupabasePaymentMetadata(Project p, String trx, JSONObject patch) throws IOException {
+        if (!BackendAuthorization.canUploadSms(p)) {
+            throw new SecurityException(BackendAuthorization.CODE_BLOCKED);
+        }
+        PaymentPayload.assertNoForbiddenKeys(patch);
+        try {
+            JSONObject body = new JSONObject()
+                    .put("p_project_id", p.backendProjectId)
+                    .put("p_trx", trx != null ? trx.trim() : "")
+                    .put("p_patch", patch != null ? patch : new JSONObject());
+            String raw = postSupabaseRpc(
+                    p.resolvedHttpsEndpoint(),
+                    "update_nexora_payment_metadata",
+                    body,
+                    p.authToken,
+                    ""
+            );
+            String trimmed = raw != null ? raw.trim() : "";
+            return trimmed.startsWith("{") ? new JSONObject(trimmed) : new JSONObject();
+        } catch (IOException | SecurityException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IOException("Remote metadata update failed: " + SupabasePoolerConfig.scrubSecrets(e.getMessage()));
+        }
+    }
+
+    public static JSONObject deleteSupabasePaymentRemote(Project p, String trx) throws IOException {
+        if (!BackendAuthorization.canUploadSms(p)) {
+            throw new SecurityException(BackendAuthorization.CODE_BLOCKED);
+        }
+        try {
+            JSONObject body = new JSONObject()
+                    .put("p_project_id", p.backendProjectId)
+                    .put("p_trx", trx != null ? trx.trim() : "");
+            String raw = postSupabaseRpc(
+                    p.resolvedHttpsEndpoint(),
+                    "delete_nexora_payment_remote",
+                    body,
+                    p.authToken,
+                    ""
+            );
+            String trimmed = raw != null ? raw.trim() : "";
+            return trimmed.startsWith("{") ? new JSONObject(trimmed) : new JSONObject();
+        } catch (IOException | SecurityException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IOException("Remote payment deletion failed: " + SupabasePoolerConfig.scrubSecrets(e.getMessage()));
         }
     }
 

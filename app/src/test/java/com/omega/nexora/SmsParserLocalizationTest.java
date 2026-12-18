@@ -62,11 +62,22 @@ public class SmsParserLocalizationTest {
     }
 
     @Test
-    public void rejectsBengaliOtpPinDebitFailedAndPromoMessages() {
+    public void parsesBengaliDebitsAndRejectsOtpPinFailedAndPromoMessages() {
         assertNull(SmsParser.parse("আপনার বিকাশ ওটিপি 456789। কারো সাথে শেয়ার করবেন না।"));
         assertNull(SmsParser.parse("নগদ পিন কোড রিসেট ভেরিফিকেশন কোড 123456। ৫০০ টাকা পেয়েছেন TrxID AA112233"));
-        assertNull(SmsParser.parse("আপনি 01712345678 নম্বরে ৫০০ টাকা পাঠিয়েছেন। TrxID SND99887"));
-        assertNull(SmsParser.parse("ক্যাশ আউট ৫০০ টাকা সফল হয়েছে। TrxID CSH99887"));
+
+        SmsParser.Payment bnSend = SmsParser.parse("আপনি 01712345678 নম্বরে ৫০০ টাকা পাঠিয়েছেন। TrxID SND99887");
+        assertNotNull(bnSend);
+        assertEquals("DEBIT", bnSend.direction);
+        assertEquals(SmsParser.TX_SEND_MONEY, bnSend.transactionType);
+        assertEquals("SND99887", bnSend.trx);
+
+        SmsParser.Payment bnCashOut = SmsParser.parse("ক্যাশ আউট ৫০০ টাকা সফল হয়েছে। TrxID CSH99887");
+        assertNotNull(bnCashOut);
+        assertEquals("DEBIT", bnCashOut.direction);
+        assertEquals(SmsParser.TX_CASH_OUT, bnCashOut.transactionType);
+        assertEquals("CSH99887", bnCashOut.trx);
+
         assertNull(SmsParser.parse("লেনদেন ব্যর্থ হয়েছে। ৫০০ টাকা পাওয়া যায়নি। TrxID FL998877"));
         assertNull(SmsParser.parse("ক্যাশব্যাক অফার! ১০০ টাকা পেয়েছেন TrxID PRM11223"));
     }

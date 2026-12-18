@@ -9,7 +9,7 @@ import org.json.JSONObject;
 import java.util.Arrays;
 
 /**
- * One website / game project configuration.
+ * One Project & Reader binding configuration.
  * Sensitive credentials (dbUrl, effectiveHttpsUrl, key, authToken, backendProjectId,
  * keyFingerprint, activationNonce) are NEVER serialized in metadata JSON; they are
  * encrypted at rest separately in Projects' Android Keystore vault.
@@ -37,6 +37,20 @@ public class Project {
     public long activatedAt = 0L;
     public String syncStateLabel = "IDLE";
 
+    // Canonical Project & Reader Identity + Schema Verification State
+    public String canonicalProjectName = "";
+    public String readerId = "";
+    public String readerName = ""; // MUST remain empty if backend omits Reader Name; never fabricated
+    public String readerKeyId = "";
+    public String activationStatus = "ACTIVE";
+    public String keyStatus = "UNBOUND";
+    public String databaseProvider = "";
+    public int schemaVersion = 0;
+    public long lastValidatedAt = 0L;
+    public String schemaCheckStatus = "UNVERIFIED";
+    public long createdAt = 0L;
+    public long updatedAt = 0L;
+
     public Project(String id, String name, String dbUrl, String key, int slot, String methods) {
         this.id = id != null ? id : "";
         this.name = name != null ? name : "";
@@ -44,6 +58,8 @@ public class Project {
         this.key = key != null ? key : "";
         this.slot = slot;
         this.methods = methods != null ? methods : "";
+        this.createdAt = System.currentTimeMillis();
+        this.updatedAt = this.createdAt;
     }
 
     /**
@@ -89,6 +105,31 @@ public class Project {
                 || t == SupabasePoolerConfig.ConnectionType.SUPABASE_TRANSACTION_POOLER
                 || t == SupabasePoolerConfig.ConnectionType.SUPABASE_SESSION_POOLER
                 || t == SupabasePoolerConfig.ConnectionType.SUPABASE_DIRECT_POSTGRES;
+    }
+
+    public String providerLabel(Context ctx) {
+        if (databaseProvider != null && !databaseProvider.trim().isEmpty()) {
+            SupabasePoolerConfig.ConnectionType ct = SupabasePoolerConfig.ConnectionType.fromWire(databaseProvider);
+            return ct.providerLabelFallback();
+        }
+        if (connectionType != null && !connectionType.trim().isEmpty()) {
+            SupabasePoolerConfig.ConnectionType ct = SupabasePoolerConfig.ConnectionType.fromWire(connectionType);
+            return ct.providerLabelFallback();
+        }
+        return ctx != null ? ctx.getString(R.string.provider_unknown) : "HTTPS Gateway";
+    }
+
+    public boolean hasCanonicalIdentityMismatch() {
+        if ("REVOKED".equalsIgnoreCase(keyStatus)
+                || "INACTIVE".equalsIgnoreCase(activationStatus)
+                || "DELETED".equalsIgnoreCase(activationStatus)) {
+            return true;
+        }
+        if (canonicalProjectName != null && !canonicalProjectName.trim().isEmpty()) {
+            String localName = name != null ? name.trim() : "";
+            return !canonicalProjectName.trim().equals(localName);
+        }
+        return false;
     }
 
     public String maskedEndpoint() {
@@ -137,7 +178,7 @@ public class Project {
             }
             m = sb.toString();
         }
-        return ctx != null ? ctx.getString(R.string.project_filter_fmt, sim, m) : sim + " • " + m;
+        return ctx != null ? ctx.getString(R.string.project_filter_fmt, sim, m) : sim + " \u2022 " + m;
     }
 
     /** Serializes strictly non-sensitive metadata. Never writes connection URLs, tokens, or keys. */
@@ -155,7 +196,19 @@ public class Project {
                     .put("connectionType", connectionType != null ? connectionType : "")
                     .put("keyPrefix", keyPrefix != null ? keyPrefix : "")
                     .put("activatedAt", activatedAt)
-                    .put("syncStateLabel", syncStateLabel != null ? syncStateLabel : "IDLE");
+                    .put("syncStateLabel", syncStateLabel != null ? syncStateLabel : "IDLE")
+                    .put("canonicalProjectName", canonicalProjectName != null ? canonicalProjectName : "")
+                    .put("readerId", readerId != null ? readerId : "")
+                    .put("readerName", readerName != null ? readerName : "")
+                    .put("readerKeyId", readerKeyId != null ? readerKeyId : "")
+                    .put("activationStatus", activationStatus != null ? activationStatus : "ACTIVE")
+                    .put("keyStatus", keyStatus != null ? keyStatus : "UNBOUND")
+                    .put("databaseProvider", databaseProvider != null ? databaseProvider : "")
+                    .put("schemaVersion", schemaVersion)
+                    .put("lastValidatedAt", lastValidatedAt)
+                    .put("schemaCheckStatus", schemaCheckStatus != null ? schemaCheckStatus : "UNVERIFIED")
+                    .put("createdAt", createdAt)
+                    .put("updatedAt", updatedAt);
         } catch (JSONException e) {
             return new JSONObject();
         }
@@ -177,6 +230,19 @@ public class Project {
         p.keyPrefix = o.optString("keyPrefix", "");
         p.activatedAt = o.optLong("activatedAt", 0L);
         p.syncStateLabel = o.optString("syncStateLabel", "IDLE");
+        p.canonicalProjectName = o.optString("canonicalProjectName", "");
+        p.readerId = o.optString("readerId", "");
+        String rn = o.optString("readerName", "");
+        p.readerName = "null".equalsIgnoreCase(rn) ? "" : rn;
+        p.readerKeyId = o.optString("readerKeyId", "");
+        p.activationStatus = o.optString("activationStatus", "ACTIVE");
+        p.keyStatus = o.optString("keyStatus", "UNBOUND");
+        p.databaseProvider = o.optString("databaseProvider", "");
+        p.schemaVersion = o.optInt("schemaVersion", 0);
+        p.lastValidatedAt = o.optLong("lastValidatedAt", 0L);
+        p.schemaCheckStatus = o.optString("schemaCheckStatus", "UNVERIFIED");
+        p.createdAt = o.optLong("createdAt", p.activatedAt);
+        p.updatedAt = o.optLong("updatedAt", p.createdAt);
         return p;
     }
 

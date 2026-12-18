@@ -20,6 +20,11 @@ android {
         }
     }
 
+    sourceSets {
+        debug.assets.srcDirs += files("$projectDir/schemas")
+        test.assets.srcDirs += files("$projectDir/schemas")
+    }
+
     signingConfigs {
         debugConfig {
             storeFile file("${rootDir}/debug.keystore")

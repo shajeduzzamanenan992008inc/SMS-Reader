@@ -8,8 +8,10 @@ const m1 = fs.readFileSync(path.join(migrationsDir, '202611230001_nexora_project
 const m2 = fs.readFileSync(path.join(migrationsDir, '202611230002_nexora_payments_project_scoped_rls.sql'), 'utf8');
 const m3 = fs.readFileSync(path.join(migrationsDir, '202611230003_legacy_body_column_quarantine.sql'), 'utf8');
 const m4 = fs.readFileSync(path.join(migrationsDir, '202611230004_nexora_owner_bootstrap_and_isolation_hardening.sql'), 'utf8');
+const m5 = fs.readFileSync(path.join(migrationsDir, '202612170005_nexora_one_time_reader_keys_and_batch_sync.sql'), 'utf8');
+const m6 = fs.readFileSync(path.join(migrationsDir, '202612180006_nexora_schema_init_identity_and_payment_fields.sql'), 'utf8');
 
-// 1. Static SQL schema & RLS invariant assertions across all 4 migrations
+// 1. Static SQL schema & RLS invariant assertions across all 5 migrations
 assert.ok(m1.includes('FORCE ROW LEVEL SECURITY'), 'Migration 0001 must enforce FORCE ROW LEVEL SECURITY');
 assert.ok(m1.includes('REVOKE ALL ON public.nexora_projects FROM PUBLIC, anon'), 'Anon/public must be revoked on nexora_projects');
 assert.ok(m1.includes('REVOKE ALL ON public.nexora_project_members FROM PUBLIC, anon'), 'Anon/public must be revoked on nexora_project_members');
@@ -35,6 +37,29 @@ assert.ok(m4.includes('REVOKE ALL ON FUNCTION public.can_select_bootstrapping_ne
 assert.ok(m4.includes('SET search_path = pg_catalog, public'), 'SECURITY DEFINER functions must lock search_path');
 assert.ok(m4.includes('protect_last_nexora_project_owner'), 'Migration 0004 must prevent orphaning sole project owner');
 assert.ok(m4.includes('Cross-project reassignment of payment records is prohibited'), 'Migration 0004 must preserve cross-project immutability');
+
+assert.ok(m5.includes('CREATE TABLE IF NOT EXISTS public.nexora_reader_keys'), 'Migration 0005 must create nexora_reader_keys');
+assert.ok(m5.includes('ALTER TABLE public.nexora_reader_keys FORCE ROW LEVEL SECURITY'), 'Migration 0005 must enforce FORCE ROW LEVEL SECURITY on nexora_reader_keys');
+assert.ok(m5.includes('REVOKE ALL ON public.nexora_reader_keys FROM PUBLIC, anon'), 'Anon/public must be revoked on nexora_reader_keys');
+assert.ok(m5.includes('prevent_nexora_reader_key_reactivation'), 'Migration 0005 must permanently block reverting USED/REVOKED keys to UNUSED');
+assert.ok(m5.includes('CREATE OR REPLACE FUNCTION public.consume_nexora_reader_key'), 'Migration 0005 must define consume_nexora_reader_key RPC');
+assert.ok(m5.includes('REVOKE ALL ON FUNCTION public.consume_nexora_reader_key(text, text, text) FROM PUBLIC, anon'), 'consume_nexora_reader_key must revoke PUBLIC & anon execute');
+assert.ok(m5.includes('CREATE OR REPLACE FUNCTION public.deactivate_nexora_project'), 'Migration 0005 must define deactivate_nexora_project RPC');
+assert.ok(m5.includes('REVOKE ALL ON FUNCTION public.deactivate_nexora_project(uuid) FROM PUBLIC, anon'), 'deactivate_nexora_project must revoke PUBLIC & anon execute');
+assert.ok(m5.includes('CREATE OR REPLACE FUNCTION public.ingest_nexora_payments_batch'), 'Migration 0005 must define ingest_nexora_payments_batch RPC');
+assert.ok(m5.includes('REVOKE ALL ON FUNCTION public.ingest_nexora_payments_batch(uuid, jsonb) FROM PUBLIC, anon'), 'ingest_nexora_payments_batch must revoke PUBLIC & anon execute');
+assert.ok(m5.includes('Forbidden raw SMS or authentication field in sync batch'), 'ingest_nexora_payments_batch must reject raw SMS/OTP/PIN fields');
+assert.ok(!/GRANT\s+(INSERT|UPDATE|DELETE)[^;]*\bnexora_reader_keys\b/i.test(m5), 'Clients must NEVER receive direct write grants on nexora_reader_keys');
+
+assert.ok(m6.includes('CREATE TABLE IF NOT EXISTS public.nexora_schema_migrations'), 'Migration 0006 must create nexora_schema_migrations');
+assert.ok(m6.includes('REVOKE ALL ON public.nexora_schema_migrations FROM PUBLIC, anon'), 'Anon/public must be revoked on nexora_schema_migrations');
+assert.ok(m6.includes('CREATE OR REPLACE FUNCTION public.verify_nexora_project_identity'), 'Migration 0006 must define verify_nexora_project_identity');
+assert.ok(m6.includes('CREATE OR REPLACE FUNCTION public.inspect_and_init_nexora_schema'), 'Migration 0006 must define inspect_and_init_nexora_schema');
+assert.ok(m6.includes('CREATE OR REPLACE FUNCTION public.rename_nexora_project'), 'Migration 0006 must define rename_nexora_project');
+assert.ok(m6.includes('CREATE OR REPLACE FUNCTION public.delete_nexora_payment_remote'), 'Migration 0006 must define delete_nexora_payment_remote');
+assert.ok(m6.includes('CREATE OR REPLACE FUNCTION public.update_nexora_payment_metadata'), 'Migration 0006 must define update_nexora_payment_metadata');
+assert.ok(m6.includes('REVOKE ALL ON FUNCTION public.verify_nexora_project_identity(uuid) FROM PUBLIC, anon'), 'verify_nexora_project_identity must revoke anon');
+assert.ok(m6.includes('REVOKE ALL ON FUNCTION public.inspect_and_init_nexora_schema(uuid, text) FROM PUBLIC, anon'), 'inspect_and_init_nexora_schema must revoke anon');
 
 // 2. Behavioral RLS & Owner Bootstrap simulation across all 14 Phase 6.5 scenarios
 class SupabasePolicyHarness {

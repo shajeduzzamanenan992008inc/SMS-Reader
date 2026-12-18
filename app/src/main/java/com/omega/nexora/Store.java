@@ -15,17 +15,16 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * Encrypted-at-rest local offline-first SMS history & sync queue backed by:
- * 1) AndroidX Room (`NexoraDatabase`, unbounded capacity, indexed queries & tombstones)
- *    with per-row AES-256-GCM authenticated encryption on sensitive SMS fields; and
+ * Encrypted-at-rest local offline-first payment history & sync queue backed by:
+ * 1) AndroidX Room (`NexoraDatabase`, unbounded capacity, indexed queries, cleanup audit & tombstones)
+ *    with per-row AES-256-GCM authenticated encryption on sensitive fields; and
  * 2) Authenticated `sms_store.enc` vault seal for strict tamper detection and atomic crash recovery.
- *
- * Legacy plaintext `sms_store.json` is migrated atomically, read-back verified,
- * and removed best-effort only after verification succeeds.
  */
 public final class Store {
     private Store() {}
@@ -35,17 +34,58 @@ public final class Store {
     public static final class Stats {
         public final int totalStored;
         public final int pendingQueue;
+        public final int syncingCount;
         public final int synced;
         public final int failedOrBlocked;
+        public final int failedCount;
+        public final int ambiguousCount;
+        public final int unassignedCount;
+        public final int bkashCount;
+        public final int nagadCount;
+        public final int rocketCount;
+        public final int manualCount;
+        public final int cleanedCount;
+        public final long storageBytes;
         public final boolean integrityOk;
         public final boolean roomBacked;
 
         public Stats(int totalStored, int pendingQueue, int synced, int failedOrBlocked,
                      boolean integrityOk, boolean roomBacked) {
+            this(totalStored, pendingQueue, 0, synced, failedOrBlocked, failedOrBlocked,
+                    0, 0, 0, 0, 0, 0, 0, 0L, integrityOk, roomBacked);
+        }
+
+        public Stats(
+                int totalStored,
+                int pendingQueue,
+                int syncingCount,
+                int synced,
+                int failedOrBlocked,
+                int failedCount,
+                int ambiguousCount,
+                int unassignedCount,
+                int bkashCount,
+                int nagadCount,
+                int rocketCount,
+                int manualCount,
+                int cleanedCount,
+                long storageBytes,
+                boolean integrityOk,
+                boolean roomBacked) {
             this.totalStored = totalStored;
             this.pendingQueue = pendingQueue;
+            this.syncingCount = syncingCount;
             this.synced = synced;
             this.failedOrBlocked = failedOrBlocked;
+            this.failedCount = failedCount;
+            this.ambiguousCount = ambiguousCount;
+            this.unassignedCount = unassignedCount;
+            this.bkashCount = bkashCount;
+            this.nagadCount = nagadCount;
+            this.rocketCount = rocketCount;
+            this.manualCount = manualCount;
+            this.cleanedCount = cleanedCount;
+            this.storageBytes = storageBytes;
             this.integrityOk = integrityOk;
             this.roomBacked = roomBacked;
         }
@@ -91,7 +131,6 @@ public final class Store {
         File legacy = new File(filesDir, LEGACY_FILE);
         File legacyTmp = new File(filesDir, LEGACY_FILE + ".tmp");
 
-        // 1. If encrypted store exists, authenticate and decrypt it (never fall back to plaintext)
         if (enc.exists()) {
             try {
                 List<Sms> decrypted = readEncrypted(enc);
@@ -108,7 +147,6 @@ public final class Store {
             }
         }
 
-        // 2. Crash recovery: if enc is absent but enc.tmp exists and authenticates, promote it
         if (encTmp.exists() && !legacy.exists()) {
             try {
                 List<Sms> recovered = readEncrypted(encTmp);
@@ -125,7 +163,6 @@ public final class Store {
             }
         }
 
-        // 3. Legacy plaintext sms_store.json migration
         if (legacy.exists()) {
             try {
                 List<Sms> migrated = readAndValidateLegacy(legacy);
@@ -143,7 +180,6 @@ public final class Store {
             }
         }
 
-        // 4. Durable Room database fallback/recovery (decrypting AES-GCM row envelopes)
         try {
             List<Sms> roomRecords = readFromRoom(c);
             if (!roomRecords.isEmpty()) {
@@ -252,6 +288,18 @@ public final class Store {
                 s.lastAttemptAt = e.lastAttemptAt;
                 s.lastSyncError = e.lastSyncError;
                 s.serverAckRef = e.serverAckRef;
+                s.transactionType = e.transactionType;
+                s.direction = e.direction;
+                s.currency = e.currency;
+                s.sourceType = e.sourceType;
+                s.transactionAt = e.transactionAt;
+                s.rawBodyCleaned = e.rawBodyCleaned != 0;
+                s.rawCleanedAt = e.rawCleanedAt;
+                s.durableConfirmed = e.durableConfirmed != 0;
+                s.receiverNumber = priv.optString("receiverNumber", "");
+                s.accountNumber = priv.optString("accountNumber", "");
+                s.balance = priv.optDouble("balance", -1.0);
+                s.originalTimezone = priv.optString("originalTimezone", "");
                 out.add(s);
             } catch (Exception ex) {
                 throw new GeneralSecurityException("Corrupted encrypted Room row payload", ex);
@@ -264,8 +312,12 @@ public final class Store {
         try {
             JSONObject priv = new JSONObject()
                     .put("address", s.address)
-                    .put("body", s.body)
-                    .put("from", s.from);
+                    .put("body", s.body != null ? s.body : "")
+                    .put("from", s.from != null ? s.from : "")
+                    .put("receiverNumber", s.receiverNumber != null ? s.receiverNumber : "")
+                    .put("accountNumber", s.accountNumber != null ? s.accountNumber : "")
+                    .put("balance", s.balance)
+                    .put("originalTimezone", s.originalTimezone != null ? s.originalTimezone : "");
             byte[] cipherBytes = cryptoEngine.encrypt(priv.toString().getBytes(StandardCharsets.UTF_8), ROOM_ROW_AAD);
 
             SmsEntity e = new SmsEntity();
@@ -288,6 +340,14 @@ public final class Store {
             e.lastAttemptAt = s.lastAttemptAt;
             e.lastSyncError = s.lastSyncError != null ? s.lastSyncError : "";
             e.serverAckRef = s.serverAckRef != null ? s.serverAckRef : "";
+            e.transactionType = s.transactionType != null ? s.transactionType : SmsParser.TX_PAYMENT_RECEIVED;
+            e.direction = s.direction != null ? s.direction : "CREDIT";
+            e.currency = s.currency != null ? s.currency : "BDT";
+            e.sourceType = s.sourceType != null ? s.sourceType : Sms.SOURCE_SMS;
+            e.transactionAt = s.transactionAt;
+            e.rawBodyCleaned = s.rawBodyCleaned ? 1 : 0;
+            e.rawCleanedAt = s.rawCleanedAt;
+            e.durableConfirmed = s.durableConfirmed ? 1 : 0;
             e.encryptedEnvelope = Base64.encodeToString(cipherBytes, Base64.NO_WRAP);
             e.createdAt = s.time > 0 ? s.time : now;
             e.updatedAt = now;
@@ -312,10 +372,15 @@ public final class Store {
             for (Sms s : records) {
                 keepIds.put(s.id, Boolean.TRUE);
                 SmsEntity ex = byId.get(s.id);
-                if (ex == null || ex.syncState != s.syncState
+                if (ex == null
+                        || ex.syncState != s.syncState
                         || !ex.lifecycleState.equals(s.lifecycle != null ? s.lifecycle.name() : "")
                         || ex.retryCount != s.retryCount
-                        || !ex.ownerProjectId.equals(s.ownerProjectId)) {
+                        || !ex.ownerProjectId.equals(s.ownerProjectId)
+                        || (ex.rawBodyCleaned != 0) != s.rawBodyCleaned
+                        || (ex.durableConfirmed != 0) != s.durableConfirmed
+                        || Math.abs(ex.amount - s.amount) > 0.0001
+                        || !ex.transactionType.equals(s.transactionType != null ? s.transactionType : "")) {
                     toUpsert.add(toEntity(s, now));
                 }
             }
@@ -324,7 +389,7 @@ public final class Store {
             }
             for (SmsEntity ex : existing) {
                 if (!keepIds.containsKey(ex.id)) {
-                    dao.deleteForOwner(ex.id, ex.ownerProjectId);
+                    dao.deleteById(ex.id);
                 }
             }
         } catch (Exception ignored) { }
@@ -352,7 +417,7 @@ public final class Store {
 
     public static synchronized List<Sms> all(Context c) { return new ArrayList<>(load(c)); }
 
-    /** Real telemetry counters directly backed by the durable offline database / store. */
+    /** Real telemetry counters directly backed by encrypted offline database / store. */
     public static synchronized Stats stats(Context c) {
         List<Sms> records = load(c);
         if (integrityFailed) {
@@ -360,34 +425,67 @@ public final class Store {
         }
         int total = records.size();
         int pending = 0;
+        int syncing = 0;
         int synced = 0;
         int failedOrBlocked = 0;
+        int failedCount = 0;
+        int ambiguousCount = 0;
+        int unassignedCount = 0;
+        int bkash = 0;
+        int nagad = 0;
+        int rocket = 0;
+        int manual = 0;
+        int cleaned = 0;
+
         for (Sms s : records) {
-            if (s.lifecycle == Sms.SyncLifecycle.DELETED_PROJECT
+            if ("bkash".equals(s.method)) bkash++;
+            else if ("nagad".equals(s.method)) nagad++;
+            else if ("rocket".equals(s.method)) rocket++;
+            if (s.isManual()) manual++;
+            if (s.rawBodyCleaned) cleaned++;
+
+            if (s.ownershipState == Sms.OwnershipState.AMBIGUOUS
+                    || s.ownershipState == Sms.OwnershipState.LEGACY_UNVERIFIED
+                    || s.lifecycle == Sms.SyncLifecycle.AMBIGUOUS) {
+                ambiguousCount++;
+                failedOrBlocked++;
+            } else if (s.ownershipState == Sms.OwnershipState.UNASSIGNED
+                    || s.lifecycle == Sms.SyncLifecycle.UNASSIGNED) {
+                unassignedCount++;
+            } else if (s.lifecycle == Sms.SyncLifecycle.DELETED_PROJECT
                     || s.lifecycle == Sms.SyncLifecycle.BLOCKED
                     || s.lifecycle == Sms.SyncLifecycle.FAILED
-                    || s.syncState == Sms.SYNC_AUTH_BLOCKED
-                    || s.ownershipState == Sms.OwnershipState.AMBIGUOUS
-                    || s.ownershipState == Sms.OwnershipState.LEGACY_UNVERIFIED) {
+                    || s.syncState == Sms.SYNC_AUTH_BLOCKED) {
+                failedCount++;
                 failedOrBlocked++;
             } else if (s.isUploaded() || s.lifecycle == Sms.SyncLifecycle.SYNCED) {
                 synced++;
+            } else if (s.lifecycle == Sms.SyncLifecycle.SYNCING) {
+                syncing++;
+                pending++;
             } else if (s.canEnterUploadQueue()
                     || s.lifecycle == Sms.SyncLifecycle.PENDING
                     || s.lifecycle == Sms.SyncLifecycle.RECEIVED
-                    || s.lifecycle == Sms.SyncLifecycle.RETRY_REQUIRED
-                    || s.lifecycle == Sms.SyncLifecycle.SYNCING) {
+                    || s.lifecycle == Sms.SyncLifecycle.RETRY_REQUIRED) {
                 pending++;
             }
         }
-        return new Stats(total, pending, synced, failedOrBlocked, true, true);
+
+        long bytes = 0L;
+        try {
+            File enc = new File(c.getFilesDir(), ENC_FILE);
+            if (enc.exists()) bytes += enc.length();
+            File db = c.getApplicationContext().getDatabasePath("nexora_offline.db");
+            if (db != null && db.exists()) bytes += db.length();
+        } catch (Exception ignored) { }
+
+        return new Stats(
+                total, pending, syncing, synced, failedOrBlocked, failedCount,
+                ambiguousCount, unassignedCount, bkash, nagad, rocket, manual,
+                cleaned, bytes, true, true
+        );
     }
 
-    /**
-     * Inserts one SMS record atomically without truncation (unlimited offline queue).
-     * Returns false if a record with the same TrxID or deterministic idempotencyKey exists,
-     * or if storage integrity check failed.
-     */
     public static synchronized boolean add(Context c, Sms s) {
         List<Sms> l = load(c);
         if (integrityFailed || s == null) return false;
@@ -397,7 +495,7 @@ public final class Store {
         s.idempotencyKey = key;
 
         if (!s.trx.isEmpty()) {
-            for (Sms x : l) if (x.trx.equals(s.trx)) return false;
+            for (Sms x : l) if (x.trx.equalsIgnoreCase(s.trx)) return false;
         } else {
             for (Sms x : l) {
                 if (x.idempotencyKey.equals(key)) return false;
@@ -434,10 +532,93 @@ public final class Store {
         }
     }
 
+    public static synchronized void updateBatchForOwner(
+            Context c, List<String> ids, String projectId, Mut m) {
+        if (ids == null || ids.isEmpty() || m == null) return;
+        List<Sms> l = load(c);
+        if (integrityFailed) return;
+        Set<String> idSet = new HashSet<>(ids);
+        boolean modified = false;
+        for (Sms s : l) {
+            if (idSet.contains(s.id)) {
+                if (!s.isAssignedTo(projectId)) {
+                    throw new SecurityException("Cross-project SMS batch mutation denied");
+                }
+                m.apply(s);
+                modified = true;
+            }
+        }
+        if (modified) {
+            save(c);
+        }
+    }
+
     /**
-     * Marks all pending/retry SMS belonging to a deleted project as DELETED_PROJECT and records
-     * a persistent Room tombstone so mid-flight or delayed sync workers can never resurrect or upload them.
+     * Applies 8-point verified cleanup across specified synced IDs for one project.
+     * Clears ONLY local raw SMS payload (`body`), keeping structured history & Room audit log.
      */
+    public static synchronized int applyVerifiedLocalCleanup(
+            Context c, String projectId, List<String> smsIds, String triggerMode) {
+        if (c == null || projectId == null || projectId.trim().isEmpty()) return 0;
+        List<Sms> l = load(c);
+        if (integrityFailed) return 0;
+        Set<String> filter = (smsIds != null && !smsIds.isEmpty()) ? new HashSet<>(smsIds) : null;
+        int cleaned = 0;
+        for (Sms s : l) {
+            if (filter != null && !filter.contains(s.id)) continue;
+            if (LocalCleanupManager.cleanVerifiedRecord(c, s, projectId, triggerMode)) {
+                cleaned++;
+            }
+        }
+        if (cleaned > 0) {
+            save(c);
+        }
+        return cleaned;
+    }
+
+    /** Safe manual cleanup: scrubs ONLY raw SMS bodies already verified & synced across all projects. */
+    public static synchronized int runManualSafeCleanup(Context c) {
+        if (c == null) return 0;
+        List<Sms> l = load(c);
+        if (integrityFailed) return 0;
+        int cleaned = 0;
+        for (Sms s : l) {
+            if (s.ownershipState == Sms.OwnershipState.ASSIGNED
+                    && s.ownerProjectId != null && !s.ownerProjectId.isEmpty()
+                    && LocalCleanupManager.cleanVerifiedRecord(
+                            c, s, s.ownerProjectId, LocalCleanupManager.TRIGGER_MANUAL_SAFE_CLEANUP)) {
+                cleaned++;
+            }
+        }
+        if (cleaned > 0) {
+            save(c);
+        }
+        return cleaned;
+    }
+
+    public static synchronized int retryFailedRecords(Context c, String optionalProjectId) {
+        List<Sms> l = load(c);
+        if (integrityFailed) return 0;
+        int count = 0;
+        for (Sms s : l) {
+            if (optionalProjectId != null && !optionalProjectId.isEmpty() && !s.isAssignedTo(optionalProjectId)) {
+                continue;
+            }
+            if (s.ownershipState == Sms.OwnershipState.ASSIGNED
+                    && !Projects.isDeleted(c, s.ownerProjectId)
+                    && (s.lifecycle == Sms.SyncLifecycle.FAILED
+                        || s.lifecycle == Sms.SyncLifecycle.RETRY_REQUIRED
+                        || s.lifecycle == Sms.SyncLifecycle.BLOCKED)) {
+                s.requeueForRetry();
+                count++;
+            }
+        }
+        if (count > 0) {
+            save(c);
+        }
+        return count;
+    }
+
     public static synchronized int quarantineDeletedProject(Context c, String projectId) {
         if (c == null || projectId == null || projectId.trim().isEmpty()) return 0;
         String pid = projectId.trim();
@@ -454,7 +635,12 @@ public final class Store {
         if (integrityFailed) return 0;
         int changed = 0;
         for (Sms s : l) {
-            if (s.isAssignedTo(pid) && s.syncState == Sms.SYNC_PENDING) {
+            boolean nonTerminal = s.syncState == Sms.SYNC_PENDING
+                    || s.lifecycle == Sms.SyncLifecycle.RECEIVED
+                    || s.lifecycle == Sms.SyncLifecycle.PENDING
+                    || s.lifecycle == Sms.SyncLifecycle.SYNCING
+                    || s.lifecycle == Sms.SyncLifecycle.RETRY_REQUIRED;
+            if (s.isAssignedTo(pid) && nonTerminal) {
                 s.markProjectDeletedForOwner(pid);
                 changed++;
             }
@@ -490,6 +676,37 @@ public final class Store {
             }
         }
         return false;
+    }
+
+    /** Deletes a single local record regardless of ownership (used by Dashboard local delete). */
+    public static synchronized boolean deleteLocalRecord(Context c, String id) {
+        List<Sms> l = load(c);
+        if (integrityFailed || id == null || id.isEmpty()) return false;
+        for (int i = 0; i < l.size(); i++) {
+            if (l.get(i).id.equals(id)) {
+                l.remove(i);
+                save(c);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static synchronized int deleteLocalBatch(Context c, Set<String> ids) {
+        if (ids == null || ids.isEmpty()) return 0;
+        List<Sms> l = load(c);
+        if (integrityFailed) return 0;
+        int removed = 0;
+        for (int i = l.size() - 1; i >= 0; i--) {
+            if (ids.contains(l.get(i).id)) {
+                l.remove(i);
+                removed++;
+            }
+        }
+        if (removed > 0) {
+            save(c);
+        }
+        return removed;
     }
 
     public static synchronized void clear(Context c) {

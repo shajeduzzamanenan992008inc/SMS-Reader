@@ -43,6 +43,7 @@ public final class Projects {
     private static final String META_PREF_KEY = "projects_meta_v2";
     private static final String TOMBSTONE_PREF_KEY = "deleted_project_tombstones_v1";
     private static final String CONSUMED_KEYS_PREF_KEY = "consumed_reader_key_hashes_v1";
+    private static final String PENDING_NONCES_PREF_KEY = "pending_activation_nonces_v1";
     private static final String CREDS_FILE = "project_creds.enc";
     private static final String KEY_ALIAS = "nexora_project_creds_aes_v1";
     private static final byte[] CREDS_AAD = "nexora:project_creds:v1".getBytes(StandardCharsets.UTF_8);
@@ -442,5 +443,56 @@ public final class Projects {
         Set<String> set = new HashSet<>(sp.getStringSet(CONSUMED_KEYS_PREF_KEY, new HashSet<>()));
         set.add(keyFingerprint);
         sp.edit().putStringSet(CONSUMED_KEYS_PREF_KEY, set).commit();
+    }
+
+    // --- Pending One-Time Activation Nonces (survives lost HTTP responses & restarts) ---
+
+    private static String pendingNonceEntryKey(String endpointOrUrl, String keyFingerprint) {
+        String base = (endpointOrUrl != null ? endpointOrUrl.trim().toLowerCase(Locale.US) : "")
+                + "|" + (keyFingerprint != null ? keyFingerprint.trim() : "");
+        return SupabasePoolerConfig.sha256Hex(base);
+    }
+
+    public static synchronized String peekPendingActivationNonce(
+            Context c, String endpointOrUrl, String keyFingerprint) {
+        if (c == null || keyFingerprint == null || keyFingerprint.isEmpty()) return "";
+        try {
+            JSONObject obj = new JSONObject(Prefs.sp(c).getString(PENDING_NONCES_PREF_KEY, "{}"));
+            return obj.optString(pendingNonceEntryKey(endpointOrUrl, keyFingerprint), "");
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    public static synchronized String getOrCreatePendingActivationNonce(
+            Context c, String endpointOrUrl, String keyFingerprint) {
+        String existing = peekPendingActivationNonce(c, endpointOrUrl, keyFingerprint);
+        if (!existing.isEmpty()) return existing;
+        String created = java.util.UUID.randomUUID().toString();
+        if (c != null && keyFingerprint != null && !keyFingerprint.isEmpty()) {
+            try {
+                SharedPreferences sp = Prefs.sp(c);
+                JSONObject obj = new JSONObject(sp.getString(PENDING_NONCES_PREF_KEY, "{}"));
+                obj.put(pendingNonceEntryKey(endpointOrUrl, keyFingerprint), created);
+                sp.edit().putString(PENDING_NONCES_PREF_KEY, obj.toString()).commit();
+            } catch (Exception ignored) { }
+        }
+        return created;
+    }
+
+    public static synchronized void clearPendingActivationNonce(
+            Context c, String endpointOrUrl, String keyFingerprint) {
+        if (c == null || keyFingerprint == null || keyFingerprint.isEmpty()) return;
+        try {
+            SharedPreferences sp = Prefs.sp(c);
+            String raw = sp.getString(PENDING_NONCES_PREF_KEY, "");
+            if (raw.isEmpty()) return;
+            JSONObject obj = new JSONObject(raw);
+            String k = pendingNonceEntryKey(endpointOrUrl, keyFingerprint);
+            if (obj.has(k)) {
+                obj.remove(k);
+                sp.edit().putString(PENDING_NONCES_PREF_KEY, obj.toString()).commit();
+            }
+        } catch (Exception ignored) { }
     }
 }

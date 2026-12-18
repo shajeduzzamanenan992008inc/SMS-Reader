@@ -7,8 +7,8 @@ import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
 /**
- * Room table for durable offline-first SMS records.
- * Sensitive fields (raw address, raw body, sender phone) are NEVER stored in plaintext SQLite columns;
+ * Room table for durable offline-first payment records.
+ * Sensitive fields (raw address, raw body, sender/receiver/account numbers) are NEVER stored in plaintext SQLite columns;
  * they are authenticated-encrypted into `encrypted_envelope` via Android Keystore AES-256-GCM.
  */
 @Entity(
@@ -92,4 +92,33 @@ public class SmsEntity {
 
     @ColumnInfo(name = "updated_at")
     public long updatedAt = 0L;
+
+    // Room v2 additive non-destructive columns
+    @NonNull
+    @ColumnInfo(name = "transaction_type", defaultValue = "PAYMENT_RECEIVED")
+    public String transactionType = SmsParser.TX_PAYMENT_RECEIVED;
+
+    @NonNull
+    @ColumnInfo(name = "direction", defaultValue = "CREDIT")
+    public String direction = "CREDIT";
+
+    @NonNull
+    @ColumnInfo(name = "currency", defaultValue = "BDT")
+    public String currency = "BDT";
+
+    @NonNull
+    @ColumnInfo(name = "source_type", defaultValue = "SMS")
+    public String sourceType = Sms.SOURCE_SMS;
+
+    @ColumnInfo(name = "transaction_at", defaultValue = "0")
+    public long transactionAt = 0L;
+
+    @ColumnInfo(name = "raw_body_cleaned", defaultValue = "0")
+    public int rawBodyCleaned = 0;
+
+    @ColumnInfo(name = "raw_cleaned_at", defaultValue = "0")
+    public long rawCleanedAt = 0L;
+
+    @ColumnInfo(name = "durable_confirmed", defaultValue = "0")
+    public int durableConfirmed = 0;
 }

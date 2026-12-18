@@ -16,14 +16,11 @@ import java.util.regex.Pattern;
  * Contract:
  * - Reader Key is validated & atomically consumed (`UNUSED -> USED`) ONLY during initial
  *   Project creation/activation.
- * - Supports:
- *   1) Firebase RTDB (`/projects/{projectId}/readers/{key}.json`)
- *   2) Supabase HTTPS REST / Transaction Pooler (`*6543`) / Session Pooler (`*5432`)
- *      routed cleanly to `https://<ref>.supabase.co/rest/v1/rpc/consume_nexora_reader_key`.
- * - Permanently rejects consumed keys locally (across project delete) AND server-side
- *   (across Clear Data / uninstall / reinstall), while allowing idempotent recovery via
- *   matching nonce proof if the original HTTP activation response was interrupted.
- * - Never logs, leaks, or re-requests raw database passwords from Pooler URIs.
+ * - Preserves canonical server identity (`project_id`, `project_name`, `reader_id`,
+ *   nullable `reader_name`, `reader_key_id`, `activation_status`, `key_status`,
+ *   `database_provider`, `schema_version`). NEVER fabricates `reader_name` when omitted.
+ * - Supports Supabase Pooler / REST, Firebase RTDB, and custom HTTPS gateways;
+ *   direct DB URIs lacking an HTTPS gateway fail closed with `ACTIVATION_CONTRACT_BLOCKED`.
  */
 public final class ReaderActivation {
     private ReaderActivation() {}
@@ -54,6 +51,14 @@ public final class ReaderActivation {
         public final String errorCode;
         public final IOException ioError;
         public final String backendProjectId;
+        public final String backendProjectName;
+        public final String readerId;
+        public final String readerName; // Empty when omitted by key-gen backend; NEVER fabricated
+        public final String readerKeyId;
+        public final String activationStatus;
+        public final String keyStatus;
+        public final String databaseProvider;
+        public final int schemaVersion;
         public final String authToken;
         public final String effectiveHttpsUrl;
         public final String canonicalInput;
@@ -70,6 +75,14 @@ public final class ReaderActivation {
                 String errorCode,
                 IOException ioError,
                 String backendProjectId,
+                String backendProjectName,
+                String readerId,
+                String readerName,
+                String readerKeyId,
+                String activationStatus,
+                String keyStatus,
+                String databaseProvider,
+                int schemaVersion,
                 String authToken,
                 String effectiveHttpsUrl,
                 String canonicalInput,
@@ -84,6 +97,14 @@ public final class ReaderActivation {
             this.errorCode = errorCode;
             this.ioError = ioError;
             this.backendProjectId = backendProjectId != null ? backendProjectId : "";
+            this.backendProjectName = backendProjectName != null ? backendProjectName : "";
+            this.readerId = readerId != null ? readerId : "";
+            this.readerName = readerName != null ? readerName : "";
+            this.readerKeyId = readerKeyId != null ? readerKeyId : "";
+            this.activationStatus = activationStatus != null ? activationStatus : "ACTIVE";
+            this.keyStatus = keyStatus != null ? keyStatus : "USED";
+            this.databaseProvider = databaseProvider != null ? databaseProvider : "";
+            this.schemaVersion = schemaVersion;
             this.authToken = authToken != null ? authToken : "";
             this.effectiveHttpsUrl = effectiveHttpsUrl != null ? effectiveHttpsUrl : "";
             this.canonicalInput = canonicalInput != null ? canonicalInput : "";
@@ -102,12 +123,21 @@ public final class ReaderActivation {
 
         static Result ok() {
             return new Result(Status.ACTIVATED, 200, "", null,
-                    "", "", "", "", SupabasePoolerConfig.ConnectionType.HTTPS_GATEWAY,
+                    "", "", "", "", "", "ACTIVE", "USED", "", 0,
+                    "", "", "", SupabasePoolerConfig.ConnectionType.HTTPS_GATEWAY,
                     "", "", "", false, System.currentTimeMillis());
         }
 
         static Result okOneTime(
                 String backendProjectId,
+                String backendProjectName,
+                String readerId,
+                String readerName,
+                String readerKeyId,
+                String activationStatus,
+                String keyStatus,
+                String databaseProvider,
+                int schemaVersion,
                 String authToken,
                 String effectiveHttpsUrl,
                 String canonicalInput,
@@ -119,14 +149,17 @@ public final class ReaderActivation {
                 long consumedAt) {
             return new Result(
                     Status.ACTIVATED, 200, "", null,
-                    backendProjectId, authToken, effectiveHttpsUrl, canonicalInput,
+                    backendProjectId, backendProjectName, readerId, readerName, readerKeyId,
+                    activationStatus, keyStatus, databaseProvider, schemaVersion,
+                    authToken, effectiveHttpsUrl, canonicalInput,
                     connectionType, keyFingerprint, keyPrefix, activationNonce, recovered, consumedAt
             );
         }
 
         static Result fail(Status status, int httpCode, String errorCode, IOException ioError) {
             return new Result(status, httpCode, errorCode != null ? errorCode : "", ioError,
-                    "", "", "", "", SupabasePoolerConfig.ConnectionType.HTTPS_GATEWAY,
+                    "", "", "", "", "", "INACTIVE", "UNKNOWN", "", 0,
+                    "", "", "", SupabasePoolerConfig.ConnectionType.HTTPS_GATEWAY,
                     "", "", "", false, 0L);
         }
     }
@@ -142,8 +175,14 @@ public final class ReaderActivation {
         return t.length() <= 6 ? t : t.substring(0, 6);
     }
 
+    static String optNullableString(JSONObject obj, String key) {
+        if (obj == null || key == null || !obj.has(key) || obj.isNull(key)) return "";
+        String val = obj.optString(key, "").trim();
+        return "null".equalsIgnoreCase(val) ? "" : val;
+    }
+
     /**
-     * Backwards-compatible Firebase RTDB verification against `/projects/{backendProjectId}/readers/{readerKey}`.
+     * Firebase RTDB verification against `/projects/{backendProjectId}/readers/{readerKey}`.
      * Fails closed with ACTIVATION_CONTRACT_BLOCKED before any network request when auth is absent.
      */
     public static Result verify(String dbUrl, String rawKey, String backendProjectId, String authToken) {
@@ -199,7 +238,7 @@ public final class ReaderActivation {
     }
 
     /**
-     * One-time project creation & activation across Firebase RTDB or Supabase Pooler / REST endpoints.
+     * One-time project creation & activation across Firebase RTDB, Supabase Pooler/REST, or HTTPS gateways.
      * Supports idempotent recovery when supplied a matching `recoveryNonce` for an interrupted call,
      * and blocks local & remote reuse once a key has been consumed.
      */
@@ -218,6 +257,20 @@ public final class ReaderActivation {
             return Result.fail(Status.INVALID_ENDPOINT, 0, "INVALID_ENDPOINT",
                     new IOException(SupabasePoolerConfig.scrubSecrets(e.getMessage())));
         }
+        return activateWithConfig(ctx, cfg, rawKey, backendProjectId, authToken, deviceId, recoveryNonce);
+    }
+
+    static Result activateWithConfig(
+            Context ctx,
+            SupabasePoolerConfig cfg,
+            String rawKey,
+            String backendProjectId,
+            String authToken,
+            String deviceId,
+            String recoveryNonce) {
+        if (cfg == null) {
+            return Result.fail(Status.INVALID_ENDPOINT, 0, "INVALID_ENDPOINT", null);
+        }
 
         if (cfg.requiresHttpsGateway || cfg.httpsBaseUrl.isEmpty()) {
             return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 0, CODE_ACTIVATION_BLOCKED, null);
@@ -229,33 +282,67 @@ public final class ReaderActivation {
         }
 
         String fingerprint = Projects.fingerprintReaderKey(key);
-        boolean isRecoveryRetry = recoveryNonce != null && recoveryNonce.trim().length() >= 8;
-        if (ctx != null && !isRecoveryRetry && Projects.isReaderKeyLocallyConsumed(ctx, fingerprint)) {
+        boolean explicitRecovery = recoveryNonce != null && recoveryNonce.trim().length() >= 8;
+        String storedPendingNonce = (ctx != null && !explicitRecovery)
+                ? Projects.peekPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint)
+                : "";
+        boolean hasPendingRecovery = !storedPendingNonce.isEmpty();
+
+        if (ctx != null && !explicitRecovery && !hasPendingRecovery
+                && Projects.isReaderKeyLocallyConsumed(ctx, fingerprint)) {
             return Result.fail(Status.KEY_ALREADY_USED, 409, CODE_KEY_ALREADY_USED, null);
         }
 
-        String nonce = isRecoveryRetry ? recoveryNonce.trim() : UUID.randomUUID().toString();
+        if (cfg.isSupabase() && !BackendAuthorization.canConsumeSupabaseReaderKey(authToken)) {
+            return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 0, CODE_ACTIVATION_BLOCKED, null);
+        }
+        if (!cfg.isSupabase() && !BackendAuthorization.canActivateReader(backendProjectId, authToken)) {
+            return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 0, CODE_ACTIVATION_BLOCKED, null);
+        }
+
+        final String nonce;
+        if (explicitRecovery) {
+            nonce = recoveryNonce.trim();
+        } else if (hasPendingRecovery) {
+            nonce = storedPendingNonce;
+        } else if (ctx != null) {
+            nonce = Projects.getOrCreatePendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+        } else {
+            nonce = UUID.randomUUID().toString();
+        }
+
         String devId = (deviceId != null && !deviceId.trim().isEmpty())
                 ? deviceId.trim()
                 : ("dev-" + UUID.randomUUID().toString().substring(0, 12));
 
         if (cfg.isSupabase()) {
-            if (!BackendAuthorization.canConsumeSupabaseReaderKey(authToken)) {
-                return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 0, CODE_ACTIVATION_BLOCKED, null);
-            }
             return activateViaSupabaseRpc(ctx, cfg, key, fingerprint, authToken.trim(), devId, nonce);
         }
 
-        // Firebase RTDB / HTTPS gateway path
         Result fb = verify(cfg.httpsBaseUrl, key, backendProjectId, authToken);
         if (!fb.isActivated()) {
+            if (ctx != null && (fb.status == Status.KEY_ALREADY_USED
+                    || fb.status == Status.KEY_DISABLED
+                    || fb.status == Status.KEY_NOT_FOUND
+                    || fb.status == Status.ACTIVATION_CONTRACT_BLOCKED)) {
+                Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+            }
             return fb;
         }
         if (ctx != null) {
             Projects.recordConsumedReaderKey(ctx, fingerprint);
+            Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
         }
         return Result.okOneTime(
                 backendProjectId.trim(),
+                "",
+                "",
+                "",
+                "",
+                "ACTIVE",
+                "USED",
+                cfg.type.wireName,
+                0,
                 authToken.trim(),
                 cfg.httpsBaseUrl,
                 cfg.canonicalInput,
@@ -287,6 +374,7 @@ public final class ReaderActivation {
             if (trimmed.startsWith("[")) {
                 JSONArray arr = new JSONArray(trimmed);
                 if (arr.length() == 0) {
+                    if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
                     return Result.fail(Status.KEY_NOT_FOUND, 404, "KEY_NOT_FOUND", null);
                 }
                 row = arr.getJSONObject(0);
@@ -297,18 +385,41 @@ public final class ReaderActivation {
             }
 
             if (!row.optBoolean("activated", false)) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
                 return Result.fail(Status.KEY_DISABLED, 200, row.optString("status", "KEY_DISABLED"), null);
             }
-            String resolvedProjectId = row.optString("project_id", "");
-            if (resolvedProjectId.trim().isEmpty()) {
+            String resolvedProjectId = optNullableString(row, "project_id");
+            if (resolvedProjectId.isEmpty()) {
                 return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 200, CODE_ACTIVATION_BLOCKED, null);
             }
 
+            String projectName = optNullableString(row, "project_name");
+            String readerId = optNullableString(row, "reader_id");
+            // Explicitly NEVER fabricate readerName if null or omitted by external key generator
+            String readerName = optNullableString(row, "reader_name");
+            String readerKeyId = optNullableString(row, "reader_key_id");
+            String activationStatus = optNullableString(row, "activation_status");
+            if (activationStatus.isEmpty()) activationStatus = "ACTIVE";
+            String keyStatus = optNullableString(row, "key_status");
+            if (keyStatus.isEmpty()) keyStatus = optNullableString(row, "status");
+            String dbProvider = optNullableString(row, "database_provider");
+            if (dbProvider.isEmpty()) dbProvider = cfg.type.wireName;
+            int schemaVer = row.optInt("schema_version", 6);
+
             if (ctx != null) {
                 Projects.recordConsumedReaderKey(ctx, fingerprint);
+                Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
             }
             return Result.okOneTime(
-                    resolvedProjectId.trim(),
+                    resolvedProjectId,
+                    projectName,
+                    readerId,
+                    readerName,
+                    readerKeyId,
+                    activationStatus,
+                    keyStatus,
+                    dbProvider,
+                    schemaVer,
                     authToken,
                     cfg.httpsBaseUrl,
                     cfg.canonicalInput,
@@ -322,16 +433,22 @@ public final class ReaderActivation {
         } catch (HttpError he) {
             String detail = he.detail != null ? he.detail : "";
             if (detail.contains(CODE_KEY_ALREADY_USED) || he.code == 409) {
-                if (ctx != null) Projects.recordConsumedReaderKey(ctx, fingerprint);
+                if (ctx != null) {
+                    Projects.recordConsumedReaderKey(ctx, fingerprint);
+                    Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                }
                 return Result.fail(Status.KEY_ALREADY_USED, he.code, CODE_KEY_ALREADY_USED, he);
             }
             if (detail.contains(CODE_KEY_REVOKED)) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
                 return Result.fail(Status.KEY_DISABLED, he.code, CODE_KEY_REVOKED, he);
             }
             if (detail.contains(CODE_PROJECT_INACTIVE)) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
                 return Result.fail(Status.PROJECT_INACTIVE, he.code, CODE_PROJECT_INACTIVE, he);
             }
             if (detail.contains("READER_KEY_NOT_FOUND") || he.code == 404) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
                 return Result.fail(Status.KEY_NOT_FOUND, he.code, "KEY_NOT_FOUND", he);
             }
             if (he.code == 401 || he.code == 403) {

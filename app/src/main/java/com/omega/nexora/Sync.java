@@ -16,21 +16,21 @@ import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
- * Single-owner offline-first SMS ingestion and fail-closed project synchronization.
+ * Single-owner offline-first payment ingestion and fail-closed project synchronization.
  *
  * Guarantees:
- * - Each SMS is stored locally in encrypted Room/Store storage before remote sync attempts.
- * - Each SMS has at most one authoritative owner project (ASSIGNED), or no owner.
- * - OTP, PIN, verification codes, and passwords are NEVER uploaded even when broad SMS capture
- *   consent is enabled.
- * - Deleted project tombstones block mid-flight and post-deletion uploads while preserving
- *   sibling projects and server-side one-time key non-reuse.
+ * - Strictly Payment-Only: OTP, PIN, auth codes, personal conversations, failed/reversed,
+ *   promo, and unknown/unclassified messages fail closed and NEVER enter storage or sync.
+ * - Pre-sync canonical identity & schema validation blocks sync on mismatch or invalid schema.
+ * - Each payment has at most one authoritative owner project (ASSIGNED), or fails closed.
+ * - Post-sync verified 8-point local raw-payload cleanup runs cleanly inside Store/LocalCleanupManager.
  */
 public final class Sync {
     private Sync() {}
 
     private static final ReentrantLock LOCK = new ReentrantLock();
     private static final int SUPABASE_BATCH_SIZE = 40;
+    private static final long SCHEMA_CHECK_TTL_MS = 300_000L;
 
     static {
         Projects.setDeletionObserver((c, projectId) -> {
@@ -46,68 +46,24 @@ public final class Sync {
             SyncScheduler.enqueueImmediate(ctx);
         }
         if (LOCK.tryLock()) {
-            LOCK.unlock();
-            try { flush(ctx); } catch (Exception ignored) { }
+            try { flushLocked(ctx); } catch (Exception ignored) { } finally { LOCK.unlock(); }
         }
     }
 
     /**
-     * Parses, redacts/filters, and routes one SMS using strict single-owner rules.
-     * In default PAYMENT_ONLY scope, rejects non-payment, OTP/PIN, debit, and promo SMS.
-     * When explicit ALL_ELIGIBLE_SMS consent is enabled, OTP/PIN/auth SMS are locally quarantined
-     * with redacted previews and NEVER queued for upload.
+     * Parses and routes one incoming SMS strictly under PAYMENT_ONLY rules.
+     * Non-payment, personal, OTP/PIN/auth, failed/reversed, promo, and unclassified SMS
+     * fail closed immediately without touching local storage or sync queues.
      */
     public static boolean ingest(Context ctx, String address, String body, long time, int slot) {
+        if (SmsRedactor.isSensitiveOtpOrAuth(body)) {
+            return false;
+        }
         String provider = SmsParser.provider(address);
         SmsParser.Payment pay = provider != null ? SmsParser.parse(body) : null;
         boolean validPayment = provider != null && SmsParser.isValidForQueue(provider, pay);
 
         if (!validPayment) {
-            if (!SmsScopePolicy.isAllEligibleEnabled(ctx)) {
-                return false;
-            }
-            if (SmsRedactor.isSensitiveOtpOrAuth(body)) {
-                Sms blocked = new Sms(
-                        time + "_" + (int) (Math.random() * 100000),
-                        address,
-                        SmsRedactor.redactPreview(body),
-                        time,
-                        provider != null ? provider : "sms",
-                        "",
-                        0.0,
-                        "",
-                        slot,
-                        Sms.OwnershipState.UNASSIGNED,
-                        "",
-                        Sms.SYNC_AUTH_BLOCKED,
-                        0
-                );
-                blocked.scopeCategory = SmsRedactor.CAT_SENSITIVE_BLOCKED;
-                blocked.lifecycle = Sms.SyncLifecycle.BLOCKED;
-                return Store.add(ctx, blocked);
-            }
-            // Non-payment general SMS under broad scope: never uploaded as fake payment
-            Sms info = new Sms(
-                    time + "_" + (int) (Math.random() * 100000),
-                    address,
-                    SmsRedactor.redactPreview(body),
-                    time,
-                    provider != null ? provider : "sms",
-                    "",
-                    0.0,
-                    "",
-                    slot,
-                    Sms.OwnershipState.UNASSIGNED,
-                    "",
-                    Sms.SYNC_PENDING,
-                    0
-            );
-            info.scopeCategory = SmsRedactor.CAT_GENERAL_ELIGIBLE;
-            info.lifecycle = Sms.SyncLifecycle.UNASSIGNED;
-            return Store.add(ctx, info);
-        }
-
-        if (SmsRedactor.isSensitiveOtpOrAuth(body)) {
             return false;
         }
 
@@ -134,7 +90,17 @@ public final class Sync {
                 Sms.SYNC_PENDING,
                 decision.matchingCount
         );
-        sms.scopeCategory = SmsRedactor.CAT_PAYMENT_CREDIT;
+        sms.transactionType = pay.transactionType;
+        sms.direction = pay.direction;
+        sms.currency = pay.currency;
+        sms.receiverNumber = pay.receiverNumber;
+        sms.accountNumber = pay.accountNumber;
+        sms.balance = pay.balance;
+        sms.transactionAt = pay.transactionAt;
+        sms.originalTimezone = pay.originalTimezone;
+        sms.sourceType = Sms.SOURCE_SMS;
+        sms.scopeCategory = "DEBIT".equalsIgnoreCase(pay.direction)
+                ? "PAYMENT_DEBIT" : SmsRedactor.CAT_PAYMENT_CREDIT;
         return Store.add(ctx, sms);
     }
 
@@ -193,6 +159,15 @@ public final class Sync {
                 errors.add(loc.getString(R.string.sync_project_error_fmt, p.name, BackendAuthorization.CODE_REAUTH_REQUIRED));
                 continue;
             }
+            if (authStatus == BackendAuthorization.AuthStatus.IDENTITY_MISMATCH) {
+                Projects.update(ctx, p.id, x -> {
+                    x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
+                    x.schemaCheckStatus = "MISMATCH";
+                    x.syncStateLabel = "IDENTITY_MISMATCH";
+                });
+                errors.add(loc.getString(R.string.sync_project_error_fmt, p.name, BackendAuthorization.CODE_IDENTITY_MISMATCH));
+                continue;
+            }
             if (authStatus == BackendAuthorization.AuthStatus.SYNC_AUTHORIZATION_BLOCKED) {
                 Projects.update(ctx, p.id, x -> {
                     x.lastError = BackendAuthorization.CODE_BLOCKED;
@@ -218,8 +193,22 @@ public final class Sync {
                         x.lastError = m;
                         x.syncStateLabel = "RETRY_REQUIRED";
                     });
+                    errors.add(loc.getString(R.string.sync_project_error_fmt, p.name, m));
+                } else {
+                    Store.quarantineDeletedProject(ctx, p.id);
                 }
-                errors.add(loc.getString(R.string.sync_project_error_fmt, p.name, m));
+            } catch (SecurityException se) {
+                if (Projects.isDeleted(ctx, p.id)) {
+                    Store.quarantineDeletedProject(ctx, p.id);
+                } else {
+                    String errCode = (se.getMessage() != null && !se.getMessage().isEmpty())
+                            ? se.getMessage() : BackendAuthorization.CODE_BLOCKED;
+                    Projects.update(ctx, p.id, x -> {
+                        x.lastError = errCode;
+                        x.syncStateLabel = errCode;
+                    });
+                    errors.add(loc.getString(R.string.sync_project_error_fmt, p.name, errCode));
+                }
             }
         }
 
@@ -237,18 +226,88 @@ public final class Sync {
         return new SyncResult(false, sb.toString().replace("\n", "; "));
     }
 
-    /**
-     * Executes strictly project-scoped sync ONLY when BackendAuthorization confirms
-     * an authenticated project-scoped contract and project has not been deleted.
-     * Never writes to another project and never transmits raw SMS body text.
-     */
+    /** Validates schema readiness and canonical identity alignment for Supabase projects before syncing. */
+    static boolean verifySchemaAndIdentityNow(Context ctx, Project p) throws IOException {
+        if (p == null || !p.isSupabaseBackend()) return true;
+        JSONObject res = Api.inspectSupabaseSchema(p);
+        if (!res.optBoolean("ok", false)) {
+            Projects.update(ctx, p.id, x -> {
+                x.schemaCheckStatus = "FAILED";
+                x.lastError = BackendAuthorization.CODE_SCHEMA_INVALID;
+            });
+            throw new SecurityException(BackendAuthorization.CODE_SCHEMA_INVALID);
+        }
+        int ver = res.optInt("schema_version", p.schemaVersion);
+        JSONObject idObj = res.optJSONObject("identity");
+        if (idObj != null) {
+            String serverProjId = ReaderActivation.optNullableString(idObj, "project_id");
+            String serverProjName = ReaderActivation.optNullableString(idObj, "project_name");
+            String serverReaderId = ReaderActivation.optNullableString(idObj, "reader_id");
+            // Keep nullable reader_name strictly empty if omitted; never fabricate
+            String serverReaderName = ReaderActivation.optNullableString(idObj, "reader_name");
+            String serverKeyId = ReaderActivation.optNullableString(idObj, "reader_key_id");
+            String serverActStatus = ReaderActivation.optNullableString(idObj, "activation_status");
+            String serverKeyStatus = ReaderActivation.optNullableString(idObj, "key_status");
+            String serverProvider = ReaderActivation.optNullableString(idObj, "database_provider");
+
+            if (!serverProjId.isEmpty() && !serverProjId.equals(p.backendProjectId)) {
+                Projects.update(ctx, p.id, x -> {
+                    x.schemaCheckStatus = "MISMATCH";
+                    x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
+                });
+                throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
+            }
+            if (!serverProjName.isEmpty() && p.name != null && !serverProjName.equals(p.name.trim())) {
+                Projects.update(ctx, p.id, x -> {
+                    x.canonicalProjectName = serverProjName;
+                    x.schemaCheckStatus = "MISMATCH";
+                    x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
+                });
+                throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
+            }
+            if ("REVOKED".equalsIgnoreCase(serverKeyStatus)
+                    || "DELETED".equalsIgnoreCase(serverActStatus)
+                    || "INACTIVE".equalsIgnoreCase(serverActStatus)) {
+                Projects.update(ctx, p.id, x -> {
+                    x.activationStatus = serverActStatus;
+                    x.keyStatus = serverKeyStatus;
+                    x.schemaCheckStatus = "MISMATCH";
+                    x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
+                });
+                throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
+            }
+
+            Projects.update(ctx, p.id, x -> {
+                if (!serverProjName.isEmpty()) x.canonicalProjectName = serverProjName;
+                if (!serverReaderId.isEmpty()) x.readerId = serverReaderId;
+                x.readerName = serverReaderName;
+                if (!serverKeyId.isEmpty()) x.readerKeyId = serverKeyId;
+                if (!serverActStatus.isEmpty()) x.activationStatus = serverActStatus;
+                if (!serverKeyStatus.isEmpty()) x.keyStatus = serverKeyStatus;
+                if (!serverProvider.isEmpty()) x.databaseProvider = serverProvider;
+                x.schemaVersion = ver;
+                x.lastValidatedAt = System.currentTimeMillis();
+                x.schemaCheckStatus = "VERIFIED";
+                x.updatedAt = System.currentTimeMillis();
+            });
+            return true;
+        }
+        Projects.update(ctx, p.id, x -> {
+            x.schemaVersion = ver;
+            x.lastValidatedAt = System.currentTimeMillis();
+            x.schemaCheckStatus = "VERIFIED";
+            x.updatedAt = System.currentTimeMillis();
+        });
+        return true;
+    }
+
     static int syncAuthorizedProject(Context ctx, final Project p, List<Sms> snapshot) throws IOException {
         if (Projects.isDeleted(ctx, p.id)) {
             Store.quarantineDeletedProject(ctx, p.id);
             return 0;
         }
         if (!BackendAuthorization.canUploadSms(p)) {
-            throw new IOException(BackendAuthorization.CODE_BLOCKED);
+            throw new SecurityException(BackendAuthorization.CODE_BLOCKED);
         }
 
         List<Sms> pendingForProject = new ArrayList<>();
@@ -259,24 +318,53 @@ public final class Sync {
         }
 
         if (p.isSupabaseBackend()) {
+            long now = System.currentTimeMillis();
+            boolean needsSchemaValidation = !"VERIFIED".equals(p.schemaCheckStatus)
+                    || p.schemaVersion < 6
+                    || p.lastValidatedAt <= 0L
+                    || (now - p.lastValidatedAt) > SCHEMA_CHECK_TTL_MS;
+            if (needsSchemaValidation && !pendingForProject.isEmpty()) {
+                verifySchemaAndIdentityNow(ctx, p);
+            }
             return syncSupabaseProjectBatch(ctx, p, pendingForProject);
         }
 
         int sent = 0;
+        List<String> verifiedCleanIds = new ArrayList<>();
         for (Sms s : pendingForProject) {
             if (Projects.isDeleted(ctx, p.id)) {
                 Store.quarantineDeletedProject(ctx, p.id);
                 return sent;
             }
+            Store.updateForOwner(ctx, s.id, p.id, x -> x.markSyncingForOwner(p.id));
             String seal = IntegritySeal.compute(p.backendProjectId, s.trx, s.method, s.amount, s.time);
             try {
                 Api.putProjectScopedPayment(p, s, seal);
+                if (Projects.isDeleted(ctx, p.id)) {
+                    Store.quarantineDeletedProject(ctx, p.id);
+                    return sent;
+                }
                 Store.updateForOwner(ctx, s.id, p.id, x -> x.markUploadedForOwner(p.id, s.trx));
+                verifiedCleanIds.add(s.id);
                 sent++;
+            } catch (HttpError he) {
+                if (!Projects.isDeleted(ctx, p.id)) {
+                    boolean terminal = isNonRetryableClientError(he.code);
+                    Store.updateForOwner(ctx, s.id, p.id, x -> {
+                        if (terminal) x.markFailedForOwner(p.id, "HTTP_" + he.code);
+                        else x.markRetryRequiredForOwner(p.id, "HTTP_" + he.code);
+                    });
+                }
+                throw he;
             } catch (IOException ioe) {
-                Store.updateForOwner(ctx, s.id, p.id, x -> x.markRetryRequiredForOwner(p.id, "NETWORK_RETRY"));
+                if (!Projects.isDeleted(ctx, p.id)) {
+                    Store.updateForOwner(ctx, s.id, p.id, x -> x.markRetryRequiredForOwner(p.id, "NETWORK_RETRY"));
+                }
                 throw ioe;
             }
+        }
+        if (!verifiedCleanIds.isEmpty()) {
+            Store.applyVerifiedLocalCleanup(ctx, p.id, verifiedCleanIds, LocalCleanupManager.TRIGGER_AUTO_POST_SYNC);
         }
 
         int checked = 0;
@@ -312,44 +400,85 @@ public final class Sync {
             List<Sms> chunk = pendingForProject.subList(start, end);
             Map<String, String> seals = new HashMap<>(chunk.size());
             Map<String, Sms> byIdemp = new HashMap<>(chunk.size());
+            List<String> chunkIds = new ArrayList<>(chunk.size());
             for (Sms s : chunk) {
                 seals.put(s.id, IntegritySeal.compute(p.backendProjectId, s.trx, s.method, s.amount, s.time));
                 byIdemp.put(s.idempotencyKey, s);
+                chunkIds.add(s.id);
             }
+            Store.updateBatchForOwner(ctx, chunkIds, p.id, x -> x.markSyncingForOwner(p.id));
             try {
                 JSONArray acks = Api.putProjectScopedBatchSupabase(p, chunk, seals, deviceId);
                 if (Projects.isDeleted(ctx, p.id)) {
                     Store.quarantineDeletedProject(ctx, p.id);
                     return sent;
                 }
+                Map<String, JSONObject> acksBySmsId = new HashMap<>(acks.length());
                 for (int i = 0; i < acks.length(); i++) {
                     JSONObject ack = acks.optJSONObject(i);
                     if (ack == null) continue;
-                    String idemp = ack.optString("idempotencyKey", "");
+                    Sms item = byIdemp.get(ack.optString("idempotencyKey", ""));
+                    if (item != null) {
+                        acksBySmsId.put(item.id, ack);
+                    }
+                }
+                final int[] chunkSent = {0};
+                final List<String> confirmedCleanIds = new ArrayList<>();
+                Store.updateBatchForOwner(ctx, chunkIds, p.id, x -> {
+                    JSONObject ack = acksBySmsId.get(x.id);
+                    if (ack == null) {
+                        x.markRetryRequiredForOwner(p.id, "MISSING_ACK");
+                        return;
+                    }
                     String status = ack.optString("status", "");
                     String serverId = ack.optString("serverId", "");
                     boolean used = ack.optBoolean("used", false);
-                    Sms item = byIdemp.get(idemp);
-                    if (item == null) continue;
-                    if ("SYNCED".equals(status) || "DUPLICATE_SYNCED".equals(status)) {
-                        Store.updateForOwner(ctx, item.id, p.id, x -> {
-                            x.markUploadedForOwner(p.id, serverId);
-                            if (used) x.markUsedForOwner(p.id);
-                        });
-                        sent++;
+                    if (("SYNCED".equals(status) || "DUPLICATE_SYNCED".equals(status))
+                            && !serverId.trim().isEmpty()) {
+                        x.markUploadedForOwner(p.id, serverId);
+                        if (used) x.markUsedForOwner(p.id);
+                        confirmedCleanIds.add(x.id);
+                        chunkSent[0]++;
+                    } else if ("SYNCED".equals(status) || "DUPLICATE_SYNCED".equals(status)) {
+                        x.markRetryRequiredForOwner(p.id, "MISSING_SERVER_REF");
                     } else {
                         String err = ack.optString("error", "REJECTED");
-                        Store.updateForOwner(ctx, item.id, p.id, x -> x.markRetryRequiredForOwner(p.id, err));
+                        if ("INVALID_RECORD".equals(err) || "FORBIDDEN_FIELD".equals(err)) {
+                            x.markFailedForOwner(p.id, err);
+                        } else {
+                            x.markRetryRequiredForOwner(p.id, err);
+                        }
                     }
+                });
+                if (!confirmedCleanIds.isEmpty()) {
+                    Store.applyVerifiedLocalCleanup(ctx, p.id, confirmedCleanIds, LocalCleanupManager.TRIGGER_AUTO_POST_SYNC);
                 }
+                sent += chunkSent[0];
+            } catch (HttpError he) {
+                if (Projects.isDeleted(ctx, p.id)) {
+                    Store.quarantineDeletedProject(ctx, p.id);
+                    return sent;
+                }
+                boolean terminal = isNonRetryableClientError(he.code);
+                Store.updateBatchForOwner(ctx, chunkIds, p.id, x -> {
+                    if (terminal) x.markFailedForOwner(p.id, "HTTP_" + he.code);
+                    else x.markRetryRequiredForOwner(p.id, "HTTP_" + he.code);
+                });
+                throw he;
             } catch (IOException ioe) {
-                for (Sms s : chunk) {
-                    Store.updateForOwner(ctx, s.id, p.id, x -> x.markRetryRequiredForOwner(p.id, "BATCH_RETRY"));
+                if (Projects.isDeleted(ctx, p.id)) {
+                    Store.quarantineDeletedProject(ctx, p.id);
+                    return sent;
                 }
+                Store.updateBatchForOwner(ctx, chunkIds, p.id, x -> x.markRetryRequiredForOwner(p.id, "BATCH_RETRY"));
                 throw ioe;
             }
         }
         return sent;
+    }
+
+    private static boolean isNonRetryableClientError(int code) {
+        return code == 400 || code == 404 || code == 422;
     }
 
     public static String errorText(Context ctx, Exception e) {

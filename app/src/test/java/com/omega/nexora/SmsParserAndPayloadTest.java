@@ -30,9 +30,20 @@ public class SmsParserAndPayloadTest {
     }
 
     @Test
-    public void rejectsDebitsFailedReversedAndPromotionalMessages() {
-        assertNull(SmsParser.parse("You have sent Tk 1,000.00 to 01712345678. TrxID SND12345"));
-        assertNull(SmsParser.parse("Cash Out Tk 500.00 to 01812345678 successful. TrxID CSH12345"));
+    public void parsesSupportedDebitsAndRejectsFailedReversedAndPromotionalMessages() {
+        SmsParser.Payment sendMoney = SmsParser.parse("You have sent Tk 1,000.00 to 01712345678. TrxID SND12345");
+        assertNotNull(sendMoney);
+        assertEquals("DEBIT", sendMoney.direction);
+        assertEquals(SmsParser.TX_SEND_MONEY, sendMoney.transactionType);
+        assertEquals("SND12345", sendMoney.trx);
+        assertEquals(1000.00, sendMoney.amount, 0.001);
+
+        SmsParser.Payment cashOut = SmsParser.parse("Cash Out Tk 500.00 to 01812345678 successful. TrxID CSH12345");
+        assertNotNull(cashOut);
+        assertEquals("DEBIT", cashOut.direction);
+        assertEquals(SmsParser.TX_CASH_OUT, cashOut.transactionType);
+        assertEquals("CSH12345", cashOut.trx);
+
         assertNull(SmsParser.parse("Payment failed. You have received Tk 0.00 TrxID FAIL1234"));
         assertNull(SmsParser.parse("Your transaction TrxID REV12345 was reversed. Tk 300.00"));
         assertNull(SmsParser.parse("You have received a special cashback offer of Tk 100! TrxID PROMO123"));

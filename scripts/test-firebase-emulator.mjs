@@ -156,6 +156,7 @@ try {
 
   // 4. Valid project owner & reader write allowed; viewer write denied; reader cannot self-promote or activate reader
   assert.equal((await rtdbRequest({ path: '/projects/proj-alpha/payments/TRXEMU9901', method: 'PUT', authToken: readerJwt, body: validPayment })).status, 200, 'Reader payment create allowed');
+  assert.equal((await rtdbRequest({ path: '/projects/proj-alpha/payments/TRXEMU_DEBIT', method: 'PUT', authToken: readerJwt, body: { ...validPayment, trx: 'TRXEMU_DEBIT', direction: 'DEBIT', transactionType: 'SEND_MONEY', sourceType: 'SMS' } })).status, 200, 'Verified DEBIT payment create allowed');
   assert.equal((await rtdbRequest({ path: '/projects/proj-alpha/payments/TRXEMU9902', method: 'PUT', authToken: viewerJwt, body: { ...validPayment, trx: 'TRXEMU9902' } })).status, 401, 'Viewer payment write denied');
   assert.equal((await rtdbRequest({ path: '/projects/proj-alpha/payments', method: 'GET', authToken: viewerJwt })).status, 200, 'Viewer read allowed');
   assert.equal((await rtdbRequest({ path: '/projects/proj-alpha/payments', method: 'GET', authToken: aliceJwt })).status, 200, 'Owner read allowed');

@@ -34,11 +34,15 @@ public interface SmsDao {
 
     @Query("UPDATE sms_records SET lifecycle_state = :deletedLifecycle, sync_state = :authBlockedState, "
             + "last_sync_error = :reason, updated_at = :updatedAt "
-            + "WHERE owner_project_id = :projectId AND sync_state = 0")
+            + "WHERE owner_project_id = :projectId "
+            + "AND (sync_state = 0 OR lifecycle_state IN ('RECEIVED','PENDING','SYNCING','RETRY_REQUIRED'))")
     int quarantineDeletedProject(String projectId, String deletedLifecycle, int authBlockedState, String reason, long updatedAt);
 
     @Query("DELETE FROM sms_records WHERE id = :id AND owner_project_id = :projectId")
     int deleteForOwner(String id, String projectId);
+
+    @Query("DELETE FROM sms_records WHERE id = :id")
+    int deleteById(String id);
 
     @Query("DELETE FROM sms_records")
     void deleteAllSms();
@@ -66,4 +70,13 @@ public interface SmsDao {
 
     @Query("SELECT * FROM project_tombstones")
     List<ProjectTombstoneEntity> getAllTombstones();
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    void insertCleanupAudit(CleanupAuditEntity audit);
+
+    @Query("SELECT * FROM cleanup_audit_logs ORDER BY cleaned_at DESC LIMIT 100")
+    List<CleanupAuditEntity> getCleanupAuditsOrdered();
+
+    @Query("SELECT COUNT(*) FROM cleanup_audit_logs")
+    int countCleanupAudits();
 }

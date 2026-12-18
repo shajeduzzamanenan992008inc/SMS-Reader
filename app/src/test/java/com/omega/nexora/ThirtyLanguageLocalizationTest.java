@@ -117,6 +117,12 @@ public class ThirtyLanguageLocalizationTest {
                         "Good Morning", locCtx.getString(R.string.greeting_morning));
                 assertNotEquals("err_no_internet leaked English in " + tag,
                         "No internet connection", locCtx.getString(R.string.err_no_internet));
+                assertNotEquals("err_reader_key_already_used leaked English in " + tag,
+                        "This one-time Reader Key has already been used and cannot be reused",
+                        locCtx.getString(R.string.err_reader_key_already_used));
+                assertNotEquals("label_db_telemetry_title leaked English in " + tag,
+                        "Database & Sync Queue",
+                        locCtx.getString(R.string.label_db_telemetry_title));
             }
 
             // Exercise all 4 plural blocks across multiple CLDR quantities (0, 1, 2, 3, 11, 25, 1000000)

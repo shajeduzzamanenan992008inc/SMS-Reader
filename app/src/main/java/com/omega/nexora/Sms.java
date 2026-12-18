@@ -9,8 +9,8 @@ import java.util.Iterator;
 import java.util.Locale;
 
 /**
- * Local SMS transaction record with strict single-project ownership, deterministic
- * idempotency key, and explicit offline-first sync lifecycle state.
+ * Local payment transaction record (SMS or MANUAL) with strict single-project ownership,
+ * deterministic idempotency key, offline-first sync lifecycle state, and verified raw-body cleanup tracking.
  */
 public class Sms {
 
@@ -48,22 +48,25 @@ public class Sms {
     public static final int SYNC_USED = 2;
     public static final int SYNC_AUTH_BLOCKED = 3;
 
+    public static final String SOURCE_SMS = "SMS";
+    public static final String SOURCE_MANUAL = "MANUAL";
+
     public final String id;
     public final String address;
-    public final String body;
-    public final long time;
+    public String body;             // Raw SMS payload; scrubbed strictly by verified 8-point cleanup
+    public final long time;         // Capture timestamp (received_at)
     public final String method;     // bkash | nagad | rocket
-    public final String trx;        // "" if this SMS is not an incoming payment
-    public final double amount;
-    public final String from;
-    public final int slot;          // 0 unknown, 1 = SIM 1, 2 = SIM 2
+    public final String trx;        // Transaction ID
+    public double amount;
+    public String from;             // Sender number (optional)
+    public int slot;                // 0 unknown, 1 = SIM 1, 2 = SIM 2
 
     public OwnershipState ownershipState;
     public String ownerProjectId;   // non-empty ONLY when ownershipState == ASSIGNED
     public int syncState;           // SYNC_PENDING, SYNC_UPLOADED, SYNC_USED, SYNC_AUTH_BLOCKED
     public int candidateCount;      // matching project count for AMBIGUOUS diagnostics
 
-    // Phase 2.4 offline-first durable queue & idempotency metadata
+    // Offline-first durable queue & idempotency metadata
     public String idempotencyKey;
     public SyncLifecycle lifecycle;
     public String scopeCategory;
@@ -71,6 +74,20 @@ public class Sms {
     public long lastAttemptAt;
     public String lastSyncError;
     public String serverAckRef;
+
+    // Structured Payment Schema + Verified Cleanup State
+    public String transactionType = SmsParser.TX_PAYMENT_RECEIVED;
+    public String direction = "CREDIT";
+    public String currency = "BDT";
+    public String receiverNumber = "";
+    public String accountNumber = "";
+    public double balance = -1.0;
+    public long transactionAt = 0L; // Parsed SMS timestamp if present (0 if unavailable; never confused with time)
+    public String originalTimezone = "";
+    public String sourceType = SOURCE_SMS; // SMS | MANUAL
+    public boolean rawBodyCleaned = false;
+    public long rawCleanedAt = 0L;
+    public boolean durableConfirmed = false;
 
     public Sms(String id, String address, String body, long time, String method,
                String trx, double amount, String from, int slot) {
@@ -109,6 +126,7 @@ public class Sms {
         this.lastAttemptAt = 0L;
         this.lastSyncError = "";
         this.serverAckRef = "";
+        this.durableConfirmed = (this.syncState == SYNC_UPLOADED || this.syncState == SYNC_USED);
     }
 
     public static SyncLifecycle deriveLifecycle(OwnershipState state, int syncState, String scopeCategory) {
@@ -161,6 +179,8 @@ public class Sms {
 
     public boolean isPayment() { return !trx.isEmpty(); }
 
+    public boolean isManual() { return SOURCE_MANUAL.equalsIgnoreCase(sourceType); }
+
     public boolean isAssignedTo(String projectId) {
         return ownershipState == OwnershipState.ASSIGNED
                 && projectId != null
@@ -200,6 +220,7 @@ public class Sms {
         this.lifecycle = SyncLifecycle.SYNCED;
         this.lastAttemptAt = System.currentTimeMillis();
         this.lastSyncError = "";
+        this.durableConfirmed = true;
         if (ackRef != null && !ackRef.isEmpty()) {
             this.serverAckRef = ackRef;
         }
@@ -211,6 +232,17 @@ public class Sms {
         }
         this.syncState = SYNC_USED;
         this.lifecycle = SyncLifecycle.SYNCED;
+        this.durableConfirmed = true;
+    }
+
+    public void markSyncingForOwner(String projectId) {
+        if (!isAssignedTo(projectId)) {
+            throw new SecurityException("Cross-project syncing state mutation denied");
+        }
+        if (this.syncState == SYNC_PENDING && this.lifecycle != SyncLifecycle.DELETED_PROJECT) {
+            this.lifecycle = SyncLifecycle.SYNCING;
+            this.lastAttemptAt = System.currentTimeMillis();
+        }
     }
 
     public void markRetryRequiredForOwner(String projectId, String err) {
@@ -220,8 +252,20 @@ public class Sms {
         this.retryCount++;
         this.lastAttemptAt = System.currentTimeMillis();
         this.lastSyncError = err != null ? err : "";
-        if (this.syncState == SYNC_PENDING) {
+        if (this.syncState == SYNC_PENDING && this.lifecycle != SyncLifecycle.DELETED_PROJECT) {
             this.lifecycle = SyncLifecycle.RETRY_REQUIRED;
+        }
+    }
+
+    public void markFailedForOwner(String projectId, String err) {
+        if (!isAssignedTo(projectId)) {
+            throw new SecurityException("Cross-project failure mutation denied");
+        }
+        this.retryCount++;
+        this.lastAttemptAt = System.currentTimeMillis();
+        this.lastSyncError = err != null ? err : "FAILED";
+        if (this.syncState == SYNC_PENDING && this.lifecycle != SyncLifecycle.DELETED_PROJECT) {
+            this.lifecycle = SyncLifecycle.FAILED;
         }
     }
 
@@ -244,17 +288,35 @@ public class Sms {
         this.lastSyncError = BackendAuthorization.CODE_PROJECT_DELETED;
     }
 
+    public void requeueForRetry() {
+        if (ownershipState == OwnershipState.ASSIGNED && lifecycle != SyncLifecycle.DELETED_PROJECT && !isUploaded()) {
+            this.syncState = SYNC_PENDING;
+            this.lifecycle = SyncLifecycle.PENDING;
+            this.lastSyncError = "";
+        }
+    }
+
+    /** Scrubs local raw SMS payload ONLY after verified 8-point cleanup confirmation. */
+    void clearRawBodyAfterVerifiedAck(String projectId, long cleanedAtMs) {
+        if (!isAssignedTo(projectId)) {
+            throw new SecurityException("Cross-project cleanup denied");
+        }
+        this.body = "";
+        this.rawBodyCleaned = true;
+        this.rawCleanedAt = cleanedAtMs;
+    }
+
     public JSONObject toJson() {
         try {
             return new JSONObject()
                     .put("id", id)
                     .put("address", address)
-                    .put("body", body)
+                    .put("body", body != null ? body : "")
                     .put("time", time)
                     .put("method", method)
                     .put("trx", trx)
                     .put("amount", amount)
-                    .put("from", from)
+                    .put("from", from != null ? from : "")
                     .put("slot", slot)
                     .put("ownershipState", ownershipState.name())
                     .put("ownerProjectId", ownerProjectId)
@@ -266,7 +328,19 @@ public class Sms {
                     .put("retryCount", retryCount)
                     .put("lastAttemptAt", lastAttemptAt)
                     .put("lastSyncError", lastSyncError != null ? lastSyncError : "")
-                    .put("serverAckRef", serverAckRef != null ? serverAckRef : "");
+                    .put("serverAckRef", serverAckRef != null ? serverAckRef : "")
+                    .put("transactionType", transactionType != null ? transactionType : SmsParser.TX_PAYMENT_RECEIVED)
+                    .put("direction", direction != null ? direction : "CREDIT")
+                    .put("currency", currency != null ? currency : "BDT")
+                    .put("receiverNumber", receiverNumber != null ? receiverNumber : "")
+                    .put("accountNumber", accountNumber != null ? accountNumber : "")
+                    .put("balance", balance)
+                    .put("transactionAt", transactionAt)
+                    .put("originalTimezone", originalTimezone != null ? originalTimezone : "")
+                    .put("sourceType", sourceType != null ? sourceType : SOURCE_SMS)
+                    .put("rawBodyCleaned", rawBodyCleaned)
+                    .put("rawCleanedAt", rawCleanedAt)
+                    .put("durableConfirmed", durableConfirmed);
         } catch (JSONException e) {
             return new JSONObject();
         }
@@ -316,6 +390,19 @@ public class Sms {
             res.lastAttemptAt = Math.max(0L, o.optLong("lastAttemptAt", 0L));
             res.lastSyncError = o.optString("lastSyncError", "");
             res.serverAckRef = o.optString("serverAckRef", "");
+            res.transactionType = o.optString("transactionType", SmsParser.TX_PAYMENT_RECEIVED);
+            res.direction = o.optString("direction", "CREDIT");
+            res.currency = o.optString("currency", "BDT");
+            res.receiverNumber = o.optString("receiverNumber", "");
+            res.accountNumber = o.optString("accountNumber", "");
+            res.balance = o.optDouble("balance", -1.0);
+            res.transactionAt = Math.max(0L, o.optLong("transactionAt", 0L));
+            res.originalTimezone = o.optString("originalTimezone", "");
+            res.sourceType = o.optString("sourceType", SOURCE_SMS);
+            res.rawBodyCleaned = o.optBoolean("rawBodyCleaned", false);
+            res.rawCleanedAt = Math.max(0L, o.optLong("rawCleanedAt", 0L));
+            res.durableConfirmed = o.optBoolean("durableConfirmed",
+                    res.syncState == SYNC_UPLOADED || res.syncState == SYNC_USED);
             return res;
         }
 

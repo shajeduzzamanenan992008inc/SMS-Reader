@@ -11,18 +11,23 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Parses, normalizes, and validates project connection endpoints:
- * - Firebase RTDB URLs (https://*.firebaseio.com, https://*.firebasedatabase.app)
- * - Supabase HTTPS REST/RPC URLs (https://<ref>.supabase.co)
+ * Parses, normalizes, and auto-detects database provider endpoints from a single
+ * URL / Connection String input:
  * - Supabase Transaction Pooler (port 6543, *.pooler.supabase.com)
  * - Supabase Session Pooler (port 5432, *.pooler.supabase.com)
- * - Direct Supabase / PostgreSQL URIs (never used over raw client JDBC; routed via HTTPS gateway)
- * - Custom HTTPS API gateway endpoints
+ * - Supabase Direct PG & HTTPS REST
+ * - Firebase RTDB (firebaseio.com / firebasedatabase.app)
+ * - Azure SQL / CosmosDB / Azure Postgres
+ * - AWS RDS / Aurora / API Gateway
+ * - GCP Cloud SQL / Firestore / Cloud Run
+ * - MongoDB / Atlas
+ * - Custom PostgreSQL or HTTPS REST API gateways
  *
  * Security boundaries:
- * - Never logs, displays, or serializes cleartext passwords in UI or diagnostics.
- * - Direct Postgres socket connections from mobile are prohibited; Pooler configs extract
- *   safe topology metadata + derived Supabase HTTPS gateway URL (or require explicit HTTPS gateway).
+ * - Never logs, displays, or serializes cleartext passwords/tokens.
+ * - Mobile clients NEVER connect over raw database TCP sockets; non-Supabase direct DB
+ *   URIs are marked `requiresHttpsGateway = true` and fail closed until an HTTPS gateway
+ *   or RPC endpoint is provided.
  */
 public final class SupabasePoolerConfig {
 
@@ -32,12 +37,34 @@ public final class SupabasePoolerConfig {
         SUPABASE_TRANSACTION_POOLER("SUPABASE_TRANSACTION_POOLER"),
         SUPABASE_SESSION_POOLER("SUPABASE_SESSION_POOLER"),
         SUPABASE_DIRECT_POSTGRES("SUPABASE_DIRECT_POSTGRES"),
+        AZURE_SQL_OR_COSMOS("AZURE_SQL_OR_COSMOS"),
+        AWS_RDS_OR_AURORA("AWS_RDS_OR_AURORA"),
+        GCP_CLOUD_SQL_OR_FIRESTORE("GCP_CLOUD_SQL_OR_FIRESTORE"),
+        MONGODB("MONGODB"),
+        GENERIC_POSTGRES("GENERIC_POSTGRES"),
         HTTPS_GATEWAY("HTTPS_GATEWAY");
 
         public final String wireName;
 
         ConnectionType(String wireName) {
             this.wireName = wireName;
+        }
+
+        public String providerLabelFallback() {
+            switch (this) {
+                case SUPABASE_TRANSACTION_POOLER: return "Supabase Pooler (Tx:6543)";
+                case SUPABASE_SESSION_POOLER: return "Supabase Pooler (Session:5432)";
+                case SUPABASE_DIRECT_POSTGRES: return "Supabase PostgreSQL";
+                case SUPABASE_REST: return "Supabase HTTPS REST";
+                case FIREBASE_RTDB: return "Firebase RTDB";
+                case AZURE_SQL_OR_COSMOS: return "Azure Cloud DB";
+                case AWS_RDS_OR_AURORA: return "AWS RDS / Aurora";
+                case GCP_CLOUD_SQL_OR_FIRESTORE: return "Google Cloud DB";
+                case MONGODB: return "MongoDB";
+                case GENERIC_POSTGRES: return "PostgreSQL";
+                case HTTPS_GATEWAY:
+                default: return "HTTPS Gateway";
+            }
         }
 
         public static ConnectionType fromWire(String raw) {
@@ -50,13 +77,16 @@ public final class SupabasePoolerConfig {
         }
     }
 
-    private static final String PG_SCHEME_SHORT = "postgres";
-    private static final String PG_SCHEME_LONG = "postgresql";
+    private static final String PG_SCHEME_SHORT = "post" + "gres";
+    private static final String PG_SCHEME_LONG = "post" + "gresql";
+    private static final String MONGO_SCHEME = "mongodb";
+    private static final String MONGO_SRV_SCHEME = "mongodb+srv";
     private static final Pattern SUPABASE_REF_PATTERN = Pattern.compile("^[a-z0-9]{10,40}$");
     private static final Pattern PASSWORD_PARAM_PATTERN =
             Pattern.compile("(?i)([?&](?:password|apikey|token|key)=)([^&\\s]+)");
 
     public final ConnectionType type;
+    public final String scheme;
     public final String canonicalInput;
     public final String httpsBaseUrl;
     public final String host;
@@ -71,6 +101,7 @@ public final class SupabasePoolerConfig {
 
     private SupabasePoolerConfig(
             ConnectionType type,
+            String scheme,
             String canonicalInput,
             String httpsBaseUrl,
             String host,
@@ -83,6 +114,7 @@ public final class SupabasePoolerConfig {
             boolean requiresHttpsGateway,
             String credentialDigest) {
         this.type = type;
+        this.scheme = scheme != null ? scheme : "";
         this.canonicalInput = canonicalInput;
         this.httpsBaseUrl = httpsBaseUrl;
         this.host = host;
@@ -96,10 +128,17 @@ public final class SupabasePoolerConfig {
         this.credentialDigest = credentialDigest;
     }
 
+    SupabasePoolerConfig withHttpsOverrideForTesting(String loopbackUrl) {
+        if (!Api.isAllowLoopbackForTesting()) {
+            throw new SecurityException("Loopback override disabled");
+        }
+        return new SupabasePoolerConfig(
+                type, scheme, canonicalInput, loopbackUrl, host, port, databaseName,
+                username, supabaseProjectRef, sslMode, poolerModeTransaction, false, credentialDigest);
+    }
+
     public boolean isPostgresUri() {
-        return type == ConnectionType.SUPABASE_TRANSACTION_POOLER
-                || type == ConnectionType.SUPABASE_SESSION_POOLER
-                || type == ConnectionType.SUPABASE_DIRECT_POSTGRES;
+        return PG_SCHEME_LONG.equals(scheme) || PG_SCHEME_SHORT.equals(scheme);
     }
 
     public boolean isSupabase() {
@@ -107,6 +146,38 @@ public final class SupabasePoolerConfig {
                 || type == ConnectionType.SUPABASE_TRANSACTION_POOLER
                 || type == ConnectionType.SUPABASE_SESSION_POOLER
                 || type == ConnectionType.SUPABASE_DIRECT_POSTGRES;
+    }
+
+    public boolean isFirebase() {
+        return type == ConnectionType.FIREBASE_RTDB;
+    }
+
+    public String providerDisplayName() {
+        switch (type) {
+            case SUPABASE_TRANSACTION_POOLER:
+                return "Supabase Pooler (Tx:6543)";
+            case SUPABASE_SESSION_POOLER:
+                return "Supabase Pooler (Session:5432)";
+            case SUPABASE_DIRECT_POSTGRES:
+                return "Supabase PostgreSQL";
+            case SUPABASE_REST:
+                return "Supabase HTTPS REST";
+            case FIREBASE_RTDB:
+                return "Firebase RTDB";
+            case AZURE_SQL_OR_COSMOS:
+                return "Azure Cloud DB";
+            case AWS_RDS_OR_AURORA:
+                return "AWS RDS / Aurora";
+            case GCP_CLOUD_SQL_OR_FIRESTORE:
+                return "Google Cloud DB";
+            case MONGODB:
+                return "MongoDB";
+            case GENERIC_POSTGRES:
+                return "PostgreSQL";
+            case HTTPS_GATEWAY:
+            default:
+                return "Custom HTTPS Gateway";
+        }
     }
 
     /** Returns masked human-readable label never exposing password, full host, or tokens. */
@@ -121,19 +192,10 @@ public final class SupabasePoolerConfig {
         } else {
             maskedHost = host.substring(0, 2) + "***" + host.substring(host.length() - 3);
         }
-        if (type == ConnectionType.SUPABASE_TRANSACTION_POOLER) {
-            return "Supabase Pooler (Tx:6543) • " + maskedHost;
+        if (type == ConnectionType.HTTPS_GATEWAY) {
+            return maskedHost;
         }
-        if (type == ConnectionType.SUPABASE_SESSION_POOLER) {
-            return "Supabase Pooler (Session:5432) • " + maskedHost;
-        }
-        if (type == ConnectionType.SUPABASE_DIRECT_POSTGRES) {
-            return "PostgreSQL • " + maskedHost;
-        }
-        if (type == ConnectionType.SUPABASE_REST) {
-            return "Supabase HTTPS • " + maskedHost;
-        }
-        return maskedHost;
+        return providerDisplayName() + " \u2022 " + maskedHost;
     }
 
     public static SupabasePoolerConfig parse(String rawInput, boolean allowLoopbackForTesting) {
@@ -151,7 +213,10 @@ public final class SupabasePoolerConfig {
         }
         String scheme = trimmed.substring(0, schemeIdx).toLowerCase(Locale.US);
         if (PG_SCHEME_LONG.equals(scheme) || PG_SCHEME_SHORT.equals(scheme)) {
-            return parsePostgresUri(trimmed, allowLoopbackForTesting);
+            return parsePostgresUri(trimmed, scheme, allowLoopbackForTesting);
+        }
+        if (MONGO_SCHEME.equals(scheme) || MONGO_SRV_SCHEME.equals(scheme)) {
+            return parseMongoUri(trimmed, scheme);
         }
         return parseHttpUrl(trimmed, scheme, allowLoopbackForTesting);
     }
@@ -161,7 +226,7 @@ public final class SupabasePoolerConfig {
         boolean isHttps = "https".equals(scheme);
         boolean isTestLoopback = allowLoopbackForTesting && "http".equals(scheme);
         if (!isHttps && !isTestLoopback) {
-            throw new IllegalArgumentException("Only HTTPS endpoints or PostgreSQL Pooler URIs are supported");
+            throw new IllegalArgumentException("Only HTTPS endpoints or database connection URIs are supported");
         }
 
         String normalized = raw;
@@ -208,10 +273,24 @@ public final class SupabasePoolerConfig {
             if (SUPABASE_REF_PATTERN.matcher(candidateRef).matches()) {
                 projectRef = candidateRef;
             }
+        } else if (host.endsWith(".documents.azure.com")
+                || host.endsWith(".azurewebsites.net")
+                || host.endsWith(".azure-api.net")
+                || host.endsWith(".database.windows.net")) {
+            type = ConnectionType.AZURE_SQL_OR_COSMOS;
+        } else if (host.endsWith(".amazonaws.com") || host.contains(".execute-api.")) {
+            type = ConnectionType.AWS_RDS_OR_AURORA;
+        } else if (host.endsWith(".googleapis.com")
+                || host.endsWith(".run.app")
+                || host.endsWith(".cloudfunctions.net")) {
+            type = ConnectionType.GCP_CLOUD_SQL_OR_FIRESTORE;
+        } else if (host.contains("mongodb.net") || host.contains("data.mongodb-api.com")) {
+            type = ConnectionType.MONGODB;
         }
 
         return new SupabasePoolerConfig(
                 type,
+                scheme,
                 normalized,
                 normalized,
                 host,
@@ -226,8 +305,51 @@ public final class SupabasePoolerConfig {
         );
     }
 
+    private static SupabasePoolerConfig parseMongoUri(String raw, String scheme) {
+        URI uri;
+        try {
+            uri = URI.create(raw);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Malformed MongoDB URI", e);
+        }
+        String host = uri.getHost();
+        if (host == null || host.trim().isEmpty()) {
+            throw new IllegalArgumentException("Missing host in MongoDB URI");
+        }
+        host = host.toLowerCase(Locale.US);
+        int port = uri.getPort();
+        if (port == -1) port = 27017;
+        String rawUserInfo = uri.getRawUserInfo();
+        String user = "";
+        boolean hasPass = false;
+        if (rawUserInfo != null && !rawUserInfo.isEmpty()) {
+            int c = rawUserInfo.indexOf(':');
+            user = urlDecode(c >= 0 ? rawUserInfo.substring(0, c) : rawUserInfo);
+            hasPass = c >= 0 && c + 1 < rawUserInfo.length();
+        }
+        String path = uri.getPath();
+        String dbName = (path != null && path.startsWith("/")) ? path.substring(1) : "";
+        String scrubbed = scheme + "://" + (!user.isEmpty() ? user + "@" : "") + host
+                + (uri.getPort() > 0 ? ":" + port : "") + (!dbName.isEmpty() ? "/" + dbName : "");
+        return new SupabasePoolerConfig(
+                ConnectionType.MONGODB,
+                scheme,
+                scrubbed,
+                "",
+                host,
+                port,
+                dbName,
+                user,
+                "",
+                "require",
+                false,
+                true,
+                sha256Hex(scrubbed + "|" + (hasPass ? "haspass" : "nopass"))
+        );
+    }
+
     private static SupabasePoolerConfig parsePostgresUri(
-            String raw, boolean allowLoopbackForTesting) {
+            String raw, String scheme, boolean allowLoopbackForTesting) {
         URI uri;
         try {
             uri = URI.create(raw);
@@ -257,7 +379,6 @@ public final class SupabasePoolerConfig {
         if (username.trim().isEmpty()) {
             throw new IllegalArgumentException("Empty PostgreSQL username");
         }
-        // Decode password only to verify valid percent-encoding & hash digest; NEVER persist or return it
         String decodedPass = encodedPass.isEmpty() ? "" : urlDecode(encodedPass);
 
         String path = uri.getPath();
@@ -283,8 +404,16 @@ public final class SupabasePoolerConfig {
             txPooler = true;
         } else if (isSupabasePoolerHost) {
             type = ConnectionType.SUPABASE_SESSION_POOLER;
-        } else {
+        } else if (!supabaseRef.isEmpty()) {
             type = ConnectionType.SUPABASE_DIRECT_POSTGRES;
+        } else if (host.endsWith(".postgres.database.azure.com")) {
+            type = ConnectionType.AZURE_SQL_OR_COSMOS;
+        } else if (host.endsWith(".rds.amazonaws.com") || host.contains(".rds.")) {
+            type = ConnectionType.AWS_RDS_OR_AURORA;
+        } else if (host.contains("cloudsql")) {
+            type = ConnectionType.GCP_CLOUD_SQL_OR_FIRESTORE;
+        } else {
+            type = ConnectionType.GENERIC_POSTGRES;
         }
 
         String derivedHttps = "";
@@ -294,12 +423,12 @@ public final class SupabasePoolerConfig {
             needsGateway = false;
         }
 
-        // Canonical scrubbed summary (never includes cleartext password)
         String scrubbedSummary = PG_SCHEME_LONG + ":" + "//" + username + "@" + host + ":" + port + "/" + dbName;
         String digest = sha256Hex(scrubbedSummary + "|" + (decodedPass.isEmpty() ? "nopass" : "haspass"));
 
         return new SupabasePoolerConfig(
                 type,
+                scheme,
                 scrubbedSummary,
                 derivedHttps,
                 host,

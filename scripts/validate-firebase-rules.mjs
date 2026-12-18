@@ -34,7 +34,10 @@ assert.equal(paymentRules['$trx']['$other']['.validate'], false, 'Payment nodes 
 // Rule evaluation model mirroring database.rules.json expressions accurately
 const ALLOWED_PAYMENT_KEYS = new Set([
   'trx', 'method', 'amount', 'receivedAt', 'used', 'usedBy',
-  'projectId', 'integritySeal', 'sender', 'direction', 'category', 'fee', 'balance', 'timeDisplay',
+  'projectId', 'integritySeal', 'sender', 'direction', 'category',
+  'transactionType', 'receiverNumber', 'accountNumber', 'transactionAt',
+  'originalTimezone', 'simSlot', 'sourceType', 'readerId', 'currency',
+  'fee', 'balance', 'timeDisplay',
 ]);
 
 function makeSnapshot(obj) {
@@ -122,7 +125,7 @@ function evalPaymentWrite({ db, auth, projectId, trx, existingData, nextData }) 
     if (!newData.child('projectId').isString() || newData.child('projectId').val() !== projectId) return false;
     if (!newData.child('integritySeal').isString() || newData.child('integritySeal').val().length < 16 || newData.child('integritySeal').val().length > 128) return false;
     if (newData.hasChild('sender') && (!newData.child('sender').isString() || newData.child('sender').val().length > 128)) return false;
-    if (newData.hasChild('direction') && newData.child('direction').val() !== 'CREDIT') return false;
+    if (newData.hasChild('direction') && newData.child('direction').val() !== 'CREDIT' && newData.child('direction').val() !== 'DEBIT') return false;
     return true;
   }
 
