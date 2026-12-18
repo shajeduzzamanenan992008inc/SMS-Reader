@@ -22,7 +22,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Robolectric 4.16.1 Android 16 (sdk = [36]) framework JARs contain Java 21 bytecode
       # (class file version 65.0), which fails with UnsupportedClassVersionError on JDK 17.
@@ -38,7 +38,7 @@ jobs:
           node-version: "20"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Validate Gradle Wrapper JAR
         uses: gradle/actions/wrapper-validation@v4

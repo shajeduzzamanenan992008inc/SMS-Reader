@@ -33,11 +33,13 @@ async function loadPGlite() {
   if (!baseDir) {
     baseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexora-pg-engine-'));
     createdTemp = true;
-    execFileSync(
-      'npm',
-      ['install', '--prefix', baseDir, '--no-save', '--silent', '@electric-sql/pglite@0.6.0'],
-      { stdio: ['ignore', 'ignore', 'pipe'] },
-    );
+    const npmInstallArgs = ['install', '--prefix', baseDir, '--no-save', '--silent', '@electric-sql/pglite@0.6.0'];
+    const npmCliJs = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
+    if (process.platform === 'win32' && fs.existsSync(npmCliJs)) {
+      execFileSync(process.execPath, [npmCliJs, ...npmInstallArgs], { stdio: ['ignore', 'ignore', 'pipe'] });
+    } else {
+      execFileSync('npm', npmInstallArgs, { stdio: ['ignore', 'ignore', 'pipe'], shell: process.platform === 'win32' });
+    }
   }
 
   const modRoot = path.join(baseDir, 'node_modules', '@electric-sql', 'pglite', 'dist');
