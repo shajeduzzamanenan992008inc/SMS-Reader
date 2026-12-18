@@ -396,4 +396,25 @@
     <string name="confirm_remote_delete_title">রিমোট মুছে ফেলা নিশ্চিত করুন</string>
     <string name="confirm_remote_delete_message_fmt">এটি রিমোট ডাটাবেস থেকে নির্বাচিত %1$sটি রেকর্ড স্থায়ীভাবে মুছে ফেলবে। অ্যান্ড্রয়েড সিস্টেম এসএমএস ইনবক্স অক্ষত থাকবে। এগিয়ে যাবেন?</string>
     <string name="btn_confirm_delete_remote">রিমোট মুছুন</string>
+
+    <string name="err_key_expired">এই রিডার কী-এর মেয়াদ শেষ হয়ে গেছে</string>
+    <string name="err_active_installation_exists">এই প্রজেক্টের জন্য ইতিমধ্যে একটি সক্রিয় রিডার ইনস্টলেশন রয়েছে</string>
+    <string name="err_project_archived">এই প্রজেক্টটি সার্ভারে আর্কাইভ করা হয়েছে</string>
+    <string name="err_project_expired">সার্ভারে এই প্রজেক্টের মেয়াদ শেষ হয়ে গেছে</string>
+    <string name="err_key_permission_denied">রিডার অ্যাক্সেসের জন্য এই কী-এর অনুমতি নেই</string>
+    <string name="err_device_revoked">এই ডিভাইস ইনস্টলেশনটি বাতিল করা হয়েছে</string>
+    <string name="err_device_limit_reached">এই কী-এর সর্বোচ্চ ডিভাইস সীমা পূর্ণ হয়েছে</string>
+    <string name="err_device_id_required">ব্যাকএন্ডের জন্য ডিভাইস শনাক্তকারী প্রয়োজন</string>
+    <string name="err_database_url_mismatch">প্রবেশ করা ডাটাবেস ইউআরএল প্রজেক্ট কনফিগারেশনের সাথে মেলে না</string>
+    <string name="err_rate_limited_retry_fmt">অনুরোধের সীমা অতিক্রম করেছে। %1$s সেকেন্ড পর আবার চেষ্টা করুন</string>
+    <string name="err_rate_limited">অনুরোধের সীমা অতিক্রম করেছে। অনুগ্রহ করে পরে আবার চেষ্টা করুন</string>
+    <string name="err_usage_limit_reached">কী ব্যবহারের সীমা পূর্ণ হয়েছে</string>
+    <string name="err_server_configuration">ব্যাকএন্ড সার্ভার কনফিগারেশন ত্রুটি</string>
+    <string name="inspect_key_type_line_fmt">\nকী ধরন: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nইনস্টলেশন আইডি: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nঅনুমতি: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nকী মেয়াদ শেষ: %1$s</string>
+    <string name="btn_verify_reader_status">রিডার স্ট্যাটাস যাচাই করুন</string>
+    <string name="toast_reader_status_verified">ব্যাকএন্ডের সাথে রিডার স্ট্যাটাস যাচাই হয়েছে</string>
+    <string name="toast_reader_status_failed_fmt">রিডার স্ট্যাটাস যাচাই ব্যর্থ হয়েছে: %1$s</string>
 </resources>

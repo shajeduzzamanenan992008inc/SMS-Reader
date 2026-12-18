@@ -347,9 +347,58 @@ public final class Sync {
         sb.append("]");
     }
 
-    /** Verifies live reader authorization via GET /api/v1/reader/status and fails closed on 401/403. */
+    /** Verifies live reader authorization via GET /api/v1/reader/status or Universal Key /api/v1/access/authenticate and fails closed on 401/403/410. */
     static boolean verifyPlatformStatusNow(Context ctx, Project p) throws IOException {
-        if (p == null || !p.hasPlatformCredential()) return true;
+        if (p == null) return true;
+        if (p.hasUniversalPlatformCredential()) {
+            try {
+                String model = android.os.Build.MODEL != null ? android.os.Build.MODEL : "Android";
+                JSONObject auth = Api.authenticateUniversalKey(
+                        p.keyPlatformUrl, p.key, "device_access", p.backendProjectId,
+                        Prefs.installationDeviceId(ctx), "NexOra-Reader", model, "android");
+                if (!auth.optBoolean("authenticated", false)) {
+                    Projects.revokePlatformSession(ctx, p.id, "INVALID_KEY");
+                    throw new SecurityException("INVALID_KEY");
+                }
+                JSONObject projObj = auth.optJSONObject("project");
+                JSONObject keyObj = auth.optJSONObject("key");
+                String srvPid = projObj != null ? ReaderActivation.optNullableString(projObj, "id") : "";
+                String srvName = projObj != null ? ReaderActivation.optNullableString(projObj, "name") : "";
+                String srvPerms = keyObj != null ? ReaderActivation.joinPermissions(keyObj.optJSONArray("permissions")) : "";
+                String srvTypeName = keyObj != null ? ReaderActivation.optNullableString(keyObj, "type_name") : "";
+                if (!srvPid.isEmpty() && !srvPid.equals(p.backendProjectId)) {
+                    Projects.update(ctx, p.id, x -> {
+                        x.schemaCheckStatus = "MISMATCH";
+                        x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
+                    });
+                    throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
+                }
+                if (!srvPerms.isEmpty() && !ReaderActivation.hasPermissionToken(srvPerms, "device_access")) {
+                    Projects.revokePlatformSession(ctx, p.id, BackendAuthorization.CODE_PERMISSION_DENIED);
+                    throw new SecurityException(BackendAuthorization.CODE_PERMISSION_DENIED);
+                }
+                Projects.update(ctx, p.id, x -> {
+                    if (!srvName.isEmpty()) x.canonicalProjectName = srvName;
+                    if (!srvPerms.isEmpty()) x.keyPermissions = srvPerms;
+                    if (!srvTypeName.isEmpty()) x.keyTypeName = srvTypeName;
+                    x.activationStatus = "ACTIVE";
+                    x.keyStatus = "ACTIVE";
+                    x.lastValidatedAt = System.currentTimeMillis();
+                    x.updatedAt = System.currentTimeMillis();
+                });
+                return true;
+            } catch (HttpError he) {
+                if (he.code == 401 || he.code == 403 || he.code == 410) {
+                    String errCode = !he.serverErrorCode.isEmpty()
+                            ? he.serverErrorCode
+                            : (he.code == 401 ? "UNAUTHORIZED" : BackendAuthorization.CODE_INSTALLATION_REVOKED);
+                    Projects.revokePlatformSession(ctx, p.id, errCode);
+                    throw new SecurityException(errCode);
+                }
+                throw he;
+            }
+        }
+        if (!p.hasPlatformCredential()) return true;
         try {
             JSONObject status = Api.checkPlatformStatus(p.keyPlatformUrl, p.deviceCredential);
             String st = ReaderActivation.optNullableString(status, "status");
@@ -376,7 +425,7 @@ public final class Sync {
             });
             return true;
         } catch (HttpError he) {
-            if (he.code == 401 || he.code == 403) {
+            if (he.code == 401 || he.code == 403 || he.code == 410) {
                 String errCode = !he.serverErrorCode.isEmpty()
                         ? he.serverErrorCode
                         : (he.code == 401 ? "UNAUTHORIZED" : BackendAuthorization.CODE_INSTALLATION_REVOKED);
@@ -416,7 +465,7 @@ public final class Sync {
                     Projects.update(ctx, p.id, x -> x.canonicalProjectName = hbProjName);
                 }
             } catch (HttpError he) {
-                if (he.code == 401 || he.code == 403) {
+                if (he.code == 401 || he.code == 403 || he.code == 410) {
                     String errCode = !he.serverErrorCode.isEmpty()
                             ? he.serverErrorCode
                             : (he.code == 401 ? "UNAUTHORIZED" : BackendAuthorization.CODE_INSTALLATION_REVOKED);
@@ -425,6 +474,12 @@ public final class Sync {
                 }
                 throw he;
             }
+        } else if (p.hasUniversalPlatformCredential()) {
+            if (!p.hasKeyPermission("device_access")) {
+                Projects.revokePlatformSession(ctx, p.id, BackendAuthorization.CODE_PERMISSION_DENIED);
+                throw new SecurityException(BackendAuthorization.CODE_PERMISSION_DENIED);
+            }
+            verifyPlatformStatusNow(ctx, p);
         }
 
         List<Sms> pendingForProject = new ArrayList<>();

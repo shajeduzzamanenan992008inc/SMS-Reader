@@ -376,4 +376,25 @@
     <string name="confirm_remote_delete_title">ریموٹ حذف کرنے کی تصدیق کریں</string>
     <string name="confirm_remote_delete_message_fmt">یہ ریموٹ ڈیٹابیس سے %1$s منتخب ریکارڈز کو مستقل طور پر حذف کر دے گا۔ اینڈرائیڈ سسٹم SMS ان باکس محفوظ رہے گا۔ جاری رکھیں؟</string>
     <string name="btn_confirm_delete_remote">ریموٹ حذف کریں</string>
+
+    <string name="err_key_expired">اس ریڈر کلید کی میعاد ختم ہو چکی ہے</string>
+    <string name="err_active_installation_exists">اس پروجیکٹ کے لیے پہلے سے ایک فعال ریڈر انسٹالیشن موجود ہے</string>
+    <string name="err_project_archived">اس پروجیکٹ کو سرور پر محفوظ کر دیا گیا ہے</string>
+    <string name="err_project_expired">سرور پر اس پروجیکٹ کی میعاد ختم ہو چکی ہے</string>
+    <string name="err_key_permission_denied">اس کلید کو ریڈر رسائی کی اجازت نہیں ہے</string>
+    <string name="err_device_revoked">اس ڈیوائس کی انسٹالیشن منسوخ کر دی گئی ہے</string>
+    <string name="err_device_limit_reached">اس کلید کے لیے زیادہ سے زیادہ ڈیوائسز کی حد پوری ہو گئی ہے</string>
+    <string name="err_device_id_required">بیک اینڈ کو ڈیوائس شناخت کنندہ درکار ہے</string>
+    <string name="err_database_url_mismatch">درج کردہ ڈیٹا بیس یو آر ایل پروجیکٹ کی ترتیب سے مطابقت نہیں رکھتا</string>
+    <string name="err_rate_limited_retry_fmt">درخواستوں کی حد سے تجاوز ہو گیا۔ %1$s سیکنڈ میں دوبارہ کوشش کریں</string>
+    <string name="err_rate_limited">درخواستوں کی حد سے تجاوز ہو گیا۔ براہ کرم بعد میں دوبارہ کوشش کریں</string>
+    <string name="err_usage_limit_reached">کلید کے استعمال کی حد پوری ہو گئی ہے</string>
+    <string name="err_server_configuration">بیک اینڈ سرور کی ترتیب میں خرابی</string>
+    <string name="inspect_key_type_line_fmt">\nکلید کی قسم: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nانسٹالیشن آئی ڈی: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nاجازتیں: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nکلید کی میعاد ختم: %1$s</string>
+    <string name="btn_verify_reader_status">ریڈر کی حیثیت کی تصدیق کریں</string>
+    <string name="toast_reader_status_verified">بیک اینڈ کے ساتھ ریڈر کی حیثیت کی تصدیق ہو گئی</string>
+    <string name="toast_reader_status_failed_fmt">ریڈر کی حیثیت کی جانچ ناکام ہو گئی: %1$s</string>
 </resources>

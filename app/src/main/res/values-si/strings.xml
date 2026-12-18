@@ -376,4 +376,25 @@
     <string name="confirm_remote_delete_title">දුරස්ථ මකා දැමීම තහවුරු කරන්න</string>
     <string name="confirm_remote_delete_message_fmt">මෙය දුරස්ථ දත්ත සමුදායෙන් තෝරාගත් වාර්තා %1$sක් ස්ථිරවම මකා දමයි. Android පද්ධති SMS එන ලිපි නොවෙනස්ව පවතී. ඉදිරියට යන්නද?</string>
     <string name="btn_confirm_delete_remote">දුරස්ථ මකන්න</string>
+
+    <string name="err_key_expired">මෙම කියවනයේ යතුර කල් ඉකුත් වී ඇත</string>
+    <string name="err_active_installation_exists">මෙම ව්‍යාපෘතිය සඳහා සක්‍රීය කියවන ස්ථාපනයක් දැනටමත් පවතී</string>
+    <string name="err_project_archived">මෙම ව්‍යාපෘතිය සේවාදායකයේ සංරක්ෂණය කර ඇත</string>
+    <string name="err_project_expired">සේවාදායකයේ මෙම ව්‍යාපෘතිය කල් ඉකුත් වී ඇත</string>
+    <string name="err_key_permission_denied">මෙම යතුරට කියවන ප්‍රවේශය සඳහා අවසර නැත</string>
+    <string name="err_device_revoked">මෙම උපාංග ස්ථාපනය අවලංගු කර ඇත</string>
+    <string name="err_device_limit_reached">මෙම යතුර සඳහා උපරිම උපාංග සීමාවට ළඟා වී ඇත</string>
+    <string name="err_device_id_required">පසුබිම් පද්ධතිය සඳහා උපාංග හැඳුනුම්පත අවශ්‍ය වේ</string>
+    <string name="err_database_url_mismatch">ඇතුළත් කළ දත්ත සමුදා URL ව්‍යාපෘති වින්‍යාසය සමඟ නොගැලපේ</string>
+    <string name="err_rate_limited_retry_fmt">ඉල්ලීම් සීමාව ඉක්මවා ඇත. තත්පර %1$s කින් නැවත උත්සාහ කරන්න</string>
+    <string name="err_rate_limited">ඉල්ලීම් සීමාව ඉක්මවා ඇත. කරුණාකර පසුව නැවත උත්සාහ කරන්න</string>
+    <string name="err_usage_limit_reached">යතුරු භාවිත සීමාවට ළඟා වී ඇත</string>
+    <string name="err_server_configuration">පසුබිම් සේවාදායක වින්‍යාස දෝෂයකි</string>
+    <string name="inspect_key_type_line_fmt">\nයතුරු වර්ගය: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nස්ථාපන හැඳුනුම්පත: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nඅවසරයන්: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nයතුර කල් ඉකුත් වීම: %1$s</string>
+    <string name="btn_verify_reader_status">කියවන තත්ත්වය සත්‍යාපනය කරන්න</string>
+    <string name="toast_reader_status_verified">පසුබිම් පද්ධතිය සමඟ කියවන තත්ත්වය සත්‍යාපනය කරන ලදී</string>
+    <string name="toast_reader_status_failed_fmt">කියවන තත්ත්ව පරීක්ෂාව අසාර්ථක විය: %1$s</string>
 </resources>

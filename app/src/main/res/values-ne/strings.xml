@@ -376,4 +376,25 @@
     <string name="confirm_remote_delete_title">रिमोट मेटाउने पुष्टि गर्नुहोस्</string>
     <string name="confirm_remote_delete_message_fmt">यसले रिमोट डेटाबेसबाट %1$s चयन गरिएको अभिलेख स्थायी रूपमा मेटाउनेछ। Android प्रणाली SMS इनबक्स सुरक्षित रहन्छ। जारी राख्ने?</string>
     <string name="btn_confirm_delete_remote">रिमोट मेटाउनुहोस्</string>
+
+    <string name="err_key_expired">यो रिडर कुञ्जीको म्याद समाप्त भइसकेको छ</string>
+    <string name="err_active_installation_exists">यो परियोजनाका लागि सक्रिय रिडर स्थापना पहिले नै अवस्थित छ</string>
+    <string name="err_project_archived">यो परियोजना सर्भरमा अभिलेख गरिएको छ</string>
+    <string name="err_project_expired">सर्भरमा यो परियोजनाको म्याद समाप्त भइसकेको छ</string>
+    <string name="err_key_permission_denied">यो कुञ्जीसँग रिडर पहुँचको अनुमति छैन</string>
+    <string name="err_device_revoked">यो उपकरण स्थापना रद्द गरिएको छ</string>
+    <string name="err_device_limit_reached">यो कुञ्जीको अधिकतम उपकरण सीमा पूरा भएको छ</string>
+    <string name="err_device_id_required">ब्याकएन्डका लागि उपकरण पहिचानकर्ता आवश्यक छ</string>
+    <string name="err_database_url_mismatch">प्रविष्ट गरिएको डेटाबेस यूआरएल परियोजना कन्फिगरेसनसँग मेल खाँदैन</string>
+    <string name="err_rate_limited_retry_fmt">अनुरोध सीमा नाघ्यो। %1$s सेकेन्डमा पुनः प्रयास गर्नुहोस्</string>
+    <string name="err_rate_limited">अनुरोध सीमा नाघ्यो। कृपया पछि पुनः प्रयास गर्नुहोस्</string>
+    <string name="err_usage_limit_reached">कुञ्जी प्रयोग सीमा पूरा भएको छ</string>
+    <string name="err_server_configuration">ब्याकएन्ड सर्भर कन्फिगरेसन त्रुटि</string>
+    <string name="inspect_key_type_line_fmt">\nकुञ्जी प्रकार: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nस्थापना आईडी: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nअनुमतिहरू: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nकुञ्जी म्याद समाप्ति: %1$s</string>
+    <string name="btn_verify_reader_status">रिडर स्थिति प्रमाणित गर्नुहोस्</string>
+    <string name="toast_reader_status_verified">ब्याकएन्डसँग रिडर स्थिति प्रमाणित भयो</string>
+    <string name="toast_reader_status_failed_fmt">रिडर स्थिति जाँच असफल भयो: %1$s</string>
 </resources>

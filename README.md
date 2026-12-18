@@ -56,8 +56,8 @@
   <tr>
     <td align="center"><h3>67</h3><sub>root design &amp;<br />icon assets</sub></td>
     <td align="center"><h3>51</h3><sub>production Java<br />classes</sub></td>
-    <td align="center"><h3>16</h3><sub>Java test<br />classes</sub></td>
-    <td align="center"><h3>108</h3><sub>engineering<br />documents</sub></td>
+    <td align="center"><h3>18</h3><sub>Java test<br />classes</sub></td>
+    <td align="center"><h3>141</h3><sub>engineering<br />documents</sub></td>
     <td align="center"><h3>7</h3><sub>Supabase SQL<br />migrations</sub></td>
     <td align="center"><h3>30</h3><sub>implemented<br />UI languages</sub></td>
   </tr>
@@ -1005,7 +1005,7 @@ SMS-Reader/
 ├── app/
 │   ├── src/main/java/com/omega/nexora/   # Java Android application (51 classes)
 │   ├── src/main/res/                    # Cosmic UI layouts, Day/Night tokens, Orbitron/Inter fonts, 30 locales
-│   ├── src/test/java/com/omega/nexora/  # JUnit + Robolectric tests (16 suites)
+│   ├── src/test/java/com/omega/nexora/  # JUnit + Robolectric tests (18 suites)
 │   └── build.gradle
 ├── assets/                              # 35 root brand & README SVG/PNG/Web assets + assets/headers/
 ├── android/                             # Play Store icon, adaptive mipmap layers, themed icons & SVG sources
@@ -1019,7 +1019,9 @@ SMS-Reader/
 │   ├── phase-2.3/                       # 30-Language globalization & QA reports
 │   ├── phase-2.3.2/                     # Cosmic animated UI, Glow system, Typography & Language repair reports
 │   ├── phase-2.4/                       # One-Time Reader Key, Pooler, Room & WorkManager reports
-│   └── phase-2.5/                       # Phase 2.5 Gap Matrix, Security Audit, CI Analysis & Verification reports
+│   ├── phase-2.5/                       # Phase 2.5 Gap Matrix, Security Audit, CI Analysis & Verification reports
+│   ├── phase-2.7/                       # Phase 2.7 Universal Reader Key & System Verification reports
+│   └── phase-2.8/                       # Phase 2.8 Final Production Certification & Acceptance reports
 ├── firebase/
 │   ├── database.rules.json
 │   └── bootstrap/provisionProjectOwner.mjs
@@ -1036,6 +1038,25 @@ SMS-Reader/
 ---
 
 ## Documentation
+
+### Phase 2.8 Final Production Certification
+
+- [Phase 2.8 Final 100% Acceptance](docs/phase-2.8/FINAL-100-PERCENT-ACCEPTANCE.md)
+- [Phase 2.7 Independent Audit](docs/phase-2.8/PHASE-2.7-INDEPENDENT-AUDIT.md)
+- [Universal Key Final Certification](docs/phase-2.8/UNIVERSAL-KEY-FINAL-CERTIFICATION.md)
+- [Reader API End-to-End Report](docs/phase-2.8/READER-API-END-TO-END-REPORT.md)
+- [Project Identity Certification](docs/phase-2.8/PROJECT-IDENTITY-CERTIFICATION.md)
+- [Provider Integration Certification](docs/phase-2.8/PROVIDER-INTEGRATION-CERTIFICATION.md)
+- [Payment-Only Security Certification](docs/phase-2.8/PAYMENT-ONLY-SECURITY-CERTIFICATION.md)
+- [Project Isolation Report](docs/phase-2.8/PROJECT-ISOLATION-REPORT.md)
+- [Offline Sync Recovery Report](docs/phase-2.8/OFFLINE-SYNC-RECOVERY-REPORT.md)
+- [Security Final Audit](docs/phase-2.8/SECURITY-FINAL-AUDIT.md)
+- [Localization Final Report](docs/phase-2.8/LOCALIZATION-FINAL-REPORT.md)
+- [Automated Regression Report](docs/phase-2.8/AUTOMATED-REGRESSION-REPORT.md)
+- [CI/CD Certification](docs/phase-2.8/CI-CD-CERTIFICATION.md)
+- [Production Release Certification](docs/phase-2.8/PRODUCTION-RELEASE-CERTIFICATION.md)
+- [Physical Device Acceptance](docs/phase-2.8/PHYSICAL-DEVICE-ACCEPTANCE.md)
+- [Owner Action Checklist](docs/phase-2.8/OWNER-ACTION-CHECKLIST.md)
 
 ### Phase 2.5 Gap Closure & End-to-End Payment Integration
 

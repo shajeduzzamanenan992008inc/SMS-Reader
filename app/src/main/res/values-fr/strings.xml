@@ -380,4 +380,25 @@
     <string name="confirm_remote_delete_title">Confirmer la suppression distante</string>
     <string name="confirm_remote_delete_message_fmt">Ceci supprime définitivement %1$s enregistrement(s) sélectionné(s) de la base distante. La boîte SMS système Android reste intacte. Continuer ?</string>
     <string name="btn_confirm_delete_remote">Supprimer à distance</string>
+
+    <string name="err_key_expired">Cette clé de lecteur a expiré</string>
+    <string name="err_active_installation_exists">Une installation de lecteur active existe déjà pour ce projet</string>
+    <string name="err_project_archived">Ce projet a été archivé sur le serveur</string>
+    <string name="err_project_expired">Ce projet a expiré sur le serveur</string>
+    <string name="err_key_permission_denied">Cette clé ne dispose pas de l\'autorisation d\'accès lecteur</string>
+    <string name="err_device_revoked">L\'installation de cet appareil a été révoquée</string>
+    <string name="err_device_limit_reached">Nombre maximal d\'appareils atteint pour cette clé</string>
+    <string name="err_device_id_required">L\'identifiant de l\'appareil est requis par le serveur</string>
+    <string name="err_database_url_mismatch">L\'URL de base de données saisie ne correspond pas à la configuration du projet</string>
+    <string name="err_rate_limited_retry_fmt">Limite de requêtes dépassée. Réessayez dans %1$s secondes</string>
+    <string name="err_rate_limited">Limite de requêtes dépassée. Veuillez réessayer plus tard</string>
+    <string name="err_usage_limit_reached">Limite d\'utilisation de la clé atteinte</string>
+    <string name="err_server_configuration">Erreur de configuration du serveur principal</string>
+    <string name="inspect_key_type_line_fmt">\nType de clé: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nID d\'installation: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nAutorisations: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nExpiration de la clé: %1$s</string>
+    <string name="btn_verify_reader_status">Vérifier l\'état du lecteur</string>
+    <string name="toast_reader_status_verified">État du lecteur vérifié avec le serveur</string>
+    <string name="toast_reader_status_failed_fmt">Échec de la vérification du lecteur: %1$s</string>
 </resources>

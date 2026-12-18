@@ -38,6 +38,7 @@ public final class ReaderActivation {
     public static final String CODE_PROJECT_ARCHIVED = "PROJECT_ARCHIVED";
     public static final String CODE_PROJECT_EXPIRED = "PROJECT_EXPIRED";
     public static final String CODE_RATE_LIMITED = BackendAuthorization.CODE_RATE_LIMITED;
+    public static final String CODE_SCHEMA_INVALID = BackendAuthorization.CODE_SCHEMA_INVALID;
 
     private static final Pattern READER_KEY_PATTERN = Pattern.compile("^[A-Za-z0-9_-]{4,100}$");
     private static final Pattern UNIVERSAL_KEY_PATTERN = Pattern.compile("^[A-Za-z0-9_-]{4,200}$");
@@ -271,6 +272,11 @@ public final class ReaderActivation {
         return READER_KEY_PATTERN.matcher(key.trim()).matches();
     }
 
+    public static boolean isValidUniversalKey(String key) {
+        if (key == null) return false;
+        return UNIVERSAL_KEY_PATTERN.matcher(key.trim()).matches();
+    }
+
     public static String safePrefix(String key) {
         if (key == null) return "";
         String t = key.trim();
@@ -409,7 +415,8 @@ public final class ReaderActivation {
         }
 
         String key = rawKey != null ? rawKey.trim() : "";
-        if (!isValidReaderKey(key)) {
+        boolean validFormat = cfg.isNexoraPlatform() ? isValidUniversalKey(key) : isValidReaderKey(key);
+        if (!validFormat) {
             return Result.fail(Status.INVALID_KEY_FORMAT, 0, CODE_INVALID_KEY_FORMAT, null);
         }
 
@@ -430,16 +437,6 @@ public final class ReaderActivation {
             return Result.fail(Status.KEY_ALREADY_USED, 409, CODE_KEY_ALREADY_USED, null);
         }
 
-        if (cfg.isNexoraPlatform()) {
-            return activateViaNexoraPlatform(ctx, cfg, key, fingerprint, effectiveAuthToken, devId, nonce, expectedProjectName);
-        }
-        if (cfg.isSupabase() && !BackendAuthorization.canConsumeSupabaseReaderKey(effectiveAuthToken)) {
-            return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 0, CODE_ACTIVATION_BLOCKED, null);
-        }
-        if (!cfg.isSupabase() && !BackendAuthorization.canActivateReader(backendProjectId, effectiveAuthToken)) {
-            return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 0, CODE_ACTIVATION_BLOCKED, null);
-        }
-
         final String nonce;
         if (explicitRecovery) {
             nonce = recoveryNonce.trim();
@@ -454,6 +451,16 @@ public final class ReaderActivation {
         String devId = (deviceId != null && !deviceId.trim().isEmpty())
                 ? deviceId.trim()
                 : ("dev-" + UUID.randomUUID().toString().substring(0, 12));
+
+        if (cfg.isNexoraPlatform()) {
+            return activateViaNexoraPlatform(ctx, cfg, key, fingerprint, effectiveAuthToken, devId, nonce, expectedProjectName);
+        }
+        if (cfg.isSupabase() && !BackendAuthorization.canConsumeSupabaseReaderKey(effectiveAuthToken)) {
+            return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 0, CODE_ACTIVATION_BLOCKED, null);
+        }
+        if (!cfg.isSupabase() && !BackendAuthorization.canActivateReader(backendProjectId, effectiveAuthToken)) {
+            return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 0, CODE_ACTIVATION_BLOCKED, null);
+        }
 
         if (cfg.isSupabase()) {
             PreflightOutcome preflight = preflightSupabaseKey(ctx, cfg, key, fingerprint, effectiveAuthToken, devId, expectedProjectName);
@@ -552,6 +559,12 @@ public final class ReaderActivation {
         }
         String sentDatabaseUrl = !effectiveSupabaseUrl.isEmpty() ? effectiveSupabaseUrl : cfg.httpsBaseUrl;
 
+        if (key.length() > 100) {
+            return authenticateUniversalKeyForProjectActivation(
+                    ctx, cfg, key, fingerprint, expectedProjectName, devId,
+                    effectiveSupabaseUrl, resolvedSupaToken, resolvedProvider, nonce, null);
+        }
+
         try {
             JSONObject resp = Api.activatePlatformReader(
                     cfg.httpsBaseUrl,
@@ -583,6 +596,12 @@ public final class ReaderActivation {
             if (keyTypeName.isEmpty()) keyTypeName = "Reader Key";
             if (keyPermissions.isEmpty()) keyPermissions = "read,device_access";
 
+            String serverKeyStatus = optNullableString(resp, "key_status");
+            boolean isOneTime = isAuthoritativeOneTimeResult(resp, keyTypeId, serverKeyStatus);
+            String resolvedKeyStatus = !serverKeyStatus.isEmpty()
+                    ? serverKeyStatus.toUpperCase(Locale.US)
+                    : (isOneTime ? "USED" : "ACTIVE");
+
             String readerId = optNullableString(resp, "reader_id");
             if (readerId.isEmpty()) readerId = installationId;
             String readerName = optNullableString(resp, "reader_name"); // NEVER fabricated
@@ -591,7 +610,9 @@ public final class ReaderActivation {
             String keyExpiresAt = optNullableString(resp, "expires_at");
 
             if (ctx != null) {
-                Projects.recordConsumedReaderKey(ctx, fingerprint);
+                if (isOneTime) {
+                    Projects.recordConsumedReaderKey(ctx, fingerprint);
+                }
                 Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
             }
             String storedEndpoint = !effectiveSupabaseUrl.isEmpty() ? effectiveSupabaseUrl : cfg.httpsBaseUrl;
@@ -609,7 +630,7 @@ public final class ReaderActivation {
                     keyPermissions,
                     keyExpiresAt,
                     "ACTIVE",
-                    "USED",
+                    resolvedKeyStatus,
                     resolvedProvider,
                     resolvedSupaToken,
                     storedEndpoint,
@@ -621,6 +642,13 @@ public final class ReaderActivation {
                     System.currentTimeMillis()
             );
         } catch (HttpError he) {
+            String errUpper = he.serverErrorCode != null
+                    ? he.serverErrorCode.trim().toUpperCase(Locale.US) : "";
+            if (he.code == 400 && "KEY_INVALID_STATE".equals(errUpper)) {
+                return authenticateUniversalKeyForProjectActivation(
+                        ctx, cfg, key, fingerprint, expectedProjectName, devId,
+                        effectiveSupabaseUrl, resolvedSupaToken, resolvedProvider, nonce, he);
+            }
             Result mapped = mapPlatformHttpError(he);
             if (ctx != null) {
                 if (mapped.status == Status.KEY_ALREADY_USED) {
@@ -629,6 +657,138 @@ public final class ReaderActivation {
                 } else if (he.code >= 400 && he.code < 500 && he.code != 429) {
                     Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
                 }
+            }
+            return mapped;
+        } catch (IOException ioe) {
+            return Result.fail(Status.NETWORK_ERROR, 0, "NETWORK_ERROR",
+                    new IOException(SupabasePoolerConfig.scrubSecrets(ioe.getMessage())));
+        } catch (Exception e) {
+            return Result.fail(Status.NETWORK_ERROR, 0, "ACTIVATION_FAILED", null);
+        }
+    }
+
+    /**
+     * Authoritative one-time check using server-provided metadata only (never key prefixes).
+     * Non-one-time / regenerable / multi-device keys stay ACTIVE and are not locked locally.
+     */
+    static boolean isAuthoritativeOneTimeResult(
+            JSONObject obj, String resolvedKeyTypeId, String resolvedKeyStatus) {
+        if (obj != null) {
+            if (obj.has("one_time") && !obj.isNull("one_time")) {
+                return obj.optBoolean("one_time");
+            }
+            JSONObject lifecycle = obj.optJSONObject("lifecycle");
+            if (lifecycle != null) {
+                if (lifecycle.has("can_regenerate") && lifecycle.optBoolean("can_regenerate", false)) {
+                    return false;
+                }
+                if (lifecycle.has("one_time") && !lifecycle.isNull("one_time")) {
+                    return lifecycle.optBoolean("one_time");
+                }
+            }
+            JSONObject devicePolicy = obj.optJSONObject("device_policy");
+            if (devicePolicy != null && devicePolicy.optInt("max_devices", 1) > 1) {
+                return false;
+            }
+        }
+        if ("ACTIVE".equalsIgnoreCase(resolvedKeyStatus) || "REUSABLE".equalsIgnoreCase(resolvedKeyStatus)) {
+            return false;
+        }
+        if ("device".equalsIgnoreCase(resolvedKeyTypeId)) {
+            return false;
+        }
+        return true;
+    }
+
+    private static Result authenticateUniversalKeyForProjectActivation(
+            Context ctx,
+            SupabasePoolerConfig cfg,
+            String key,
+            String fingerprint,
+            String expectedProjectName,
+            String devId,
+            String effectiveSupabaseUrl,
+            String resolvedSupaToken,
+            String resolvedProvider,
+            String nonce,
+            HttpError activateHttpError) {
+        try {
+            String model = android.os.Build.MODEL != null ? android.os.Build.MODEL : "Android";
+            JSONObject resp = Api.authenticateUniversalKey(
+                    cfg.httpsBaseUrl, key, "device_access", "", devId, "NexOra-Reader", model, "android");
+            if (!resp.optBoolean("authenticated", false)) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 401, "INVALID_KEY", null);
+            }
+            JSONObject projObj = resp.optJSONObject("project");
+            JSONObject keyObj = resp.optJSONObject("key");
+            JSONObject devObj = resp.optJSONObject("device");
+            if (projObj == null || keyObj == null) {
+                return Result.fail(Status.NETWORK_ERROR, 200, "INVALID_AUTH_RESPONSE", null);
+            }
+            String projId = optNullableString(projObj, "id");
+            String projName = optNullableString(projObj, "name");
+            if (projId.isEmpty()) {
+                return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 200, CODE_ACTIVATION_BLOCKED, null);
+            }
+            if (expectedProjectName != null && !expectedProjectName.trim().isEmpty()
+                    && !projName.isEmpty() && !expectedProjectName.trim().equalsIgnoreCase(projName.trim())) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                return Result.failWithProjectName(
+                        Status.PROJECT_NAME_MISMATCH, 403, CODE_PROJECT_NAME_MISMATCH, projName, null);
+            }
+            String keyId = optNullableString(keyObj, "id");
+            String keyHint = optNullableString(keyObj, "hint");
+            String keyTypeId = optNullableString(keyObj, "type");
+            String keyTypeName = optNullableString(keyObj, "type_name");
+            String keyPerms = joinPermissions(keyObj.optJSONArray("permissions"));
+            String expiresAt = optNullableString(keyObj, "expires_at");
+            String boundDeviceId = devObj != null ? optNullableString(devObj, "id") : "";
+
+            if (keyTypeId.isEmpty()) {
+                return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 200, "MISSING_KEY_TYPE", null);
+            }
+            if (!hasPermissionToken(keyPerms, "device_access")) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                return Result.fail(Status.PERMISSION_DENIED, 403, CODE_PERMISSION_DENIED, null);
+            }
+            if (ctx != null) {
+                Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+            }
+            String storedEndpoint = !effectiveSupabaseUrl.isEmpty() ? effectiveSupabaseUrl : cfg.httpsBaseUrl;
+            return Result.okPlatform(
+                    projId,
+                    projName,
+                    boundDeviceId,
+                    "",
+                    keyId,
+                    boundDeviceId,
+                    "",
+                    cfg.httpsBaseUrl,
+                    keyTypeId,
+                    keyTypeName,
+                    keyPerms,
+                    expiresAt,
+                    "ACTIVE",
+                    "ACTIVE",
+                    resolvedProvider,
+                    resolvedSupaToken,
+                    storedEndpoint,
+                    cfg.canonicalInput,
+                    cfg.type,
+                    fingerprint,
+                    !keyHint.isEmpty() ? keyHint : safePrefix(key),
+                    nonce,
+                    System.currentTimeMillis()
+            );
+        } catch (HttpError univHe) {
+            if (univHe.code == 404 && activateHttpError != null) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                return mapPlatformHttpError(activateHttpError);
+            }
+            Result mapped = mapPlatformHttpError(univHe);
+            if (ctx != null && univHe.code >= 400 && univHe.code < 500 && univHe.code != 429) {
+                Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
             }
             return mapped;
         } catch (IOException ioe) {
@@ -754,13 +914,18 @@ public final class ReaderActivation {
         if ("KEY_NOT_FOUND".equals(upper)) {
             return Result.fail(Status.KEY_NOT_FOUND, he.code, upper, he);
         }
-        if ("KEY_PROJECT_MISMATCH".equals(upper) || "PROJECT_MISMATCH".equals(upper)) {
+        if ("KEY_PROJECT_MISMATCH".equals(upper) || "PROJECT_MISMATCH".equals(upper)
+                || "PROJECT_NAME_MISMATCH".equals(upper)) {
             return Result.fail(Status.PROJECT_NAME_MISMATCH, he.code, upper, he);
+        }
+        if ("READER_NAME_NOT_CONFIGURED".equals(upper)) {
+            return Result.fail(Status.READER_NAME_NOT_CONFIGURED, he.code, upper, he);
         }
         if ("ACTIVE_INSTALLATION_EXISTS".equals(upper)) {
             return Result.fail(Status.ACTIVE_INSTALLATION_EXISTS, he.code, upper, he);
         }
-        if ("KEY_ALREADY_USED".equals(upper) || (he.code == 409 && upper.contains("USED"))) {
+        if ("KEY_ALREADY_USED".equals(upper) || "READER_KEY_ALREADY_USED".equals(upper)
+                || (he.code == 409 && upper.contains("USED"))) {
             return Result.fail(Status.KEY_ALREADY_USED, he.code, upper, he);
         }
         if ("KEY_EXPIRED".equals(upper)) {
@@ -800,6 +965,15 @@ public final class ReaderActivation {
         }
         if ("INVALID_KEY".equals(upper) || "UNAUTHORIZED".equals(upper) || he.code == 401) {
             return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, he.code, upper, he);
+        }
+        if ("VALIDATION_ERROR".equals(upper) && he.detail != null) {
+            if (he.detail.contains("\"supabase_url\"") || he.detail.contains("\"database_url\"")) {
+                return Result.fail(Status.INVALID_ENDPOINT, he.code, upper, he);
+            }
+            if (he.detail.contains("\"project_name\"")) {
+                return Result.fail(Status.PROJECT_NAME_MISMATCH, he.code, upper, he);
+            }
+            return Result.fail(Status.INVALID_KEY_FORMAT, he.code, upper, he);
         }
         if (he.code == 422) {
             return Result.fail(Status.INVALID_KEY_FORMAT, he.code, upper, he);

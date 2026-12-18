@@ -372,4 +372,25 @@
     <string name="confirm_remote_delete_title">确认远程删除</string>
     <string name="confirm_remote_delete_message_fmt">这将从远程数据库中永久删除 %1$s 条选定记录。Android 系统短信收件箱不受影响。是否继续？</string>
     <string name="btn_confirm_delete_remote">删除远程记录</string>
+
+    <string name="err_key_expired">此阅读器密钥已过期</string>
+    <string name="err_active_installation_exists">此项目已存在处于活动状态的阅读器安装实例</string>
+    <string name="err_project_archived">此项目已在服务器上归档</string>
+    <string name="err_project_expired">此项目在服务器上已过期</string>
+    <string name="err_key_permission_denied">此密钥没有阅读器访问权限</string>
+    <string name="err_device_revoked">此设备安装实例已被吊销</string>
+    <string name="err_device_limit_reached">已达到此密钥的最大设备数量限制</string>
+    <string name="err_device_id_required">后端需要设备标识符</string>
+    <string name="err_database_url_mismatch">输入的数据库 URL 与项目配置不匹配</string>
+    <string name="err_rate_limited_retry_fmt">已超出请求速率限制。请在 %1$s 秒后重试</string>
+    <string name="err_rate_limited">已超出请求速率限制。请稍后重试</string>
+    <string name="err_usage_limit_reached">已达到密钥使用次数限制</string>
+    <string name="err_server_configuration">后端服务器配置错误</string>
+    <string name="inspect_key_type_line_fmt">\n密钥类型: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\n安装 ID: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\n权限: %1$s</string>
+    <string name="inspect_expires_line_fmt">\n密钥到期时间: %1$s</string>
+    <string name="btn_verify_reader_status">验证阅读器状态</string>
+    <string name="toast_reader_status_verified">已与后端验证阅读器状态</string>
+    <string name="toast_reader_status_failed_fmt">阅读器状态检查失败: %1$s</string>
 </resources>

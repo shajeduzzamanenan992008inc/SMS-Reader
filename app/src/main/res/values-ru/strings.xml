@@ -384,4 +384,25 @@
     <string name="confirm_remote_delete_title">Подтвердите удаление на сервере</string>
     <string name="confirm_remote_delete_message_fmt">Выбранные записи (%1$s) будут безвозвратно удалены из удалённой БД. Системные SMS Android останутся нетронутыми. Продолжить?</string>
     <string name="btn_confirm_delete_remote">Удалить на сервере</string>
+
+    <string name="err_key_expired">Срок действия этого ключа читателя истёк</string>
+    <string name="err_active_installation_exists">Для этого проекта уже существует активная установка читателя</string>
+    <string name="err_project_archived">Этот проект был архивирован на сервере</string>
+    <string name="err_project_expired">Срок действия этого проекта на сервере истёк</string>
+    <string name="err_key_permission_denied">Этот ключ не имеет разрешения на доступ читателя</string>
+    <string name="err_device_revoked">Установка этого устройства была отозвана</string>
+    <string name="err_device_limit_reached">Достигнут максимальный лимит устройств для этого ключа</string>
+    <string name="err_device_id_required">Серверу требуется идентификатор устройства</string>
+    <string name="err_database_url_mismatch">Введённый URL базы данных не совпадает с конфигурацией проекта</string>
+    <string name="err_rate_limited_retry_fmt">Превышен лимит запросов. Повторите через %1$s сек.</string>
+    <string name="err_rate_limited">Превышен лимит запросов. Пожалуйста, повторите позже</string>
+    <string name="err_usage_limit_reached">Достигнут лимит использования ключа</string>
+    <string name="err_server_configuration">Ошибка конфигурации серверной части</string>
+    <string name="inspect_key_type_line_fmt">\nТип ключа: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nID установки: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nРазрешения: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nСрок действия ключа: %1$s</string>
+    <string name="btn_verify_reader_status">Проверить статус читателя</string>
+    <string name="toast_reader_status_verified">Статус читателя подтверждён сервером</string>
+    <string name="toast_reader_status_failed_fmt">Ошибка проверки статуса читателя: %1$s</string>
 </resources>

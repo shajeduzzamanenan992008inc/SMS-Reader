@@ -966,7 +966,10 @@ public class MainActivity extends AppCompatActivity {
 
                 final String key = etKey.getText().toString().trim().toUpperCase(Locale.ROOT);
                 if (key.isEmpty()) { tvMsg.setText(R.string.err_reader_key_empty); return; }
-                if (!ReaderActivation.isValidReaderKey(key)) {
+                boolean validKeyFormat = cfg.isNexoraPlatform()
+                        ? ReaderActivation.isValidUniversalKey(key)
+                        : ReaderActivation.isValidReaderKey(key);
+                if (!validKeyFormat) {
                     tvMsg.setText(R.string.err_invalid_reader_key_format);
                     return;
                 }
@@ -1094,8 +1097,10 @@ public class MainActivity extends AppCompatActivity {
                                     p.activatedAt = res.consumedAt;
                                     p.updatedAt = System.currentTimeMillis();
                                 });
-                                Projects.updateCredentials(this, existing.id, res.canonicalInput,
-                                        (cfg.isSupabase() || cfg.isNexoraPlatform()) ? "" : key);
+                                final String retainedKey = (cfg.isNexoraPlatform() && res.deviceCredential.isEmpty())
+                                        ? key
+                                        : ((cfg.isSupabase() || cfg.isNexoraPlatform()) ? "" : key);
+                                Projects.updateCredentials(this, existing.id, res.canonicalInput, retainedKey);
                                 SyncScheduler.enqueueForProject(this, existing.id);
                                 lastProjSig = ""; lastListSig = "";
                                 renderAll();
@@ -1107,9 +1112,11 @@ public class MainActivity extends AppCompatActivity {
                                 boolean first = !Projects.hasAny(this);
                                 String localId = String.valueOf(System.currentTimeMillis());
                                 String resolvedName = !res.backendProjectName.isEmpty() ? res.backendProjectName : name;
+                                String retainedKey = (cfg.isNexoraPlatform() && res.deviceCredential.isEmpty())
+                                        ? key
+                                        : ((cfg.isSupabase() || cfg.isNexoraPlatform()) ? "" : key);
                                 Project created = new Project(
-                                        localId, resolvedName, res.canonicalInput,
-                                        (cfg.isSupabase() || cfg.isNexoraPlatform()) ? "" : key, 0, "");
+                                        localId, resolvedName, res.canonicalInput, retainedKey, 0, "");
                                 created.canonicalProjectName = res.backendProjectName;
                                 created.backendProjectId = res.backendProjectId;
                                 created.readerId = res.readerId;

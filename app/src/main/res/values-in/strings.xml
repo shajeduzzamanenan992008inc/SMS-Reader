@@ -372,4 +372,25 @@
     <string name="confirm_remote_delete_title">Konfirmasi Hapus Jarak Jauh</string>
     <string name="confirm_remote_delete_message_fmt">Ini menghapus permanen %1$s catatan terpilih dari basis data jarak jauh. Kotak masuk SMS sistem Android tetap utuh. Lanjutkan?</string>
     <string name="btn_confirm_delete_remote">Hapus Jarak Jauh</string>
+
+    <string name="err_key_expired">Kunci Pembaca ini telah kedaluwarsa</string>
+    <string name="err_active_installation_exists">Instalasi pembaca aktif sudah ada untuk proyek ini</string>
+    <string name="err_project_archived">Proyek ini telah diarsipkan di server</string>
+    <string name="err_project_expired">Proyek ini telah kedaluwarsa di server</string>
+    <string name="err_key_permission_denied">Kunci ini tidak memiliki izin untuk akses pembaca</string>
+    <string name="err_device_revoked">Instalasi perangkat ini telah dicabut</string>
+    <string name="err_device_limit_reached">Batas maksimum perangkat tercapai untuk kunci ini</string>
+    <string name="err_device_id_required">Pengidentifikasi perangkat diperlukan oleh backend</string>
+    <string name="err_database_url_mismatch">URL Basis Data yang dimasukkan tidak cocok dengan konfigurasi proyek</string>
+    <string name="err_rate_limited_retry_fmt">Batas permintaan terlampaui. Coba lagi dalam %1$s detik</string>
+    <string name="err_rate_limited">Batas permintaan terlampaui. Silakan coba lagi nanti</string>
+    <string name="err_usage_limit_reached">Batas penggunaan kunci tercapai</string>
+    <string name="err_server_configuration">Kesalahan konfigurasi server backend</string>
+    <string name="inspect_key_type_line_fmt">\nJenis Kunci: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nID Instalasi: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nIzin: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nMasa Berlaku Kunci: %1$s</string>
+    <string name="btn_verify_reader_status">Verifikasi Status Pembaca</string>
+    <string name="toast_reader_status_verified">Status pembaca terverifikasi dengan backend</string>
+    <string name="toast_reader_status_failed_fmt">Pemeriksaan status pembaca gagal: %1$s</string>
 </resources>

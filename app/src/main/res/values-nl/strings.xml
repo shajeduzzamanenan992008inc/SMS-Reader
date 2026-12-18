@@ -376,4 +376,25 @@
     <string name="confirm_remote_delete_title">Extern verwijderen bevestigen</string>
     <string name="confirm_remote_delete_message_fmt">Dit verwijdert %1$s geselecteerde record(s) definitief uit de externe database. Android-systeem-sms blijft onaangeroerd. Doorgaan?</string>
     <string name="btn_confirm_delete_remote">Extern verwijderen</string>
+
+    <string name="err_key_expired">Deze lezersleutel is verlopen</string>
+    <string name="err_active_installation_exists">Er bestaat al een actieve lezerinstallatie voor dit project</string>
+    <string name="err_project_archived">Dit project is op de server gearchiveerd</string>
+    <string name="err_project_expired">Dit project is op de server verlopen</string>
+    <string name="err_key_permission_denied">Deze sleutel heeft geen toestemming voor lezertoegang</string>
+    <string name="err_device_revoked">Deze apparaatinstallatie is ingetrokken</string>
+    <string name="err_device_limit_reached">Maximumaantal apparaten bereikt voor deze sleutel</string>
+    <string name="err_device_id_required">Apparaatidentificatie is vereist door de backend</string>
+    <string name="err_database_url_mismatch">De ingevoerde database-URL komt niet overeen met de projectconfiguratie</string>
+    <string name="err_rate_limited_retry_fmt">Verzoeklimiet overschreden. Probeer over %1$s seconden opnieuw</string>
+    <string name="err_rate_limited">Verzoeklimiet overschreden. Probeer het later opnieuw</string>
+    <string name="err_usage_limit_reached">Gebruikslimiet van sleutel bereikt</string>
+    <string name="err_server_configuration">Configuratiefout van de backendserver</string>
+    <string name="inspect_key_type_line_fmt">\nSleuteltype: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nInstallatie-ID: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nMachtigingen: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nSleutel verloopt: %1$s</string>
+    <string name="btn_verify_reader_status">Lezerstatus verifiëren</string>
+    <string name="toast_reader_status_verified">Lezerstatus geverifieerd met de backend</string>
+    <string name="toast_reader_status_failed_fmt">Controle van lezerstatus mislukt: %1$s</string>
 </resources>

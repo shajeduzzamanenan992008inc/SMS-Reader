@@ -376,4 +376,25 @@
     <string name="confirm_remote_delete_title">تایید حذف راه‌دور</string>
     <string name="confirm_remote_delete_message_fmt">این کار %1$s رکورد انتخاب‌شده را برای همیشه از پایگاه داده راه‌دور حذف می‌کند. صندوق پیامک سیستم اندروید دست‌نخورده می‌ماند. ادامه می‌دهید؟</string>
     <string name="btn_confirm_delete_remote">حذف راه‌دور</string>
+
+    <string name="err_key_expired">این کلید خواننده منقضی شده است</string>
+    <string name="err_active_installation_exists">یک نصب فعال خواننده از قبل برای این پروژه وجود دارد</string>
+    <string name="err_project_archived">این پروژه در سرور بایگانی شده است</string>
+    <string name="err_project_expired">این پروژه در سرور منقضی شده است</string>
+    <string name="err_key_permission_denied">این کلید مجوز دسترسی خواننده را ندارد</string>
+    <string name="err_device_revoked">نصب این دستگاه لغو شده است</string>
+    <string name="err_device_limit_reached">حداکثر محدودیت دستگاه برای این کلید تکمیل شده است</string>
+    <string name="err_device_id_required">شناسه دستگاه توسط سرور مورد نیاز است</string>
+    <string name="err_database_url_mismatch">نشانی پایگاه داده واردشده با پیکربندی پروژه مطابقت ندارد</string>
+    <string name="err_rate_limited_retry_fmt">محدودیت نرخ درخواست رد شد. %1$s ثانیه دیگر دوباره تلاش کنید</string>
+    <string name="err_rate_limited">محدودیت نرخ درخواست رد شد. لطفاً بعداً دوباره تلاش کنید</string>
+    <string name="err_usage_limit_reached">سقف استفاده از کلید تکمیل شده است</string>
+    <string name="err_server_configuration">خطای پیکربندی سرور بک‌اند</string>
+    <string name="inspect_key_type_line_fmt">\nنوع کلید: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nشناسه نصب: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nمجوزها: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nانقضای کلید: %1$s</string>
+    <string name="btn_verify_reader_status">بررسی وضعیت خواننده</string>
+    <string name="toast_reader_status_verified">وضعیت خواننده با سرور تأیید شد</string>
+    <string name="toast_reader_status_failed_fmt">بررسی وضعیت خواننده ناموفق بود: %1$s</string>
 </resources>

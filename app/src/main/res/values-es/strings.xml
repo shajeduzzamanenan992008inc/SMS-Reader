@@ -380,4 +380,25 @@
     <string name="confirm_remote_delete_title">Confirmar eliminación remota</string>
     <string name="confirm_remote_delete_message_fmt">Esto elimina permanentemente %1$s registro(s) seleccionado(s) de la base de datos remota. La bandeja de SMS de Android permanece intacta. ¿Continuar?</string>
     <string name="btn_confirm_delete_remote">Eliminar remoto</string>
+
+    <string name="err_key_expired">Esta clave de lector ha caducado</string>
+    <string name="err_active_installation_exists">Ya existe una instalación de lector activa para este proyecto</string>
+    <string name="err_project_archived">Este proyecto ha sido archivado en el servidor</string>
+    <string name="err_project_expired">Este proyecto ha caducado en el servidor</string>
+    <string name="err_key_permission_denied">Esta clave no tiene permiso para el acceso de lector</string>
+    <string name="err_device_revoked">La instalación de este dispositivo ha sido revocada</string>
+    <string name="err_device_limit_reached">Se alcanzó el límite máximo de dispositivos para esta clave</string>
+    <string name="err_device_id_required">El servidor requiere el identificador del dispositivo</string>
+    <string name="err_database_url_mismatch">La URL de base de datos ingresada no coincide con la configuración del proyecto</string>
+    <string name="err_rate_limited_retry_fmt">Límite de solicitudes superado. Reintenta en %1$s segundos</string>
+    <string name="err_rate_limited">Límite de solicitudes superado. Inténtalo de nuevo más tarde</string>
+    <string name="err_usage_limit_reached">Se alcanzó el límite de uso de la clave</string>
+    <string name="err_server_configuration">Error de configuración del servidor</string>
+    <string name="inspect_key_type_line_fmt">\nTipo de clave: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nID de instalación: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nPermisos: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nCaducidad de la clave: %1$s</string>
+    <string name="btn_verify_reader_status">Verificar estado del lector</string>
+    <string name="toast_reader_status_verified">Estado del lector verificado con el servidor</string>
+    <string name="toast_reader_status_failed_fmt">Error al verificar el estado del lector: %1$s</string>
 </resources>

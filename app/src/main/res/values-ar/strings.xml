@@ -392,4 +392,25 @@
     <string name="confirm_remote_delete_title">تأكيد الحذف البعيد</string>
     <string name="confirm_remote_delete_message_fmt">سيؤدي هذا إلى حذف %1$s سجلاً محدداً نهائياً من قاعدة البيانات البعيدة. سيبقى صندوق رسائل النظام في أندرويد سليماً. متابعة؟</string>
     <string name="btn_confirm_delete_remote">حذف البعيد</string>
+
+    <string name="err_key_expired">انتهت صلاحية مفتاح القارئ هذا</string>
+    <string name="err_active_installation_exists">يوجد تثبيت قارئ نشط بالفعل لهذا المشروع</string>
+    <string name="err_project_archived">تمت أرشفة هذا المشروع على الخادم</string>
+    <string name="err_project_expired">انتهت صلاحية هذا المشروع على الخادم</string>
+    <string name="err_key_permission_denied">لا يملك هذا المفتاح إذن الوصول إلى القارئ</string>
+    <string name="err_device_revoked">تم إبطال تثبيت هذا الجهاز</string>
+    <string name="err_device_limit_reached">تم بلوغ الحد الأقصى للأجهزة لهذا المفتاح</string>
+    <string name="err_device_id_required">معرّف الجهاز مطلوب من قِبل الخادم</string>
+    <string name="err_database_url_mismatch">رابط قاعدة البيانات المُدخل لا يطابق إعدادات المشروع</string>
+    <string name="err_rate_limited_retry_fmt">تم تجاوز حد الطلبات. أعد المحاولة خلال %1$s ثانية</string>
+    <string name="err_rate_limited">تم تجاوز حد الطلبات. يرجى المحاولة لاحقاً</string>
+    <string name="err_usage_limit_reached">تم بلوغ حد استخدام المفتاح</string>
+    <string name="err_server_configuration">خطأ في تهيئة خادم الواجهة الخلفية</string>
+    <string name="inspect_key_type_line_fmt">\nنوع المفتاح: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nمعرّف التثبيت: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nالأذونات: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nانتهاء صلاحية المفتاح: %1$s</string>
+    <string name="btn_verify_reader_status">التحقق من حالة القارئ</string>
+    <string name="toast_reader_status_verified">تم التحقق من حالة القارئ مع الخادم</string>
+    <string name="toast_reader_status_failed_fmt">فشل التحقق من حالة القارئ: %1$s</string>
 </resources>

@@ -372,4 +372,25 @@
     <string name="confirm_remote_delete_title">원격 삭제 확인</string>
     <string name="confirm_remote_delete_message_fmt">원격 데이터베이스에서 선택한 %1$s개의 기록을 영구적으로 삭제합니다. Android 시스템 SMS 수신함은 그대로 유지됩니다. 계속할까요?</string>
     <string name="btn_confirm_delete_remote">원격 삭제</string>
+
+    <string name="err_key_expired">이 리더 키가 만료되었습니다</string>
+    <string name="err_active_installation_exists">이 프로젝트에 활성화된 리더 설치가 이미 존재합니다</string>
+    <string name="err_project_archived">이 프로젝트는 서버에서 보관 처리되었습니다</string>
+    <string name="err_project_expired">서버에서 이 프로젝트가 만료되었습니다</string>
+    <string name="err_key_permission_denied">이 키에는 리더 접근 권한이 없습니다</string>
+    <string name="err_device_revoked">이 기기 설치가 해지되었습니다</string>
+    <string name="err_device_limit_reached">이 키의 최대 기기 수 제한에 도달했습니다</string>
+    <string name="err_device_id_required">백엔드에서 기기 식별자가 필요합니다</string>
+    <string name="err_database_url_mismatch">입력한 데이터베이스 URL이 프로젝트 설정과 일치하지 않습니다</string>
+    <string name="err_rate_limited_retry_fmt">요청 속도 제한을 초과했습니다. %1$s초 후 다시 시도하세요</string>
+    <string name="err_rate_limited">요청 속도 제한을 초과했습니다. 나중에 다시 시도하세요</string>
+    <string name="err_usage_limit_reached">키 사용량 제한에 도달했습니다</string>
+    <string name="err_server_configuration">백엔드 서버 구성 오류</string>
+    <string name="inspect_key_type_line_fmt">\n키 유형: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\n설치 ID: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\n권한: %1$s</string>
+    <string name="inspect_expires_line_fmt">\n키 만료일: %1$s</string>
+    <string name="btn_verify_reader_status">리더 상태 확인</string>
+    <string name="toast_reader_status_verified">백엔드에서 리더 상태가 확인되었습니다</string>
+    <string name="toast_reader_status_failed_fmt">리더 상태 확인 실패: %1$s</string>
 </resources>

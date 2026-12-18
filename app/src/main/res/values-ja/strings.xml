@@ -372,4 +372,25 @@
     <string name="confirm_remote_delete_title">リモート削除の確認</string>
     <string name="confirm_remote_delete_message_fmt">選択した %1$s 件のレコードをリモートデータベースから完全に削除します。Android 標準 SMS 受信箱は変更されません。続行しますか？</string>
     <string name="btn_confirm_delete_remote">リモート削除</string>
+
+    <string name="err_key_expired">このリーダーキーは有効期限切れです</string>
+    <string name="err_active_installation_exists">このプロジェクトには既に有効なリーダーインストールが存在します</string>
+    <string name="err_project_archived">このプロジェクトはサーバー上でアーカイブされています</string>
+    <string name="err_project_expired">このプロジェクトはサーバー上で有効期限切れです</string>
+    <string name="err_key_permission_denied">このキーにはリーダーアクセスの権限がありません</string>
+    <string name="err_device_revoked">このデバイスのインストールは無効化されました</string>
+    <string name="err_device_limit_reached">このキーの最大デバイス数に達しました</string>
+    <string name="err_device_id_required">バックエンドにはデバイス識別子が必要です</string>
+    <string name="err_database_url_mismatch">入力されたデータベースURLがプロジェクト設定と一致しません</string>
+    <string name="err_rate_limited_retry_fmt">レート制限を超えました。%1$s秒後に再試行してください</string>
+    <string name="err_rate_limited">レート制限を超えました。しばらくしてから再試行してください</string>
+    <string name="err_usage_limit_reached">キーの使用回数制限に達しました</string>
+    <string name="err_server_configuration">バックエンドサーバーの構成エラー</string>
+    <string name="inspect_key_type_line_fmt">\nキー種別: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nインストールID: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\n権限: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nキー有効期限: %1$s</string>
+    <string name="btn_verify_reader_status">リーダーステータスを確認</string>
+    <string name="toast_reader_status_verified">バックエンドでリーダーステータスを確認しました</string>
+    <string name="toast_reader_status_failed_fmt">リーダーステータスの確認に失敗しました: %1$s</string>
 </resources>

@@ -376,4 +376,25 @@
     <string name="confirm_remote_delete_title">રિમોટ કાઢી નાખવાની પુષ્ટિ કરો</string>
     <string name="confirm_remote_delete_message_fmt">આ રિમોટ ડેટાબેઝમાંથી પસંદ કરેલ %1$s રેકોર્ડ કાયમી ધોરણે કાઢી નાખશે. Android સિસ્ટમ SMS ઇનબૉક્સ સુરક્ષિત રહેશે. ચાલુ રાખવું?</string>
     <string name="btn_confirm_delete_remote">રિમોટ કાઢો</string>
+
+    <string name="err_key_expired">આ રીડર કીની અવધિ સમાપ્ત થઈ ગઈ છે</string>
+    <string name="err_active_installation_exists">આ પ્રોજેક્ટ માટે સક્રિય રીડર ઇન્સ્ટોલેશન પહેલેથી જ અસ્તિત્વમાં છે</string>
+    <string name="err_project_archived">આ પ્રોજેક્ટ સર્વર પર આર્કાઇવ કરવામાં આવ્યો છે</string>
+    <string name="err_project_expired">સર્વર પર આ પ્રોજેક્ટની અવધિ સમાપ્ત થઈ ગઈ છે</string>
+    <string name="err_key_permission_denied">આ કી પાસે રીડર ઍક્સેસની પરવાનગી નથી</string>
+    <string name="err_device_revoked">આ ઉપકરણનું ઇન્સ્ટોલેશન રદ કરવામાં આવ્યું છે</string>
+    <string name="err_device_limit_reached">આ કી માટે મહત્તમ ઉપકરણ મર્યાદા પૂર્ણ થઈ ગઈ છે</string>
+    <string name="err_device_id_required">બૅકએન્ડ દ્વારા ઉપકરણ ઓળખકર્તા જરૂરી છે</string>
+    <string name="err_database_url_mismatch">દાખલ કરેલ ડેટાબેઝ URL પ્રોજેક્ટ ગોઠવણી સાથે મેળ ખાતો નથી</string>
+    <string name="err_rate_limited_retry_fmt">વિનંતી મર્યાદા ઓળંગાઈ ગઈ છે. %1$s સેકન્ડમાં ફરી પ્રયાસ કરો</string>
+    <string name="err_rate_limited">વિનંતી મર્યાદા ઓળંગાઈ ગઈ છે. કૃપા કરીને પછી ફરી પ્રયાસ કરો</string>
+    <string name="err_usage_limit_reached">કી વપરાશ મર્યાદા પૂર્ણ થઈ ગઈ છે</string>
+    <string name="err_server_configuration">બૅકએન્ડ સર્વર ગોઠવણી ભૂલ</string>
+    <string name="inspect_key_type_line_fmt">\nકી પ્રકાર: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nઇન્સ્ટોલેશન ID: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nપરવાનગીઓ: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nકી સમાપ્તિ: %1$s</string>
+    <string name="btn_verify_reader_status">રીડર સ્થિતિ ચકાસો</string>
+    <string name="toast_reader_status_verified">બૅકએન્ડ સાથે રીડર સ્થિતિ ચકાસાઈ</string>
+    <string name="toast_reader_status_failed_fmt">રીડર સ્થિતિ તપાસ નિષ્ફળ: %1$s</string>
 </resources>

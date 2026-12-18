@@ -372,4 +372,25 @@
     <string name="confirm_remote_delete_title">ยืนยันการลบระยะไกล</string>
     <string name="confirm_remote_delete_message_fmt">การดำเนินการนี้จะลบ %1$s รายการที่เลือกออกจากฐานข้อมูลระยะไกลอย่างถาวร กล่องข้อความ SMS ระบบ Android จะยังคงปลอดภัย ดำเนินการต่อหรือไม่?</string>
     <string name="btn_confirm_delete_remote">ลบระยะไกล</string>
+
+    <string name="err_key_expired">คีย์ตัวอ่านนี้หมดอายุแล้ว</string>
+    <string name="err_active_installation_exists">มีการติดตั้งตัวอ่านที่ใช้งานอยู่แล้วสำหรับโปรเจ็กต์นี้</string>
+    <string name="err_project_archived">โปรเจ็กต์นี้ถูกเก็บถาวรบนเซิร์ฟเวอร์แล้ว</string>
+    <string name="err_project_expired">โปรเจ็กต์นี้หมดอายุบนเซิร์ฟเวอร์แล้ว</string>
+    <string name="err_key_permission_denied">คีย์นี้ไม่มีสิทธิ์ในการเข้าถึงตัวอ่าน</string>
+    <string name="err_device_revoked">การติดตั้งอุปกรณ์นี้ถูกเพิกถอนแล้ว</string>
+    <string name="err_device_limit_reached">ถึงขีดจำกัดอุปกรณ์สูงสุดสำหรับคีย์นี้แล้ว</string>
+    <string name="err_device_id_required">แบ็กเอนด์ต้องการรหัสระบุอุปกรณ์</string>
+    <string name="err_database_url_mismatch">URL ฐานข้อมูลที่ป้อนไม่ตรงกับการตั้งค่าโปรเจ็กต์</string>
+    <string name="err_rate_limited_retry_fmt">เกินขีดจำกัดอัตราคำขอ โปรดลองอีกครั้งใน %1$s วินาที</string>
+    <string name="err_rate_limited">เกินขีดจำกัดอัตราคำขอ โปรดลองอีกครั้งในภายหลัง</string>
+    <string name="err_usage_limit_reached">ถึงขีดจำกัดการใช้งานคีย์แล้ว</string>
+    <string name="err_server_configuration">ข้อผิดพลาดการกำหนดค่าเซิร์ฟเวอร์แบ็กเอนด์</string>
+    <string name="inspect_key_type_line_fmt">\nประเภทคีย์: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nรหัสการติดตั้ง: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nสิทธิ์: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nวันหมดอายุคีย์: %1$s</string>
+    <string name="btn_verify_reader_status">ตรวจสอบสถานะตัวอ่าน</string>
+    <string name="toast_reader_status_verified">ตรวจสอบสถานะตัวอ่านกับแบ็กเอนด์แล้ว</string>
+    <string name="toast_reader_status_failed_fmt">ตรวจสอบสถานะตัวอ่านไม่สำเร็จ: %1$s</string>
 </resources>

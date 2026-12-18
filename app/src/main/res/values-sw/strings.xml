@@ -376,4 +376,25 @@
     <string name="confirm_remote_delete_title">Thibitisha Ufutaji wa Mbali</string>
     <string name="confirm_remote_delete_message_fmt">Hatua hii hufuta kabisa rekodi %1$s zilizochaguliwa kutoka hifadhidata ya mbali. Kikasha cha SMS cha mfumo wa Android kitabaki salama. Endelea?</string>
     <string name="btn_confirm_delete_remote">Futa Mbali</string>
+
+    <string name="err_key_expired">Ufunguo huu wa kisomaji muda wake umeisha</string>
+    <string name="err_active_installation_exists">Usakinishaji hai wa kisomaji tayari upo kwa mradi huu</string>
+    <string name="err_project_archived">Mradi huu umehifadhiwa kwenye kumbukumbu ya seva</string>
+    <string name="err_project_expired">Muda wa mradi huu umeisha kwenye seva</string>
+    <string name="err_key_permission_denied">Ufunguo huu hauna ruhusa ya kufikia kisomaji</string>
+    <string name="err_device_revoked">Usakinishaji wa kifaa hiki umebatilishwa</string>
+    <string name="err_device_limit_reached">Kiwango cha juu cha vifaa kimefikiwa kwa ufunguo huu</string>
+    <string name="err_device_id_required">Kitambulisho cha kifaa kinahitajika na seva</string>
+    <string name="err_database_url_mismatch">URL ya hifadhidata iliyoingizwa hailingani na usanidi wa mradi</string>
+    <string name="err_rate_limited_retry_fmt">Kiwango cha maombi kimepitwa. Jaribu tena baada ya sekunde %1$s</string>
+    <string name="err_rate_limited">Kiwango cha maombi kimepitwa. Tafadhali jaribu tena baadaye</string>
+    <string name="err_usage_limit_reached">Kiwango cha matumizi ya ufunguo kimefikiwa</string>
+    <string name="err_server_configuration">Hitilafu ya usanidi wa seva ya nyuma</string>
+    <string name="inspect_key_type_line_fmt">\nAina ya Ufunguo: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nKitambulisho cha Usakinishaji: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nRuhusa: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nMwisho wa Ufunguo: %1$s</string>
+    <string name="btn_verify_reader_status">Thibitisha Hali ya Kisomaji</string>
+    <string name="toast_reader_status_verified">Hali ya kisomaji imethibitishwa na seva</string>
+    <string name="toast_reader_status_failed_fmt">Ukaguzi wa hali ya kisomaji umeshindikana: %1$s</string>
 </resources>

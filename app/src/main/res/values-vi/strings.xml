@@ -372,4 +372,25 @@
     <string name="confirm_remote_delete_title">Xác nhận xóa từ xa</string>
     <string name="confirm_remote_delete_message_fmt">Thao tác này xóa vĩnh viễn %1$s bản ghi đã chọn khỏi cơ sở dữ liệu từ xa. Hộp thư SMS hệ thống Android vẫn nguyên vẹn. Tiếp tục?</string>
     <string name="btn_confirm_delete_remote">Xóa từ xa</string>
+
+    <string name="err_key_expired">Khóa trình đọc này đã hết hạn</string>
+    <string name="err_active_installation_exists">Đã tồn tại bản cài đặt trình đọc đang hoạt động cho dự án này</string>
+    <string name="err_project_archived">Dự án này đã được lưu trữ trên máy chủ</string>
+    <string name="err_project_expired">Dự án này đã hết hạn trên máy chủ</string>
+    <string name="err_key_permission_denied">Khóa này không có quyền truy cập trình đọc</string>
+    <string name="err_device_revoked">Bản cài đặt trên thiết bị này đã bị thu hồi</string>
+    <string name="err_device_limit_reached">Đã đạt giới hạn thiết bị tối đa cho khóa này</string>
+    <string name="err_device_id_required">Máy chủ yêu cầu mã định danh thiết bị</string>
+    <string name="err_database_url_mismatch">URL cơ sở dữ liệu đã nhập không khớp với cấu hình dự án</string>
+    <string name="err_rate_limited_retry_fmt">Vượt quá giới hạn tần suất. Thử lại sau %1$s giây</string>
+    <string name="err_rate_limited">Vượt quá giới hạn tần suất. Vui lòng thử lại sau</string>
+    <string name="err_usage_limit_reached">Đã đạt giới hạn lượt sử dụng khóa</string>
+    <string name="err_server_configuration">Lỗi cấu hình máy chủ phụ trợ</string>
+    <string name="inspect_key_type_line_fmt">\nLoại khóa: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nID cài đặt: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nQuyền: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nHạn khóa: %1$s</string>
+    <string name="btn_verify_reader_status">Xác minh trạng thái trình đọc</string>
+    <string name="toast_reader_status_verified">Đã xác minh trạng thái trình đọc với máy chủ</string>
+    <string name="toast_reader_status_failed_fmt">Kiểm tra trạng thái trình đọc thất bại: %1$s</string>
 </resources>

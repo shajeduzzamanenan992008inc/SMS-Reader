@@ -376,4 +376,25 @@
     <string name="confirm_remote_delete_title">Remote-Löschung bestätigen</string>
     <string name="confirm_remote_delete_message_fmt">Dadurch werden %1$s ausgewählte Datensätze dauerhaft aus der Remote-Datenbank gelöscht. Der Android-SMS-Posteingang bleibt unberührt. Fortfahren?</string>
     <string name="btn_confirm_delete_remote">Remote löschen</string>
+
+    <string name="err_key_expired">Dieser Leseschlüssel ist abgelaufen</string>
+    <string name="err_active_installation_exists">Für dieses Projekt existiert bereits eine aktive Leser-Installation</string>
+    <string name="err_project_archived">Dieses Projekt wurde auf dem Server archiviert</string>
+    <string name="err_project_expired">Dieses Projekt ist auf dem Server abgelaufen</string>
+    <string name="err_key_permission_denied">Dieser Schlüssel besitzt keine Berechtigung für den Leserzugriff</string>
+    <string name="err_device_revoked">Diese Geräteinstallation wurde widerrufen</string>
+    <string name="err_device_limit_reached">Maximales Gerätelimit für diesen Schlüssel erreicht</string>
+    <string name="err_device_id_required">Die Gerätekennung wird vom Backend benötigt</string>
+    <string name="err_database_url_mismatch">Die eingegebene Datenbank-URL stimmt nicht mit der Projektkonfiguration überein</string>
+    <string name="err_rate_limited_retry_fmt">Ratenlimit überschritten. Erneut versuchen in %1$s Sekunden</string>
+    <string name="err_rate_limited">Ratenlimit überschritten. Bitte später erneut versuchen</string>
+    <string name="err_usage_limit_reached">Nutzungslimit des Schlüssels erreicht</string>
+    <string name="err_server_configuration">Konfigurationsfehler des Backend-Servers</string>
+    <string name="inspect_key_type_line_fmt">\nSchlüsseltyp: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nInstallations-ID: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nBerechtigungen: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nSchlüssel läuft ab: %1$s</string>
+    <string name="btn_verify_reader_status">Leserstatus prüfen</string>
+    <string name="toast_reader_status_verified">Leserstatus mit dem Backend verifiziert</string>
+    <string name="toast_reader_status_failed_fmt">Prüfung des Leserstatus fehlgeschlagen: %1$s</string>
 </resources>

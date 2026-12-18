@@ -202,7 +202,9 @@ public final class Projects {
             if (b == null || !b.hasRequiredEndpointAndCredential()) {
                 clearSensitiveFields(p);
                 p.requiresReauth = true;
-                p.lastError = BackendAuthorization.CODE_REAUTH_REQUIRED;
+                if (p.lastError == null || p.lastError.trim().isEmpty()) {
+                    p.lastError = BackendAuthorization.CODE_REAUTH_REQUIRED;
+                }
             } else {
                 p.dbUrl = b.dbUrl;
                 p.key = b.key;

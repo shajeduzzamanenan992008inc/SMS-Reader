@@ -376,4 +376,25 @@
     <string name="confirm_remote_delete_title">தொலைநிலை நீக்கத்தை உறுதிசெய்</string>
     <string name="confirm_remote_delete_message_fmt">இது தொலைநிலை தரவுத்தளத்திலிருந்து தேர்ந்தெடுக்கப்பட்ட %1$s பதிவுகளை நிரந்தரமாக நீக்கும். Android கணினி SMS இன்பாக்ஸ் பாதுகாப்பாக இருக்கும். தொடரவா?</string>
     <string name="btn_confirm_delete_remote">தொலைநிலையை நீக்கு</string>
+
+    <string name="err_key_expired">இந்த ரீடர் விசை காலாவதியாகிவிட்டது</string>
+    <string name="err_active_installation_exists">இந்த திட்டத்திற்கு செயலில் உள்ள ரீடர் நிறுவல் ஏற்கனவே உள்ளது</string>
+    <string name="err_project_archived">இந்த திட்டம் சேவையகத்தில் காப்பகப்படுத்தப்பட்டுள்ளது</string>
+    <string name="err_project_expired">சேவையகத்தில் இந்த திட்டம் காலாவதியாகிவிட்டது</string>
+    <string name="err_key_permission_denied">இந்த விசைக்கு ரீடர் அணுகல் அனுமதி இல்லை</string>
+    <string name="err_device_revoked">இந்த சாதன நிறுவல் ரத்து செய்யப்பட்டுள்ளது</string>
+    <string name="err_device_limit_reached">இந்த விசைக்கான அதிகபட்ச சாதன வரம்பு எட்டப்பட்டது</string>
+    <string name="err_device_id_required">பின்தளத்திற்கு சாதன அடையாளம் தேவைப்படுகிறது</string>
+    <string name="err_database_url_mismatch">உள்ளிட்ட தரவுத்தள URL திட்ட அமைப்புடன் பொருந்தவில்லை</string>
+    <string name="err_rate_limited_retry_fmt">கோரிக்கை வரம்பு மீறப்பட்டது. %1$s வினாடிகளில் மீண்டும் முயற்சிக்கவும்</string>
+    <string name="err_rate_limited">கோரிக்கை வரம்பு மீறப்பட்டது. பின்னர் மீண்டும் முயற்சிக்கவும்</string>
+    <string name="err_usage_limit_reached">விசை பயன்பாட்டு வரம்பு எட்டப்பட்டது</string>
+    <string name="err_server_configuration">பின்தள சேவையக கட்டமைப்பு பிழை</string>
+    <string name="inspect_key_type_line_fmt">\nவிசை வகை: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nநிறுவல் ஐடி: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nஅனுமதிகள்: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nவிசை காலாவதி: %1$s</string>
+    <string name="btn_verify_reader_status">ரீடர் நிலையைச் சரிபார்</string>
+    <string name="toast_reader_status_verified">பின்தளத்துடன் ரீடர் நிலை சரிபார்க்கப்பட்டது</string>
+    <string name="toast_reader_status_failed_fmt">ரீடர் நிலை சரிபார்ப்பு தோல்வியடைந்தது: %1$s</string>
 </resources>

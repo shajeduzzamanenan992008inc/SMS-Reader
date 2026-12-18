@@ -372,4 +372,25 @@
     <string name="confirm_remote_delete_title">確認遠端刪除</string>
     <string name="confirm_remote_delete_message_fmt">這將從遠端資料庫中永久刪除 %1$s 筆選取紀錄。Android 系統簡訊收件匣不受影響。是否繼續？</string>
     <string name="btn_confirm_delete_remote">刪除遠端紀錄</string>
+
+    <string name="err_key_expired">此閱讀器金鑰已過期</string>
+    <string name="err_active_installation_exists">此專案已存在啟用中的閱讀器安裝執行個體</string>
+    <string name="err_project_archived">此專案已在伺服器上封存</string>
+    <string name="err_project_expired">此專案在伺服器上已過期</string>
+    <string name="err_key_permission_denied">此金鑰沒有閱讀器存取權限</string>
+    <string name="err_device_revoked">此裝置安裝執行個體已被撤銷</string>
+    <string name="err_device_limit_reached">已達此金鑰的裝置數量上限</string>
+    <string name="err_device_id_required">後端需要裝置識別碼</string>
+    <string name="err_database_url_mismatch">輸入的資料庫 URL 與專案設定不相符</string>
+    <string name="err_rate_limited_retry_fmt">已超過請求頻率限制。請在 %1$s 秒後重試</string>
+    <string name="err_rate_limited">已超過請求頻率限制。請稍後重試</string>
+    <string name="err_usage_limit_reached">已達金鑰使用次數上限</string>
+    <string name="err_server_configuration">後端伺服器設定錯誤</string>
+    <string name="inspect_key_type_line_fmt">\n金鑰類型: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\n安裝 ID: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\n權限: %1$s</string>
+    <string name="inspect_expires_line_fmt">\n金鑰到期時間: %1$s</string>
+    <string name="btn_verify_reader_status">驗證閱讀器狀態</string>
+    <string name="toast_reader_status_verified">已與後端驗證閱讀器狀態</string>
+    <string name="toast_reader_status_failed_fmt">閱讀器狀態檢查失敗: %1$s</string>
 </resources>

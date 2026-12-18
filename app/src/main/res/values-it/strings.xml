@@ -380,4 +380,25 @@
     <string name="confirm_remote_delete_title">Conferma eliminazione remota</string>
     <string name="confirm_remote_delete_message_fmt">Questa operazione elimina definitivamente %1$s record selezionati dal database remoto. La casella SMS Android resta intatta. Continuare?</string>
     <string name="btn_confirm_delete_remote">Elimina remoto</string>
+
+    <string name="err_key_expired">Questa chiave lettore è scaduta</string>
+    <string name="err_active_installation_exists">Esiste già un\'installazione lettore attiva per questo progetto</string>
+    <string name="err_project_archived">Questo progetto è stato archiviato sul server</string>
+    <string name="err_project_expired">Questo progetto è scaduto sul server</string>
+    <string name="err_key_permission_denied">Questa chiave non dispone dell\'autorizzazione per l\'accesso lettore</string>
+    <string name="err_device_revoked">L\'installazione di questo dispositivo è stata revocata</string>
+    <string name="err_device_limit_reached">Limite massimo di dispositivi raggiunto per questa chiave</string>
+    <string name="err_device_id_required">L\'identificatore del dispositivo è richiesto dal backend</string>
+    <string name="err_database_url_mismatch">L\'URL del database inserito non corrisponde alla configurazione del progetto</string>
+    <string name="err_rate_limited_retry_fmt">Limite di richieste superato. Riprova tra %1$s secondi</string>
+    <string name="err_rate_limited">Limite di richieste superato. Riprova più tardi</string>
+    <string name="err_usage_limit_reached">Limite di utilizzo della chiave raggiunto</string>
+    <string name="err_server_configuration">Errore di configurazione del server backend</string>
+    <string name="inspect_key_type_line_fmt">\nTipo di chiave: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nID installazione: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nAutorizzazioni: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nScadenza chiave: %1$s</string>
+    <string name="btn_verify_reader_status">Verifica stato lettore</string>
+    <string name="toast_reader_status_verified">Stato del lettore verificato con il backend</string>
+    <string name="toast_reader_status_failed_fmt">Verifica dello stato del lettore non riuscita: %1$s</string>
 </resources>

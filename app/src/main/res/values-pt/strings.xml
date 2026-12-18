@@ -380,4 +380,25 @@
     <string name="confirm_remote_delete_title">Confirmar exclusão remota</string>
     <string name="confirm_remote_delete_message_fmt">Isso exclui permanentemente %1$s registro(s) selecionado(s) do banco remoto. A caixa de SMS do Android permanece intacta. Continuar?</string>
     <string name="btn_confirm_delete_remote">Excluir remoto</string>
+
+    <string name="err_key_expired">Esta chave de leitor expirou</string>
+    <string name="err_active_installation_exists">Já existe uma instalação de leitor ativa para este projeto</string>
+    <string name="err_project_archived">Este projeto foi arquivado no servidor</string>
+    <string name="err_project_expired">Este projeto expirou no servidor</string>
+    <string name="err_key_permission_denied">Esta chave não tem permissão para acesso de leitor</string>
+    <string name="err_device_revoked">A instalação deste dispositivo foi revogada</string>
+    <string name="err_device_limit_reached">Limite máximo de dispositivos atingido para esta chave</string>
+    <string name="err_device_id_required">O identificador do dispositivo é obrigatório no servidor</string>
+    <string name="err_database_url_mismatch">A URL de banco de dados informada não corresponde à configuração do projeto</string>
+    <string name="err_rate_limited_retry_fmt">Limite de requisições excedido. Tente novamente em %1$s segundos</string>
+    <string name="err_rate_limited">Limite de requisições excedido. Tente novamente mais tarde</string>
+    <string name="err_usage_limit_reached">Limite de uso da chave atingido</string>
+    <string name="err_server_configuration">Erro de configuração do servidor backend</string>
+    <string name="inspect_key_type_line_fmt">\nTipo de chave: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nID da instalação: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nPermissões: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nValidade da chave: %1$s</string>
+    <string name="btn_verify_reader_status">Verificar status do leitor</string>
+    <string name="toast_reader_status_verified">Status do leitor verificado no servidor</string>
+    <string name="toast_reader_status_failed_fmt">Falha ao verificar status do leitor: %1$s</string>
 </resources>

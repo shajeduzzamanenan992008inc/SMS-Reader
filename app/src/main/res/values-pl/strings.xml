@@ -384,4 +384,25 @@
     <string name="confirm_remote_delete_title">Potwierdź zdalne usunięcie</string>
     <string name="confirm_remote_delete_message_fmt">Spowoduje to trwałe usunięcie %1$s wybranych wpisów ze zdalnej bazy danych. Systemowa skrzynka SMS Androida pozostanie nienaruszona. Kontynuować?</string>
     <string name="btn_confirm_delete_remote">Usuń zdalnie</string>
+
+    <string name="err_key_expired">Ten klucz czytnika wygasł</string>
+    <string name="err_active_installation_exists">Dla tego projektu istnieje już aktywna instalacja czytnika</string>
+    <string name="err_project_archived">Ten projekt został zarchiwizowany na serwerze</string>
+    <string name="err_project_expired">Ten projekt wygasł na serwerze</string>
+    <string name="err_key_permission_denied">Ten klucz nie ma uprawnień dostępu czytnika</string>
+    <string name="err_device_revoked">Instalacja tego urządzenia została unieważniona</string>
+    <string name="err_device_limit_reached">Osiągnięto maksymalny limit urządzeń dla tego klucza</string>
+    <string name="err_device_id_required">Identyfikator urządzenia jest wymagany przez serwer</string>
+    <string name="err_database_url_mismatch">Podany adres URL bazy danych nie pasuje do konfiguracji projektu</string>
+    <string name="err_rate_limited_retry_fmt">Przekroczono limit zapytań. Spróbuj ponownie za %1$s s</string>
+    <string name="err_rate_limited">Przekroczono limit zapytań. Spróbuj ponownie później</string>
+    <string name="err_usage_limit_reached">Osiągnięto limit użycia klucza</string>
+    <string name="err_server_configuration">Błąd konfiguracji serwera zaplecza</string>
+    <string name="inspect_key_type_line_fmt">\nTyp klucza: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nID instalacji: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nUprawnienia: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nWygaśnięcie klucza: %1$s</string>
+    <string name="btn_verify_reader_status">Sprawdź status czytnika</string>
+    <string name="toast_reader_status_verified">Status czytnika zweryfikowany z serwerem</string>
+    <string name="toast_reader_status_failed_fmt">Sprawdzanie statusu czytnika nie powiodło się: %1$s</string>
 </resources>

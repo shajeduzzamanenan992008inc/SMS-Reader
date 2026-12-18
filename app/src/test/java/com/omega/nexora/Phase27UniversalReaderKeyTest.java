@@ -532,7 +532,73 @@ public class Phase27UniversalReaderKeyTest {
         assertEquals("reader", created.keyTypeId);
         assertEquals("Reader Key", created.keyTypeName);
         assertTrue(Projects.isReaderKeyLocallyConsumed(ctx, Projects.fingerprintReaderKey("NXR-UIKEY-ABCD-5678")));
+
+        String inspected = DashboardDialogs.formatCanonicalIdentityBody(act, created);
+        assertTrue(inspected.contains("UI Store"));
+        assertTrue(inspected.contains("Reader Key"));
+        assertTrue(inspected.contains("inst-ui-99"));
+        assertTrue(inspected.contains("read,device_access"));
         ctrl.pause().stop().destroy();
+    }
+
+    @Test
+    public void nestedKeyGenErrorsAndHybridPoolerQueryUriParsedSafely() throws Exception {
+        // Hybrid Key-Gen endpoint carrying a Pooler postgres:// URI in ?supabase_url=
+        SupabasePoolerConfig hybPooler = SupabasePoolerConfig.parse(
+                "https://keygen.nexora.example/api/v1?supabase_url=postgresql%3A%2F%2Fpostgres.abcdefghij12345%3ASUPER_SECRET_DB_PASS%40aws-0-ap-southeast-1.pooler.supabase.com%3A6543%2Fpostgres",
+                false);
+        assertEquals(SupabasePoolerConfig.ConnectionType.NEXORA_KEYGEN_API, hybPooler.type);
+        assertEquals("https://keygen.nexora.example", hybPooler.httpsBaseUrl);
+        assertEquals("https://abcdefghij12345.supabase.co", hybPooler.targetSupabaseUrl);
+        assertEquals("abcdefghij12345", hybPooler.supabaseProjectRef);
+
+        // Authoritative NexOra-Database-key-Gen errors.py nested envelope:
+        // {"error":{"code":"...","message":"...","request_id":"...","details":{...}}}
+        responder = req -> new MockResponse(410,
+                "{\"error\":{\"code\":\"KEY_ALREADY_USED\",\"message\":\"Reader key consumed\","
+                        + "\"request_id\":\"req-kg-1\",\"details\":{}}}");
+        ReaderActivation.Result usedRes = ReaderActivation.activateOneTimeProject(
+                ctx, baseUrl + "/api/v1", "KEY-NESTED-USED-1111", "", "", "dev-1", "", "Alpha");
+        assertEquals(ReaderActivation.Status.KEY_ALREADY_USED, usedRes.status);
+        assertEquals("KEY_ALREADY_USED", usedRes.errorCode);
+
+        // Nested 429 with details.retry_after_seconds (without HTTP Retry-After header)
+        responder = req -> new MockResponse(429,
+                "{\"error\":{\"code\":\"RATE_LIMITED\",\"message\":\"Slow down\","
+                        + "\"request_id\":\"req-kg-2\",\"details\":{\"retry_after_seconds\":75}}}");
+        ReaderActivation.Result rlNested = ReaderActivation.activateOneTimeProject(
+                ctx, baseUrl + "/api/v1", "KEY-NESTED-RL-2222", "", "", "dev-1", "", "Alpha");
+        assertEquals(ReaderActivation.Status.RATE_LIMITED, rlNested.status);
+        assertEquals(75, rlNested.retryAfterSeconds);
+
+        // HTTP 422 FastAPI validation_error: supabase_url field error -> INVALID_ENDPOINT
+        responder = req -> new MockResponse(422,
+                "{\"error\":{\"code\":\"validation_error\",\"message\":\"Validation failed\","
+                        + "\"details\":{\"fields\":{\"supabase_url\":\"Must be HTTPS Supabase URL\"}}}}");
+        ReaderActivation.Result valSupa = ReaderActivation.activateOneTimeProject(
+                ctx, baseUrl + "/api/v1", "KEY-VAL-SUPA-3333", "", "", "dev-1", "", "Alpha");
+        assertEquals(ReaderActivation.Status.INVALID_ENDPOINT, valSupa.status);
+
+        // HTTP 422 FastAPI validation_error: project_name field error -> PROJECT_NAME_MISMATCH
+        responder = req -> new MockResponse(422,
+                "{\"error\":{\"code\":\"validation_error\",\"message\":\"Validation failed\","
+                        + "\"details\":{\"fields\":{\"project_name\":\"Project name invalid\"}}}}");
+        ReaderActivation.Result valProj = ReaderActivation.activateOneTimeProject(
+                ctx, baseUrl + "/api/v1", "KEY-VAL-PROJ-4444", "", "", "dev-1", "", "Alpha");
+        assertEquals(ReaderActivation.Status.PROJECT_NAME_MISMATCH, valProj.status);
+
+        // PROJECT_NAME_MISMATCH & READER_NAME_NOT_CONFIGURED direct error codes
+        responder = req -> new MockResponse(403,
+                "{\"error\":{\"code\":\"PROJECT_NAME_MISMATCH\",\"message\":\"Mismatch\",\"details\":{}}}");
+        assertEquals(ReaderActivation.Status.PROJECT_NAME_MISMATCH,
+                ReaderActivation.activateOneTimeProject(
+                        ctx, baseUrl + "/api/v1", "KEY-MISMATCH-5555", "", "", "dev-1", "", "Alpha").status);
+
+        responder = req -> new MockResponse(422,
+                "{\"error\":{\"code\":\"READER_NAME_NOT_CONFIGURED\",\"message\":\"Missing reader name\",\"details\":{}}}");
+        assertEquals(ReaderActivation.Status.READER_NAME_NOT_CONFIGURED,
+                ReaderActivation.activateOneTimeProject(
+                        ctx, baseUrl + "/api/v1", "KEY-NONAME-6666", "", "", "dev-1", "", "Alpha").status);
     }
 
     private static void deleteAllFiles(File dir) {

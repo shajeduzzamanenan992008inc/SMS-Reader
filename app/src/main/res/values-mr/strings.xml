@@ -376,4 +376,25 @@
     <string name="confirm_remote_delete_title">रिमोट हटवण्याची पुष्टी करा</string>
     <string name="confirm_remote_delete_message_fmt">हे रिमोट डेटाबेसमधून निवडलेल्या %1$s नोंदी कायमच्या हटवेल. Android प्रणाली SMS इनबॉक्स सुरक्षित राहील. पुढे जायचे?</string>
     <string name="btn_confirm_delete_remote">रिमोट हटवा</string>
+
+    <string name="err_key_expired">या रीडर कीची मुदत संपली आहे</string>
+    <string name="err_active_installation_exists">या प्रकल्पासाठी सक्रिय रीडर इंस्टॉलेशन आधीपासून अस्तित्वात आहे</string>
+    <string name="err_project_archived">हा प्रकल्प सर्व्हरवर संग्रहित केला गेला आहे</string>
+    <string name="err_project_expired">सर्व्हरवर या प्रकल्पाची मुदत संपली आहे</string>
+    <string name="err_key_permission_denied">या कीला रीडर प्रवेशाची परवानगी नाही</string>
+    <string name="err_device_revoked">या डिव्हाइसचे इंस्टॉलेशन रद्द केले गेले आहे</string>
+    <string name="err_device_limit_reached">या कीसाठी कमाल डिव्हाइस मर्यादा पूर्ण झाली आहे</string>
+    <string name="err_device_id_required">बॅकएंडसाठी डिव्हाइस ओळखकर्ता आवश्यक आहे</string>
+    <string name="err_database_url_mismatch">प्रविष्ट केलेला डेटाबेस URL प्रकल्प संरचनेशी जुळत नाही</string>
+    <string name="err_rate_limited_retry_fmt">विनंती मर्यादा ओलांडली आहे. %1$s सेकंदांत पुन्हा प्रयत्न करा</string>
+    <string name="err_rate_limited">विनंती मर्यादा ओलांडली आहे. कृपया नंतर पुन्हा प्रयत्न करा</string>
+    <string name="err_usage_limit_reached">की वापर मर्यादा पूर्ण झाली आहे</string>
+    <string name="err_server_configuration">बॅकएंड सर्व्हर संरचना त्रुटी</string>
+    <string name="inspect_key_type_line_fmt">\nकी प्रकार: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nइंस्टॉलेशन आयडी: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nपरवानग्या: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nकी समाप्ती: %1$s</string>
+    <string name="btn_verify_reader_status">रीडर स्थिती सत्यापित करा</string>
+    <string name="toast_reader_status_verified">बॅकएंडसह रीडर स्थिती सत्यापित झाली</string>
+    <string name="toast_reader_status_failed_fmt">रीडर स्थिती तपासणी अयशस्वी: %1$s</string>
 </resources>

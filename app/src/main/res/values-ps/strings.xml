@@ -376,4 +376,25 @@
     <string name="confirm_remote_delete_title">د لیرې ړنګولو تایید</string>
     <string name="confirm_remote_delete_message_fmt">دا به له لیرې ډیټابیس څخه %1$s ټاکل شوي ریکارډونه تل لپاره ړنګ کړي. د انډرایډ سیسټم SMS ان باکس خوندي پاتې کیږي. دوام ورکوئ؟</string>
     <string name="btn_confirm_delete_remote">لیرې ړنګول</string>
+
+    <string name="err_key_expired">د دې لوستونکي کلي موده پای ته رسېدلې ده</string>
+    <string name="err_active_installation_exists">د دې پروژې لپاره له وړاندې یو فعال لوستونکی نصب شتون لري</string>
+    <string name="err_project_archived">دا پروژه په سرور کې آرشیف شوې ده</string>
+    <string name="err_project_expired">دا پروژه په سرور کې پای ته رسېدلې ده</string>
+    <string name="err_key_permission_denied">دا کلي د لوستونکي لاسرسي اجازه نه لري</string>
+    <string name="err_device_revoked">د دې وسیلې نصب لغوه شوی دی</string>
+    <string name="err_device_limit_reached">د دې کلي لپاره د وسایلو اعظمي حد بشپړ شوی دی</string>
+    <string name="err_device_id_required">بیک اینډ د وسیلې پېژندونکي ته اړتیا لري</string>
+    <string name="err_database_url_mismatch">ننوتل شوې ډیټابیس یو آر ایل د پروژې له تنظیماتو سره سمون نه لري</string>
+    <string name="err_rate_limited_retry_fmt">د غوښتنو حد پوره شو. له %1$s ثانیو وروسته بیا هڅه وکړئ</string>
+    <string name="err_rate_limited">د غوښتنو حد پوره شو. مهرباني وکړئ وروسته بیا هڅه وکړئ</string>
+    <string name="err_usage_limit_reached">د کلي د کارونې حد بشپړ شوی دی</string>
+    <string name="err_server_configuration">د بیک اینډ سرور د تنظیم تېروتنه</string>
+    <string name="inspect_key_type_line_fmt">\nد کلي ډول: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nد نصب پېژند: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nاجازې: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nد کلي پای نېټه: %1$s</string>
+    <string name="btn_verify_reader_status">د لوستونکي حالت تایید کړئ</string>
+    <string name="toast_reader_status_verified">د لوستونکي حالت له سرور سره تایید شو</string>
+    <string name="toast_reader_status_failed_fmt">د لوستونکي حالت کتنه ناکامه شوه: %1$s</string>
 </resources>

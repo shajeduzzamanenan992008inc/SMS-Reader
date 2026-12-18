@@ -376,4 +376,25 @@
     <string name="confirm_remote_delete_title">Uzak Silmeyi Onayla</string>
     <string name="confirm_remote_delete_message_fmt">Bu işlem seçili %1$s kaydı uzak veritabanından kalıcı olarak siler. Android sistem SMS Gelen Kutusu korunur. Devam edilsin mi?</string>
     <string name="btn_confirm_delete_remote">Uzağı Sil</string>
+
+    <string name="err_key_expired">Bu Okuyucu Anahtarının süresi doldu</string>
+    <string name="err_active_installation_exists">Bu proje için zaten etkin bir okuyucu kurulumu mevcut</string>
+    <string name="err_project_archived">Bu proje sunucuda arşivlendi</string>
+    <string name="err_project_expired">Bu projenin sunucudaki süresi doldu</string>
+    <string name="err_key_permission_denied">Bu anahtarın okuyucu erişim izni yok</string>
+    <string name="err_device_revoked">Bu cihaz kurulumu iptal edildi</string>
+    <string name="err_device_limit_reached">Bu anahtar için maksimum cihaz sınırına ulaşıldı</string>
+    <string name="err_device_id_required">Arka uç tarafından cihaz tanımlayıcısı gerekiyor</string>
+    <string name="err_database_url_mismatch">Girilen Veritabanı URL\'si proje yapılandırmasıyla eşleşmiyor</string>
+    <string name="err_rate_limited_retry_fmt">Hız sınırı aşıldı. %1$s saniye içinde yeniden deneyin</string>
+    <string name="err_rate_limited">Hız sınırı aşıldı. Lütfen daha sonra tekrar deneyin</string>
+    <string name="err_usage_limit_reached">Anahtar kullanım sınırına ulaşıldı</string>
+    <string name="err_server_configuration">Arka uç sunucu yapılandırma hatası</string>
+    <string name="inspect_key_type_line_fmt">\nAnahtar Türü: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nKurulum Kimliği: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nİzinler: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nAnahtar Bitiş Tarihi: %1$s</string>
+    <string name="btn_verify_reader_status">Okuyucu Durumunu Doğrula</string>
+    <string name="toast_reader_status_verified">Okuyucu durumu arka uç ile doğrulandı</string>
+    <string name="toast_reader_status_failed_fmt">Okuyucu durum kontrolü başarısız: %1$s</string>
 </resources>

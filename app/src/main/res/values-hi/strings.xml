@@ -376,4 +376,25 @@
     <string name="confirm_remote_delete_title">रिमोट हटाने की पुष्टि करें</string>
     <string name="confirm_remote_delete_message_fmt">यह रिमोट डेटाबेस से %1$s चयनित रिकॉर्ड स्थायी रूप से हटा देगा। Android सिस्टम SMS इनबॉक्स सुरक्षित रहेगा। जारी रखें?</string>
     <string name="btn_confirm_delete_remote">रिमोट हटाएँ</string>
+
+    <string name="err_key_expired">इस रीडर कुंजी की अवधि समाप्त हो चुकी है</string>
+    <string name="err_active_installation_exists">इस प्रोजेक्ट के लिए एक सक्रिय रीडर इंस्टॉलेशन पहले से मौजूद है</string>
+    <string name="err_project_archived">यह प्रोजेक्ट सर्वर पर संग्रहीत कर दिया गया है</string>
+    <string name="err_project_expired">सर्वर पर इस प्रोजेक्ट की अवधि समाप्त हो चुकी है</string>
+    <string name="err_key_permission_denied">इस कुंजी को रीडर एक्सेस की अनुमति नहीं है</string>
+    <string name="err_device_revoked">इस डिवाइस इंस्टॉलेशन को रद्द कर दिया गया है</string>
+    <string name="err_device_limit_reached">इस कुंजी की अधिकतम डिवाइस सीमा पूरी हो गई है</string>
+    <string name="err_device_id_required">बैकएंड को डिवाइस पहचानकर्ता की आवश्यकता है</string>
+    <string name="err_database_url_mismatch">दर्ज किया गया डेटाबेस यूआरएल प्रोजेक्ट कॉन्फ़िगरेशन से मेल नहीं खाता</string>
+    <string name="err_rate_limited_retry_fmt">अनुरोध सीमा पार हो गई है। %1$s सेकंड में पुनः प्रयास करें</string>
+    <string name="err_rate_limited">अनुरोध सीमा पार हो गई है। कृपया बाद में पुनः प्रयास करें</string>
+    <string name="err_usage_limit_reached">कुंजी उपयोग सीमा पूरी हो गई है</string>
+    <string name="err_server_configuration">बैकएंड सर्वर कॉन्फ़िगरेशन त्रुटि</string>
+    <string name="inspect_key_type_line_fmt">\nकुंजी प्रकार: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nइंस्टॉलेशन आईडी: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nअनुमतियाँ: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nकुंजी समाप्ति: %1$s</string>
+    <string name="btn_verify_reader_status">रीडर स्थिति सत्यापित करें</string>
+    <string name="toast_reader_status_verified">बैकएंड के साथ रीडर स्थिति सत्यापित हुई</string>
+    <string name="toast_reader_status_failed_fmt">रीडर स्थिति जांच विफल: %1$s</string>
 </resources>

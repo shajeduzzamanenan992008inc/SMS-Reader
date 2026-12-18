@@ -266,7 +266,7 @@ public final class DashboardDialogs {
         GlowStyleHelper.styleDialog(dlg);
     }
 
-    private static String formatCanonicalIdentityBody(MainActivity act, Project p) {
+    static String formatCanonicalIdentityBody(MainActivity act, Project p) {
         String notAssigned = act.getString(R.string.not_assigned_value);
         String projId = !p.backendProjectId.isEmpty() ? p.backendProjectId : p.id;
         String canonicalName = !p.canonicalProjectName.isEmpty() ? p.canonicalProjectName : p.name;
@@ -335,7 +335,7 @@ public final class DashboardDialogs {
                 Thread t = new Thread(() -> {
                     String err = "";
                     try {
-                        if (p.hasPlatformCredential()) {
+                        if (p.hasPlatformCredential() || p.hasUniversalPlatformCredential()) {
                             Sync.verifyPlatformStatusNow(act, p);
                         }
                         Sync.verifySchemaAndIdentityNow(act, p);
@@ -357,7 +357,7 @@ public final class DashboardDialogs {
                 t.setDaemon(true);
                 t.start();
             });
-        } else if (p.hasPlatformCredential()) {
+        } else if (p.hasPlatformCredential() || p.hasUniversalPlatformCredential()) {
             b.setPositiveButton(R.string.btn_verify_reader_status, (d, w) -> {
                 Thread t = new Thread(() -> {
                     String err = "";

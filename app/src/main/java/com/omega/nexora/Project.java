@@ -101,6 +101,14 @@ public class Project {
                 && deviceCredential != null && !deviceCredential.trim().isEmpty();
     }
 
+    public boolean hasUniversalPlatformCredential() {
+        return !requiresReauth
+                && !hasPlatformCredential()
+                && keyPlatformUrl != null && !keyPlatformUrl.trim().isEmpty()
+                && key != null && !key.trim().isEmpty()
+                && !"reader".equalsIgnoreCase(keyTypeId != null ? keyTypeId.trim() : "");
+    }
+
     public boolean hasProjectScopedAuth() {
         if (!hasValidCredentials() || backendProjectId == null || backendProjectId.trim().isEmpty()) {
             return false;
@@ -108,7 +116,8 @@ public class Project {
         boolean hasLegacyAuth = authToken != null && !authToken.trim().isEmpty();
         boolean hasPlatformAuth = deviceCredential != null && !deviceCredential.trim().isEmpty()
                 && keyPlatformUrl != null && !keyPlatformUrl.trim().isEmpty();
-        return hasLegacyAuth || hasPlatformAuth;
+        boolean hasUniversalAuth = hasUniversalPlatformCredential();
+        return hasLegacyAuth || hasPlatformAuth || hasUniversalAuth;
     }
 
     public String resolvedHttpsEndpoint() {

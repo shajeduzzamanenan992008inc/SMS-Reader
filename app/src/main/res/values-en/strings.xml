@@ -397,4 +397,25 @@
     <string name="confirm_remote_delete_title">Confirm Remote Deletion</string>
     <string name="confirm_remote_delete_message_fmt">This permanently deletes %1$s selected record(s) from the remote database. Android system SMS Inbox is untouched. Continue?</string>
     <string name="btn_confirm_delete_remote">Delete Remote</string>
+
+    <string name="err_key_expired">This Reader Key has expired</string>
+    <string name="err_active_installation_exists">An active reader installation already exists for this project</string>
+    <string name="err_project_archived">This project has been archived on the server</string>
+    <string name="err_project_expired">This project has expired on the server</string>
+    <string name="err_key_permission_denied">This key does not have permission for reader access</string>
+    <string name="err_device_revoked">This device installation has been revoked</string>
+    <string name="err_device_limit_reached">Maximum device limit reached for this key</string>
+    <string name="err_device_id_required">Device identifier is required by the backend</string>
+    <string name="err_database_url_mismatch">Entered Database URL does not match the project configuration</string>
+    <string name="err_rate_limited_retry_fmt">Rate limit exceeded. Retry in %1$s seconds</string>
+    <string name="err_rate_limited">Rate limit exceeded. Please try again later</string>
+    <string name="err_usage_limit_reached">Key usage limit reached</string>
+    <string name="err_server_configuration">Backend server configuration error</string>
+    <string name="inspect_key_type_line_fmt">\nKey Type: %1$s (%2$s)</string>
+    <string name="inspect_installation_line_fmt">\nInstallation ID: %1$s</string>
+    <string name="inspect_permissions_line_fmt">\nPermissions: %1$s</string>
+    <string name="inspect_expires_line_fmt">\nKey Expires: %1$s</string>
+    <string name="btn_verify_reader_status">Verify Reader Status</string>
+    <string name="toast_reader_status_verified">Reader status verified with backend</string>
+    <string name="toast_reader_status_failed_fmt">Reader status check failed: %1$s</string>
 </resources>
