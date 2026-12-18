@@ -347,6 +347,46 @@ public final class Sync {
         sb.append("]");
     }
 
+    /** Verifies live reader authorization via GET /api/v1/reader/status and fails closed on 401/403. */
+    static boolean verifyPlatformStatusNow(Context ctx, Project p) throws IOException {
+        if (p == null || !p.hasPlatformCredential()) return true;
+        try {
+            JSONObject status = Api.checkPlatformStatus(p.keyPlatformUrl, p.deviceCredential);
+            String st = ReaderActivation.optNullableString(status, "status");
+            String srvPid = ReaderActivation.optNullableString(status, "project_id");
+            String srvName = ReaderActivation.optNullableString(status, "project_name");
+            String srvInst = ReaderActivation.optNullableString(status, "installation_id");
+            if (!st.isEmpty() && !"authorized".equalsIgnoreCase(st) && !"ok".equalsIgnoreCase(st)) {
+                Projects.revokePlatformSession(ctx, p.id, BackendAuthorization.CODE_INSTALLATION_REVOKED);
+                throw new SecurityException(BackendAuthorization.CODE_INSTALLATION_REVOKED);
+            }
+            if (!srvPid.isEmpty() && !srvPid.equals(p.backendProjectId)) {
+                Projects.update(ctx, p.id, x -> {
+                    x.schemaCheckStatus = "MISMATCH";
+                    x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
+                });
+                throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
+            }
+            Projects.update(ctx, p.id, x -> {
+                if (!srvName.isEmpty()) x.canonicalProjectName = srvName;
+                if (!srvInst.isEmpty()) x.installationId = srvInst;
+                x.activationStatus = "ACTIVE";
+                x.lastValidatedAt = System.currentTimeMillis();
+                x.updatedAt = System.currentTimeMillis();
+            });
+            return true;
+        } catch (HttpError he) {
+            if (he.code == 401 || he.code == 403) {
+                String errCode = !he.serverErrorCode.isEmpty()
+                        ? he.serverErrorCode
+                        : (he.code == 401 ? "UNAUTHORIZED" : BackendAuthorization.CODE_INSTALLATION_REVOKED);
+                Projects.revokePlatformSession(ctx, p.id, errCode);
+                throw new SecurityException(errCode);
+            }
+            throw he;
+        }
+    }
+
     static int syncAuthorizedProject(Context ctx, final Project p, List<Sms> snapshot) throws IOException {
         if (Projects.isDeleted(ctx, p.id)) {
             Store.quarantineDeletedProject(ctx, p.id);
@@ -354,6 +394,37 @@ public final class Sync {
         }
         if (!BackendAuthorization.canUploadSms(p)) {
             throw new SecurityException(BackendAuthorization.CODE_BLOCKED);
+        }
+
+        if (p.hasPlatformCredential()) {
+            if (!p.hasKeyPermission("device_access")) {
+                Projects.revokePlatformSession(ctx, p.id, BackendAuthorization.CODE_PERMISSION_DENIED);
+                throw new SecurityException(BackendAuthorization.CODE_PERMISSION_DENIED);
+            }
+            try {
+                JSONObject hb = Api.sendPlatformHeartbeat(p.keyPlatformUrl, p.deviceCredential);
+                String hbProjName = ReaderActivation.optNullableString(hb, "project_name");
+                String hbProjId = ReaderActivation.optNullableString(hb, "project_id");
+                if (!hbProjId.isEmpty() && !hbProjId.equals(p.backendProjectId)) {
+                    Projects.update(ctx, p.id, x -> {
+                        x.schemaCheckStatus = "MISMATCH";
+                        x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
+                    });
+                    throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
+                }
+                if (!hbProjName.isEmpty() && !hbProjName.equals(p.canonicalProjectName)) {
+                    Projects.update(ctx, p.id, x -> x.canonicalProjectName = hbProjName);
+                }
+            } catch (HttpError he) {
+                if (he.code == 401 || he.code == 403) {
+                    String errCode = !he.serverErrorCode.isEmpty()
+                            ? he.serverErrorCode
+                            : (he.code == 401 ? "UNAUTHORIZED" : BackendAuthorization.CODE_INSTALLATION_REVOKED);
+                    Projects.revokePlatformSession(ctx, p.id, errCode);
+                    throw new SecurityException(errCode);
+                }
+                throw he;
+            }
         }
 
         List<Sms> pendingForProject = new ArrayList<>();
@@ -373,6 +444,13 @@ public final class Sync {
                 verifySchemaAndIdentityNow(ctx, p);
             }
             return syncSupabaseProjectBatch(ctx, p, pendingForProject);
+        }
+
+        if (p.isNexoraPlatformBackend()) {
+            if (!pendingForProject.isEmpty()) {
+                throw new SecurityException(BackendAuthorization.CODE_BLOCKED);
+            }
+            return 0;
         }
 
         int sent = 0;
@@ -529,7 +607,15 @@ public final class Sync {
 
     public static String errorText(Context ctx, Exception e) {
         Context loc = LocaleManager.wrap(ctx);
-        if (e instanceof HttpError) return loc.getString(R.string.err_http_server_fmt, ((HttpError) e).code);
+        if (e instanceof HttpError) {
+            HttpError he = (HttpError) e;
+            if (he.code == 429) {
+                return he.retryAfterSeconds > 0
+                        ? loc.getString(R.string.err_rate_limited_retry_fmt, Ui.count(loc, he.retryAfterSeconds))
+                        : loc.getString(R.string.err_rate_limited);
+            }
+            return loc.getString(R.string.err_http_server_fmt, he.code);
+        }
         if (e instanceof KeyDisabled) return loc.getString(R.string.err_key_disabled);
         return loc.getString(R.string.err_no_internet);
     }

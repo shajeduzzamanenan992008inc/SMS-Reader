@@ -32,18 +32,36 @@ public final class ReaderActivation {
     public static final String CODE_PROJECT_INACTIVE = "PROJECT_INACTIVE_OR_DELETED";
     public static final String CODE_PROJECT_NAME_MISMATCH = "PROJECT_NAME_MISMATCH";
     public static final String CODE_READER_NAME_NOT_CONFIGURED = "READER_NAME_NOT_CONFIGURED";
-    public static final String CODE_SCHEMA_INVALID = BackendAuthorization.CODE_SCHEMA_INVALID;
+    public static final String CODE_KEY_EXPIRED = "KEY_EXPIRED";
+    public static final String CODE_ACTIVE_INSTALLATION_EXISTS = "ACTIVE_INSTALLATION_EXISTS";
+    public static final String CODE_PERMISSION_DENIED = BackendAuthorization.CODE_PERMISSION_DENIED;
+    public static final String CODE_PROJECT_ARCHIVED = "PROJECT_ARCHIVED";
+    public static final String CODE_PROJECT_EXPIRED = "PROJECT_EXPIRED";
+    public static final String CODE_RATE_LIMITED = BackendAuthorization.CODE_RATE_LIMITED;
 
-    private static final Pattern READER_KEY_PATTERN = Pattern.compile("^[A-Za-z0-9_-]{4,64}$");
+    private static final Pattern READER_KEY_PATTERN = Pattern.compile("^[A-Za-z0-9_-]{4,100}$");
+    private static final Pattern UNIVERSAL_KEY_PATTERN = Pattern.compile("^[A-Za-z0-9_-]{4,200}$");
 
     public enum Status {
         ACTIVATED,
         KEY_NOT_FOUND,
         KEY_DISABLED,
         KEY_ALREADY_USED,
+        KEY_EXPIRED,
         PROJECT_INACTIVE,
+        PROJECT_ARCHIVED,
+        PROJECT_EXPIRED,
         PROJECT_NAME_MISMATCH,
         READER_NAME_NOT_CONFIGURED,
+        ACTIVE_INSTALLATION_EXISTS,
+        PERMISSION_DENIED,
+        DEVICE_REVOKED,
+        DEVICE_LIMIT_REACHED,
+        DEVICE_ID_REQUIRED,
+        RATE_LIMITED,
+        USAGE_LIMIT_REACHED,
+        DATABASE_URL_MISMATCH,
+        SERVER_CONFIGURATION_ERROR,
         SCHEMA_VALIDATION_FAILED,
         INVALID_ENDPOINT,
         INVALID_KEY_FORMAT,
@@ -61,6 +79,13 @@ public final class ReaderActivation {
         public final String readerId;
         public final String readerName; // Empty when omitted by key-gen backend; NEVER fabricated
         public final String readerKeyId;
+        public final String installationId;
+        public final String deviceCredential;
+        public final String keyPlatformUrl;
+        public final String keyTypeId;
+        public final String keyTypeName;
+        public final String keyPermissions;
+        public final String keyExpiresAt;
         public final String activationStatus;
         public final String keyStatus;
         public final String databaseProvider;
@@ -74,6 +99,7 @@ public final class ReaderActivation {
         public final String activationNonce;
         public final boolean recovered;
         public final long consumedAt;
+        public final int retryAfterSeconds;
 
         private Result(
                 Status status,
@@ -85,6 +111,13 @@ public final class ReaderActivation {
                 String readerId,
                 String readerName,
                 String readerKeyId,
+                String installationId,
+                String deviceCredential,
+                String keyPlatformUrl,
+                String keyTypeId,
+                String keyTypeName,
+                String keyPermissions,
+                String keyExpiresAt,
                 String activationStatus,
                 String keyStatus,
                 String databaseProvider,
@@ -97,7 +130,8 @@ public final class ReaderActivation {
                 String keyPrefix,
                 String activationNonce,
                 boolean recovered,
-                long consumedAt) {
+                long consumedAt,
+                int retryAfterSeconds) {
             this.status = status;
             this.httpCode = httpCode;
             this.errorCode = errorCode;
@@ -107,6 +141,13 @@ public final class ReaderActivation {
             this.readerId = readerId != null ? readerId : "";
             this.readerName = readerName != null ? readerName : "";
             this.readerKeyId = readerKeyId != null ? readerKeyId : "";
+            this.installationId = installationId != null ? installationId : "";
+            this.deviceCredential = deviceCredential != null ? deviceCredential : "";
+            this.keyPlatformUrl = keyPlatformUrl != null ? keyPlatformUrl : "";
+            this.keyTypeId = keyTypeId != null ? keyTypeId : "";
+            this.keyTypeName = keyTypeName != null ? keyTypeName : "";
+            this.keyPermissions = keyPermissions != null ? keyPermissions : "";
+            this.keyExpiresAt = keyExpiresAt != null ? keyExpiresAt : "";
             this.activationStatus = activationStatus != null ? activationStatus : "ACTIVE";
             this.keyStatus = keyStatus != null ? keyStatus : "USED";
             this.databaseProvider = databaseProvider != null ? databaseProvider : "";
@@ -121,6 +162,7 @@ public final class ReaderActivation {
             this.activationNonce = activationNonce != null ? activationNonce : "";
             this.recovered = recovered;
             this.consumedAt = consumedAt;
+            this.retryAfterSeconds = Math.max(0, retryAfterSeconds);
         }
 
         public boolean isActivated() {
@@ -129,9 +171,10 @@ public final class ReaderActivation {
 
         static Result ok() {
             return new Result(Status.ACTIVATED, 200, "", null,
-                    "", "", "", "", "", "ACTIVE", "USED", "", 0,
+                    "", "", "", "", "", "", "", "", "", "", "", "",
+                    "ACTIVE", "USED", "", 0,
                     "", "", "", SupabasePoolerConfig.ConnectionType.HTTPS_GATEWAY,
-                    "", "", "", false, System.currentTimeMillis());
+                    "", "", "", false, System.currentTimeMillis(), 0);
         }
 
         static Result okOneTime(
@@ -156,22 +199,70 @@ public final class ReaderActivation {
             return new Result(
                     Status.ACTIVATED, 200, "", null,
                     backendProjectId, backendProjectName, readerId, readerName, readerKeyId,
+                    "", "", "", "", "", "", "",
                     activationStatus, keyStatus, databaseProvider, schemaVersion,
                     authToken, effectiveHttpsUrl, canonicalInput,
-                    connectionType, keyFingerprint, keyPrefix, activationNonce, recovered, consumedAt
+                    connectionType, keyFingerprint, keyPrefix, activationNonce, recovered, consumedAt, 0
+            );
+        }
+
+        static Result okPlatform(
+                String backendProjectId,
+                String backendProjectName,
+                String readerId,
+                String readerName,
+                String readerKeyId,
+                String installationId,
+                String deviceCredential,
+                String keyPlatformUrl,
+                String keyTypeId,
+                String keyTypeName,
+                String keyPermissions,
+                String keyExpiresAt,
+                String activationStatus,
+                String keyStatus,
+                String databaseProvider,
+                String authToken,
+                String effectiveHttpsUrl,
+                String canonicalInput,
+                SupabasePoolerConfig.ConnectionType connectionType,
+                String keyFingerprint,
+                String keyPrefix,
+                String activationNonce,
+                long consumedAt) {
+            return new Result(
+                    Status.ACTIVATED, 200, "", null,
+                    backendProjectId, backendProjectName, readerId, readerName, readerKeyId,
+                    installationId, deviceCredential, keyPlatformUrl,
+                    keyTypeId, keyTypeName, keyPermissions, keyExpiresAt,
+                    activationStatus, keyStatus, databaseProvider, 0,
+                    authToken, effectiveHttpsUrl, canonicalInput,
+                    connectionType, keyFingerprint, keyPrefix, activationNonce, false, consumedAt, 0
             );
         }
 
         static Result fail(Status status, int httpCode, String errorCode, IOException ioError) {
-            return failWithProjectName(status, httpCode, errorCode, "", ioError);
+            return failWithProjectName(status, httpCode, errorCode, "", ioError, 0);
+        }
+
+        static Result failWithRetry(Status status, int httpCode, String errorCode, IOException ioError, int retryAfterSeconds) {
+            return failWithProjectName(status, httpCode, errorCode, "", ioError, retryAfterSeconds);
         }
 
         static Result failWithProjectName(
                 Status status, int httpCode, String errorCode, String canonicalProjectName, IOException ioError) {
+            return failWithProjectName(status, httpCode, errorCode, canonicalProjectName, ioError, 0);
+        }
+
+        static Result failWithProjectName(
+                Status status, int httpCode, String errorCode, String canonicalProjectName,
+                IOException ioError, int retryAfterSeconds) {
             return new Result(status, httpCode, errorCode != null ? errorCode : "", ioError,
-                    "", canonicalProjectName != null ? canonicalProjectName : "", "", "", "", "INACTIVE", "UNKNOWN", "", 0,
+                    "", canonicalProjectName != null ? canonicalProjectName : "", "", "", "",
+                    "", "", "", "", "", "", "",
+                    "INACTIVE", "UNKNOWN", "", 0,
                     "", "", "", SupabasePoolerConfig.ConnectionType.HTTPS_GATEWAY,
-                    "", "", "", false, 0L);
+                    "", "", "", false, 0L, retryAfterSeconds);
         }
     }
 
@@ -339,6 +430,9 @@ public final class ReaderActivation {
             return Result.fail(Status.KEY_ALREADY_USED, 409, CODE_KEY_ALREADY_USED, null);
         }
 
+        if (cfg.isNexoraPlatform()) {
+            return activateViaNexoraPlatform(ctx, cfg, key, fingerprint, effectiveAuthToken, devId, nonce, expectedProjectName);
+        }
         if (cfg.isSupabase() && !BackendAuthorization.canConsumeSupabaseReaderKey(effectiveAuthToken)) {
             return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 0, CODE_ACTIVATION_BLOCKED, null);
         }
@@ -409,6 +503,329 @@ public final class ReaderActivation {
                 false,
                 System.currentTimeMillis()
         );
+    }
+
+    /**
+     * Activates a project directly against the NexOra Universal Key-Gen Platform API
+     * (`POST {base}/api/v1/reader/activate`), obtaining `project_id`, `project_name`,
+     * `installation_id`, and a single-issue encrypted `device_credential`.
+     */
+    private static Result activateViaNexoraPlatform(
+            Context ctx,
+            SupabasePoolerConfig cfg,
+            String key,
+            String fingerprint,
+            String explicitAuthToken,
+            String deviceId,
+            String existingNonce,
+            String expectedProjectName) {
+        String nonce = (existingNonce != null && !existingNonce.trim().isEmpty())
+                ? existingNonce.trim()
+                : (ctx != null ? Projects.getOrCreatePendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint)
+                : UUID.randomUUID().toString());
+        String devId = (deviceId != null && !deviceId.trim().isEmpty())
+                ? deviceId.trim()
+                : ("dev-" + UUID.randomUUID().toString().substring(0, 12));
+
+        String effectiveSupabaseUrl = cfg.targetSupabaseUrl;
+        String resolvedSupaToken = explicitAuthToken != null ? explicitAuthToken.trim() : "";
+        String resolvedProvider = cfg.type.wireName;
+
+        if (!effectiveSupabaseUrl.isEmpty()) {
+            try {
+                SupabasePoolerConfig supaCfg = SupabasePoolerConfig.parse(
+                        effectiveSupabaseUrl, Api.isAllowLoopbackForTesting());
+                resolvedProvider = supaCfg.type.wireName;
+                if (resolvedSupaToken.isEmpty() && supaCfg.isSupabase() && ctx != null) {
+                    resolvedSupaToken = SupabaseAuthManager.getEffectiveBearerToken(ctx, supaCfg.httpsBaseUrl);
+                }
+            } catch (Exception ignored) { }
+        } else if (ctx != null) {
+            SupabaseAuthManager.Session s = SupabaseAuthManager.loadSession(ctx);
+            if (s.isSignedIn() && !s.supabaseUrl.isEmpty()) {
+                effectiveSupabaseUrl = s.supabaseUrl;
+                resolvedProvider = SupabasePoolerConfig.ConnectionType.SUPABASE_REST.wireName;
+                if (resolvedSupaToken.isEmpty()) {
+                    resolvedSupaToken = s.accessToken;
+                }
+            }
+        }
+        String sentDatabaseUrl = !effectiveSupabaseUrl.isEmpty() ? effectiveSupabaseUrl : cfg.httpsBaseUrl;
+
+        try {
+            JSONObject resp = Api.activatePlatformReader(
+                    cfg.httpsBaseUrl,
+                    expectedProjectName != null ? expectedProjectName.trim() : "",
+                    sentDatabaseUrl,
+                    key,
+                    devId
+            );
+            String st = optNullableString(resp, "status");
+            String projectId = optNullableString(resp, "project_id");
+            String projectName = optNullableString(resp, "project_name");
+            String installationId = optNullableString(resp, "installation_id");
+            String deviceCred = optNullableString(resp, "device_credential");
+            if (projectId.isEmpty() || deviceCred.isEmpty()
+                    || (!st.isEmpty() && !"activated".equalsIgnoreCase(st) && !"ok".equalsIgnoreCase(st))) {
+                return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 200, CODE_ACTIVATION_BLOCKED, null);
+            }
+
+            // Never infer key capabilities from key prefixes; inspect explicit server metadata only.
+            String keyTypeId = optNullableString(resp, "key_type");
+            if (keyTypeId.isEmpty()) keyTypeId = optNullableString(resp, "key_type_id");
+            String keyTypeName = optNullableString(resp, "key_type_name");
+            String keyPermissions = joinPermissions(resp.optJSONArray("permissions"));
+            if (!keyPermissions.isEmpty() && !hasPermissionToken(keyPermissions, "device_access")) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                return Result.fail(Status.PERMISSION_DENIED, 403, CODE_PERMISSION_DENIED, null);
+            }
+            if (keyTypeId.isEmpty()) keyTypeId = "reader";
+            if (keyTypeName.isEmpty()) keyTypeName = "Reader Key";
+            if (keyPermissions.isEmpty()) keyPermissions = "read,device_access";
+
+            String readerId = optNullableString(resp, "reader_id");
+            if (readerId.isEmpty()) readerId = installationId;
+            String readerName = optNullableString(resp, "reader_name"); // NEVER fabricated
+            String readerKeyId = optNullableString(resp, "reader_key_id");
+            if (readerKeyId.isEmpty()) readerKeyId = optNullableString(resp, "key_id");
+            String keyExpiresAt = optNullableString(resp, "expires_at");
+
+            if (ctx != null) {
+                Projects.recordConsumedReaderKey(ctx, fingerprint);
+                Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+            }
+            String storedEndpoint = !effectiveSupabaseUrl.isEmpty() ? effectiveSupabaseUrl : cfg.httpsBaseUrl;
+            return Result.okPlatform(
+                    projectId,
+                    projectName,
+                    readerId,
+                    readerName,
+                    readerKeyId,
+                    installationId,
+                    deviceCred,
+                    cfg.httpsBaseUrl,
+                    keyTypeId,
+                    keyTypeName,
+                    keyPermissions,
+                    keyExpiresAt,
+                    "ACTIVE",
+                    "USED",
+                    resolvedProvider,
+                    resolvedSupaToken,
+                    storedEndpoint,
+                    cfg.canonicalInput,
+                    cfg.type,
+                    fingerprint,
+                    safePrefix(key),
+                    nonce,
+                    System.currentTimeMillis()
+            );
+        } catch (HttpError he) {
+            Result mapped = mapPlatformHttpError(he);
+            if (ctx != null) {
+                if (mapped.status == Status.KEY_ALREADY_USED) {
+                    Projects.recordConsumedReaderKey(ctx, fingerprint);
+                    Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                } else if (he.code >= 400 && he.code < 500 && he.code != 429) {
+                    Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                }
+            }
+            return mapped;
+        } catch (IOException ioe) {
+            return Result.fail(Status.NETWORK_ERROR, 0, "NETWORK_ERROR",
+                    new IOException(SupabasePoolerConfig.scrubSecrets(ioe.getMessage())));
+        } catch (Exception e) {
+            return Result.fail(Status.NETWORK_ERROR, 0, "ACTIVATION_FAILED", null);
+        }
+    }
+
+    /**
+     * Authenticates any of the 20+ built-in or custom Universal Keys against
+     * `POST {base}/api/v1/access/authenticate`. Never infers capabilities from key prefixes;
+     * enforces server-returned `key.type`, `key.type_name`, `key.permissions`, and device binding.
+     */
+    public static Result authenticateUniversalKey(
+            Context ctx,
+            String rawPlatformUrl,
+            String rawKey,
+            String requiredPermission,
+            String optionalProjectId,
+            String deviceId,
+            String deviceName,
+            String deviceModel) {
+        if (ctx != null) {
+            Api.initAuthContext(ctx);
+        }
+        final SupabasePoolerConfig cfg;
+        try {
+            cfg = SupabasePoolerConfig.parse(rawPlatformUrl, Api.isAllowLoopbackForTesting());
+        } catch (IllegalArgumentException e) {
+            return Result.fail(Status.INVALID_ENDPOINT, 0, "INVALID_ENDPOINT",
+                    new IOException(SupabasePoolerConfig.scrubSecrets(e.getMessage())));
+        }
+        if (cfg.requiresHttpsGateway || cfg.httpsBaseUrl.isEmpty()) {
+            return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 0, CODE_ACTIVATION_BLOCKED, null);
+        }
+        String key = rawKey != null ? rawKey.trim() : "";
+        if (!UNIVERSAL_KEY_PATTERN.matcher(key).matches()) {
+            return Result.fail(Status.INVALID_KEY_FORMAT, 0, CODE_INVALID_KEY_FORMAT, null);
+        }
+        String fingerprint = Projects.fingerprintReaderKey(key);
+        try {
+            JSONObject resp = Api.authenticateUniversalKey(
+                    cfg.httpsBaseUrl, key, requiredPermission, optionalProjectId,
+                    deviceId, deviceName, deviceModel, "android"
+            );
+            if (!resp.optBoolean("authenticated", false)) {
+                return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 401, "INVALID_KEY", null);
+            }
+            JSONObject projObj = resp.optJSONObject("project");
+            JSONObject keyObj = resp.optJSONObject("key");
+            JSONObject devObj = resp.optJSONObject("device");
+            if (projObj == null || keyObj == null) {
+                return Result.fail(Status.NETWORK_ERROR, 200, "INVALID_AUTH_RESPONSE", null);
+            }
+            String projId = optNullableString(projObj, "id");
+            String projName = optNullableString(projObj, "name");
+            String keyId = optNullableString(keyObj, "id");
+            String keyHint = optNullableString(keyObj, "hint");
+            String keyTypeId = optNullableString(keyObj, "type");
+            String keyTypeName = optNullableString(keyObj, "type_name");
+            String keyPerms = joinPermissions(keyObj.optJSONArray("permissions"));
+            String expiresAt = optNullableString(keyObj, "expires_at");
+            String boundDeviceId = devObj != null ? optNullableString(devObj, "id") : "";
+
+            if (keyTypeId.isEmpty()) {
+                return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 200, "MISSING_KEY_TYPE", null);
+            }
+            if (requiredPermission != null && !requiredPermission.trim().isEmpty()
+                    && !hasPermissionToken(keyPerms, requiredPermission.trim())) {
+                return Result.fail(Status.PERMISSION_DENIED, 403, CODE_PERMISSION_DENIED, null);
+            }
+
+            return Result.okPlatform(
+                    projId,
+                    projName,
+                    boundDeviceId,
+                    "",
+                    keyId,
+                    boundDeviceId,
+                    "",
+                    cfg.httpsBaseUrl,
+                    keyTypeId,
+                    keyTypeName,
+                    keyPerms,
+                    expiresAt,
+                    "ACTIVE",
+                    "ACTIVE",
+                    cfg.type.wireName,
+                    "",
+                    cfg.httpsBaseUrl,
+                    cfg.canonicalInput,
+                    cfg.type,
+                    fingerprint,
+                    !keyHint.isEmpty() ? keyHint : safePrefix(key),
+                    "",
+                    System.currentTimeMillis()
+            );
+        } catch (HttpError he) {
+            return mapPlatformHttpError(he);
+        } catch (IOException ioe) {
+            return Result.fail(Status.NETWORK_ERROR, 0, "NETWORK_ERROR",
+                    new IOException(SupabasePoolerConfig.scrubSecrets(ioe.getMessage())));
+        } catch (Exception e) {
+            return Result.fail(Status.NETWORK_ERROR, 0, "AUTHENTICATION_FAILED", null);
+        }
+    }
+
+    static Result mapPlatformHttpError(HttpError he) {
+        String code = (he.serverErrorCode != null && !he.serverErrorCode.isEmpty())
+                ? he.serverErrorCode : ("HTTP_" + he.code);
+        String upper = code.toUpperCase(Locale.US);
+        if ("INVALID_DATABASE_URL".equals(upper)) {
+            return Result.fail(Status.INVALID_ENDPOINT, he.code, upper, he);
+        }
+        if ("DATABASE_URL_MISMATCH".equals(upper)) {
+            return Result.fail(Status.DATABASE_URL_MISMATCH, he.code, upper, he);
+        }
+        if ("DEVICE_ID_REQUIRED".equals(upper)) {
+            return Result.fail(Status.DEVICE_ID_REQUIRED, he.code, upper, he);
+        }
+        if ("KEY_NOT_FOUND".equals(upper)) {
+            return Result.fail(Status.KEY_NOT_FOUND, he.code, upper, he);
+        }
+        if ("KEY_PROJECT_MISMATCH".equals(upper) || "PROJECT_MISMATCH".equals(upper)) {
+            return Result.fail(Status.PROJECT_NAME_MISMATCH, he.code, upper, he);
+        }
+        if ("ACTIVE_INSTALLATION_EXISTS".equals(upper)) {
+            return Result.fail(Status.ACTIVE_INSTALLATION_EXISTS, he.code, upper, he);
+        }
+        if ("KEY_ALREADY_USED".equals(upper) || (he.code == 409 && upper.contains("USED"))) {
+            return Result.fail(Status.KEY_ALREADY_USED, he.code, upper, he);
+        }
+        if ("KEY_EXPIRED".equals(upper)) {
+            return Result.fail(Status.KEY_EXPIRED, he.code, upper, he);
+        }
+        if ("KEY_REVOKED".equals(upper) || "KEY_DEACTIVATED".equals(upper)
+                || "KEY_TYPE_INACTIVE".equals(upper) || "KEY_INACTIVE".equals(upper)
+                || "KEY_INVALID_STATE".equals(upper)) {
+            return Result.fail(Status.KEY_DISABLED, he.code, upper, he);
+        }
+        if ("PROJECT_ARCHIVED".equals(upper)) {
+            return Result.fail(Status.PROJECT_ARCHIVED, he.code, upper, he);
+        }
+        if ("PROJECT_EXPIRED".equals(upper)) {
+            return Result.fail(Status.PROJECT_EXPIRED, he.code, upper, he);
+        }
+        if ("PROJECT_NOT_FOUND".equals(upper) || "PROJECT_INACTIVE".equals(upper)) {
+            return Result.fail(Status.PROJECT_INACTIVE, he.code, upper, he);
+        }
+        if ("PERMISSION_DENIED".equals(upper) || "ENDPOINT_PERMISSION_DENIED".equals(upper)) {
+            return Result.fail(Status.PERMISSION_DENIED, he.code, upper, he);
+        }
+        if ("DEVICE_REVOKED".equals(upper)) {
+            return Result.fail(Status.DEVICE_REVOKED, he.code, upper, he);
+        }
+        if ("DEVICE_LIMIT_REACHED".equals(upper)) {
+            return Result.fail(Status.DEVICE_LIMIT_REACHED, he.code, upper, he);
+        }
+        if ("USAGE_LIMIT_REACHED".equals(upper)) {
+            return Result.failWithRetry(Status.USAGE_LIMIT_REACHED, he.code, upper, he, he.retryAfterSeconds);
+        }
+        if ("RATE_LIMITED".equals(upper) || "KEY_RATE_LIMITED".equals(upper) || he.code == 429) {
+            return Result.failWithRetry(Status.RATE_LIMITED, he.code, upper, he, he.retryAfterSeconds);
+        }
+        if ("SERVER_CONFIGURATION_ERROR".equals(upper) || he.code == 503) {
+            return Result.fail(Status.SERVER_CONFIGURATION_ERROR, he.code, upper, he);
+        }
+        if ("INVALID_KEY".equals(upper) || "UNAUTHORIZED".equals(upper) || he.code == 401) {
+            return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, he.code, upper, he);
+        }
+        if (he.code == 422) {
+            return Result.fail(Status.INVALID_KEY_FORMAT, he.code, upper, he);
+        }
+        return Result.fail(Status.NETWORK_ERROR, he.code, upper, he);
+    }
+
+    static String joinPermissions(JSONArray arr) {
+        if (arr == null || arr.length() == 0) return "";
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < arr.length(); i++) {
+            String item = arr.optString(i, "").trim();
+            if (item.isEmpty()) continue;
+            if (sb.length() > 0) sb.append(",");
+            sb.append(item);
+        }
+        return sb.toString();
+    }
+
+    static boolean hasPermissionToken(String csv, String expected) {
+        if (csv == null || csv.trim().isEmpty() || expected == null || expected.trim().isEmpty()) return false;
+        String target = expected.trim().toLowerCase(Locale.US);
+        for (String token : csv.split(",")) {
+            if (target.equals(token.trim().toLowerCase(Locale.US))) return true;
+        }
+        return false;
     }
 
     private static final class PreflightOutcome {

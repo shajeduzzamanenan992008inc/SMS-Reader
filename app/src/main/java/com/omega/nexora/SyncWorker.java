@@ -52,6 +52,11 @@ public class SyncWorker extends Worker {
         String msg = res.message != null ? res.message : "";
         if (msg.contains(BackendAuthorization.CODE_BLOCKED)
                 || msg.contains(BackendAuthorization.CODE_REAUTH_REQUIRED)
+                || msg.contains(BackendAuthorization.CODE_INSTALLATION_REVOKED)
+                || msg.contains(BackendAuthorization.CODE_PERMISSION_DENIED)
+                || msg.contains("PROJECT_ARCHIVED")
+                || msg.contains("PROJECT_EXPIRED")
+                || msg.contains("UNAUTHORIZED")
                 || msg.contains(Brand.CODE_RELEASE_CERT_MISSING)) {
             setWorkerStatus(app, "AUTH_BLOCKED");
             return Result.failure();

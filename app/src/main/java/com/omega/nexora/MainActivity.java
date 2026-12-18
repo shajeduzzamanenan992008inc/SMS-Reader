@@ -1017,6 +1017,32 @@ public class MainActivity extends AppCompatActivity {
                         msg = getString(R.string.toast_schema_validation_failed, diag);
                     } else if (res.status == ReaderActivation.Status.KEY_ALREADY_USED) {
                         msg = getString(R.string.err_reader_key_already_used);
+                    } else if (res.status == ReaderActivation.Status.KEY_EXPIRED) {
+                        msg = getString(R.string.err_key_expired);
+                    } else if (res.status == ReaderActivation.Status.ACTIVE_INSTALLATION_EXISTS) {
+                        msg = getString(R.string.err_active_installation_exists);
+                    } else if (res.status == ReaderActivation.Status.PROJECT_ARCHIVED) {
+                        msg = getString(R.string.err_project_archived);
+                    } else if (res.status == ReaderActivation.Status.PROJECT_EXPIRED) {
+                        msg = getString(R.string.err_project_expired);
+                    } else if (res.status == ReaderActivation.Status.PERMISSION_DENIED) {
+                        msg = getString(R.string.err_key_permission_denied);
+                    } else if (res.status == ReaderActivation.Status.DEVICE_REVOKED) {
+                        msg = getString(R.string.err_device_revoked);
+                    } else if (res.status == ReaderActivation.Status.DEVICE_LIMIT_REACHED) {
+                        msg = getString(R.string.err_device_limit_reached);
+                    } else if (res.status == ReaderActivation.Status.DEVICE_ID_REQUIRED) {
+                        msg = getString(R.string.err_device_id_required);
+                    } else if (res.status == ReaderActivation.Status.DATABASE_URL_MISMATCH) {
+                        msg = getString(R.string.err_database_url_mismatch);
+                    } else if (res.status == ReaderActivation.Status.RATE_LIMITED) {
+                        msg = res.retryAfterSeconds > 0
+                                ? getString(R.string.err_rate_limited_retry_fmt, Ui.count(MainActivity.this, res.retryAfterSeconds))
+                                : getString(R.string.err_rate_limited);
+                    } else if (res.status == ReaderActivation.Status.USAGE_LIMIT_REACHED) {
+                        msg = getString(R.string.err_usage_limit_reached);
+                    } else if (res.status == ReaderActivation.Status.SERVER_CONFIGURATION_ERROR) {
+                        msg = getString(R.string.err_server_configuration);
                     } else if (res.status == ReaderActivation.Status.ACTIVATION_CONTRACT_BLOCKED) {
                         msg = getString(R.string.err_activation_contract_blocked, ReaderActivation.CODE_ACTIVATION_BLOCKED);
                     } else if (res.status == ReaderActivation.Status.INVALID_KEY_FORMAT) {
@@ -1046,6 +1072,13 @@ public class MainActivity extends AppCompatActivity {
                                     p.readerId = res.readerId;
                                     p.readerName = res.readerName; // Remains empty if omitted by key-gen backend
                                     p.readerKeyId = res.readerKeyId;
+                                    p.installationId = res.installationId;
+                                    p.deviceCredential = res.deviceCredential;
+                                    p.keyPlatformUrl = res.keyPlatformUrl;
+                                    p.keyTypeId = res.keyTypeId;
+                                    p.keyTypeName = res.keyTypeName;
+                                    p.keyPermissions = res.keyPermissions;
+                                    p.keyExpiresAt = res.keyExpiresAt;
                                     p.activationStatus = res.activationStatus;
                                     p.keyStatus = res.keyStatus;
                                     p.databaseProvider = res.databaseProvider;
@@ -1062,7 +1095,7 @@ public class MainActivity extends AppCompatActivity {
                                     p.updatedAt = System.currentTimeMillis();
                                 });
                                 Projects.updateCredentials(this, existing.id, res.canonicalInput,
-                                        cfg.isSupabase() ? "" : key);
+                                        (cfg.isSupabase() || cfg.isNexoraPlatform()) ? "" : key);
                                 SyncScheduler.enqueueForProject(this, existing.id);
                                 lastProjSig = ""; lastListSig = "";
                                 renderAll();
@@ -1076,12 +1109,19 @@ public class MainActivity extends AppCompatActivity {
                                 String resolvedName = !res.backendProjectName.isEmpty() ? res.backendProjectName : name;
                                 Project created = new Project(
                                         localId, resolvedName, res.canonicalInput,
-                                        cfg.isSupabase() ? "" : key, 0, "");
+                                        (cfg.isSupabase() || cfg.isNexoraPlatform()) ? "" : key, 0, "");
                                 created.canonicalProjectName = res.backendProjectName;
                                 created.backendProjectId = res.backendProjectId;
                                 created.readerId = res.readerId;
                                 created.readerName = res.readerName; // Remains empty if omitted by key-gen backend
                                 created.readerKeyId = res.readerKeyId;
+                                created.installationId = res.installationId;
+                                created.deviceCredential = res.deviceCredential;
+                                created.keyPlatformUrl = res.keyPlatformUrl;
+                                created.keyTypeId = res.keyTypeId;
+                                created.keyTypeName = res.keyTypeName;
+                                created.keyPermissions = res.keyPermissions;
+                                created.keyExpiresAt = res.keyExpiresAt;
                                 created.activationStatus = res.activationStatus;
                                 created.keyStatus = res.keyStatus;
                                 created.databaseProvider = res.databaseProvider;

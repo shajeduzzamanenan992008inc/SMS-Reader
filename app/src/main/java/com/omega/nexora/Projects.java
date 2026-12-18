@@ -62,6 +62,8 @@ public final class Projects {
         final String effectiveHttpsUrl;
         final String backendProjectId;
         final String authToken;
+        final String deviceCredential;
+        final String keyPlatformUrl;
         final String keyFingerprint;
         final String activationNonce;
         final String connectionType;
@@ -72,6 +74,8 @@ public final class Projects {
                 String effectiveHttpsUrl,
                 String backendProjectId,
                 String authToken,
+                String deviceCredential,
+                String keyPlatformUrl,
                 String keyFingerprint,
                 String activationNonce,
                 String connectionType) {
@@ -80,14 +84,19 @@ public final class Projects {
             this.effectiveHttpsUrl = effectiveHttpsUrl != null ? effectiveHttpsUrl : "";
             this.backendProjectId = backendProjectId != null ? backendProjectId : "";
             this.authToken = authToken != null ? authToken : "";
+            this.deviceCredential = deviceCredential != null ? deviceCredential : "";
+            this.keyPlatformUrl = keyPlatformUrl != null ? keyPlatformUrl : "";
             this.keyFingerprint = keyFingerprint != null ? keyFingerprint : "";
             this.activationNonce = activationNonce != null ? activationNonce : "";
             this.connectionType = connectionType != null ? connectionType : "";
         }
 
         boolean hasRequiredEndpointAndCredential() {
-            boolean hasEndpoint = !dbUrl.trim().isEmpty() || !effectiveHttpsUrl.trim().isEmpty();
+            boolean hasEndpoint = !dbUrl.trim().isEmpty()
+                    || !effectiveHttpsUrl.trim().isEmpty()
+                    || !keyPlatformUrl.trim().isEmpty();
             boolean hasCred = !key.trim().isEmpty()
+                    || !deviceCredential.trim().isEmpty()
                     || (!authToken.trim().isEmpty() && !keyFingerprint.trim().isEmpty());
             return hasEndpoint && hasCred;
         }
@@ -200,6 +209,8 @@ public final class Projects {
                 p.effectiveHttpsUrl = b.effectiveHttpsUrl;
                 p.backendProjectId = b.backendProjectId;
                 p.authToken = b.authToken;
+                p.deviceCredential = b.deviceCredential;
+                p.keyPlatformUrl = b.keyPlatformUrl;
                 p.keyFingerprint = b.keyFingerprint;
                 p.activationNonce = b.activationNonce;
                 if (!b.connectionType.isEmpty()) {
@@ -219,6 +230,8 @@ public final class Projects {
         p.effectiveHttpsUrl = "";
         p.backendProjectId = "";
         p.authToken = "";
+        p.deviceCredential = "";
+        p.keyPlatformUrl = "";
         p.keyFingerprint = "";
         p.activationNonce = "";
     }
@@ -247,6 +260,8 @@ public final class Projects {
                         entry.optString("effectiveHttpsUrl", ""),
                         entry.optString("backendProjectId", ""),
                         entry.optString("authToken", ""),
+                        entry.optString("deviceCredential", ""),
+                        entry.optString("keyPlatformUrl", ""),
                         entry.optString("keyFingerprint", ""),
                         entry.optString("activationNonce", ""),
                         entry.optString("connectionType", "")
@@ -269,6 +284,8 @@ public final class Projects {
                             .put("effectiveHttpsUrl", p.effectiveHttpsUrl != null ? p.effectiveHttpsUrl : "")
                             .put("backendProjectId", p.backendProjectId != null ? p.backendProjectId : "")
                             .put("authToken", p.authToken != null ? p.authToken : "")
+                            .put("deviceCredential", p.deviceCredential != null ? p.deviceCredential : "")
+                            .put("keyPlatformUrl", p.keyPlatformUrl != null ? p.keyPlatformUrl : "")
                             .put("keyFingerprint", p.keyFingerprint != null ? p.keyFingerprint : "")
                             .put("activationNonce", p.activationNonce != null ? p.activationNonce : "")
                             .put("connectionType", p.connectionType != null ? p.connectionType : ""));
@@ -302,11 +319,13 @@ public final class Projects {
                 String expectedDb = p.dbUrl != null ? p.dbUrl : "";
                 String expectedKey = p.key != null ? p.key : "";
                 String expectedToken = p.authToken != null ? p.authToken : "";
+                String expectedCred = p.deviceCredential != null ? p.deviceCredential : "";
                 String expectedPid = p.backendProjectId != null ? p.backendProjectId : "";
                 if (b == null
                         || !expectedDb.equals(b.dbUrl)
                         || !expectedKey.equals(b.key)
                         || !expectedToken.equals(b.authToken)
+                        || !expectedCred.equals(b.deviceCredential)
                         || !expectedPid.equals(b.backendProjectId)) {
                     throw new GeneralSecurityException("Credential verification mismatch");
                 }
@@ -386,6 +405,37 @@ public final class Projects {
                 p.key = key != null ? key : "";
                 p.requiresReauth = !p.hasValidCredentials();
                 p.lastError = p.requiresReauth ? BackendAuthorization.CODE_REAUTH_REQUIRED : "";
+                save(c);
+                return;
+            }
+        }
+    }
+
+    /** Fail-closed revocation: clears encrypted deviceCredential and requires explicit re-activation. */
+    public static synchronized void revokePlatformSession(Context c, String projectId, String errorCode) {
+        if (c == null || projectId == null || projectId.trim().isEmpty()) return;
+        String cleanErr = (errorCode != null && !errorCode.trim().isEmpty())
+                ? errorCode.trim()
+                : BackendAuthorization.CODE_INSTALLATION_REVOKED;
+        for (Project p : load(c)) {
+            if (p.id.equals(projectId)) {
+                p.deviceCredential = "";
+                p.authToken = "";
+                p.key = "";
+                p.requiresReauth = true;
+                p.lastError = cleanErr;
+                p.syncStateLabel = BackendAuthorization.CODE_REAUTH_REQUIRED;
+                if ("PROJECT_ARCHIVED".equalsIgnoreCase(cleanErr)) {
+                    p.activationStatus = "ARCHIVED";
+                } else if ("PROJECT_EXPIRED".equalsIgnoreCase(cleanErr)) {
+                    p.activationStatus = "EXPIRED";
+                } else if ("PROJECT_INACTIVE".equalsIgnoreCase(cleanErr)) {
+                    p.activationStatus = "INACTIVE";
+                } else {
+                    p.activationStatus = "REVOKED";
+                }
+                p.keyStatus = cleanErr;
+                p.updatedAt = System.currentTimeMillis();
                 save(c);
                 return;
             }

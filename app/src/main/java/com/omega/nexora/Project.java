@@ -29,6 +29,8 @@ public class Project {
     // Persistent authenticated project-scoped ingestion contract (encrypted in project_creds.enc)
     public String backendProjectId = "";
     public String authToken = "";
+    public String deviceCredential = "";
+    public String keyPlatformUrl = "";
     public String connectionType = SupabasePoolerConfig.ConnectionType.HTTPS_GATEWAY.wireName;
     public String effectiveHttpsUrl = "";
     public String keyFingerprint = "";
@@ -37,11 +39,16 @@ public class Project {
     public long activatedAt = 0L;
     public String syncStateLabel = "IDLE";
 
-    // Canonical Project & Reader Identity + Schema Verification State
+    // Canonical Project & Reader Identity + Universal Key + Schema Verification State
     public String canonicalProjectName = "";
     public String readerId = "";
     public String readerName = ""; // MUST remain empty if backend omits Reader Name; never fabricated
     public String readerKeyId = "";
+    public String installationId = "";
+    public String keyTypeId = "";
+    public String keyTypeName = "";
+    public String keyPermissions = "";
+    public String keyExpiresAt = "";
     public String activationStatus = "ACTIVE";
     public String keyStatus = "UNBOUND";
     public String databaseProvider = "";
@@ -79,32 +86,80 @@ public class Project {
     public boolean hasValidCredentials() {
         if (requiresReauth) return false;
         boolean hasEndpoint = (dbUrl != null && !dbUrl.trim().isEmpty())
-                || (effectiveHttpsUrl != null && !effectiveHttpsUrl.trim().isEmpty());
+                || (effectiveHttpsUrl != null && !effectiveHttpsUrl.trim().isEmpty())
+                || (keyPlatformUrl != null && !keyPlatformUrl.trim().isEmpty());
         boolean hasCredential = (key != null && !key.trim().isEmpty())
+                || (deviceCredential != null && !deviceCredential.trim().isEmpty())
                 || (authToken != null && !authToken.trim().isEmpty()
                     && keyFingerprint != null && !keyFingerprint.trim().isEmpty());
         return hasEndpoint && hasCredential;
     }
 
+    public boolean hasPlatformCredential() {
+        return !requiresReauth
+                && keyPlatformUrl != null && !keyPlatformUrl.trim().isEmpty()
+                && deviceCredential != null && !deviceCredential.trim().isEmpty();
+    }
+
     public boolean hasProjectScopedAuth() {
-        return hasValidCredentials()
-                && backendProjectId != null && !backendProjectId.trim().isEmpty()
-                && authToken != null && !authToken.trim().isEmpty();
+        if (!hasValidCredentials() || backendProjectId == null || backendProjectId.trim().isEmpty()) {
+            return false;
+        }
+        boolean hasLegacyAuth = authToken != null && !authToken.trim().isEmpty();
+        boolean hasPlatformAuth = deviceCredential != null && !deviceCredential.trim().isEmpty()
+                && keyPlatformUrl != null && !keyPlatformUrl.trim().isEmpty();
+        return hasLegacyAuth || hasPlatformAuth;
     }
 
     public String resolvedHttpsEndpoint() {
         if (effectiveHttpsUrl != null && !effectiveHttpsUrl.trim().isEmpty()) {
             return effectiveHttpsUrl.trim();
         }
+        if (keyPlatformUrl != null && !keyPlatformUrl.trim().isEmpty()) {
+            return keyPlatformUrl.trim();
+        }
         return dbUrl != null ? dbUrl.trim() : "";
+    }
+
+    public boolean isNexoraPlatformBackend() {
+        SupabasePoolerConfig.ConnectionType t = SupabasePoolerConfig.ConnectionType.fromWire(connectionType);
+        return t == SupabasePoolerConfig.ConnectionType.NEXORA_KEYGEN_API
+                || (keyPlatformUrl != null && !keyPlatformUrl.trim().isEmpty());
     }
 
     public boolean isSupabaseBackend() {
         SupabasePoolerConfig.ConnectionType t = SupabasePoolerConfig.ConnectionType.fromWire(connectionType);
-        return t == SupabasePoolerConfig.ConnectionType.SUPABASE_REST
+        if (t == SupabasePoolerConfig.ConnectionType.SUPABASE_REST
                 || t == SupabasePoolerConfig.ConnectionType.SUPABASE_TRANSACTION_POOLER
                 || t == SupabasePoolerConfig.ConnectionType.SUPABASE_SESSION_POOLER
-                || t == SupabasePoolerConfig.ConnectionType.SUPABASE_DIRECT_POSTGRES;
+                || t == SupabasePoolerConfig.ConnectionType.SUPABASE_DIRECT_POSTGRES) {
+            return true;
+        }
+        if (t == SupabasePoolerConfig.ConnectionType.NEXORA_KEYGEN_API) {
+            String ep = resolvedHttpsEndpoint();
+            String plat = keyPlatformUrl != null ? keyPlatformUrl.trim() : "";
+            if (!ep.isEmpty() && !ep.equalsIgnoreCase(plat)) {
+                SupabasePoolerConfig.ConnectionType dp = SupabasePoolerConfig.ConnectionType.fromWire(databaseProvider);
+                return dp == SupabasePoolerConfig.ConnectionType.SUPABASE_REST
+                        || dp == SupabasePoolerConfig.ConnectionType.SUPABASE_TRANSACTION_POOLER
+                        || dp == SupabasePoolerConfig.ConnectionType.SUPABASE_SESSION_POOLER
+                        || dp == SupabasePoolerConfig.ConnectionType.SUPABASE_DIRECT_POSTGRES
+                        || (authToken != null && !authToken.trim().isEmpty());
+            }
+        }
+        return false;
+    }
+
+    public boolean hasKeyPermission(String perm) {
+        if (perm == null || perm.trim().isEmpty()) return true;
+        if (keyPermissions == null || keyPermissions.trim().isEmpty()) return true;
+        String wanted = perm.trim().toLowerCase(java.util.Locale.US);
+        for (String item : keyPermissions.split(",")) {
+            if (wanted.equals(item.trim().toLowerCase(java.util.Locale.US))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public String providerLabel(Context ctx) {
@@ -203,6 +258,11 @@ public class Project {
                     .put("readerId", readerId != null ? readerId : "")
                     .put("readerName", readerName != null ? readerName : "")
                     .put("readerKeyId", readerKeyId != null ? readerKeyId : "")
+                    .put("installationId", installationId != null ? installationId : "")
+                    .put("keyTypeId", keyTypeId != null ? keyTypeId : "")
+                    .put("keyTypeName", keyTypeName != null ? keyTypeName : "")
+                    .put("keyPermissions", keyPermissions != null ? keyPermissions : "")
+                    .put("keyExpiresAt", keyExpiresAt != null ? keyExpiresAt : "")
                     .put("activationStatus", activationStatus != null ? activationStatus : "ACTIVE")
                     .put("keyStatus", keyStatus != null ? keyStatus : "UNBOUND")
                     .put("databaseProvider", databaseProvider != null ? databaseProvider : "")
@@ -237,6 +297,11 @@ public class Project {
         String rn = o.optString("readerName", "");
         p.readerName = "null".equalsIgnoreCase(rn) ? "" : rn;
         p.readerKeyId = o.optString("readerKeyId", "");
+        p.installationId = o.optString("installationId", "");
+        p.keyTypeId = o.optString("keyTypeId", "");
+        p.keyTypeName = o.optString("keyTypeName", "");
+        p.keyPermissions = o.optString("keyPermissions", "");
+        p.keyExpiresAt = o.optString("keyExpiresAt", "");
         p.activationStatus = o.optString("activationStatus", "ACTIVE");
         p.keyStatus = o.optString("keyStatus", "UNBOUND");
         p.databaseProvider = o.optString("databaseProvider", "");

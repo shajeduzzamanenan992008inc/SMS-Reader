@@ -281,7 +281,7 @@ public final class DashboardDialogs {
                 ? Ui.ltr(act, Ui.time(act, p.lastValidatedAt))
                 : act.getString(R.string.sync_never);
 
-        return act.getString(
+        StringBuilder sb = new StringBuilder(act.getString(
                 R.string.inspect_body_fmt,
                 Ui.ltr(act, projId),
                 p.name,
@@ -295,7 +295,22 @@ public final class DashboardDialogs {
                 Ui.count(act, p.schemaVersion),
                 p.schemaCheckStatus,
                 validatedStr
-        );
+        ));
+        if (p.keyTypeId != null && !p.keyTypeId.trim().isEmpty()) {
+            String typeLabel = (p.keyTypeName != null && !p.keyTypeName.trim().isEmpty())
+                    ? p.keyTypeName.trim() : p.keyTypeId.trim();
+            sb.append(act.getString(R.string.inspect_key_type_line_fmt, typeLabel, Ui.ltr(act, p.keyTypeId.trim())));
+        }
+        if (p.installationId != null && !p.installationId.trim().isEmpty()) {
+            sb.append(act.getString(R.string.inspect_installation_line_fmt, Ui.ltr(act, p.installationId.trim())));
+        }
+        if (p.keyPermissions != null && !p.keyPermissions.trim().isEmpty()) {
+            sb.append(act.getString(R.string.inspect_permissions_line_fmt, Ui.ltr(act, p.keyPermissions.trim())));
+        }
+        if (p.keyExpiresAt != null && !p.keyExpiresAt.trim().isEmpty()) {
+            sb.append(act.getString(R.string.inspect_expires_line_fmt, Ui.ltr(act, p.keyExpiresAt.trim())));
+        }
+        return sb.toString();
     }
 
     public static String localizedTxType(Context ctx, String rawType) {
@@ -320,6 +335,9 @@ public final class DashboardDialogs {
                 Thread t = new Thread(() -> {
                     String err = "";
                     try {
+                        if (p.hasPlatformCredential()) {
+                            Sync.verifyPlatformStatusNow(act, p);
+                        }
                         Sync.verifySchemaAndIdentityNow(act, p);
                     } catch (Exception e) {
                         err = e.getMessage() != null ? e.getMessage() : BackendAuthorization.CODE_SCHEMA_INVALID;
@@ -336,6 +354,30 @@ public final class DashboardDialogs {
                         if (onUpdated != null) onUpdated.run();
                     });
                 }, "nexora-schema-inspect");
+                t.setDaemon(true);
+                t.start();
+            });
+        } else if (p.hasPlatformCredential()) {
+            b.setPositiveButton(R.string.btn_verify_reader_status, (d, w) -> {
+                Thread t = new Thread(() -> {
+                    String err = "";
+                    try {
+                        Sync.verifyPlatformStatusNow(act, p);
+                    } catch (Exception e) {
+                        err = e.getMessage() != null ? e.getMessage() : BackendAuthorization.CODE_INSTALLATION_REVOKED;
+                    }
+                    final String finalErr = err;
+                    act.runOnUiThread(() -> {
+                        if (finalErr.isEmpty()) {
+                            Toast.makeText(act, R.string.toast_reader_status_verified, Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(act,
+                                    act.getString(R.string.toast_reader_status_failed_fmt, finalErr),
+                                    Toast.LENGTH_LONG).show();
+                        }
+                        if (onUpdated != null) onUpdated.run();
+                    });
+                }, "nexora-reader-status");
                 t.setDaemon(true);
                 t.start();
             });

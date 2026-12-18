@@ -231,11 +231,149 @@ public final class Api {
             }
             if (code < 200 || code >= 300) {
                 String err = SupabasePoolerConfig.scrubSecrets(readStream(c.getErrorStream()));
-                throw new HttpError(code, err);
+                throw new HttpError(code, err, parseRetryAfter(c));
             }
             return readStream(c.getInputStream());
         } finally {
             c.disconnect();
+        }
+    }
+
+    private static int parseRetryAfter(HttpURLConnection c) {
+        if (c == null) return 0;
+        String raw = c.getHeaderField("Retry-After");
+        if (raw == null) return 0;
+        try {
+            return Math.max(0, Integer.parseInt(raw.trim()));
+        } catch (Exception ignored) {
+            return 0;
+        }
+    }
+
+    private static JSONObject requestPlatformJson(
+            String platformBaseUrl,
+            String path,
+            String method,
+            JSONObject body,
+            String bearerToken) throws IOException {
+        String base = validateEndpoint(platformBaseUrl);
+        String cleanPath = path.startsWith("/") ? path : ("/" + path);
+        String url = base + cleanPath;
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setRequestMethod(method);
+        c.setConnectTimeout(10000);
+        c.setReadTimeout(10000);
+        c.setRequestProperty("Accept", "application/json");
+        if (bearerToken != null && !bearerToken.trim().isEmpty()) {
+            c.setRequestProperty("Authorization", "Bearer " + bearerToken.trim());
+        }
+        try {
+            if ("POST".equalsIgnoreCase(method) || "PUT".equalsIgnoreCase(method)) {
+                write(c, body != null ? body.toString() : "{}");
+            }
+            int code = c.getResponseCode();
+            if (code < 200 || code >= 300) {
+                String err = SupabasePoolerConfig.scrubSecrets(readStream(c.getErrorStream()));
+                throw new HttpError(code, err, parseRetryAfter(c));
+            }
+            String raw = readStream(c.getInputStream());
+            String trimmed = raw != null ? raw.trim() : "";
+            return trimmed.startsWith("{") ? new JSONObject(trimmed) : new JSONObject();
+        } catch (IOException | SecurityException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IOException("Platform response parse error: " + SupabasePoolerConfig.scrubSecrets(e.getMessage()));
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    /** Calls POST {platformBaseUrl}/api/v1/reader/activate on NexOra Key-Gen Platform. */
+    public static JSONObject activatePlatformReader(
+            String platformBaseUrl,
+            String projectName,
+            String supabaseUrl,
+            String readerKey,
+            String deviceId) throws IOException {
+        if (readerKey == null || readerKey.trim().isEmpty()) {
+            throw new SecurityException(BackendAuthorization.CODE_ACTIVATION_BLOCKED);
+        }
+        try {
+            JSONObject payload = new JSONObject()
+                    .put("project_name", projectName != null ? projectName.trim() : "")
+                    .put("supabase_url", supabaseUrl != null ? supabaseUrl.trim() : "")
+                    .put("reader_key", readerKey.trim());
+            if (deviceId != null && !deviceId.trim().isEmpty()) {
+                payload.put("device_id", deviceId.trim());
+            }
+            return requestPlatformJson(platformBaseUrl, "/api/v1/reader/activate", "POST", payload, null);
+        } catch (IOException | SecurityException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IOException("Platform activation error: " + SupabasePoolerConfig.scrubSecrets(e.getMessage()));
+        }
+    }
+
+    /** Calls POST {platformBaseUrl}/api/v1/reader/heartbeat with Bearer device_credential. */
+    public static JSONObject sendPlatformHeartbeat(
+            String platformBaseUrl,
+            String deviceCredential) throws IOException {
+        if (deviceCredential == null || deviceCredential.trim().isEmpty()) {
+            throw new SecurityException(BackendAuthorization.CODE_ACTIVATION_BLOCKED);
+        }
+        return requestPlatformJson(platformBaseUrl, "/api/v1/reader/heartbeat", "POST", new JSONObject(), deviceCredential);
+    }
+
+    /** Calls GET {platformBaseUrl}/api/v1/reader/status with Bearer device_credential. */
+    public static JSONObject checkPlatformStatus(
+            String platformBaseUrl,
+            String deviceCredential) throws IOException {
+        if (deviceCredential == null || deviceCredential.trim().isEmpty()) {
+            throw new SecurityException(BackendAuthorization.CODE_ACTIVATION_BLOCKED);
+        }
+        return requestPlatformJson(platformBaseUrl, "/api/v1/reader/status", "GET", null, deviceCredential);
+    }
+
+    /**
+     * Calls POST {platformBaseUrl}/api/v1/access/authenticate to verify any of the 20+ Universal Key types
+     * against server-authoritative permissions and device policies (never prefix-inferred).
+     */
+    public static JSONObject authenticateUniversalKey(
+            String platformBaseUrl,
+            String rawKey,
+            String permission,
+            String optionalProjectId,
+            String deviceId,
+            String deviceName,
+            String deviceModel,
+            String platform) throws IOException {
+        if (rawKey == null || rawKey.trim().isEmpty()) {
+            throw new SecurityException(BackendAuthorization.CODE_ACTIVATION_BLOCKED);
+        }
+        try {
+            JSONObject payload = new JSONObject()
+                    .put("key", rawKey.trim())
+                    .put("platform", platform != null && !platform.trim().isEmpty() ? platform.trim() : "android");
+            if (permission != null && !permission.trim().isEmpty()) {
+                payload.put("permission", permission.trim());
+            }
+            if (optionalProjectId != null && !optionalProjectId.trim().isEmpty()) {
+                payload.put("project_id", optionalProjectId.trim());
+            }
+            if (deviceId != null && !deviceId.trim().isEmpty()) {
+                payload.put("device_id", deviceId.trim());
+            }
+            if (deviceName != null && !deviceName.trim().isEmpty()) {
+                payload.put("device_name", deviceName.trim());
+            }
+            if (deviceModel != null && !deviceModel.trim().isEmpty()) {
+                payload.put("device_model", deviceModel.trim());
+            }
+            return requestPlatformJson(platformBaseUrl, "/api/v1/access/authenticate", "POST", payload, null);
+        } catch (IOException | SecurityException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IOException("Universal key auth error: " + SupabasePoolerConfig.scrubSecrets(e.getMessage()));
         }
     }
 

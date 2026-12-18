@@ -42,6 +42,7 @@ public final class SupabasePoolerConfig {
         GCP_CLOUD_SQL_OR_FIRESTORE("GCP_CLOUD_SQL_OR_FIRESTORE"),
         MONGODB("MONGODB"),
         GENERIC_POSTGRES("GENERIC_POSTGRES"),
+        NEXORA_KEYGEN_API("NEXORA_KEYGEN_API"),
         HTTPS_GATEWAY("HTTPS_GATEWAY");
 
         public final String wireName;
@@ -62,6 +63,7 @@ public final class SupabasePoolerConfig {
                 case GCP_CLOUD_SQL_OR_FIRESTORE: return "Google Cloud DB";
                 case MONGODB: return "MongoDB";
                 case GENERIC_POSTGRES: return "PostgreSQL";
+                case NEXORA_KEYGEN_API: return "NexOra Key-Gen Platform";
                 case HTTPS_GATEWAY:
                 default: return "HTTPS Gateway";
             }
@@ -84,11 +86,14 @@ public final class SupabasePoolerConfig {
     private static final Pattern SUPABASE_REF_PATTERN = Pattern.compile("^[a-z0-9]{10,40}$");
     private static final Pattern PASSWORD_PARAM_PATTERN =
             Pattern.compile("(?i)([?&](?:password|apikey|token|key)=)([^&\\s]+)");
+    private static final Pattern BEARER_PATTERN =
+            Pattern.compile("(?i)(Bearer\\s+)([A-Za-z0-9._~+/=-]{8,})");
 
     public final ConnectionType type;
     public final String scheme;
     public final String canonicalInput;
     public final String httpsBaseUrl;
+    public final String targetSupabaseUrl;
     public final String host;
     public final int port;
     public final String databaseName;
@@ -104,6 +109,7 @@ public final class SupabasePoolerConfig {
             String scheme,
             String canonicalInput,
             String httpsBaseUrl,
+            String targetSupabaseUrl,
             String host,
             int port,
             String databaseName,
@@ -117,6 +123,7 @@ public final class SupabasePoolerConfig {
         this.scheme = scheme != null ? scheme : "";
         this.canonicalInput = canonicalInput;
         this.httpsBaseUrl = httpsBaseUrl;
+        this.targetSupabaseUrl = targetSupabaseUrl != null ? targetSupabaseUrl : "";
         this.host = host;
         this.port = port;
         this.databaseName = databaseName;
@@ -133,7 +140,7 @@ public final class SupabasePoolerConfig {
             throw new SecurityException("Loopback override disabled");
         }
         return new SupabasePoolerConfig(
-                type, scheme, canonicalInput, loopbackUrl, host, port, databaseName,
+                type, scheme, canonicalInput, loopbackUrl, targetSupabaseUrl, host, port, databaseName,
                 username, supabaseProjectRef, sslMode, poolerModeTransaction, false, credentialDigest);
     }
 
@@ -150,6 +157,10 @@ public final class SupabasePoolerConfig {
 
     public boolean isFirebase() {
         return type == ConnectionType.FIREBASE_RTDB;
+    }
+
+    public boolean isNexoraPlatform() {
+        return type == ConnectionType.NEXORA_KEYGEN_API;
     }
 
     public String providerDisplayName() {
@@ -174,6 +185,8 @@ public final class SupabasePoolerConfig {
                 return "MongoDB";
             case GENERIC_POSTGRES:
                 return "PostgreSQL";
+            case NEXORA_KEYGEN_API:
+                return "NexOra Key-Gen Platform";
             case HTTPS_GATEWAY:
             default:
                 return "Custom HTTPS Gateway";
@@ -264,8 +277,41 @@ public final class SupabasePoolerConfig {
         int effectivePort = port > 0 ? port : (isHttps ? 443 : 80);
 
         String projectRef = "";
+        String targetSupabaseUrl = "";
+        String effectiveHttpsBase = normalized;
         ConnectionType type = ConnectionType.HTTPS_GATEWAY;
-        if (host.endsWith(".firebaseio.com") || host.endsWith(".firebasedatabase.app")) {
+
+        Map<String, String> params = parseQueryParams(uri.getRawQuery());
+        String supaParam = params.getOrDefault("supabase_url", params.getOrDefault("database_url", "")).trim();
+        String providerParam = params.getOrDefault("provider", "").trim();
+        String rawPath = uri.getPath() != null ? uri.getPath() : "";
+        String cleanPath = rawPath;
+        while (cleanPath.endsWith("/")) {
+            cleanPath = cleanPath.substring(0, cleanPath.length() - 1);
+        }
+        boolean isKeygenPath = cleanPath.equals("/api/v1")
+                || cleanPath.endsWith("/api/v1")
+                || cleanPath.contains("/api/v1/");
+        boolean isKeygenProvider = "nexora_platform".equalsIgnoreCase(providerParam)
+                || "keygen".equalsIgnoreCase(providerParam);
+
+        if (isKeygenPath || isKeygenProvider || !supaParam.isEmpty()) {
+            type = ConnectionType.NEXORA_KEYGEN_API;
+            String basePath = cleanPath;
+            int apiIdx = cleanPath.indexOf("/api/v1");
+            if (apiIdx >= 0) {
+                basePath = cleanPath.substring(0, apiIdx);
+            }
+            effectiveHttpsBase = scheme + "://" + host + (port > 0 ? ":" + port : "") + basePath;
+            if (!supaParam.isEmpty()) {
+                SupabasePoolerConfig supaCfg = parse(supaParam, allowLoopbackForTesting);
+                if (supaCfg.requiresHttpsGateway || supaCfg.httpsBaseUrl.isEmpty()) {
+                    throw new IllegalArgumentException("Invalid target supabase_url parameter");
+                }
+                targetSupabaseUrl = supaCfg.httpsBaseUrl;
+                projectRef = supaCfg.supabaseProjectRef;
+            }
+        } else if (host.endsWith(".firebaseio.com") || host.endsWith(".firebasedatabase.app")) {
             type = ConnectionType.FIREBASE_RTDB;
         } else if (host.endsWith(".supabase.co")) {
             type = ConnectionType.SUPABASE_REST;
@@ -292,7 +338,8 @@ public final class SupabasePoolerConfig {
                 type,
                 scheme,
                 normalized,
-                normalized,
+                effectiveHttpsBase,
+                targetSupabaseUrl,
                 host,
                 effectivePort,
                 "",
@@ -335,6 +382,7 @@ public final class SupabasePoolerConfig {
                 ConnectionType.MONGODB,
                 scheme,
                 scrubbed,
+                "",
                 "",
                 host,
                 port,
@@ -431,6 +479,7 @@ public final class SupabasePoolerConfig {
                 scheme,
                 scrubbedSummary,
                 derivedHttps,
+                "",
                 host,
                 port,
                 dbName,
@@ -494,11 +543,12 @@ public final class SupabasePoolerConfig {
         return false;
     }
 
-    /** Scrubs embedded credentials/userinfo and sensitive query params before showing or storing errors. */
+    /** Scrubs embedded credentials/userinfo, bearer tokens, and sensitive query params before showing or storing errors. */
     public static String scrubSecrets(String text) {
         if (text == null || text.isEmpty()) return "";
         String cleaned = text.replaceAll("(?i)(://[^:/@\\s]+:)[^@\\s]+@", "$1***@");
         cleaned = PASSWORD_PARAM_PATTERN.matcher(cleaned).replaceAll("$1***");
+        cleaned = BEARER_PATTERN.matcher(cleaned).replaceAll("$1***");
         return cleaned;
     }
 
