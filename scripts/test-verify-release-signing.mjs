@@ -110,10 +110,7 @@ export function resolveAndroidTools({
 }
 
 export function runAndroidTool(toolPath, args, { platform = process.platform, env = process.env } = {}) {
-  const isBatch = platform === 'win32' && /\.(bat|cmd)$/i.test(toolPath);
-  const res = isBatch
-    ? spawnSync(env.ComSpec || 'cmd.exe', ['/d', '/c', toolPath, ...args], { encoding: 'utf8', env })
-    : spawnSync(toolPath, args, { encoding: 'utf8', env });
+  const res = spawnSync(toolPath, args, { encoding: 'utf8', env, shell: false });
 
   if (res.error) {
     throw new Error(`Failed to execute '${toolPath}': ${res.error.message}`);
