@@ -22,32 +22,32 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Robolectric 4.16.1 Android 16 (sdk = [36]) framework JARs contain Java 21 bytecode
       # (class file version 65.0), which fails with UnsupportedClassVersionError on JDK 17.
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Set up Node.js 20 for Security Policy Checks
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "20"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Validate Gradle Wrapper JAR
-        uses: gradle/actions/wrapper-validation@v4
+        uses: gradle/actions/wrapper-validation@v6
 
       - name: Ensure scripts and Gradle Wrapper are executable
         run: chmod +x gradlew scripts/verify-release-signing.sh scripts/test-verify-release-signing.mjs scripts/security-gate.sh scripts/test-security-gate.mjs scripts/filter-public-assets.mjs scripts/run-firebase-emulator-ci.sh scripts/test-supabase-postgres.sh scripts/test-supabase-pglite.mjs scripts/lib/check-executable-sms-refs.mjs
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Materialize debug keystore for CI signing verification
         run: |
@@ -120,7 +120,7 @@ jobs:
 
       - name: Upload Test, Lint, Firebase, PostgreSQL & Mapping Reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: nexora-ci-reports
           path: |
