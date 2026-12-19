@@ -345,7 +345,11 @@ public final class SupabaseAuthManager {
         long expiresInSec = res.optLong("expires_in", 0L);
         long expiresAtMs;
         if (expiresAtSec > 0L) {
-            expiresAtMs = expiresAtSec * 1000L;
+            if (expiresAtSec <= (Long.MAX_VALUE / 1000L)) {
+                expiresAtMs = expiresAtSec * 1000L;
+            } else {
+                expiresAtMs = 0L;
+            }
         } else if (expiresInSec > 0L) {
             long nowMs = System.currentTimeMillis();
             if (expiresInSec <= (Long.MAX_VALUE / 1000L)) {
