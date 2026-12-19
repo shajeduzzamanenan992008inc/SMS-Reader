@@ -2,6 +2,14 @@ name: Android Signed Release Build
 
 on:
   workflow_dispatch:
+    inputs:
+      build_mode:
+        description: "Build mode (use test_apk for an installable APK without upload secrets)"
+        type: choice
+        default: signed_release
+        options:
+          - signed_release
+          - test_apk
   push:
     tags:
       - "v*"
@@ -44,11 +52,36 @@ jobs:
     # move the four ANDROID_UPLOAD_* secrets into it, then uncomment the next line.
     # environment: release
     outputs:
+      build_mode: ${{ steps.mode.outputs.build_mode }}
       apk_sha256: ${{ steps.digests.outputs.apk_sha256 }}
       aab_sha256: ${{ steps.digests.outputs.aab_sha256 }}
     steps:
-      # Fail fast (before any setup work) when signing is not configured.
+      # Tags always force strict signed_release mode; only manual workflow_dispatch may choose test_apk.
+      - name: Resolve build mode
+        id: mode
+        env:
+          REQUESTED_MODE: ${{ inputs.build_mode }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF_TYPE" = "tag" ] || [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]; then
+            EFFECTIVE_MODE="signed_release"
+          else
+            EFFECTIVE_MODE="${REQUESTED_MODE:-signed_release}"
+          fi
+          case "$EFFECTIVE_MODE" in
+            signed_release|test_apk) ;;
+            *)
+              echo "::error title=Invalid build mode::Unsupported build_mode '${EFFECTIVE_MODE}'."
+              exit 1
+              ;;
+          esac
+          echo "build_mode=${EFFECTIVE_MODE}" >> "$GITHUB_OUTPUT"
+          echo "Effective build mode: ${EFFECTIVE_MODE} (event=${GITHUB_EVENT_NAME}, ref_type=${GITHUB_REF_TYPE})."
+          echo "**Build mode:** \`${EFFECTIVE_MODE}\`" >> "$GITHUB_STEP_SUMMARY"
+
+      # Fail fast (before any setup work) when signed release secrets are not configured.
       - name: Validate release signing secrets exist
+        if: steps.mode.outputs.build_mode == 'signed_release'
         env:
           HAS_KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 != '' }}
           HAS_STORE_PASS: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD != '' }}
@@ -61,7 +94,18 @@ jobs:
           [ "$HAS_KEY_ALIAS" = "true" ] || missing+=("ANDROID_UPLOAD_KEY_ALIAS")
           [ "$HAS_KEY_PASS" = "true" ] || missing+=("ANDROID_UPLOAD_KEY_PASSWORD")
           if [ "${#missing[@]}" -gt 0 ]; then
-            echo "::error title=Release signing not configured::RELEASE_SIGNING_NOT_CONFIGURED: Missing required release secrets (${missing[*]})."
+            echo "::error title=Release signing not configured::RELEASE_SIGNING_NOT_CONFIGURED: Missing required release secrets (${missing[*]}). Add them under Settings -> Secrets and variables -> Actions, or run manually with build_mode=test_apk."
+            {
+              echo "### Release signing secrets missing"
+              echo
+              echo "Signed release builds remain strictly locked until these repository secrets are added under **Settings -> Secrets and variables -> Actions**:"
+              echo
+              for name in "${missing[@]}"; do
+                echo "- \`${name}\`"
+              done
+              echo
+              echo "See \`docs/RELEASE-SIGNING-SECRETS.md\` for setup instructions. For an installable debug-signed test APK right now, run this workflow manually with \`build_mode: test_apk\`."
+            } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
 
@@ -134,12 +178,19 @@ jobs:
           python3 -c 'import json; d=json.load(open(".github/project-profile.json", encoding="utf-8")); assert d["project"]["name"] != "CHANGE-ME" and d["ci"]["checks"], "project-profile.json incomplete"'
 
       - name: Check release certificate pin (Brand.CERT)
+        env:
+          BUILD_MODE: ${{ steps.mode.outputs.build_mode }}
         run: |
           if grep -Eq 'private static final String CERT = "";' app/src/main/java/com/omega/nexora/Brand.java; then
-            echo "::warning title=Release certificate pin not configured::Brand.CERT is empty in app/src/main/java/com/omega/nexora/Brand.java. Signed release builds will fail closed at runtime until the production upload certificate SHA-256 is pinned."
+            if [ "$BUILD_MODE" = "test_apk" ]; then
+              echo "::warning title=Release certificate pin not configured::Brand.CERT is empty in app/src/main/java/com/omega/nexora/Brand.java. Debug test APKs are exempt at runtime, but signed release builds will fail closed until the production upload certificate SHA-256 is pinned."
+            else
+              echo "::warning title=Release certificate pin not configured::Brand.CERT is empty in app/src/main/java/com/omega/nexora/Brand.java. Signed release builds will fail closed at runtime until the production upload certificate SHA-256 is pinned."
+            fi
           fi
 
       - name: Materialize and validate ephemeral upload keystore
+        if: steps.mode.outputs.build_mode == 'signed_release'
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
           KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
@@ -148,8 +199,13 @@ jobs:
           set -euo pipefail
           umask 077
           KS_FILE="$RUNNER_TEMP/upload-keystore.jks"
-          printf '%s' "$KEYSTORE_B64" | base64 -d > "$KS_FILE"
+          # Strip line breaks/spaces so multi-line pasted base64 secrets decode reliably.
+          printf '%s' "$KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$KS_FILE"
           chmod 600 "$KS_FILE"
+          if [ ! -s "$KS_FILE" ]; then
+            echo "RELEASE_SIGNING_NOT_CONFIGURED: Decoded upload keystore file is empty." >&2
+            exit 1
+          fi
           if [ -z "$KEY_ALIAS" ]; then
             echo "RELEASE_SIGNING_NOT_CONFIGURED: ANDROID_UPLOAD_KEY_ALIAS is empty." >&2
             exit 1
@@ -171,6 +227,28 @@ jobs:
             echo "::warning title=Certificate expiry not checked::Could not parse the validity date ('${VALID_UNTIL}')."
           fi
 
+      - name: Materialize debug keystore for test APK
+        if: steps.mode.outputs.build_mode == 'test_apk'
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android"
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ] && [ -s debug.keystore.base64 ]; then
+              tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
+            else
+              keytool -genkeypair \
+                -keystore debug.keystore \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+          fi
+          keytool -list -keystore debug.keystore -alias androiddebugkey -storepass android >/dev/null
+
       - name: Run Unit Tests
         timeout-minutes: 20
         run: |
@@ -179,6 +257,7 @@ jobs:
           ./gradlew :app:testDebugUnitTest --no-daemon --max-workers=1 --console=plain --stacktrace
 
       - name: Build Signed Release APK and AAB
+        if: steps.mode.outputs.build_mode == 'signed_release'
         timeout-minutes: 25
         env:
           KEYSTORE_PATH: ${{ runner.temp }}/upload-keystore.jks
@@ -188,7 +267,14 @@ jobs:
         run: |
           ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon --max-workers=1 --console=plain --stacktrace
 
+      - name: Build Installable Test APK (Debug-Signed)
+        if: steps.mode.outputs.build_mode == 'test_apk'
+        timeout-minutes: 20
+        run: |
+          ./gradlew :app:assembleDebug --no-daemon --max-workers=1 --console=plain --stacktrace
+
       - name: Verify Signed Release APK, AAB, Manifest, Secrets & Checksums
+        if: steps.mode.outputs.build_mode == 'signed_release'
         env:
           KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
           STORE_PASS: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
@@ -200,8 +286,20 @@ jobs:
             --keystore "$RUNNER_TEMP/upload-keystore.jks" \
             --alias "$KEY_ALIAS"
 
+      - name: Verify Test APK Signature, Metadata & Secret Absence
+        if: steps.mode.outputs.build_mode == 'test_apk'
+        env:
+          STORE_PASS: android
+        run: |
+          ./scripts/verify-release-signing.sh \
+            --apk app/build/outputs/apk/debug/app-debug.apk \
+            --keystore debug.keystore \
+            --alias androiddebugkey \
+            --allow-debug
+
       # Digests of exactly what was built and verified; the publish job re-checks them after the hand-over.
       - name: Record release asset digests
+        if: steps.mode.outputs.build_mode == 'signed_release'
         id: digests
         run: |
           set -euo pipefail
@@ -222,10 +320,26 @@ jobs:
             echo "| \`app-release.aab\` | $(du -h "$aab" | cut -f1) | \`${aab_sha}\` |"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Record test APK digest
+        if: steps.mode.outputs.build_mode == 'test_apk'
+        run: |
+          set -euo pipefail
+          apk="app/build/outputs/apk/debug/app-debug.apk"
+          apk_sha="$(sha256sum "$apk" | cut -d' ' -f1)"
+          {
+            echo "### TEST BUILD — NOT FOR PRODUCTION / PLAY STORE"
+            echo
+            echo "This artifact is debug-signed for device testing only and will not trigger a GitHub Release."
+            echo
+            echo "| File | Size | SHA-256 |"
+            echo "| --- | ---: | --- |"
+            echo "| \`app-debug.apk\` | $(du -h "$apk" | cut -f1) | \`${apk_sha}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # Signed binaries are uploaded only when every check above passed: a build that failed verification
       # (for example because a secret was found inside it) must never be downloadable.
       - name: Upload Release Candidate Artifacts, Mapping & SHA-256 Checksums
-        if: success()
+        if: success() && steps.mode.outputs.build_mode == 'signed_release'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nexora-release-candidate
@@ -233,6 +347,17 @@ jobs:
             app/build/outputs/apk/release/*.apk
             app/build/outputs/bundle/release/*.aab
             app/build/outputs/mapping/release/mapping.txt
+            release-checksums.sha256
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload Test APK Artifact (NOT FOR PRODUCTION)
+        if: success() && steps.mode.outputs.build_mode == 'test_apk'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nexora-test-apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
             release-checksums.sha256
           retention-days: 14
           if-no-files-found: error
@@ -258,7 +383,7 @@ jobs:
   # ── Publish: creates a DRAFT GitHub Release for pushed tags. Never sees the signing secrets. ──
   publish:
     name: Create Draft GitHub Release
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' && needs.build.outputs.build_mode == 'signed_release'
     needs: build
     runs-on: ubuntu-26.04
     timeout-minutes: 15
