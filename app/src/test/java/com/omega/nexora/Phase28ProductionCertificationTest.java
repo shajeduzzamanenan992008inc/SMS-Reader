@@ -406,10 +406,17 @@ public class Phase28ProductionCertificationTest {
         final List<String> seenProofs = new CopyOnWriteArrayList<>();
         responder = req -> {
             if (req.path.endsWith("/rest/v1/rpc/preflight_nexora_reader_key")) {
-                return new MockResponse(200, "{\"ok\":true,\"project_id\":\"proj-supa-rec\"}");
+                return new MockResponse(200,
+                        "{\"ok\":true,\"project_id\":\"proj-supa-rec\",\"project_name\":\"Supa Shop\","
+                                + "\"reader_name\":\"Counter A\",\"schema_version\":7,"
+                                + "\"key_status\":\"UNUSED\",\"activation_status\":\"ACTIVE\"}");
             }
             if (req.path.endsWith("/rest/v1/rpc/inspect_and_init_nexora_schema")) {
-                return new MockResponse(200, "{\"ok\":true}");
+                return new MockResponse(200,
+                        "{\"ok\":true,\"schema_version\":7,\"identity\":{\"project_id\":\"proj-supa-rec\","
+                                + "\"project_name\":\"Supa Shop\",\"reader_id\":null,\"reader_name\":null,"
+                                + "\"reader_key_id\":null,\"activation_status\":\"ACTIVE\",\"key_status\":\"UNBOUND\","
+                                + "\"database_provider\":\"SUPABASE_TRANSACTION_POOLER\",\"schema_version\":7}}");
             }
             if (req.path.endsWith("/rest/v1/rpc/consume_nexora_reader_key")) {
                 JSONObject b = new JSONObject(req.body);
@@ -419,7 +426,7 @@ public class Phase28ProductionCertificationTest {
                 }
                 return new MockResponse(200,
                         "[{\"activated\":true,\"project_id\":\"proj-supa-rec\",\"project_name\":\"Supa Shop\","
-                                + "\"reader_id\":\"rdr-1\",\"reader_key_id\":\"rk-1\",\"recovered\":true,"
+                                + "\"reader_id\":\"rdr-1\",\"reader_name\":\"Counter A\",\"reader_key_id\":\"rk-1\",\"recovered\":true,"
                                 + "\"schema_version\":7,\"key_status\":\"USED\",\"activation_status\":\"ACTIVE\"}]");
             }
             return new MockResponse(404, "{}");

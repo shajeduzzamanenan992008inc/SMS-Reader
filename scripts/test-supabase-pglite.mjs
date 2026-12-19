@@ -956,7 +956,119 @@ try {
   assert.equal(incompatibleTypeSchema.ok, false);
   assert.ok(incompatibleTypeSchema.invalid_column_types.includes('nexora_payments.amount:integer!=numeric'));
 
-  console.log('ALL REAL POSTGRESQL MIGRATION, RLS, ONE-TIME-KEY, PREFLIGHT, AUTO-INIT, BATCH-SYNC, IMMUTABILITY, QUARANTINE & OWNER-BOOTSTRAP ASSERTIONS PASSED');
+  // 26. SQL injection / malformed input boundary tests against Reader Key RPCs
+  const SQLI_KEY = 'RK-SQLI-BOUNDARY-0001';
+  await db.query(
+    `INSERT INTO public.nexora_reader_keys (project_id, key_hash, key_prefix, reader_name, status)
+     VALUES ($1, encode(digest(convert_to($2, 'UTF8'), 'sha256'), 'hex'), 'RK-SQLI', 'SQLi Reader', 'UNUSED')`,
+    [deltaProj.id, SQLI_KEY],
+  );
+  const sqlPayloadKey = "RK-INJ'; DROP TABLE public.nexora_reader_keys; --";
+  const payloadProjectName = "PG Delta'; DELETE FROM public.nexora_payments; --";
+  const payloadDeviceId = "dev'; DROP TABLE public.nexora_payments; --";
+
+  const injKeyPreflight = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query("SELECT public.preflight_nexora_reader_key($1, 'dev-sqli-1', 'PG Delta') AS res", [sqlPayloadKey]),
+    )
+  ).rows[0].res;
+  assert.equal(injKeyPreflight.ok, false, 'SQLi-like key must be treated as a plain key hash lookup');
+  assert.equal(injKeyPreflight.error_code, 'READER_KEY_NOT_FOUND');
+
+  await assert.rejects(
+    () =>
+      asRole('authenticated', ALICE, (tx) =>
+        tx.query('SELECT * FROM public.consume_nexora_reader_key($1, $2, $3, $4)', [
+          sqlPayloadKey,
+          payloadDeviceId,
+          'proof-sqli-1111',
+          payloadProjectName,
+        ]),
+      ),
+    (e) => e.code === 'P0002' && /READER_KEY_NOT_FOUND/.test(e.message),
+  );
+
+  const injProjectNamePreflight = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query('SELECT public.preflight_nexora_reader_key($1, $2, $3) AS res', [
+        SQLI_KEY,
+        payloadDeviceId,
+        payloadProjectName,
+      ]),
+    )
+  ).rows[0].res;
+  assert.equal(injProjectNamePreflight.ok, false);
+  assert.equal(injProjectNamePreflight.error_code, 'PROJECT_NAME_MISMATCH');
+
+  await assert.rejects(
+    () =>
+      asRole('authenticated', ALICE, (tx) =>
+        tx.query('SELECT * FROM public.consume_nexora_reader_key($1, $2, $3, $4)', [
+          SQLI_KEY,
+          payloadDeviceId,
+          'proof-sqli-2222',
+          payloadProjectName,
+        ]),
+      ),
+    (e) => e.code === '22023' && /PROJECT_NAME_MISMATCH/.test(e.message),
+  );
+  const sqliKeyRow = (
+    await db.query("SELECT status FROM public.nexora_reader_keys WHERE key_prefix = 'RK-SQLI'")
+  ).rows[0];
+  assert.equal(sqliKeyRow.status, 'UNUSED', 'SQLi project name must never consume the key');
+
+  // Read-only preflight with SQL metacharacters in device_id + matching name must succeed without consuming
+  const metaPreflight = (
+    await asRole('authenticated', ALICE, (tx) =>
+      tx.query('SELECT public.preflight_nexora_reader_key($1, $2, $3) AS res', [
+        SQLI_KEY,
+        "dev'; DROP TABLE public.nexora_reader_keys; --",
+        '  pg   DELTA  ',
+      ]),
+    )
+  ).rows[0].res;
+  assert.equal(metaPreflight.ok, true);
+  assert.equal(
+    (await db.query("SELECT status FROM public.nexora_reader_keys WHERE key_prefix = 'RK-SQLI'")).rows[0].status,
+    'UNUSED',
+  );
+
+  // Malformed inputs: oversized key, empty device_id, null arguments are rejected safely
+  await assert.rejects(
+    () =>
+      asRole('authenticated', ALICE, (tx) =>
+        tx.query("SELECT public.preflight_nexora_reader_key($1, 'dev-ok', 'PG Delta') AS res", ['X'.repeat(65)]),
+      ),
+    (e) => e.code === '22023' && /INVALID_READER_KEY_FORMAT/.test(e.message),
+  );
+  await assert.rejects(
+    () =>
+      asRole('authenticated', ALICE, (tx) =>
+        tx.query("SELECT public.preflight_nexora_reader_key($1, '', 'PG Delta') AS res", [SQLI_KEY]),
+      ),
+    (e) => e.code === '22023' && /INVALID_DEVICE_ID/.test(e.message),
+  );
+  await assert.rejects(
+    () =>
+      asRole('authenticated', ALICE, (tx) =>
+        tx.query('SELECT * FROM public.consume_nexora_reader_key(NULL, NULL, NULL, NULL)'),
+      ),
+    (e) => e.code === '22023' && /INVALID_READER_KEY_FORMAT/.test(e.message),
+  );
+
+  // Catalog integrity after all injection payloads: tables and payment rows still exist
+  const intact = (
+    await db.query(`
+      SELECT to_regclass('public.nexora_reader_keys') IS NOT NULL AS keys_ok,
+             to_regclass('public.nexora_payments') IS NOT NULL AS pay_ok,
+             (SELECT COUNT(*)::int FROM public.nexora_payments WHERE trx = 'DELTA_INIT_TRX1') AS pay_row
+    `)
+  ).rows[0];
+  assert.equal(intact.keys_ok, true);
+  assert.equal(intact.pay_ok, true);
+  assert.equal(intact.pay_row, 1);
+
+  console.log('ALL REAL POSTGRESQL MIGRATION, RLS, ONE-TIME-KEY, PREFLIGHT, AUTO-INIT, BATCH-SYNC, IMMUTABILITY, QUARANTINE, SQL-INJECTION-BOUNDARY & OWNER-BOOTSTRAP ASSERTIONS PASSED');
 } finally {
   if (db) {
     await db.close().catch(() => {});

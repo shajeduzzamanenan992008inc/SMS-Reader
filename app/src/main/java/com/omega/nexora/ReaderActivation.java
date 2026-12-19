@@ -42,6 +42,20 @@ public final class ReaderActivation {
 
     private static final Pattern READER_KEY_PATTERN = Pattern.compile("^[A-Za-z0-9_-]{4,100}$");
     private static final Pattern UNIVERSAL_KEY_PATTERN = Pattern.compile("^[A-Za-z0-9_-]{4,200}$");
+    static final int MIN_SCHEMA_VERSION = 6;
+    static final int PREFLIGHT_SCHEMA_VERSION = 7;
+
+    /** Same normalization as SQL normalize_nexora_identity_text: lower + collapsed whitespace. */
+    static String normalizeProjectName(String value) {
+        if (value == null) return "";
+        return value.trim().replaceAll("\\s+", " ").toLowerCase(Locale.US);
+    }
+
+    static boolean projectNamesMatch(String a, String b) {
+        String na = normalizeProjectName(a);
+        String nb = normalizeProjectName(b);
+        return !na.isEmpty() && na.equals(nb);
+    }
 
     public enum Status {
         ACTIVATED,
@@ -468,12 +482,13 @@ public final class ReaderActivation {
                 return preflight.failure;
             }
             if (!preflight.projectId.isEmpty()) {
-                Result schemaErr = inspectAndInitSchemaBeforeConsume(ctx, cfg, preflight.projectId, effectiveAuthToken, fingerprint);
+                Result schemaErr = inspectAndInitSchemaBeforeConsume(
+                        ctx, cfg, preflight.projectId, effectiveAuthToken, fingerprint, expectedProjectName);
                 if (schemaErr != null) {
                     return schemaErr;
                 }
             }
-            return activateViaSupabaseRpc(ctx, cfg, key, fingerprint, effectiveAuthToken, devId, nonce, expectedProjectName);
+            return activateViaSupabaseRpc(ctx, cfg, key, fingerprint, effectiveAuthToken, devId, nonce, expectedProjectName, preflight.supported);
         }
 
         Result fb = verify(cfg.httpsBaseUrl, key, backendProjectId, effectiveAuthToken);
@@ -578,12 +593,21 @@ public final class ReaderActivation {
             String projectName = optNullableString(resp, "project_name");
             String installationId = optNullableString(resp, "installation_id");
             String deviceCred = optNullableString(resp, "device_credential");
-            if (projectId.isEmpty() || deviceCred.isEmpty()
+            if (projectId.isEmpty() || projectName.isEmpty() || deviceCred.isEmpty()
                     || (!st.isEmpty() && !"activated".equalsIgnoreCase(st) && !"ok".equalsIgnoreCase(st))) {
                 return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 200, CODE_ACTIVATION_BLOCKED, null);
             }
+            if (expectedProjectName != null && !expectedProjectName.trim().isEmpty()
+                    && !projectNamesMatch(projectName, expectedProjectName)) {
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                return Result.failWithProjectName(
+                        Status.PROJECT_NAME_MISMATCH, 403, CODE_PROJECT_NAME_MISMATCH, projectName, null);
+            }
 
-            // Never infer key capabilities from key prefixes; inspect explicit server metadata only.
+            // Never infer key capabilities from key prefixes or fabricate missing metadata.
+            // Older Key-Gen /reader/activate responses omit key metadata; keep it empty in that case.
+            // The activate endpoint itself authorizes device access, so permission enforcement
+            // applies only when the server returns an explicit permission list.
             String keyTypeId = optNullableString(resp, "key_type");
             if (keyTypeId.isEmpty()) keyTypeId = optNullableString(resp, "key_type_id");
             String keyTypeName = optNullableString(resp, "key_type_name");
@@ -592,9 +616,6 @@ public final class ReaderActivation {
                 if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
                 return Result.fail(Status.PERMISSION_DENIED, 403, CODE_PERMISSION_DENIED, null);
             }
-            if (keyTypeId.isEmpty()) keyTypeId = "reader";
-            if (keyTypeName.isEmpty()) keyTypeName = "Reader Key";
-            if (keyPermissions.isEmpty()) keyPermissions = "read,device_access";
 
             String serverKeyStatus = optNullableString(resp, "key_status");
             boolean isOneTime = isAuthoritativeOneTimeResult(resp, keyTypeId, serverKeyStatus);
@@ -728,11 +749,11 @@ public final class ReaderActivation {
             }
             String projId = optNullableString(projObj, "id");
             String projName = optNullableString(projObj, "name");
-            if (projId.isEmpty()) {
+            if (projId.isEmpty() || projName.isEmpty()) {
                 return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 200, CODE_ACTIVATION_BLOCKED, null);
             }
             if (expectedProjectName != null && !expectedProjectName.trim().isEmpty()
-                    && !projName.isEmpty() && !expectedProjectName.trim().equalsIgnoreCase(projName.trim())) {
+                    && !projectNamesMatch(projName, expectedProjectName)) {
                 if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
                 return Result.failWithProjectName(
                         Status.PROJECT_NAME_MISMATCH, 403, CODE_PROJECT_NAME_MISMATCH, projName, null);
@@ -1005,10 +1026,16 @@ public final class ReaderActivation {
     private static final class PreflightOutcome {
         final Result failure;
         final String projectId;
+        final boolean supported;
 
         PreflightOutcome(Result failure, String projectId) {
+            this(failure, projectId, true);
+        }
+
+        PreflightOutcome(Result failure, String projectId, boolean supported) {
             this.failure = failure;
             this.projectId = projectId != null ? projectId : "";
+            this.supported = supported;
         }
     }
 
@@ -1034,11 +1061,45 @@ public final class ReaderActivation {
             String rawResp = Api.postSupabaseRpc(cfg.httpsBaseUrl, "preflight_nexora_reader_key", body, authToken, "");
             String trimmed = rawResp != null ? rawResp.trim() : "";
             if (!trimmed.startsWith("{")) {
-                return new PreflightOutcome(null, "");
+                return invalidPreflight();
             }
             JSONObject obj = new JSONObject(trimmed);
-            if (obj.optBoolean("ok", true)) {
-                return new PreflightOutcome(null, optNullableString(obj, "project_id"));
+            // Explicit capability check: an "ok" boolean is mandatory; {} or malformed responses
+            // must never be treated as preflight success or as a legacy server.
+            if (!obj.has("ok") || !(obj.get("ok") instanceof Boolean)) {
+                return invalidPreflight();
+            }
+            if (obj.optBoolean("ok", false)) {
+                String pid = optNullableString(obj, "project_id");
+                String pname = optNullableString(obj, "project_name");
+                String rname = optNullableString(obj, "reader_name");
+                boolean hasSchemaVer = obj.has("schema_version") && !obj.isNull("schema_version");
+                int schemaVer = obj.optInt("schema_version", -1);
+                if (pid.isEmpty() || pname.isEmpty()) {
+                    return invalidPreflight();
+                }
+                if (rname.isEmpty()) {
+                    if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                    return new PreflightOutcome(
+                            Result.failWithProjectName(Status.READER_NAME_NOT_CONFIGURED, 400,
+                                    CODE_READER_NAME_NOT_CONFIGURED, pname, null),
+                            "");
+                }
+                if (!hasSchemaVer || schemaVer < PREFLIGHT_SCHEMA_VERSION) {
+                    return new PreflightOutcome(
+                            Result.fail(Status.SCHEMA_VALIDATION_FAILED, 422, CODE_SCHEMA_INVALID,
+                                    new IOException(CODE_SCHEMA_INVALID)),
+                            "");
+                }
+                if (expectedProjectName != null && !expectedProjectName.trim().isEmpty()
+                        && !projectNamesMatch(pname, expectedProjectName)) {
+                    if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                    return new PreflightOutcome(
+                            Result.failWithProjectName(Status.PROJECT_NAME_MISMATCH, 403,
+                                    CODE_PROJECT_NAME_MISMATCH, pname, null),
+                            "");
+                }
+                return new PreflightOutcome(null, pid);
             }
             String errCode = optNullableString(obj, "error_code");
             String canonicalName = optNullableString(obj, "project_name");
@@ -1081,9 +1142,11 @@ public final class ReaderActivation {
                     Result.fail(Status.NETWORK_ERROR, 400, !errCode.isEmpty() ? errCode : "PREFLIGHT_FAILED", null),
                     "");
         } catch (HttpError he) {
-            // Backward compatibility: pre-0007 servers or minimal mocks that do not expose preflight RPC return 404.
+            // Backward compatibility: a real pre-0007 server does not define the preflight RPC
+            // and PostgREST answers 404. This is the only case allowed to use the legacy 3-arg
+            // consume path; malformed 200 responses fail closed above.
             if (he.code == 404) {
-                return new PreflightOutcome(null, "");
+                return new PreflightOutcome(null, "", false);
             }
             if (he.code == 401 || he.code == 403) {
                 return new PreflightOutcome(Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, he.code, CODE_ACTIVATION_BLOCKED, he), "");
@@ -1095,8 +1158,15 @@ public final class ReaderActivation {
                             new IOException(SupabasePoolerConfig.scrubSecrets(ioe.getMessage()))),
                     "");
         } catch (Exception e) {
-            return new PreflightOutcome(null, "");
+            return invalidPreflight();
         }
+    }
+
+    private static PreflightOutcome invalidPreflight() {
+        return new PreflightOutcome(
+                Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 200, "INVALID_PREFLIGHT_RESPONSE",
+                        new IOException("INVALID_PREFLIGHT_RESPONSE")),
+                "");
     }
 
     /**
@@ -1108,7 +1178,8 @@ public final class ReaderActivation {
             SupabasePoolerConfig cfg,
             String projectId,
             String authToken,
-            String fingerprint) {
+            String fingerprint,
+            String expectedProjectName) {
         try {
             JSONObject body = new JSONObject()
                     .put("p_project_id", projectId)
@@ -1116,36 +1187,56 @@ public final class ReaderActivation {
             String rawResp = Api.postSupabaseRpc(cfg.httpsBaseUrl, "inspect_and_init_nexora_schema", body, authToken, "");
             String trimmed = rawResp != null ? rawResp.trim() : "";
             if (!trimmed.startsWith("{")) {
-                return null;
+                return schemaContractFailure(ctx, cfg, fingerprint, CODE_SCHEMA_INVALID);
             }
             JSONObject obj = new JSONObject(trimmed);
-            if (obj.optBoolean("ok", true)) {
-                return null;
+            if (!obj.has("ok") || !(obj.get("ok") instanceof Boolean)) {
+                return schemaContractFailure(ctx, cfg, fingerprint, CODE_SCHEMA_INVALID);
             }
-            if (ctx != null) {
-                Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+            if (obj.optBoolean("ok", false)) {
+                boolean hasSchemaVer = obj.has("schema_version") && !obj.isNull("schema_version");
+                int schemaVer = obj.optInt("schema_version", -1);
+                JSONObject identity = obj.optJSONObject("identity");
+                String idPid = identity != null ? optNullableString(identity, "project_id") : "";
+                String idPname = identity != null ? optNullableString(identity, "project_name") : "";
+                if (!hasSchemaVer || schemaVer < PREFLIGHT_SCHEMA_VERSION
+                        || identity == null || idPid.isEmpty() || idPname.isEmpty()
+                        || !idPid.equals(projectId)) {
+                    return schemaContractFailure(ctx, cfg, fingerprint, CODE_SCHEMA_INVALID);
+                }
+                if (expectedProjectName != null && !expectedProjectName.trim().isEmpty()
+                        && !projectNamesMatch(idPname, expectedProjectName)) {
+                    if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                    return Result.failWithProjectName(
+                            Status.PROJECT_NAME_MISMATCH, 422, CODE_PROJECT_NAME_MISMATCH, idPname, null);
+                }
+                return null;
             }
             String diag = Sync.summarizeSchemaDiagnostics(obj);
-            return Result.fail(
-                    Status.SCHEMA_VALIDATION_FAILED,
-                    422,
-                    CODE_SCHEMA_INVALID,
-                    new IOException(diag.isEmpty() ? CODE_SCHEMA_INVALID : diag)
-            );
+            return schemaContractFailure(ctx, cfg, fingerprint,
+                    diag.isEmpty() ? CODE_SCHEMA_INVALID : CODE_SCHEMA_INVALID + ": " + diag);
         } catch (HttpError he) {
-            if (he.code == 404) {
-                return null;
-            }
             if (he.code == 401 || he.code == 403) {
                 return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, he.code, CODE_ACTIVATION_BLOCKED, he);
+            }
+            if (he.code == 404) {
+                // The preflight RPC succeeded on this deployment, so the inspection RPC must
+                // exist too; a 404 here means a broken/incomplete server capability set.
+                return schemaContractFailure(ctx, cfg, fingerprint, CODE_SCHEMA_INVALID);
             }
             return Result.fail(Status.NETWORK_ERROR, he.code, "HTTP_" + he.code, he);
         } catch (IOException ioe) {
             return Result.fail(Status.NETWORK_ERROR, 0, "NETWORK_ERROR",
                     new IOException(SupabasePoolerConfig.scrubSecrets(ioe.getMessage())));
         } catch (Exception e) {
-            return Result.fail(Status.SCHEMA_VALIDATION_FAILED, 422, CODE_SCHEMA_INVALID, null);
+            return schemaContractFailure(ctx, cfg, fingerprint, CODE_SCHEMA_INVALID);
         }
+    }
+
+    private static Result schemaContractFailure(Context ctx, SupabasePoolerConfig cfg, String fingerprint, String detail) {
+        if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+        return Result.fail(Status.SCHEMA_VALIDATION_FAILED, 422, CODE_SCHEMA_INVALID,
+                new IOException(detail));
     }
 
     private static Result activateViaSupabaseRpc(
@@ -1156,13 +1247,16 @@ public final class ReaderActivation {
             String authToken,
             String deviceId,
             String nonce,
-            String expectedProjectName) {
+            String expectedProjectName,
+            boolean preflightSupported) {
         try {
             JSONObject body = new JSONObject()
                     .put("p_reader_key", key.toUpperCase(Locale.US))
                     .put("p_device_id", deviceId)
                     .put("p_recovery_proof", nonce);
-            if (expectedProjectName != null && !expectedProjectName.trim().isEmpty()) {
+            // Only migration 0007+ (verified by a successful preflight RPC) accepts this 4th argument.
+            // Pre-0007 deployments expose the 3-argument consume_nexora_reader_key RPC only.
+            if (preflightSupported && expectedProjectName != null && !expectedProjectName.trim().isEmpty()) {
                 body.put("p_expected_project_name", expectedProjectName.trim());
             }
             String rawResp = Api.postSupabaseRpc(cfg.httpsBaseUrl, "consume_nexora_reader_key", body, authToken, "");
@@ -1185,26 +1279,47 @@ public final class ReaderActivation {
                 if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
                 return Result.fail(Status.KEY_DISABLED, 200, row.optString("status", "KEY_DISABLED"), null);
             }
-            String resolvedProjectId = optNullableString(row, "project_id");
-            if (resolvedProjectId.isEmpty()) {
-                return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 200, CODE_ACTIVATION_BLOCKED, null);
-            }
+            // The server has consumed (or recovered) the one-time key from here on. Record the
+            // local consumed marker immediately, but keep the pending recovery nonce until the
+            // response proves a complete canonical activation so a retry can recover the same key.
+            if (ctx != null) Projects.recordConsumedReaderKey(ctx, fingerprint);
 
+            String resolvedProjectId = optNullableString(row, "project_id");
             String projectName = optNullableString(row, "project_name");
             String readerId = optNullableString(row, "reader_id");
             // Explicitly NEVER fabricate readerName if null or omitted by external key generator
             String readerName = optNullableString(row, "reader_name");
             String readerKeyId = optNullableString(row, "reader_key_id");
             String activationStatus = optNullableString(row, "activation_status");
-            if (activationStatus.isEmpty()) activationStatus = "ACTIVE";
             String keyStatus = optNullableString(row, "key_status");
-            if (keyStatus.isEmpty()) keyStatus = optNullableString(row, "status");
             String dbProvider = optNullableString(row, "database_provider");
             if (dbProvider.isEmpty()) dbProvider = cfg.type.wireName;
-            int schemaVer = row.optInt("schema_version", 6);
+            boolean hasSchemaVer = row.has("schema_version") && !row.isNull("schema_version");
+            int schemaVer = row.optInt("schema_version", -1);
 
+            if (resolvedProjectId.isEmpty() || projectName.isEmpty()
+                    || activationStatus.isEmpty() || keyStatus.isEmpty()) {
+                return Result.fail(Status.ACTIVATION_CONTRACT_BLOCKED, 200, "INVALID_CONSUME_RESPONSE",
+                        new IOException("INVALID_CONSUME_RESPONSE"));
+            }
+            if (expectedProjectName != null && !expectedProjectName.trim().isEmpty()
+                    && !projectNamesMatch(projectName, expectedProjectName)) {
+                // Deterministic identity mismatch: the key is already consumed server-side.
+                if (ctx != null) Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
+                return Result.failWithProjectName(
+                        Status.PROJECT_NAME_MISMATCH, 403, CODE_PROJECT_NAME_MISMATCH, projectName, null);
+            }
+            // Fail closed when the required capability/schema proof is missing. Never assume
+            // schema_version 0 (or 6 on a 0007 deployment) is valid.
+            int minSchema = preflightSupported ? PREFLIGHT_SCHEMA_VERSION : MIN_SCHEMA_VERSION;
+            if (!hasSchemaVer || schemaVer < minSchema) {
+                return Result.fail(Status.SCHEMA_VALIDATION_FAILED, 422, CODE_SCHEMA_INVALID,
+                        new IOException(CODE_SCHEMA_INVALID));
+            }
+            if (preflightSupported && readerName.isEmpty()) {
+                return Result.fail(Status.READER_NAME_NOT_CONFIGURED, 400, CODE_READER_NAME_NOT_CONFIGURED, null);
+            }
             if (ctx != null) {
-                Projects.recordConsumedReaderKey(ctx, fingerprint);
                 Projects.clearPendingActivationNonce(ctx, cfg.httpsBaseUrl, fingerprint);
             }
             return Result.okOneTime(

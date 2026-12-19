@@ -109,8 +109,23 @@ export function resolveAndroidTools({
   return { sdkRoot, buildToolsVersion: latestBt, apksigner, aapt2, androidJar };
 }
 
+function quoteCmdArgument(arg) {
+  const value = String(arg);
+  if (!/[\s"&|<>^()]/.test(value)) return value;
+  return `"${value.replace(/"/g, '""')}"`;
+}
+
 export function runAndroidTool(toolPath, args, { platform = process.platform, env = process.env } = {}) {
-  const res = spawnSync(toolPath, args, { encoding: 'utf8', env, shell: false });
+  // Node on Windows rejects direct spawn of .bat/.cmd files (EINVAL since libuv 1.48).
+  // Batch tools such as apksigner.bat must run through cmd.exe.
+  const isBatch = platform === 'win32' && /\.(bat|cmd)$/i.test(toolPath);
+  const res = isBatch
+    ? spawnSync(
+        env.ComSpec || env.COMSPEC || 'cmd.exe',
+        ['/d', '/s', '/c', `""${toolPath}" ${args.map(quoteCmdArgument).join(' ')}"`],
+        { encoding: 'utf8', env, shell: false, windowsVerbatimArguments: true },
+      )
+    : spawnSync(toolPath, args, { encoding: 'utf8', env, shell: false });
 
   if (res.error) {
     throw new Error(`Failed to execute '${toolPath}': ${res.error.message}`);
