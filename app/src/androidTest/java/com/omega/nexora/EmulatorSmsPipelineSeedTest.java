@@ -3,6 +3,7 @@ package com.omega.nexora;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -22,9 +23,10 @@ import java.util.List;
  * Excluded from batch `connectedDebugAndroidTest` via runner `notClass`; invoked individually
  * around real OS `adb emu sms send` broadcasts so state persists across steps:
  *   1. seedIsolatedTestProject
- *   2. adb emu sms send (6 synthetic messages -> real SmsReceiver.onReceive() with PendingResult)
+ *   2. adb emu sms send (8 synthetic messages -> real SmsReceiver.onReceive() with PendingResult)
  *   3. verifyReceivedSmsPersistenceAndRedaction
- *   4. cleanupIsolatedTestProject
+ *   4. verifyUnknownSimAndAmbiguousSmsRouting
+ *   5. cleanupIsolatedTestProject
  *
  * Uses strictly an isolated, non-production test project with NO authToken/deviceCredential
  * so BackendAuthorization remains fail-closed (SYNC_AUTHORIZATION_BLOCKED) and zero outbound
@@ -123,6 +125,57 @@ public class EmulatorSmsPipelineSeedTest {
         }
         assertTrue("Expected all 3 synthetic payments (bKash, Nagad, Rocket)",
                 sawBkash && sawNagad && sawRocket);
+    }
+
+    @Test
+    public void verifyUnknownSimAndAmbiguousSmsRouting() {
+        Context ctx = ApplicationProvider.getApplicationContext();
+        Project sim1 = Projects.findById(ctx, SEEDED_PROJECT_ID);
+        assertNotNull(sim1);
+        Projects.update(ctx, sim1.id, p -> p.slot = 1);
+        Project sim2 = new Project("avd_e2e_sim2", "AVD SIM 2", SYNTH_URL, SYNTH_KEY, 2, "");
+        sim2.backendProjectId = sim2.id;
+        Projects.add(ctx, sim2);
+
+        String unknownBody = "You have received Tk 75.00 from 01700000007. TrxID UK9AVD0001";
+        android.content.Intent unknownIntent =
+                SmsReceiverInstrumentationTest.build3gppSmsIntent("bKash", unknownBody);
+        SmsReceiver.IncomingSms unknownIncoming = SmsReceiver.fromIntent(ctx, unknownIntent);
+        assertNotNull("Receiver must decode a payment PDU with no SIM attribution extras", unknownIncoming);
+        assertNull("Receiver must preserve missing SIM attribution as unknown",
+                unknownIncoming.slot);
+        assertTrue(Sync.ingest(ctx, unknownIncoming.address, unknownIncoming.body,
+                unknownIncoming.receivedAt, unknownIncoming.slot));
+        Sms unknown = findByTrx(Store.all(ctx), "UK9AVD0001");
+        assertNotNull(unknown);
+        assertEquals(Sms.OwnershipState.UNASSIGNED, unknown.ownershipState);
+        assertEquals("", unknown.ownerProjectId);
+        assertFalse(unknown.canEnterUploadQueue());
+
+        Project sim1Duplicate = new Project(
+                "avd_e2e_sim1_duplicate", "AVD SIM 1 Duplicate", SYNTH_URL, SYNTH_KEY, 1, "bkash");
+        sim1Duplicate.backendProjectId = sim1Duplicate.id;
+        Projects.add(ctx, sim1Duplicate);
+        String ambiguousBody = "You have received Tk 80.00 from 01700000008. TrxID AM9AVD0001";
+        assertTrue(Sync.ingest(ctx, "bKash", ambiguousBody, System.currentTimeMillis(), 1));
+        Sms ambiguous = findByTrx(Store.all(ctx), "AM9AVD0001");
+        assertNotNull(ambiguous);
+        assertEquals(Sms.OwnershipState.AMBIGUOUS, ambiguous.ownershipState);
+        assertEquals(2, ambiguous.candidateCount);
+        assertFalse(ambiguous.canEnterUploadQueue());
+
+        assertFalse("All seeded projects intentionally lack upload authorization",
+                BackendAuthorization.canUploadSms(Projects.findById(ctx, SEEDED_PROJECT_ID)));
+        assertEquals("Three broadcast payments plus two safe local routing cases",
+                5, Store.all(ctx).size());
+        assertEquals(5, NexoraDatabase.getInstance(ctx).smsDao().getAllOrdered().size());
+    }
+
+    private static Sms findByTrx(List<Sms> messages, String trx) {
+        for (Sms sms : messages) {
+            if (trx.equals(sms.trx)) return sms;
+        }
+        return null;
     }
 
     @Test

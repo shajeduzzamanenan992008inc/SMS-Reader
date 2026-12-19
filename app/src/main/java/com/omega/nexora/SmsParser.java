@@ -176,27 +176,37 @@ public final class SmsParser {
 
         String txType = null;
         String direction = null;
-        if (TYPE_CASH_IN.matcher(body).find()) {
+        boolean cashIn = TYPE_CASH_IN.matcher(body).find();
+        boolean paymentReceived = TYPE_PAYMENT_RECEIVED.matcher(body).find();
+        boolean cashOut = TYPE_CASH_OUT.matcher(body).find();
+        boolean sendMoney = TYPE_SEND_MONEY.matcher(body).find();
+        boolean paymentDebit = TYPE_PAYMENT_DEBIT.matcher(body).find();
+        boolean confirmation = TYPE_TX_CONFIRMATION.matcher(body).find();
+        boolean creditSignal = cashIn || paymentReceived;
+        boolean debitSignal = cashOut || sendMoney || paymentDebit;
+
+        if (creditSignal && debitSignal) return null;
+        if (cashIn) {
             txType = TX_CASH_IN;
             direction = "CREDIT";
-        } else if (TYPE_PAYMENT_RECEIVED.matcher(body).find()) {
+        } else if (paymentReceived) {
             txType = TX_PAYMENT_RECEIVED;
             direction = "CREDIT";
-        } else if (TYPE_CASH_OUT.matcher(body).find()) {
+        } else if (cashOut) {
             txType = TX_CASH_OUT;
             direction = "DEBIT";
-        } else if (TYPE_SEND_MONEY.matcher(body).find()) {
+        } else if (sendMoney) {
             txType = TX_SEND_MONEY;
             direction = "DEBIT";
-        } else if (TYPE_PAYMENT_DEBIT.matcher(body).find()) {
+        } else if (paymentDebit) {
             txType = TX_PAYMENT;
             direction = "DEBIT";
-        } else if (TYPE_TX_CONFIRMATION.matcher(body).find()) {
+        } else if (confirmation && DEBIT_HINT.matcher(body).find()) {
             txType = TX_CONFIRMATION;
-            direction = DEBIT_HINT.matcher(body).find() ? "DEBIT" : "CREDIT";
+            direction = "DEBIT";
         }
 
-        // Fail closed when transaction classification is missing or uncertain
+        // A generic confirmation without an explicit direction is not enough to classify safely.
         if (txType == null) return null;
 
         Matcher t = TRX.matcher(body);

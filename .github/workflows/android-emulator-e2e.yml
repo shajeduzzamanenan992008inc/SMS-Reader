@@ -185,7 +185,8 @@ jobs:
             adb shell am start -W -n com.omega.nexora/.MainActivity >/dev/null
             sleep 2
 
-            # 6. Inject 6 strictly synthetic SMS messages via official Android Emulator telephony interface
+            # 6. Inject 8 strictly synthetic SMS messages via official Android Emulator telephony interface.
+            #    The duplicate and conflicting-direction cases exercise idempotency and fail-closed parsing.
             adb emu sms send bKash "You have received Tk 150.00 from 01700000001. TrxID BK9AVD0001 at 19/12/2026 10:00"
             sleep 2
             adb emu sms send Nagad "Money Received. Amount: Tk 250.00 Sender: 01800000002 TxnID: NG9AVD0002 19/12/2026 10:05"
@@ -198,20 +199,30 @@ jobs:
             sleep 2
             adb emu sms send bKash "Never share your PIN or password reset code 1234 with anyone."
             sleep 4
+            adb emu sms send bKash "You have received Tk 150.00 from 01700000001. TrxID BK9AVD0001 at 19/12/2026 10:00"
+            sleep 2
+            adb emu sms send bKash "You have received Tk 100.00 from 01700000009 and sent Tk 50.00 to 01800000009. TrxID AMBIGAVD0001"
+            sleep 4
 
             # 7. Verify actual receiver execution -> encrypted Room/vault persistence, single-project ownership,
-            #    rejection of personal/OTP/PIN, payload redaction, and fail-closed authorization
+            #    duplicate prevention, rejection of personal/OTP/PIN/ambiguous classification, payload redaction,
+            #    and fail-closed authorization
             adb shell am instrument -w -e class com.omega.nexora.EmulatorSmsPipelineSeedTest#verifyReceivedSmsPersistenceAndRedaction \
               com.omega.nexora.test/androidx.test.runner.AndroidJUnitRunner | tee avd-evidence/sms-verify-result.txt
             grep -q "OK (1 test)" avd-evidence/sms-verify-result.txt
 
+            # 8. Verify synthetic unknown-SIM and ambiguous-project routing paths without backend credentials
+            adb shell am instrument -w -e class com.omega.nexora.EmulatorSmsPipelineSeedTest#verifyUnknownSimAndAmbiguousSmsRouting \
+              com.omega.nexora.test/androidx.test.runner.AndroidJUnitRunner | tee avd-evidence/routing-edge-result.txt
+            grep -q "OK (1 test)" avd-evidence/routing-edge-result.txt
+
             adb exec-out screencap -p > avd-evidence/02-after-sms.png
 
-            # 8. Always clean up seeded isolated test state
+            # 9. Always clean up seeded isolated test state
             adb shell am instrument -w -e class com.omega.nexora.EmulatorSmsPipelineSeedTest#cleanupIsolatedTestProject \
               com.omega.nexora.test/androidx.test.runner.AndroidJUnitRunner | tee avd-evidence/cleanup-result.txt || true
 
-            # 9. Collect redacted logcat and fail if any uncaught crash occurred in com.omega.nexora
+            # 10. Collect redacted logcat and fail if any uncaught crash occurred in com.omega.nexora
             adb logcat -d | sed -E 's/([A-Z]{2}-[A-Z0-9]{4,}-[A-Z0-9]{4,}-[A-Z0-9]{4,}-[A-Z0-9]{4,})/[REDACTED_KEY]/g; s/482913/[REDACTED_OTP]/g; s/1234/[REDACTED_PIN]/g' > avd-evidence/logcat-redacted.txt
             if grep -qE "FATAL EXCEPTION|AndroidRuntime:.*com\.omega\.nexora" avd-evidence/logcat-redacted.txt; then
               echo "::error title=App crash detected::FATAL EXCEPTION recorded in emulator logcat."
