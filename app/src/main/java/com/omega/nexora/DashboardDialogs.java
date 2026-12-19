@@ -544,9 +544,6 @@ public final class DashboardDialogs {
             accountVisible[0] = !accountVisible[0];
             if (accountVisible[0]) {
                 etAccount.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
-                if ((etAccount.getText() == null || etAccount.getText().length() == 0) && !originalAccountNumber.isEmpty()) {
-                    etAccount.setText(originalAccountNumber);
-                }
                 tvToggleAccount.setText("Hide account number");
             } else {
                 etAccount.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
