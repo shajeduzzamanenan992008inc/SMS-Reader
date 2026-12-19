@@ -51,9 +51,6 @@ public final class LocalCleanupManager {
 
     private static final String RETENTION_CLEANUP_WORK = "nexora_retention_cleanup";
 
-    public static final String TRIGGER_AUTO_POST_SYNC = "AUTO_POST_SYNC";
-    public static final String TRIGGER_MANUAL_SAFE_CLEANUP = "MANUAL_SAFE_CLEANUP";
-
     public static boolean isEligibleForVerifiedCleanup(Context ctx, Sms s, String expectedProjectId) {
         if (ctx == null || s == null || expectedProjectId == null || expectedProjectId.trim().isEmpty()) {
             return false;
