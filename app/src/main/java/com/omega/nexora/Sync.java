@@ -54,10 +54,17 @@ public final class Sync {
 
     /** Called for every incoming SMS (on a background thread). Stores locally first, schedules/runs sync. */
     public static void handle(Context ctx, String address, String body, int slot) {
-        boolean stored = ingest(ctx, address, body, System.currentTimeMillis(), slot);
-        if (stored) {
-            SyncScheduler.enqueueImmediate(ctx);
-        }
+        handle(ctx, address, body, System.currentTimeMillis(), slot);
+    }
+
+    public static void handle(Context ctx, String address, String body, long receivedAt, Integer slot) {
+        handle(ctx, address, body, receivedAt, slot != null ? slot : 0);
+    }
+
+    /** Preserve the SMS-DELIVER timestamp instead of substituting receiver processing time. */
+    public static void handle(Context ctx, String address, String body, long receivedAt, int slot) {
+        if (!ingest(ctx, address, body, receivedAt, slot)) return;
+        SyncScheduler.enqueueImmediate(ctx);
         if (LOCK.tryLock()) {
             try { flushLocked(ctx); } catch (Exception ignored) { } finally { LOCK.unlock(); }
         }
@@ -68,6 +75,10 @@ public final class Sync {
      * Non-payment, personal, OTP/PIN/auth, failed/reversed, promo, and unclassified SMS
      * fail closed immediately without touching local storage or sync queues.
      */
+    public static boolean ingest(Context ctx, String address, String body, long time, Integer slot) {
+        return ingest(ctx, address, body, time, slot != null ? slot : 0);
+    }
+
     public static boolean ingest(Context ctx, String address, String body, long time, int slot) {
         if (SmsRedactor.isSensitiveOtpOrAuth(body)) {
             return false;

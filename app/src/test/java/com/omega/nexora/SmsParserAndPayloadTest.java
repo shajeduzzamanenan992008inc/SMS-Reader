@@ -51,6 +51,13 @@ public class SmsParserAndPayloadTest {
     }
 
     @Test
+    public void rejectsConflictingOrDirectionlessTransactionClassification() {
+        assertNull(SmsParser.parse(
+                "You have received Tk 100.00 from 01712345678 and sent Tk 50.00 to 01812345678. TrxID MIX12345"));
+        assertNull(SmsParser.parse("Transaction confirmation Tk 100.00 TrxID CONF12345"));
+    }
+
+    @Test
     public void acceptsValidIncomingCreditAndBuildsSanitizedPayload() throws Exception {
         String raw = "You have received Tk 2,450.50 from 01712345678. TrxID ab12cd34. Ref: SECRET_RAW_TEXT";
         SmsParser.Payment p = SmsParser.parse(raw);

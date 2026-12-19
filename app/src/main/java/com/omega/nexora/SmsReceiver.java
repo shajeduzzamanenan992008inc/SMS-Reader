@@ -13,21 +13,15 @@ public class SmsReceiver extends BroadcastReceiver {
         if (!Telephony.Sms.Intents.SMS_RECEIVED_ACTION.equals(intent.getAction())) return;
         if (!Brand.valid(context)) return;
         if (!Projects.hasAny(context)) return;
-        SmsMessage[] msgs = Telephony.Sms.Intents.getMessagesFromIntent(intent);
-        if (msgs == null || msgs.length == 0) return;
-        final String address = msgs[0].getOriginatingAddress();
-        if (address == null) return;
-        StringBuilder sb = new StringBuilder();
-        for (SmsMessage m : msgs) { String b = m.getMessageBody(); if (b != null) sb.append(b); }
-        final String body = sb.toString();
-        final int slot = SimSlot.fromIntent(context, intent);
+        final IncomingSms sms = fromIntent(context, intent);
+        if (sms == null) return;
         final Context app = context.getApplicationContext();
 
         final PendingResult pending = goAsync();
         try {
             new Thread(() -> {
                 try {
-                    Sync.handle(app, address, body, slot);
+                    Sync.handle(app, sms.address, sms.body, sms.receivedAt, sms.slot);
                     SmsInbox.scan(app);
                 } catch (Exception ignored) {
                 } finally {
@@ -37,5 +31,51 @@ public class SmsReceiver extends BroadcastReceiver {
         } catch (Throwable ignored) {
             pending.finish();
         }
+    }
+
+    static IncomingSms fromIntent(Context context, Intent intent) {
+        if (context == null || intent == null
+                || !Telephony.Sms.Intents.SMS_RECEIVED_ACTION.equals(intent.getAction())) return null;
+        SmsMessage[] messages = Telephony.Sms.Intents.getMessagesFromIntent(intent);
+        if (messages == null || messages.length == 0) return null;
+        String address = messages[0].getOriginatingAddress();
+        if (address == null) return null;
+        String body = bodyFromMessages(messages, address);
+        if (body == null) return null;
+        long receivedAt = receivedAt(messages, System.currentTimeMillis());
+        int resolvedSlot = SimSlot.fromIntent(context, intent);
+        Integer slot = resolvedSlot > 0 ? resolvedSlot : null;
+        return new IncomingSms(address, body, receivedAt, slot);
+    }
+
+    static final class IncomingSms {
+        final String address;
+        final String body;
+        final long receivedAt;
+        final Integer slot;
+
+        IncomingSms(String address, String body, long receivedAt, Integer slot) {
+            this.address = address;
+            this.body = body;
+            this.receivedAt = receivedAt;
+            this.slot = slot;
+        }
+    }
+
+    static String bodyFromMessages(SmsMessage[] messages, String address) {
+        if (messages == null || messages.length == 0 || address == null) return null;
+        StringBuilder body = new StringBuilder();
+        for (SmsMessage message : messages) {
+            if (message == null || !address.equals(message.getOriginatingAddress())) return null;
+            String part = message.getMessageBody();
+            if (part != null) body.append(part);
+        }
+        return body.length() > 0 ? body.toString() : null;
+    }
+
+    static long receivedAt(SmsMessage[] messages, long fallback) {
+        if (messages == null || messages.length == 0 || messages[0] == null) return fallback;
+        long timestamp = messages[0].getTimestampMillis();
+        return timestamp > 0L ? timestamp : fallback;
     }
 }

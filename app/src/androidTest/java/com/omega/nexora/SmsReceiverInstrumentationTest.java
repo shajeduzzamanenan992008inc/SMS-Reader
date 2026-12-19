@@ -3,6 +3,7 @@ package com.omega.nexora;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.Manifest;
@@ -168,6 +169,45 @@ public class SmsReceiverInstrumentationTest {
     }
 
     @Test
+    public void receiverUsesSmsTimestampAndOnlyFallsBackWhenPduTimestampIsUnavailable() {
+        Intent pduIntent = build3gppSmsIntent(
+                "bKash",
+                "You have received Tk 75.00 from 01700000007. TrxID TM9INST0001");
+        SmsMessage[] messages = Telephony.Sms.Intents.getMessagesFromIntent(pduIntent);
+        assertNotNull(messages);
+        assertTrue(messages.length > 0);
+        long smsTimestamp = messages[0].getTimestampMillis();
+        assertTrue("Synthetic SMS PDU must carry its own timestamp", smsTimestamp > 0L);
+        assertEquals(smsTimestamp, SmsReceiver.receivedAt(messages, 123L));
+        assertEquals(123L, SmsReceiver.receivedAt(null, 123L));
+        assertEquals(123L, SmsReceiver.receivedAt(new SmsMessage[0], 123L));
+    }
+
+    @Test
+    public void multipartBodyConcatenatesOnlyPartsFromTheSameSender() {
+        Intent intent = new Intent(Telephony.Sms.Intents.SMS_RECEIVED_ACTION);
+        intent.putExtra("pdus", new Object[]{
+                encodeGsmDeliverPdu("bKash", "You have received Tk 75.00 from 01700000007. "),
+                encodeGsmDeliverPdu("bKash", "TrxID MP9INST0001")
+        });
+        intent.putExtra("format", "3gpp");
+        SmsMessage[] parts = Telephony.Sms.Intents.getMessagesFromIntent(intent);
+        assertNotNull(parts);
+        assertEquals(2, parts.length);
+        assertEquals(
+                "You have received Tk 75.00 from 01700000007. TrxID MP9INST0001",
+                SmsReceiver.bodyFromMessages(parts, "bKash"));
+        assertNull(SmsReceiver.bodyFromMessages(parts, "Nagad"));
+    }
+
+    @Test
+    public void simSlotExtraIsMappedWithoutGuessingWhenAttributionIsMissing() {
+        assertEquals(1, SimSlot.fromIntent(ctx, new Intent().putExtra("slot", 0)));
+        assertEquals(2, SimSlot.fromIntent(ctx, new Intent().putExtra("slot", 1)));
+        assertEquals(0, SimSlot.fromIntent(ctx, new Intent()));
+    }
+
+    @Test
     public void duplicatePaymentEvent_isStoredExactlyOnce() {
         addTestProject(TEST_PROJECT_ID, "Dedup Test", 0, "");
         String body = "You have received Tk 150.00 from 01700000001. TrxID BK9DUP0001 at 19/12/2026 11:00";
@@ -176,6 +216,40 @@ public class SmsReceiverInstrumentationTest {
         assertTrue(Sync.ingest(ctx, "bKash", body, now, 1));
         assertFalse("Duplicate TrxID must be rejected", Sync.ingest(ctx, "bKash", body, now + 5000L, 1));
         assertEquals(1, Store.all(ctx).size());
+    }
+
+    @Test
+    public void missingSubscriptionInSmsIntentPersistsPaymentWithoutSimSpecificAssignment() {
+        addTestProject(TEST_PROJECT_ID, "SIM 1 only", 1, "");
+        addTestProject(TEST_PROJECT_ID_2, "SIM 2 only", 2, "");
+
+        String body = "You have received Tk 75.00 from 01700000007. TrxID UK9INST0001";
+        Intent intent = build3gppSmsIntent("bKash", body);
+        assertNoSubscriptionAttribution(intent);
+
+        SmsReceiver.IncomingSms incoming = SmsReceiver.fromIntent(ctx, intent);
+        assertNotNull("Receiver must decode a valid PDU even when subscription metadata is absent", incoming);
+        assertNull("Absent subscription metadata must remain unknown, not be guessed as a SIM",
+                incoming.slot);
+        assertTrue("A valid payment must remain locally persisted",
+                Sync.ingest(ctx, incoming.address, incoming.body, incoming.receivedAt, incoming.slot));
+
+        Sms stored = Store.all(ctx).get(0);
+        assertEquals("UK9INST0001", stored.trx);
+        assertEquals(Sms.OwnershipState.UNASSIGNED, stored.ownershipState);
+        assertEquals("", stored.ownerProjectId);
+        assertEquals(0, stored.candidateCount);
+        assertFalse("Unknown SIM must never route to a SIM-specific project", stored.canEnterUploadQueue());
+    }
+
+    private static void assertNoSubscriptionAttribution(Intent intent) {
+        String[] keys = {
+                "subscription", "android.telephony.extra.SUBSCRIPTION_INDEX", "sub_id", "subscription_id",
+                "slot", "android.telephony.extra.SLOT_INDEX", "simSlot", "slot_id", "simId", "phone", "slotId"
+        };
+        for (String key : keys) {
+            assertFalse("Synthetic SMS intent must omit attribution extra: " + key, intent.hasExtra(key));
+        }
     }
 
     @Test
@@ -199,7 +273,7 @@ public class SmsReceiverInstrumentationTest {
     }
 
     /** Builds a standards-compliant GSM 03.40 SMS-DELIVER 3GPP PDU Intent for instrumentation tests. */
-    private static Intent build3gppSmsIntent(String sender, String body) {
+    static Intent build3gppSmsIntent(String sender, String body) {
         byte[] pdu = encodeGsmDeliverPdu(sender, body);
         Intent intent = new Intent(Telephony.Sms.Intents.SMS_RECEIVED_ACTION);
         intent.putExtra("pdus", new Object[]{pdu});
