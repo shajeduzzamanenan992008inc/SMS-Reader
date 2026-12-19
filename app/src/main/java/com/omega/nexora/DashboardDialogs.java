@@ -531,11 +531,29 @@ public final class DashboardDialogs {
         etFrom.setText(s.from);
         EditText etReceiver = styledInput(act, R.string.hint_edit_receiver, InputType.TYPE_CLASS_PHONE);
         etReceiver.setText(s.receiverNumber);
-        EditText etAccount = styledInput(act, R.string.hint_edit_account, InputType.TYPE_CLASS_TEXT);
+        EditText etAccount = styledInput(act, R.string.hint_edit_account,
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         etAccount.setText(s.accountNumber);
+        TextView tvToggleAccount = new TextView(act);
+        tvToggleAccount.setText("Show account number");
+        tvToggleAccount.setTextColor(ContextCompat.getColor(act, R.color.neon_text_primary));
+        tvToggleAccount.setPadding(0, Ui.dp(act, 6), 0, Ui.dp(act, 4));
+        final boolean[] accountVisible = new boolean[]{false};
+        tvToggleAccount.setOnClickListener(v -> {
+            accountVisible[0] = !accountVisible[0];
+            if (accountVisible[0]) {
+                etAccount.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                tvToggleAccount.setText("Hide account number");
+            } else {
+                etAccount.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                tvToggleAccount.setText("Show account number");
+            }
+            etAccount.setSelection(etAccount.getText() != null ? etAccount.getText().length() : 0);
+        });
         box.addView(etFrom);
         box.addView(etReceiver);
         box.addView(etAccount);
+        box.addView(tvToggleAccount);
 
         final EditText etAmount;
         if (s.isManual() && !s.isUploaded()) {
