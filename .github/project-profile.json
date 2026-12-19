@@ -1,23 +1,49 @@
 {
   "schemaVersion": 1,
   "project": {
-    "name": "CHANGE-ME",
-    "description": "Describe the software product or repository.",
-    "type": "auto",
-    "criticality": "normal",
-    "languages": ["auto"],
-    "platforms": ["auto"],
-    "deploymentTargets": []
+    "name": "NexOra-SMS-Reader",
+    "description": "Offline-first, multi-project Android payment transaction SMS reader (com.omega.nexora) with strict PAYMENT_ONLY filtering, encrypted local storage, one-time Reader Key activation, and 30-language localization.",
+    "type": "android-app",
+    "criticality": "high",
+    "languages": ["java", "javascript", "python", "sql"],
+    "platforms": ["android"],
+    "deploymentTargets": ["google-play", "github-release-apk-aab", "supabase-postgres", "firebase-rtdb"]
   },
   "governance": {
-    "dataClassification": ["unclassified"],
+    "dataClassification": ["financial-transactions", "credentials-encrypted"],
     "securityBaseline": "strict",
     "accessibilityRequired": true,
     "changeApprovalRequiredForProduction": true
   },
   "ci": {
     "enabled": true,
-    "noChecksPolicy": "warn",
-    "checks": []
+    "noChecksPolicy": "fail",
+    "checks": [
+      {
+        "name": "Security Gate Self-Tests",
+        "command": ["node", "--test", "scripts/test-security-gate.mjs"],
+        "timeoutSeconds": 180
+      },
+      {
+        "name": "30-Language Localization Validator",
+        "command": ["node", "scripts/validate-localization.mjs"],
+        "timeoutSeconds": 180
+      },
+      {
+        "name": "Firebase RTDB Rules Validator",
+        "command": ["node", "scripts/validate-firebase-rules.mjs"],
+        "timeoutSeconds": 120
+      },
+      {
+        "name": "Supabase Migration Invariants",
+        "command": ["node", "scripts/validate-supabase-migrations.mjs"],
+        "timeoutSeconds": 120
+      },
+      {
+        "name": "Release Signing Verifier Tests",
+        "command": ["node", "--test", "scripts/test-verify-release-signing.mjs"],
+        "timeoutSeconds": 300
+      }
+    ]
   }
 }

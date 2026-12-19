@@ -397,4 +397,16 @@
     <string name="btn_verify_reader_status">रिडर स्थिति प्रमाणित गर्नुहोस्</string>
     <string name="toast_reader_status_verified">ब्याकएन्डसँग रिडर स्थिति प्रमाणित भयो</string>
     <string name="toast_reader_status_failed_fmt">रिडर स्थिति जाँच असफल भयो: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">SMS र फोन पहुँच खुलासा</string>
+    <string name="disclosure_sms_message">NexOra ले समर्थित सेवाहरू (bKash, Nagad, Rocket) को प्रमाणित भुक्तानी कारोबार पहिचान गरी तपाईंको निर्धारित HTTPS प्रोजेक्टमा पठाउनका लागि मात्र आउने SMS (RECEIVE_SMS / READ_SMS) र SIM स्लट जानकारी (READ_PHONE_STATE) पढ्छ।\n\nOTP, PIN, पासवर्ड, लगइन कोड र व्यक्तिगत SMS कडाइका साथ रोकिन्छन् र कहिल्यै अपलोड हुँदैनन्। तपाईंको Android SMS इनबक्स कहिल्यै परिवर्तन वा मेटाइँदैन।</string>
+    <string name="disclosure_bg_title">पृष्ठभूमि निगरानी खुलासा</string>
+    <string name="disclosure_bg_message">एप बन्द हुँदा पनि भुक्तानी SMS निगरानी भरपर्दो राख्न NexOra ले स्थायी सूचनासहित (POST_NOTIFICATIONS) special-use फोरग्राउन्ड सेवा (sms_listener) प्रयोग गर्छ।\n\nतपाईं सेटिङ्सबाट जुनसुकै बेला रोक्न वा बन्द गर्न सक्नुहुन्छ।</string>
+    <string name="disclosure_battery_title">ब्याट्री अनुकूलन खुलासा</string>
+    <string name="disclosure_battery_message">NexOra लाई ब्याट्री अनुकूलनबाट छुट दिँदा फोन Doze मोडमा हुँदा पनि भुक्तानी अलर्ट वास्तविक समयमा भरपर्दो रूपमा आउँछन्।\n\nयो सेटिङ ऐच्छिक हो। अस्वीकार गरे पनि आवधिक पृष्ठभूमि सिंक स्वतः चलिरहन्छ।</string>
+    <string name="disclosure_btn_continue">जारी राख्नुहोस्</string>
+    <string name="disclosure_btn_not_now">अहिले होइन</string>
+    <string name="row_privacy_disclosures_title">गोपनीयता र अनुमति खुलासाहरू</string>
+    <string name="row_privacy_disclosures_sub">SMS, पृष्ठभूमि सेवा र ब्याट्री सूचनाहरू हेर्नुहोस्</string>
+    <string name="privacy_summary_title">गोपनीयता र डेटा खुलासाहरू</string>
 </resources>

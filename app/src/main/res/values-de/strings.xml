@@ -397,4 +397,16 @@
     <string name="btn_verify_reader_status">Leserstatus prüfen</string>
     <string name="toast_reader_status_verified">Leserstatus mit dem Backend verifiziert</string>
     <string name="toast_reader_status_failed_fmt">Prüfung des Leserstatus fehlgeschlagen: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">Hinweis zum SMS- und Telefonzugriff</string>
+    <string name="disclosure_sms_message">NexOra liest eingehende SMS-Benachrichtigungen (RECEIVE_SMS / READ_SMS) und die SIM-Steckplatzinfo (READ_PHONE_STATE) ausschließlich, um verifizierte Zahlungen unterstützter Anbieter (bKash, Nagad, Rocket) zu erkennen und an Ihr konfiguriertes HTTPS-Projekt zu senden.\n\nOTPs, PINs, Passwörter, Anmeldecodes und private SMS werden strikt blockiert und niemals hochgeladen. Ihr Android-SMS-Posteingang wird niemals verändert oder gelöscht.</string>
+    <string name="disclosure_bg_title">Hinweis zur Hintergrundüberwachung</string>
+    <string name="disclosure_bg_message">NexOra verwendet einen Spezial-Vordergrunddienst (sms_listener) mit dauerhafter Statusmeldung (POST_NOTIFICATIONS), um die Überwachung von Zahlungs-SMS auch bei geschlossener App zuverlässig aufrechtzuerhalten.\n\nSie können dies jederzeit in den Einstellungen pausieren oder deaktivieren.</string>
+    <string name="disclosure_battery_title">Hinweis zur Akkuoptimierung</string>
+    <string name="disclosure_battery_message">Die Ausnahme von der Akkuoptimierung hilft, Zahlungshinweise im Doze-Modus zuverlässig in Echtzeit zu verarbeiten.\n\nDiese Einstellung ist optional. Bei Ablehnung läuft die regelmäßige Hintergrundsynchronisierung weiterhin automatisch.</string>
+    <string name="disclosure_btn_continue">Weiter</string>
+    <string name="disclosure_btn_not_now">Jetzt nicht</string>
+    <string name="row_privacy_disclosures_title">Datenschutz- &amp; Berechtigungshinweise</string>
+    <string name="row_privacy_disclosures_sub">SMS-, Hintergrunddienst- und Akkuhinweise ansehen</string>
+    <string name="privacy_summary_title">Datenschutz- &amp; Datenhinweise</string>
 </resources>

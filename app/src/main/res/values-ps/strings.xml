@@ -397,4 +397,16 @@
     <string name="btn_verify_reader_status">د لوستونکي حالت تایید کړئ</string>
     <string name="toast_reader_status_verified">د لوستونکي حالت له سرور سره تایید شو</string>
     <string name="toast_reader_status_failed_fmt">د لوستونکي حالت کتنه ناکامه شوه: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">د SMS او تلیفون لاسرسي خبرتیا</string>
+    <string name="disclosure_sms_message">NexOra راتلونکي SMS خبرتیاوې (RECEIVE_SMS / READ_SMS) او د SIM سلاټ معلومات (READ_PHONE_STATE) یوازې د ملاتړ شویو چمتوکوونکو (bKash, Nagad, Rocket) د تایید شویو تادیاتو پیژندلو او ستاسو تنظیم شوي HTTPS پروژې ته د استولو لپاره لولي.\n\nOTP، PIN، پټنومونه، د ننوتو کوډونه او شخصي SMS په کلکه بلاک کېږي او هېڅکله نه پورته کېږي. ستاسو د Android SMS انباکس هېڅکله نه بدلېږي او نه ړنګېږي.</string>
+    <string name="disclosure_bg_title">د شالید څارنې خبرتیا</string>
+    <string name="disclosure_bg_message">NexOra د اپلیکېشن د بندېدو پر مهال د تادیې SMS څارنې باور لپاره له ځانګړي فورګراونډ خدمت (sms_listener) او تلپاتې حالت خبرتیا (POST_NOTIFICATIONS) څخه کار اخلي.\n\nتاسو هر وخت له تنظیماتو څخه دا درولی یا بندولی شئ.</string>
+    <string name="disclosure_battery_title">د بیټرۍ اصلاح کولو خبرتیا</string>
+    <string name="disclosure_battery_message">د بیټرۍ اصلاح کولو څخه د NexOra مستثنی کول مرسته کوي چې په Doze حالت کې هم د تادیې خبرتیاوې په ریښتیني وخت کې ورسېږي.\n\nدا ترتیب اختیاري دی. که رد یې کړئ، مهالنۍ شالید همغږي به لا هم په اوتومات ډول دوام وکړي.</string>
+    <string name="disclosure_btn_continue">ادامه ورکړئ</string>
+    <string name="disclosure_btn_not_now">اوس نه</string>
+    <string name="row_privacy_disclosures_title">د محرمیت او اجازو خبرتیاوې</string>
+    <string name="row_privacy_disclosures_sub">د SMS، شالید خدمت او بیټرۍ خبرتیاوې وګورئ</string>
+    <string name="privacy_summary_title">د محرمیت او معلوماتو خبرتیاوې</string>
 </resources>

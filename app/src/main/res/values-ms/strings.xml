@@ -393,4 +393,16 @@
     <string name="btn_verify_reader_status">Sahkan Status Pembaca</string>
     <string name="toast_reader_status_verified">Status pembaca disahkan dengan bahagian belakang</string>
     <string name="toast_reader_status_failed_fmt">Semakan status pembaca gagal: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">Pendedahan Akses SMS &amp; Telefon</string>
+    <string name="disclosure_sms_message">NexOra membaca makluman SMS masuk (RECEIVE_SMS / READ_SMS) dan maklumat slot SIM (READ_PHONE_STATE) hanya untuk mengesan transaksi pembayaran yang disahkan daripada pembekal yang disokong (bKash, Nagad, Rocket) dan menghantarnya ke projek HTTPS anda.\n\nOTP, PIN, kata laluan, kod log masuk dan SMS peribadi disekat ketat dan tidak pernah dimuat naik. Peti masuk SMS Android anda tidak pernah diubah atau dipadam.</string>
+    <string name="disclosure_bg_title">Pendedahan Pemantauan Latar Belakang</string>
+    <string name="disclosure_bg_message">NexOra menggunakan perkhidmatan latar depan khas (sms_listener) dengan pemberitahuan status berterusan (POST_NOTIFICATIONS) untuk memastikan pemantauan SMS pembayaran kekal boleh dipercayai semasa aplikasi ditutup.\n\nAnda boleh menjeda atau mematikannya pada bila-bila masa dalam Tetapan.</string>
+    <string name="disclosure_battery_title">Pendedahan Pengoptimuman Bateri</string>
+    <string name="disclosure_battery_message">Mengecualikan NexOra daripada pengoptimuman bateri membantu menyampaikan makluman pembayaran secara masa nyata apabila telefon memasuki mod Doze.\n\nTetapan ini adalah pilihan. Jika anda menolak, penyegerakan berkala latar belakang masih berjalan secara automatik.</string>
+    <string name="disclosure_btn_continue">Teruskan</string>
+    <string name="disclosure_btn_not_now">Bukan Sekarang</string>
+    <string name="row_privacy_disclosures_title">Pendedahan Privasi &amp; Kebenaran</string>
+    <string name="row_privacy_disclosures_sub">Semak notis SMS, perkhidmatan latar belakang dan bateri</string>
+    <string name="privacy_summary_title">Pendedahan Privasi &amp; Data</string>
 </resources>

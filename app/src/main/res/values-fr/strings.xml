@@ -401,4 +401,16 @@
     <string name="btn_verify_reader_status">Vérifier l\'état du lecteur</string>
     <string name="toast_reader_status_verified">État du lecteur vérifié avec le serveur</string>
     <string name="toast_reader_status_failed_fmt">Échec de la vérification du lecteur: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">Information sur l\'accès SMS et téléphone</string>
+    <string name="disclosure_sms_message">NexOra lit les alertes SMS entrantes (RECEIVE_SMS / READ_SMS) et l\'emplacement SIM (READ_PHONE_STATE) uniquement pour détecter les paiements vérifiés des services pris en charge (bKash, Nagad, Rocket) et les envoyer à votre projet HTTPS configuré.\n\nLes codes OTP, PIN, mots de passe, codes de connexion et SMS personnels sont strictement bloqués et jamais envoyés. Votre boîte de réception SMS Android n\'est jamais modifiée ni supprimée.</string>
+    <string name="disclosure_bg_title">Information sur la surveillance en arrière-plan</string>
+    <string name="disclosure_bg_message">NexOra utilise un service au premier plan à usage spécial (sms_listener) avec une notification persistante (POST_NOTIFICATIONS) pour garantir une surveillance fiable des SMS de paiement lorsque l\'application est fermée.\n\nVous pouvez mettre en pause ou désactiver ce service à tout moment dans les Paramètres.</string>
+    <string name="disclosure_battery_title">Information sur l\'optimisation de la batterie</string>
+    <string name="disclosure_battery_message">Exclure NexOra de l\'optimisation de la batterie aide à recevoir les alertes de paiement en temps réel lorsque le téléphone passe en mode Doze.\n\nCe réglage est facultatif. Si vous refusez, la synchronisation périodique en arrière-plan continue automatiquement.</string>
+    <string name="disclosure_btn_continue">Continuer</string>
+    <string name="disclosure_btn_not_now">Plus tard</string>
+    <string name="row_privacy_disclosures_title">Confidentialité et autorisations</string>
+    <string name="row_privacy_disclosures_sub">Consulter les avis SMS, arrière-plan et batterie</string>
+    <string name="privacy_summary_title">Confidentialité et données</string>
 </resources>

@@ -397,4 +397,16 @@
     <string name="btn_verify_reader_status">بررسی وضعیت خواننده</string>
     <string name="toast_reader_status_verified">وضعیت خواننده با سرور تأیید شد</string>
     <string name="toast_reader_status_failed_fmt">بررسی وضعیت خواننده ناموفق بود: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">اطلاعیه دسترسی به پیامک و تلفن</string>
+    <string name="disclosure_sms_message">NexOra پیامک‌های ورودی (RECEIVE_SMS / READ_SMS) و اطلاعات جایگاه سیم‌کارت (READ_PHONE_STATE) را فقط برای شناسایی تراکنش‌های پرداخت تأییدشده از ارائه‌دهندگان پشتیبانی‌شده (bKash، Nagad، Rocket) و ارسال آن‌ها به پروژه HTTPS تنظیم‌شده شما می‌خواند.\n\nکدهای OTP، PIN، رمزهای عبور، کدهای ورود و پیامک‌های شخصی به‌طور سخت‌گیرانه مسدود می‌شوند و هرگز بارگذاری نمی‌شوند. صندوق پیامک Android شما هرگز تغییر یا حذف نمی‌شود.</string>
+    <string name="disclosure_bg_title">اطلاعیه پایش در پس‌زمینه</string>
+    <string name="disclosure_bg_message">NexOra از یک سرویس پیش‌زمینه با کاربری ویژه (sms_listener) همراه با اعلان وضعیت دائمی (POST_NOTIFICATIONS) استفاده می‌کند تا پایش پیامک‌های پرداخت هنگام بسته بودن برنامه پایدار بماند.\n\nمی‌توانید هر زمان از تنظیمات آن را متوقف یا غیرفعال کنید.</string>
+    <string name="disclosure_battery_title">اطلاعیه بهینه‌سازی باتری</string>
+    <string name="disclosure_battery_message">مستثنی کردن NexOra از بهینه‌سازی باتری به ارسال به‌موقع هشدارهای پرداخت در زمان واقعی هنگام فعال شدن حالت Doze کمک می‌کند.\n\nاین تنظیم اختیاری است. در صورت رد کردن، همگام‌سازی دوره‌ای پس‌زمینه همچنان به‌طور خودکار انجام می‌شود.</string>
+    <string name="disclosure_btn_continue">ادامه</string>
+    <string name="disclosure_btn_not_now">الان نه</string>
+    <string name="row_privacy_disclosures_title">اطلاعیه‌های حریم خصوصی و مجوزها</string>
+    <string name="row_privacy_disclosures_sub">مرور اطلاعیه‌های پیامک، پس‌زمینه و باتری</string>
+    <string name="privacy_summary_title">اطلاعیه‌های حریم خصوصی و داده‌ها</string>
 </resources>

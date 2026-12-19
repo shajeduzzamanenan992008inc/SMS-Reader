@@ -393,4 +393,16 @@
     <string name="btn_verify_reader_status">Verifikasi Status Pembaca</string>
     <string name="toast_reader_status_verified">Status pembaca terverifikasi dengan backend</string>
     <string name="toast_reader_status_failed_fmt">Pemeriksaan status pembaca gagal: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">Pengungkapan Akses SMS &amp; Telepon</string>
+    <string name="disclosure_sms_message">NexOra membaca notifikasi SMS masuk (RECEIVE_SMS / READ_SMS) dan info slot SIM (READ_PHONE_STATE) hanya untuk mendeteksi transaksi pembayaran terverifikasi dari penyedia yang didukung (bKash, Nagad, Rocket) dan mengirimkannya ke proyek HTTPS Anda.\n\nOTP, PIN, kata sandi, kode login, dan SMS pribadi diblokir ketat dan tidak pernah diunggah. Kotak masuk SMS Android Anda tidak pernah diubah atau dihapus.</string>
+    <string name="disclosure_bg_title">Pengungkapan Pemantauan Latar Belakang</string>
+    <string name="disclosure_bg_message">NexOra menggunakan layanan latar depan khusus (sms_listener) dengan notifikasi status persisten (POST_NOTIFICATIONS) agar pemantauan SMS pembayaran tetap andal saat aplikasi ditutup.\n\nAnda dapat menjeda atau menonaktifkannya kapan saja di Pengaturan.</string>
+    <string name="disclosure_battery_title">Pengungkapan Pengoptimalan Baterai</string>
+    <string name="disclosure_battery_message">Mengecualikan NexOra dari pengoptimalan baterai membantu mengirim peringatan pembayaran secara real-time saat ponsel masuk mode Doze.\n\nPengaturan ini bersifat opsional. Jika ditolak, sinkronisasi berkala di latar belakang tetap berjalan otomatis.</string>
+    <string name="disclosure_btn_continue">Lanjutkan</string>
+    <string name="disclosure_btn_not_now">Nanti</string>
+    <string name="row_privacy_disclosures_title">Pengungkapan Privasi &amp; Izin</string>
+    <string name="row_privacy_disclosures_sub">Tinjau pemberitahuan SMS, latar belakang, dan baterai</string>
+    <string name="privacy_summary_title">Pengungkapan Privasi &amp; Data</string>
 </resources>

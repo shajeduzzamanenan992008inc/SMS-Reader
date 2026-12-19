@@ -397,4 +397,16 @@
     <string name="btn_verify_reader_status">Lezerstatus verifiëren</string>
     <string name="toast_reader_status_verified">Lezerstatus geverifieerd met de backend</string>
     <string name="toast_reader_status_failed_fmt">Controle van lezerstatus mislukt: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">Melding over sms- en telefoontoegang</string>
+    <string name="disclosure_sms_message">NexOra leest inkomende sms-meldingen (RECEIVE_SMS / READ_SMS) en sim-slotgegevens (READ_PHONE_STATE) alleen om geverifieerde betalingen van ondersteunde aanbieders (bKash, Nagad, Rocket) te detecteren en naar uw geconfigureerde HTTPS-project te sturen.\n\nOTP\'s, pincodes, wachtwoorden, inlogcodes en persoonlijke sms\'jes worden strikt geblokkeerd en nooit geüpload. Uw Android-sms-inbox wordt nooit gewijzigd of verwijderd.</string>
+    <string name="disclosure_bg_title">Melding over achtergrondmonitoring</string>
+    <string name="disclosure_bg_message">NexOra gebruikt een speciale voorgrondservice (sms_listener) met een vaste statusmelding (POST_NOTIFICATIONS) om het monitoren van betaalsms\'jes betrouwbaar te houden wanneer de app is gesloten.\n\nU kunt dit altijd pauzeren of uitschakelen via Instellingen.</string>
+    <string name="disclosure_battery_title">Melding over batterijoptimalisatie</string>
+    <string name="disclosure_battery_message">Door NexOra uit te zonderen van batterijoptimalisatie worden betalingsmeldingen betrouwbaar in realtime verwerkt in de Doze-modus.\n\nDeze instelling is optioneel. Als u weigert, blijft periodieke achtergrondsynchronisatie automatisch draaien.</string>
+    <string name="disclosure_btn_continue">Doorgaan</string>
+    <string name="disclosure_btn_not_now">Niet nu</string>
+    <string name="row_privacy_disclosures_title">Privacy- en toestemmingsmeldingen</string>
+    <string name="row_privacy_disclosures_sub">Bekijk sms-, achtergrond- en batterijmeldingen</string>
+    <string name="privacy_summary_title">Privacy- en gegevensmeldingen</string>
 </resources>

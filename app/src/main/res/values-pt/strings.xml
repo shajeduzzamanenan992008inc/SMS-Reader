@@ -401,4 +401,16 @@
     <string name="btn_verify_reader_status">Verificar status do leitor</string>
     <string name="toast_reader_status_verified">Status do leitor verificado no servidor</string>
     <string name="toast_reader_status_failed_fmt">Falha ao verificar status do leitor: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">Aviso de acesso a SMS e telefone</string>
+    <string name="disclosure_sms_message">O NexOra lê alertas SMS recebidos (RECEIVE_SMS / READ_SMS) e o slot SIM (READ_PHONE_STATE) apenas para detectar pagamentos verificados de provedores compatíveis (bKash, Nagad, Rocket) e enviá-los ao seu projeto HTTPS configurado.\n\nOTPs, PINs, senhas, códigos de login e SMS pessoais são estritamente bloqueados e nunca enviados. Sua caixa de SMS do Android nunca é modificada ou excluída.</string>
+    <string name="disclosure_bg_title">Aviso de monitoramento em segundo plano</string>
+    <string name="disclosure_bg_message">O NexOra usa um serviço em primeiro plano de uso especial (sms_listener) com notificação persistente (POST_NOTIFICATIONS) para manter confiável o monitoramento de SMS de pagamento com o app fechado.\n\nVocê pode pausar ou desativar nas Configurações a qualquer momento.</string>
+    <string name="disclosure_battery_title">Aviso de otimização de bateria</string>
+    <string name="disclosure_battery_message">Isentar o NexOra da otimização de bateria ajuda a entregar alertas de pagamento em tempo real quando o telefone entra no modo Doze.\n\nEssa configuração é opcional. Se você recusar, a sincronização periódica continuará funcionando automaticamente.</string>
+    <string name="disclosure_btn_continue">Continuar</string>
+    <string name="disclosure_btn_not_now">Agora não</string>
+    <string name="row_privacy_disclosures_title">Avisos de privacidade e permissões</string>
+    <string name="row_privacy_disclosures_sub">Rever avisos de SMS, segundo plano e bateria</string>
+    <string name="privacy_summary_title">Avisos de privacidade e dados</string>
 </resources>

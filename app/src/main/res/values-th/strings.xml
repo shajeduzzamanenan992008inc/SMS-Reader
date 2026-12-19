@@ -393,4 +393,16 @@
     <string name="btn_verify_reader_status">ตรวจสอบสถานะตัวอ่าน</string>
     <string name="toast_reader_status_verified">ตรวจสอบสถานะตัวอ่านกับแบ็กเอนด์แล้ว</string>
     <string name="toast_reader_status_failed_fmt">ตรวจสอบสถานะตัวอ่านไม่สำเร็จ: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">การเปิดเผยการเข้าถึง SMS และโทรศัพท์</string>
+    <string name="disclosure_sms_message">NexOra อ่านแจ้งเตือน SMS ขาเข้า (RECEIVE_SMS / READ_SMS) และข้อมูลช่องซิม (READ_PHONE_STATE) เพื่อตรวจจับรายการชำระเงินที่ยืนยันแล้วจากผู้ให้บริการที่รองรับ (bKash, Nagad, Rocket) และส่งไปยังโปรเจกต์ HTTPS ที่คุณตั้งค่าไว้เท่านั้น\n\nOTP, PIN, รหัสผ่าน, รหัสเข้าสู่ระบบ และ SMS ส่วนตัวจะถูกบล็อกอย่างเคร่งครัดและไม่อัปโหลด กล่องข้อความ SMS ของ Android จะไม่ถูกแก้ไขหรือลบ</string>
+    <string name="disclosure_bg_title">การเปิดเผยการตรวจสอบเบื้องหลัง</string>
+    <string name="disclosure_bg_message">NexOra ใช้บริการเบื้องหน้าแบบเฉพาะทาง (sms_listener) พร้อมการแจ้งเตือนสถานะแบบถาวร (POST_NOTIFICATIONS) เพื่อให้การตรวจสอบ SMS ชำระเงินทำงานได้ต่อเนื่องแม้ปิดแอป\n\nคุณสามารถหยุดชั่วคราวหรือปิดได้ตลอดเวลาในการตั้งค่า</string>
+    <string name="disclosure_battery_title">การเปิดเผยการเพิ่มประสิทธิภาพแบตเตอรี่</string>
+    <string name="disclosure_battery_message">การยกเว้น NexOra จากการเพิ่มประสิทธิภาพแบตเตอรี่ช่วยให้แจ้งเตือนการชำระเงินส่งถึงแบบเรียลไทม์เมื่อโทรศัพท์เข้าสู่โหมด Doze\n\nการตั้งค่านี้ไม่บังคับ หากปฏิเสธ การซิงก์เบื้องหลังเป็นระยะจะยังทำงานอัตโนมัติ</string>
+    <string name="disclosure_btn_continue">ดำเนินการต่อ</string>
+    <string name="disclosure_btn_not_now">ไม่ใช่ตอนนี้</string>
+    <string name="row_privacy_disclosures_title">การเปิดเผยความเป็นส่วนตัวและสิทธิ์</string>
+    <string name="row_privacy_disclosures_sub">ตรวจสอบประกาศ SMS บริการเบื้องหลัง และแบตเตอรี่</string>
+    <string name="privacy_summary_title">การเปิดเผยความเป็นส่วนตัวและข้อมูล</string>
 </resources>

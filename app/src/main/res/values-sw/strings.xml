@@ -397,4 +397,16 @@
     <string name="btn_verify_reader_status">Thibitisha Hali ya Kisomaji</string>
     <string name="toast_reader_status_verified">Hali ya kisomaji imethibitishwa na seva</string>
     <string name="toast_reader_status_failed_fmt">Ukaguzi wa hali ya kisomaji umeshindikana: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">Taarifa ya Ufikiaji wa SMS na Simu</string>
+    <string name="disclosure_sms_message">NexOra husoma SMS zinazoingia (RECEIVE_SMS / READ_SMS) na maelezo ya nafasi ya SIM (READ_PHONE_STATE) pekee ili kutambua miamala ya malipo iliyothibitishwa kutoka kwa watoa huduma wanaoungwa mkono (bKash, Nagad, Rocket) na kuituma kwenye mradi wako wa HTTPS.\n\nOTP, PIN, nywila, misimbo ya kuingia na SMS za kibinafsi huzuiwa vikali na hazipakiwi kamwe. Kikasha chako cha SMS cha Android hakibadilishwi wala kufutwa.</string>
+    <string name="disclosure_bg_title">Taarifa ya Ufuatiliaji wa Chinichini</string>
+    <string name="disclosure_bg_message">NexOra hutumia huduma maalum ya mbele (sms_listener) yenye arifa ya kudumu (POST_NOTIFICATIONS) ili kudumisha ufuatiliaji wa SMS za malipo hata programu ikiwa imefungwa.\n\nUnaweza kusitisha au kuzima wakati wowote katika Mipangilio.</string>
+    <string name="disclosure_battery_title">Taarifa ya Uboreshaji wa Betri</string>
+    <string name="disclosure_battery_message">Kuiondoa NexOra kwenye uboreshaji wa betri husaidia kufikisha arifa za malipo kwa wakati halisi simu ikiwa katika hali ya Doze.\n\nMpangilio huu ni wa hiari. Ukikataa, usawazishaji wa mara kwa mara chinichini bado utafanya kazi kiotomatiki.</string>
+    <string name="disclosure_btn_continue">Endelea</string>
+    <string name="disclosure_btn_not_now">Si Sasa</string>
+    <string name="row_privacy_disclosures_title">Taarifa za Faragha na Ruhusa</string>
+    <string name="row_privacy_disclosures_sub">Kagua arifa za SMS, huduma ya chinichini na betri</string>
+    <string name="privacy_summary_title">Taarifa za Faragha na Data</string>
 </resources>

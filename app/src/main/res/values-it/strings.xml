@@ -401,4 +401,16 @@
     <string name="btn_verify_reader_status">Verifica stato lettore</string>
     <string name="toast_reader_status_verified">Stato del lettore verificato con il backend</string>
     <string name="toast_reader_status_failed_fmt">Verifica dello stato del lettore non riuscita: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">Informativa sull\'accesso a SMS e telefono</string>
+    <string name="disclosure_sms_message">NexOra legge gli avvisi SMS in arrivo (RECEIVE_SMS / READ_SMS) e lo slot SIM (READ_PHONE_STATE) solo per rilevare pagamenti verificati da provider supportati (bKash, Nagad, Rocket) e inviarli al tuo progetto HTTPS configurato.\n\nOTP, PIN, password, codici di accesso e SMS personali sono rigorosamente bloccati e mai caricati. La posta SMS di Android non viene mai modificata o eliminata.</string>
+    <string name="disclosure_bg_title">Informativa sul monitoraggio in background</string>
+    <string name="disclosure_bg_message">NexOra utilizza un servizio in primo piano ad uso speciale (sms_listener) con notifica persistente (POST_NOTIFICATIONS) per mantenere affidabile il monitoraggio degli SMS di pagamento quando l\'app è chiusa.\n\nPuoi metterlo in pausa o disattivarlo in qualsiasi momento nelle Impostazioni.</string>
+    <string name="disclosure_battery_title">Informativa sull\'ottimizzazione della batteria</string>
+    <string name="disclosure_battery_message">Escludere NexOra dall\'ottimizzazione della batteria aiuta a ricevere gli avvisi di pagamento in tempo reale quando il telefono entra in modalità Doze.\n\nQuesta impostazione è facoltativa. Se rifiuti, la sincronizzazione periodica continuerà automaticamente.</string>
+    <string name="disclosure_btn_continue">Continua</string>
+    <string name="disclosure_btn_not_now">Non ora</string>
+    <string name="row_privacy_disclosures_title">Informative su privacy e permessi</string>
+    <string name="row_privacy_disclosures_sub">Rivedi gli avvisi SMS, background e batteria</string>
+    <string name="privacy_summary_title">Informative su privacy e dati</string>
 </resources>

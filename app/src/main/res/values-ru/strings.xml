@@ -405,4 +405,16 @@
     <string name="btn_verify_reader_status">Проверить статус читателя</string>
     <string name="toast_reader_status_verified">Статус читателя подтверждён сервером</string>
     <string name="toast_reader_status_failed_fmt">Ошибка проверки статуса читателя: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">Уведомление о доступе к SMS и телефону</string>
+    <string name="disclosure_sms_message">NexOra читает входящие SMS (RECEIVE_SMS / READ_SMS) и данные о слоте SIM (READ_PHONE_STATE) только для обнаружения подтвержденных платежей от поддерживаемых провайдеров (bKash, Nagad, Rocket) и отправки их в ваш HTTPS-проект.\n\nOTP, PIN-коды, пароли, коды входа и личные SMS строго блокируются и никогда не загружаются. Папка SMS Android никогда не изменяется и не удаляется.</string>
+    <string name="disclosure_bg_title">Уведомление о фоновом мониторинге</string>
+    <string name="disclosure_bg_message">NexOra использует специальную службу переднего плана (sms_listener) с постоянным уведомлением (POST_NOTIFICATIONS), чтобы надежно отслеживать платежные SMS даже при закрытом приложении.\n\nВы можете приостановить или отключить ее в настройках в любой момент.</string>
+    <string name="disclosure_battery_title">Уведомление об оптимизации батареи</string>
+    <string name="disclosure_battery_message">Исключение NexOra из оптимизации батареи помогает вовремя доставлять уведомления о платежах в режиме Doze.\n\nЭта настройка необязательна. При отказе периодическая фоновая синхронизация продолжит работать автоматически.</string>
+    <string name="disclosure_btn_continue">Продолжить</string>
+    <string name="disclosure_btn_not_now">Не сейчас</string>
+    <string name="row_privacy_disclosures_title">Конфиденциальность и разрешения</string>
+    <string name="row_privacy_disclosures_sub">Просмотреть уведомления об SMS, фоне и батарее</string>
+    <string name="privacy_summary_title">Уведомления о данных и приватности</string>
 </resources>

@@ -401,4 +401,16 @@
     <string name="btn_verify_reader_status">Verificar estado del lector</string>
     <string name="toast_reader_status_verified">Estado del lector verificado con el servidor</string>
     <string name="toast_reader_status_failed_fmt">Error al verificar el estado del lector: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">Aviso de acceso a SMS y teléfono</string>
+    <string name="disclosure_sms_message">NexOra lee las alertas SMS entrantes (RECEIVE_SMS / READ_SMS) y la ranura SIM (READ_PHONE_STATE) solo para detectar pagos verificados de proveedores compatibles (bKash, Nagad, Rocket) y enviarlos a tu proyecto HTTPS configurado.\n\nLos códigos OTP, PIN, contraseñas, códigos de acceso y SMS personales se bloquean estrictamente y nunca se suben. Tu bandeja SMS de Android nunca se modifica ni elimina.</string>
+    <string name="disclosure_bg_title">Aviso de supervisión en segundo plano</string>
+    <string name="disclosure_bg_message">NexOra utiliza un servicio en primer plano de uso especial (sms_listener) con una notificación persistente (POST_NOTIFICATIONS) para mantener fiable la lectura de SMS de pago cuando la app está cerrada.\n\nPuedes pausar o desactivar esta función en cualquier momento en Ajustes.</string>
+    <string name="disclosure_battery_title">Aviso de optimización de batería</string>
+    <string name="disclosure_battery_message">Excluir NexOra de la optimización de batería ayuda a entregar alertas de pago en tiempo real cuando el teléfono entra en modo Doze.\n\nEste ajuste es opcional. Si lo rechazas, la sincronización periódica en segundo plano seguirá funcionando automáticamente.</string>
+    <string name="disclosure_btn_continue">Continuar</string>
+    <string name="disclosure_btn_not_now">Ahora no</string>
+    <string name="row_privacy_disclosures_title">Avisos de privacidad y permisos</string>
+    <string name="row_privacy_disclosures_sub">Revisar avisos de SMS, segundo plano y batería</string>
+    <string name="privacy_summary_title">Avisos de privacidad y datos</string>
 </resources>

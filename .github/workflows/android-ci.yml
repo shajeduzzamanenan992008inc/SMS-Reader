@@ -85,6 +85,14 @@ jobs:
       - name: Verify Supabase Migration Invariants
         run: node scripts/validate-supabase-migrations.mjs
 
+      - name: Validate GitHub Workflows, Project Profile & Copilot Frontmatter Policy
+        run: |
+          set -euo pipefail
+          if command -v ruby >/dev/null 2>&1; then
+            ruby .github/scripts/validate_github_config.rb
+          fi
+          python3 -c 'import json; d=json.load(open(".github/project-profile.json", encoding="utf-8")); assert d["project"]["name"] != "CHANGE-ME" and d["ci"]["checks"], "project-profile.json incomplete"'
+
   # ── 2. Backend: Firebase RTDB emulator + real PostgreSQL (PGlite) ──────────────────────────
   backend:
     name: Firebase Emulator & Supabase (PGlite) Integration
@@ -205,6 +213,8 @@ jobs:
 
       - name: Materialize debug keystore for CI signing verification
         run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android"
           if [ ! -f debug.keystore ]; then
             if [ -f debug.keystore.base64 ] && [ -s debug.keystore.base64 ]; then
               tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
@@ -220,12 +230,13 @@ jobs:
                 -dname "CN=Android Debug,O=Android,C=US"
             fi
           fi
+          keytool -list -keystore debug.keystore -alias androiddebugkey -storepass android >/dev/null
 
       - name: Run Release Certificate Signing Verifier Regression Suite
         run: node --test scripts/test-verify-release-signing.mjs
 
-      - name: Verify Gradle Wrapper & Project Task Graph
-        run: ./gradlew --version && ./gradlew :app:tasks --group="verification" --no-daemon --max-workers=1 --console=plain
+      - name: Verify Java, Gradle Wrapper & Project Task Graph
+        run: java -version && ./gradlew --version && ./gradlew :app:tasks --group="verification" --no-daemon --max-workers=1 --console=plain
 
       - name: Run Unit Tests
         timeout-minutes: 20

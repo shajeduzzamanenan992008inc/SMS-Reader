@@ -397,4 +397,16 @@
     <string name="btn_verify_reader_status">Okuyucu Durumunu Doğrula</string>
     <string name="toast_reader_status_verified">Okuyucu durumu arka uç ile doğrulandı</string>
     <string name="toast_reader_status_failed_fmt">Okuyucu durum kontrolü başarısız: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">SMS ve Telefon Erişimi Bildirimi</string>
+    <string name="disclosure_sms_message">NexOra, gelen SMS bildirimlerini (RECEIVE_SMS / READ_SMS) ve SIM yuvası bilgisini (READ_PHONE_STATE) yalnızca desteklenen sağlayıcıların (bKash, Nagad, Rocket) doğrulanmış ödeme işlemlerini algılayıp yapılandırdığınız HTTPS projesine göndermek için okur.\n\nOTP, PIN, şifre, giriş kodları ve kişisel SMS kesinlikle engellenir ve asla yüklenmez. Android SMS gelen kutunuz asla değiştirilmez veya silinmez.</string>
+    <string name="disclosure_bg_title">Arka Plan İzleme Bildirimi</string>
+    <string name="disclosure_bg_message">NexOra, uygulama kapalıyken de ödeme SMS izlemesini güvenilir tutmak için kalıcı durum bildirimli (POST_NOTIFICATIONS) özel amaçlı ön plan hizmeti (sms_listener) kullanır.\n\nBunu Ayarlar\'dan istediğiniz zaman duraklatabilir veya kapatabilirsiniz.</string>
+    <string name="disclosure_battery_title">Pil Optimizasyonu Bildirimi</string>
+    <string name="disclosure_battery_message">NexOra\'yı pil optimizasyonundan muaf tutmak, telefon Doze modundayken ödeme uyarılarının gerçek zamanlı iletilmesine yardımcı olur.\n\nBu ayar isteğe bağlıdır. Reddederseniz periyodik arka plan eşitlemesi otomatik olarak çalışmaya devam eder.</string>
+    <string name="disclosure_btn_continue">Devam Et</string>
+    <string name="disclosure_btn_not_now">Şimdi Değil</string>
+    <string name="row_privacy_disclosures_title">Gizlilik ve İzin Bildirimleri</string>
+    <string name="row_privacy_disclosures_sub">SMS, arka plan hizmeti ve pil bildirimlerini inceleyin</string>
+    <string name="privacy_summary_title">Gizlilik ve Veri Bildirimleri</string>
 </resources>

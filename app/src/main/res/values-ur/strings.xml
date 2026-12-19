@@ -397,4 +397,16 @@
     <string name="btn_verify_reader_status">ریڈر کی حیثیت کی تصدیق کریں</string>
     <string name="toast_reader_status_verified">بیک اینڈ کے ساتھ ریڈر کی حیثیت کی تصدیق ہو گئی</string>
     <string name="toast_reader_status_failed_fmt">ریڈر کی حیثیت کی جانچ ناکام ہو گئی: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">SMS اور فون رسائی کا اعلان</string>
+    <string name="disclosure_sms_message">NexOra آنے والے SMS الرٹس (RECEIVE_SMS / READ_SMS) اور SIM سلاٹ کی معلومات (READ_PHONE_STATE) صرف معاون فراہم کنندگان (bKash, Nagad, Rocket) کے تصدیق شدہ ادائیگی لین دین کو پہچاننے اور آپ کے مقرر کردہ HTTPS پروجیکٹ پر بھیجنے کے لیے پڑھتا ہے۔\n\nOTP، PIN، پاس ورڈز، لاگ ان کوڈز اور ذاتی SMS سختی سے بلاک رہتے ہیں اور کبھی اپ لوڈ نہیں ہوتے۔ آپ کا Android SMS ان باکس کبھی تبدیل یا حذف نہیں کیا جاتا۔</string>
+    <string name="disclosure_bg_title">بیک گراؤنڈ مانیٹرنگ کا اعلان</string>
+    <string name="disclosure_bg_message">ایپ بند ہونے پر بھی ادائیگی SMS مانیٹرنگ کو قابلِ اعتماد رکھنے کے لیے NexOra مستقل اسٹیٹس نوٹیفکیشن (POST_NOTIFICATIONS) کے ساتھ special-use فورگراؤنڈ سروس (sms_listener) استعمال کرتا ہے۔\n\nآپ سیٹنگز سے کسی بھی وقت اسے روک یا بند کر سکتے ہیں۔</string>
+    <string name="disclosure_battery_title">بیٹری آپٹیمائزیشن کا اعلان</string>
+    <string name="disclosure_battery_message">NexOra کو بیٹری آپٹیمائزیشن سے مستثنیٰ کرنے سے فون کے Doze موڈ میں ہونے پر بھی ادائیگی کے الرٹس حقیقی وقت میں بروقت ملتے ہیں۔\n\nیہ ترتیب اختیاری ہے۔ اگر آپ انکار کریں تو بھی وقفے وقفے سے بیک گراؤنڈ سنک خودکار طور پر چلتا رہے گا۔</string>
+    <string name="disclosure_btn_continue">جاری رکھیں</string>
+    <string name="disclosure_btn_not_now">ابھی نہیں</string>
+    <string name="row_privacy_disclosures_title">پرائیویسی اور اجازت کے اعلانات</string>
+    <string name="row_privacy_disclosures_sub">SMS، بیک گراؤنڈ سروس اور بیٹری نوٹس دیکھیں</string>
+    <string name="privacy_summary_title">پرائیویسی اور ڈیٹا کے اعلانات</string>
 </resources>

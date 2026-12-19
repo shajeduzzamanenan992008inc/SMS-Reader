@@ -397,4 +397,16 @@
     <string name="btn_verify_reader_status">ரீடர் நிலையைச் சரிபார்</string>
     <string name="toast_reader_status_verified">பின்தளத்துடன் ரீடர் நிலை சரிபார்க்கப்பட்டது</string>
     <string name="toast_reader_status_failed_fmt">ரீடர் நிலை சரிபார்ப்பு தோல்வியடைந்தது: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">SMS மற்றும் தொலைபேசி அணுகல் அறிவிப்பு</string>
+    <string name="disclosure_sms_message">ஆதரிக்கப்படும் வழங்குநர்களின் (bKash, Nagad, Rocket) சரிபார்க்கப்பட்ட கட்டண பரிவர்த்தனைகளைக் கண்டறிந்து உங்கள் HTTPS திட்டத்திற்கு அனுப்ப மட்டுமே NexOra உள்வரும் SMS (RECEIVE_SMS / READ_SMS) மற்றும் SIM ஸ்லாட் தகவலை (READ_PHONE_STATE) படிக்கிறது.\n\nOTP, PIN, கடவுச்சொற்கள், உள்நுழைவு குறியீடுகள் மற்றும் தனிப்பட்ட SMS கண்டிப்பாகத் தடுக்கப்படுகின்றன, ஒருபோதும் பதிவேற்றப்படுவதில்லை. உங்கள் Android SMS இன்பாக்ஸ் ஒருபோதும் மாற்றப்படவோ நீக்கப்படவோ இல்லை.</string>
+    <string name="disclosure_bg_title">பின்னணி கண்காணிப்பு அறிவிப்பு</string>
+    <string name="disclosure_bg_message">செயலி மூடப்பட்டிருந்தாலும் கட்டண SMS கண்காணிப்பை நம்பகமாக வைத்திருக்க NexOra நிலையான அறிவிப்புடன் (POST_NOTIFICATIONS) special-use foreground சேவையை (sms_listener) பயன்படுத்துகிறது.\n\nஅமைப்புகளில் எப்போது வேண்டுமானாலும் இதை நிறுத்தலாம் அல்லது முடக்கலாம்.</string>
+    <string name="disclosure_battery_title">பேட்டரி மேம்பாட்டு அறிவிப்பு</string>
+    <string name="disclosure_battery_message">NexOra-ஐ பேட்டரி மேம்பாட்டிலிருந்து விலக்குவது, தொலைபேசி Doze பயன்முறையில் இருக்கும்போது கட்டண எச்சரிக்கைகளை உடனுக்குடன் வழங்க உதவுகிறது.\n\nஇந்த அமைப்பு விருப்பத்திற்குரியது. மறுத்தாலும் குறிப்பிட்ட இடைவெளியில் பின்னணி ஒத்திசைவு தானாக இயங்கும்.</string>
+    <string name="disclosure_btn_continue">தொடர்க</string>
+    <string name="disclosure_btn_not_now">இப்போது இல்லை</string>
+    <string name="row_privacy_disclosures_title">தனியுரிமை மற்றும் அனுமதி அறிவிப்புகள்</string>
+    <string name="row_privacy_disclosures_sub">SMS, பின்னணி சேவை மற்றும் பேட்டரி அறிவிப்புகளைப் பார்க்கவும்</string>
+    <string name="privacy_summary_title">தனியுரிமை மற்றும் தரவு அறிவிப்புகள்</string>
 </resources>

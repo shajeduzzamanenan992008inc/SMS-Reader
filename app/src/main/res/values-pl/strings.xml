@@ -405,4 +405,16 @@
     <string name="btn_verify_reader_status">Sprawdź status czytnika</string>
     <string name="toast_reader_status_verified">Status czytnika zweryfikowany z serwerem</string>
     <string name="toast_reader_status_failed_fmt">Sprawdzanie statusu czytnika nie powiodło się: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">Informacja o dostępie do SMS i telefonu</string>
+    <string name="disclosure_sms_message">NexOra odczytuje przychodzące SMS-y (RECEIVE_SMS / READ_SMS) i informacje o slocie SIM (READ_PHONE_STATE) wyłącznie w celu wykrywania zweryfikowanych płatności obsługiwanych dostawców (bKash, Nagad, Rocket) i wysyłania ich do skonfigurowanego projektu HTTPS.\n\nKody OTP, PIN, hasła, kody logowania i prywatne SMS-y są ściśle blokowane i nigdy nie są przesyłane. Skrzynka SMS Androida nigdy nie jest modyfikowana ani usuwana.</string>
+    <string name="disclosure_bg_title">Informacja o monitorowaniu w tle</string>
+    <string name="disclosure_bg_message">NexOra używa usługi pierwszego planu specjalnego przeznaczenia (sms_listener) ze stałym powiadomieniem (POST_NOTIFICATIONS), aby zapewnić niezawodne monitorowanie SMS-ów płatniczych po zamknięciu aplikacji.\n\nMożesz ją wstrzymać lub wyłączyć w Ustawieniach w dowolnym momencie.</string>
+    <string name="disclosure_battery_title">Informacja o optymalizacji baterii</string>
+    <string name="disclosure_battery_message">Wykluczenie NexOra z optymalizacji baterii pomaga niezawodnie dostarczać alerty płatności w czasie rzeczywistym w trybie Doze.\n\nTo ustawienie jest opcjonalne. W razie odmowy okresowa synchronizacja w tle będzie nadal działać automatycznie.</string>
+    <string name="disclosure_btn_continue">Kontynuuj</string>
+    <string name="disclosure_btn_not_now">Nie teraz</string>
+    <string name="row_privacy_disclosures_title">Informacje o prywatności i uprawnieniach</string>
+    <string name="row_privacy_disclosures_sub">Sprawdź informacje o SMS, tle i baterii</string>
+    <string name="privacy_summary_title">Informacje o prywatności i danych</string>
 </resources>

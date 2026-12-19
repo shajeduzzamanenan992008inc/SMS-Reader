@@ -8,28 +8,34 @@ Describe what changed and why.
 - [ ] Feature
 - [ ] Refactor
 - [ ] Security / privacy
+- [ ] Localization (30 languages)
+- [ ] Database / Firebase rules / migrations
 - [ ] Documentation
 - [ ] Infrastructure / CI/CD
-- [ ] Other
 
 ## Verification
 
 List the exact commands, environments, and results. Do not claim checks that were not run.
 
-- [ ] Unit / integration / end-to-end tests
-- [ ] Lint / format / type checks
-- [ ] Build / package verification
-- [ ] Security / dependency review (when relevant)
-- [ ] Manual UX / device / browser verification (when relevant)
+- [ ] `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
+- [ ] `./gradlew :app:compileReleaseJavaWithJavac :app:minifyReleaseWithR8`
+- [ ] `./scripts/security-gate.sh --require-git` and `node --test scripts/test-security-gate.mjs`
+- [ ] `node scripts/validate-localization.mjs`
+- [ ] `node scripts/validate-firebase-rules.mjs` / `node scripts/validate-supabase-migrations.mjs` (when relevant)
+- [ ] Physical device / dual-SIM / live backend verification (when relevant)
 
-## Risk and rollout
+## NexOra Security & Privacy Checklist
 
-Describe compatibility, data migrations, operational impact, feature flags, rollout, monitoring, and rollback/forward-recovery.
+- [ ] Strict `PAYMENT_ONLY` scope preserved (OTP, PIN, auth, promo, and personal SMS remain rejected)
+- [ ] No raw SMS `body` logged, stored in outbound payloads, or exposed in errors
+- [ ] No plaintext secrets, keystores, passwords, JWTs, or `Reader Key` values added to code/logs/prefs
+- [ ] Original Android SMS Inbox is never modified or deleted
+- [ ] `dialog_project.xml` remains 3 inputs (`etPName`, `etPUrl`, `etPKey`, 0 spinners) unless explicitly approved
 
-## Security and privacy
+## Risk and Rollout
 
-Describe changed trust boundaries, permissions, data handling, secrets, and threat-model considerations. Confirm no secrets or private customer data are included.
+Describe compatibility, Room/Supabase migrations, operational impact, rollback/forward-recovery, and any required owner actions.
 
 ## Evidence
 
-Add screenshots, logs with sensitive data redacted, benchmarks, or other supporting evidence where relevant.
+Add redacted logs, test summaries, or screenshots where relevant.

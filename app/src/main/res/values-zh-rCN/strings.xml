@@ -393,4 +393,16 @@
     <string name="btn_verify_reader_status">验证阅读器状态</string>
     <string name="toast_reader_status_verified">已与后端验证阅读器状态</string>
     <string name="toast_reader_status_failed_fmt">阅读器状态检查失败: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">短信与电话权限说明</string>
+    <string name="disclosure_sms_message">NexOra 仅读取收到的短信提醒 (RECEIVE_SMS / READ_SMS) 和 SIM 卡槽信息 (READ_PHONE_STATE)，用于识别受支持平台 (bKash、Nagad、Rocket) 的已验证付款交易并发送到您配置的 HTTPS 项目。\n\nOTP、PIN、密码、登录验证码和个人短信会被严格拦截且绝不上传。您的 Android 短信收件箱不会被修改或删除。</string>
+    <string name="disclosure_bg_title">后台监控说明</string>
+    <string name="disclosure_bg_message">NexOra 使用带有常驻状态通知 (POST_NOTIFICATIONS) 的特殊用途前台服务 (sms_listener)，以便在应用关闭时保持付款短信监控稳定运行。\n\n您可随时在设置中暂停或关闭此服务。</string>
+    <string name="disclosure_battery_title">电池优化说明</string>
+    <string name="disclosure_battery_message">将 NexOra 排除在电池优化之外有助于在手机进入 Doze 模式时实时可靠地处理付款提醒。\n\n此项为可选项。即使拒绝，定期后台同步仍会自动运行。</string>
+    <string name="disclosure_btn_continue">继续</string>
+    <string name="disclosure_btn_not_now">暂不</string>
+    <string name="row_privacy_disclosures_title">隐私与权限说明</string>
+    <string name="row_privacy_disclosures_sub">查看短信、后台服务和电池通知</string>
+    <string name="privacy_summary_title">隐私与数据说明</string>
 </resources>

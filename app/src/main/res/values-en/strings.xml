@@ -418,4 +418,16 @@
     <string name="btn_verify_reader_status">Verify Reader Status</string>
     <string name="toast_reader_status_verified">Reader status verified with backend</string>
     <string name="toast_reader_status_failed_fmt">Reader status check failed: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">SMS &amp; Phone Access Disclosure</string>
+    <string name="disclosure_sms_message">NexOra reads incoming SMS alerts (RECEIVE_SMS / READ_SMS) and SIM slot info (READ_PHONE_STATE) only to detect verified payment transactions from supported providers (bKash, Nagad, Rocket) and send them to your configured HTTPS project.\n\nOTPs, PINs, passwords, login codes, and personal SMS are strictly blocked and never uploaded. Your Android SMS Inbox is never modified or deleted.</string>
+    <string name="disclosure_bg_title">Background Monitoring Disclosure</string>
+    <string name="disclosure_bg_message">NexOra uses a special-use foreground service (sms_listener) with a persistent status notification (POST_NOTIFICATIONS) to keep payment SMS monitoring reliable while the app is closed.\n\nYou can pause or disable background monitoring anytime in Settings.</string>
+    <string name="disclosure_battery_title">Battery Optimization Disclosure</string>
+    <string name="disclosure_battery_message">Exempting NexOra from battery optimization helps deliver payment alerts reliably in real time when your phone enters Doze mode.\n\nThis setting is optional. If you decline, periodic background sync still runs automatically.</string>
+    <string name="disclosure_btn_continue">Continue</string>
+    <string name="disclosure_btn_not_now">Not Now</string>
+    <string name="row_privacy_disclosures_title">Privacy &amp; Permission Disclosures</string>
+    <string name="row_privacy_disclosures_sub">Review SMS, background service, and battery notices</string>
+    <string name="privacy_summary_title">Privacy &amp; Data Disclosures</string>
 </resources>

@@ -19,5 +19,8 @@ google-services.json
 *firebase-adminsdk*.json
 release-checksums.sha256
 database-debug.log
+firebase-debug.log
+__pycache__/
+*.py[cod]
 /Reference/
 /NexOra-Database-key-Gen/

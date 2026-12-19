@@ -1,13 +1,23 @@
-# TEMPLATE ONLY. Copy to .github/CODEOWNERS and replace placeholders with real owners.
-# CODEOWNERS uses GitHub usernames or teams; do not activate this file unchanged.
+# TEMPLATE ONLY. Copy to .github/CODEOWNERS and confirm GitHub usernames/teams before activating.
+# Repository: https://github.com/shajeduzzamanenan992008inc/SMS-Reader
 
-# Global fallback:
-* @YOUR-TEAM
+# Global default owner:
+* @shajeduzzamanenan992008inc
 
-# Security-sensitive configuration:
-/.github/ @YOUR-PLATFORM-TEAM
-/.github/workflows/ @YOUR-PLATFORM-TEAM @YOUR-SECURITY-TEAM
+# Security-critical workflows, policies, and signing verification:
+/.github/ @shajeduzzamanenan992008inc
+/.github/workflows/ @shajeduzzamanenan992008inc
+/scripts/ @shajeduzzamanenan992008inc
 
-# Example ownership by product area (edit or delete):
-/src/ @YOUR-ENGINEERING-TEAM
-/docs/ @YOUR-DOCS-TEAM
+# Android application, encryption, Room schema, and release configuration:
+/app/ @shajeduzzamanenan992008inc
+/app/build.gradle @shajeduzzamanenan992008inc
+/app/proguard-rules.pro @shajeduzzamanenan992008inc
+/app/src/main/AndroidManifest.xml @shajeduzzamanenan992008inc
+
+# Database migrations and security rules:
+/supabase/ @shajeduzzamanenan992008inc
+/firebase/ @shajeduzzamanenan992008inc
+
+# Release and audit documentation:
+/docs/ @shajeduzzamanenan992008inc

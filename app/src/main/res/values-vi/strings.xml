@@ -393,4 +393,16 @@
     <string name="btn_verify_reader_status">Xác minh trạng thái trình đọc</string>
     <string name="toast_reader_status_verified">Đã xác minh trạng thái trình đọc với máy chủ</string>
     <string name="toast_reader_status_failed_fmt">Kiểm tra trạng thái trình đọc thất bại: %1$s</string>
+    <!-- v1.2 Play-Compliant Prominent Disclosures -->
+    <string name="disclosure_sms_title">Thông báo quyền truy cập SMS &amp; Điện thoại</string>
+    <string name="disclosure_sms_message">NexOra chỉ đọc thông báo SMS đến (RECEIVE_SMS / READ_SMS) và thông tin khe SIM (READ_PHONE_STATE) để phát hiện giao dịch thanh toán đã xác minh từ các nhà cung cấp được hỗ trợ (bKash, Nagad, Rocket) và gửi đến dự án HTTPS bạn đã cấu hình.\n\nOTP, PIN, mật khẩu, mã đăng nhập và SMS cá nhân bị chặn nghiêm ngặt và không bao giờ tải lên. Hộp thư SMS Android không bao giờ bị sửa đổi hay xóa.</string>
+    <string name="disclosure_bg_title">Thông báo giám sát nền</string>
+    <string name="disclosure_bg_message">NexOra sử dụng dịch vụ tiền cảnh mục đích đặc biệt (sms_listener) kèm thông báo trạng thái cố định (POST_NOTIFICATIONS) để giữ việc theo dõi SMS thanh toán ổn định khi ứng dụng đóng.\n\nBạn có thể tạm dừng hoặc tắt bất cứ lúc nào trong Cài đặt.</string>
+    <string name="disclosure_battery_title">Thông báo tối ưu hóa pin</string>
+    <string name="disclosure_battery_message">Loại trừ NexOra khỏi tối ưu hóa pin giúp chuyển thông báo thanh toán kịp thời theo thời gian thực khi điện thoại vào chế độ Doze.\n\nCài đặt này là tùy chọn. Nếu từ chối, đồng bộ nền định kỳ vẫn chạy tự động.</string>
+    <string name="disclosure_btn_continue">Tiếp tục</string>
+    <string name="disclosure_btn_not_now">Để sau</string>
+    <string name="row_privacy_disclosures_title">Thông báo quyền riêng tư &amp; Quyền</string>
+    <string name="row_privacy_disclosures_sub">Xem lại thông báo SMS, nền và pin</string>
+    <string name="privacy_summary_title">Thông báo quyền riêng tư &amp; Dữ liệu</string>
 </resources>

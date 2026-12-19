@@ -107,6 +107,7 @@ jobs:
 
       - name: Ensure scripts and Gradle Wrapper are executable
         run: |
+          mkdir -p "$HOME/.android"
           read -ra scripts <<<"$SCRIPTS_TO_CHMOD"
           chmod +x "${scripts[@]}"
 
@@ -127,6 +128,16 @@ jobs:
           node scripts/validate-firebase-rules.mjs
           node scripts/validate-supabase-migrations.mjs
           node --test scripts/test-verify-release-signing.mjs
+          if command -v ruby >/dev/null 2>&1; then
+            ruby .github/scripts/validate_github_config.rb
+          fi
+          python3 -c 'import json; d=json.load(open(".github/project-profile.json", encoding="utf-8")); assert d["project"]["name"] != "CHANGE-ME" and d["ci"]["checks"], "project-profile.json incomplete"'
+
+      - name: Check release certificate pin (Brand.CERT)
+        run: |
+          if grep -Eq 'private static final String CERT = "";' app/src/main/java/com/omega/nexora/Brand.java; then
+            echo "::warning title=Release certificate pin not configured::Brand.CERT is empty in app/src/main/java/com/omega/nexora/Brand.java. Signed release builds will fail closed at runtime until the production upload certificate SHA-256 is pinned."
+          fi
 
       - name: Materialize and validate ephemeral upload keystore
         env:
@@ -163,6 +174,8 @@ jobs:
       - name: Run Unit Tests
         timeout-minutes: 20
         run: |
+          set -euo pipefail
+          java -version
           ./gradlew :app:testDebugUnitTest --no-daemon --max-workers=1 --console=plain --stacktrace
 
       - name: Build Signed Release APK and AAB

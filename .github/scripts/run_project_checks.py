@@ -46,6 +46,9 @@ def load_profile() -> dict[str, Any]:
     ci = profile.get("ci")
     if not isinstance(project, dict) or not isinstance(ci, dict):
         raise ValueError("Profile must contain object properties 'project' and 'ci'")
+    name = project.get("name")
+    if not isinstance(name, str) or not name.strip() or name.strip().upper() == "CHANGE-ME":
+        raise ValueError("project.name must be configured (not empty or CHANGE-ME)")
     return profile
 
 
@@ -108,8 +111,8 @@ def detect_stacks() -> list[str]:
     found: set[str] = set()
     for current_root, directories, filenames in os.walk(ROOT):
         directories[:] = [name for name in directories if name not in ignored_dirs]
-        # Skip irrelevant hidden directories while still scanning .github and .devcontainer.
-        directories[:] = [name for name in directories if not name.startswith(".") or name in {".github", ".devcontainer"}]
+        # Skip irrelevant hidden directories while still scanning .devcontainer.
+        directories[:] = [name for name in directories if not name.startswith(".") or name == ".devcontainer"]
         for filename in filenames:
             lower_name = filename.lower()
             for label, markers in exact_markers.items():

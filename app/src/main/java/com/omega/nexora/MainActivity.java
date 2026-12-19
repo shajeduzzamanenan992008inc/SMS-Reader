@@ -108,6 +108,19 @@ public class MainActivity extends AppCompatActivity {
     private final CompoundButton.OnCheckedChangeListener keepListener = new CompoundButton.OnCheckedChangeListener() {
         @Override
         public void onCheckedChanged(CompoundButton b, boolean on) {
+            if (on && PrivacyDisclosures.needsDisclosure(MainActivity.this, Prefs.DISCLOSURE_BACKGROUND)) {
+                b.setOnCheckedChangeListener(null);
+                b.setChecked(false);
+                b.setOnCheckedChangeListener(keepListener);
+                PrivacyDisclosures.showBackgroundDisclosure(MainActivity.this, () -> {
+                    b.setOnCheckedChangeListener(null);
+                    b.setChecked(true);
+                    b.setOnCheckedChangeListener(keepListener);
+                    Prefs.setKeepAlive(MainActivity.this, true);
+                    if (Projects.hasAny(MainActivity.this)) KeepAliveService.start(MainActivity.this);
+                });
+                return;
+            }
             Prefs.setKeepAlive(MainActivity.this, on);
             if (on && Projects.hasAny(MainActivity.this)) KeepAliveService.start(MainActivity.this);
             else KeepAliveService.stop(MainActivity.this);
@@ -340,6 +353,10 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.rowNotif).setOnClickListener(v -> requestNotif());
         findViewById(R.id.rowAuto).setOnClickListener(v -> showAutostartHelp());
         findViewById(R.id.rowKeep).setOnClickListener(v -> swKeepAlive.toggle());
+        View rowPrivacyDisclosures = findViewById(R.id.rowPrivacyDisclosures);
+        if (rowPrivacyDisclosures != null) {
+            rowPrivacyDisclosures.setOnClickListener(v -> PrivacyDisclosures.showPrivacySummaryDialog(this));
+        }
         View rowAbout = findViewById(R.id.rowAbout);
         if (rowAbout != null) rowAbout.setOnClickListener(v -> showAboutDialog());
         View btnShutdown = findViewById(R.id.btnShutdown);
@@ -355,7 +372,7 @@ public class MainActivity extends AppCompatActivity {
                 btnAddFirst, btnSync, btnAuthLogin, btnLangLogin, btnLangHome, btnLangSms,
                 btnTxFilter, btnAddManual, btnRetryFailed, btnSafeCleanup, btnBulkSelect,
                 rowCloudAuth, rowLanguage, rowTheme, rowReducedMotion, rowAbout, btnShutdown,
-                findViewById(R.id.btnAddProject), findViewById(R.id.btnAllPerm),
+                findViewById(R.id.btnAddProject), findViewById(R.id.btnAllPerm), rowPrivacyDisclosures,
                 findViewById(R.id.btnSyncNow), findViewById(R.id.btnClear),
                 findViewById(R.id.rowSms), rowSmsScope, findViewById(R.id.rowBattery),
                 findViewById(R.id.rowNotif), findViewById(R.id.rowKeep),
@@ -443,7 +460,9 @@ public class MainActivity extends AppCompatActivity {
             SyncScheduler.ensurePeriodicScheduled(this);
             SyncScheduler.enqueueImmediate(this);
             syncAsync(false);
-            if (Prefs.keepAlive(this)) KeepAliveService.start(this);
+            if (Prefs.keepAlive(this) && PrivacyDisclosures.hasAccepted(this, Prefs.DISCLOSURE_BACKGROUND)) {
+                KeepAliveService.start(this);
+            }
         }
     }
 
@@ -1168,7 +1187,9 @@ public class MainActivity extends AppCompatActivity {
         if (first) {
             bottomNav.setSelectedItemId(R.id.nav_home);
             showPage(0, false);
-            if (Prefs.keepAlive(this)) KeepAliveService.start(this);
+            if (Prefs.keepAlive(this) && PrivacyDisclosures.hasAccepted(this, Prefs.DISCLOSURE_BACKGROUND)) {
+                KeepAliveService.start(this);
+            }
             requestAllPermissions();
         }
         SyncScheduler.ensurePeriodicScheduled(this);
@@ -1749,17 +1770,36 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void requestSms() {
-        if (hasSms()) toast(getString(R.string.toast_sms_already_granted));
-        else permLauncher.launch(new String[]{Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS, Manifest.permission.READ_PHONE_STATE});
+        if (hasSms()) {
+            toast(getString(R.string.toast_sms_already_granted));
+            return;
+        }
+        PrivacyDisclosures.showSmsDisclosure(this, () ->
+                permLauncher.launch(new String[]{
+                        Manifest.permission.RECEIVE_SMS,
+                        Manifest.permission.READ_SMS,
+                        Manifest.permission.READ_PHONE_STATE
+                }));
     }
 
     private void requestNotif() {
-        if (notifOk()) toast(getString(R.string.toast_notif_already_granted));
-        else permLauncher.launch(new String[]{Manifest.permission.POST_NOTIFICATIONS});
+        if (notifOk()) {
+            toast(getString(R.string.toast_notif_already_granted));
+            return;
+        }
+        PrivacyDisclosures.showBackgroundDisclosure(this, () ->
+                permLauncher.launch(new String[]{Manifest.permission.POST_NOTIFICATIONS}));
     }
 
     private void requestBattery() {
-        if (batteryOk()) { toast(getString(R.string.toast_battery_already_unrestricted)); return; }
+        if (batteryOk()) {
+            toast(getString(R.string.toast_battery_already_unrestricted));
+            return;
+        }
+        PrivacyDisclosures.showBatteryDisclosure(this, this::launchBatteryOptimizationIntent);
+    }
+
+    private void launchBatteryOptimizationIntent() {
         try {
             startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
         } catch (Exception e) {
@@ -1769,6 +1809,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void requestAllPermissions() {
+        boolean needSmsGroup = !hasSms()
+                || !SmsInbox.canRead(this)
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED;
         List<String> need = new ArrayList<>();
         if (!hasSms()) need.add(Manifest.permission.RECEIVE_SMS);
         if (!SmsInbox.canRead(this)) need.add(Manifest.permission.READ_SMS);
@@ -1776,8 +1819,18 @@ public class MainActivity extends AppCompatActivity {
             need.add(Manifest.permission.READ_PHONE_STATE);
         if (!notifOk()) need.add(Manifest.permission.POST_NOTIFICATIONS);
         if (!need.isEmpty()) {
-            chainBattery = true;
-            permLauncher.launch(need.toArray(new String[0]));
+            final String[] perms = need.toArray(new String[0]);
+            if (needSmsGroup) {
+                PrivacyDisclosures.showSmsDisclosure(this, () -> {
+                    chainBattery = true;
+                    permLauncher.launch(perms);
+                });
+            } else {
+                PrivacyDisclosures.showBackgroundDisclosure(this, () -> {
+                    chainBattery = true;
+                    permLauncher.launch(perms);
+                });
+            }
         } else if (!batteryOk()) {
             requestBattery();
         } else {

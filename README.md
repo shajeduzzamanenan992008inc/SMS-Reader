@@ -56,7 +56,7 @@
   <tr>
     <td align="center"><h3>67</h3><sub>root design &amp;<br />icon assets</sub></td>
     <td align="center"><h3>51</h3><sub>production Java<br />classes</sub></td>
-    <td align="center"><h3>18</h3><sub>Java test<br />classes</sub></td>
+    <td align="center"><h3>20</h3><sub>Java test<br />classes</sub></td>
     <td align="center"><h3>141</h3><sub>engineering<br />documents</sub></td>
     <td align="center"><h3>7</h3><sub>Supabase SQL<br />migrations</sub></td>
     <td align="center"><h3>30</h3><sub>implemented<br />UI languages</sub></td>

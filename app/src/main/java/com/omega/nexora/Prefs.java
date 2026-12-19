@@ -73,6 +73,32 @@ public final class Prefs {
         sp(c).edit().putLong("sms_scope_consent_at", ts).commit();
     }
 
+    /** Versioned consent tracking for Play-compliant prominent disclosures. */
+    public static final int DISCLOSURE_VERSION = 1;
+    public static final String DISCLOSURE_SMS = "sms";
+    public static final String DISCLOSURE_BACKGROUND = "background";
+    public static final String DISCLOSURE_BATTERY = "battery";
+
+    public static boolean disclosureAccepted(Context c, String key) {
+        return sp(c).getInt("disclosure_ver_" + key, 0) >= DISCLOSURE_VERSION;
+    }
+
+    public static long disclosureAcceptedAt(Context c, String key) {
+        return sp(c).getLong("disclosure_at_" + key, 0L);
+    }
+
+    public static void setDisclosureAccepted(Context c, String key, boolean accepted) {
+        SharedPreferences.Editor ed = sp(c).edit();
+        if (accepted) {
+            ed.putInt("disclosure_ver_" + key, DISCLOSURE_VERSION)
+              .putLong("disclosure_at_" + key, System.currentTimeMillis());
+        } else {
+            ed.remove("disclosure_ver_" + key)
+              .remove("disclosure_at_" + key);
+        }
+        ed.commit();
+    }
+
     /** Persisted device installation identifier used for one-time reader key attribution. */
     public static String installationDeviceId(Context c) {
         String id = sp(c).getString("nexora_device_install_id", "");
