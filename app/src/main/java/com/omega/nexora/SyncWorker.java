@@ -14,6 +14,9 @@ public class SyncWorker extends Worker {
 
     public static final String EXTRA_PROJECT_ID = "extra_project_id";
     public static final String PREF_WORKER_STATE = "sync_worker_state";
+    public static final String EXTRA_RETRY_COUNT = "extra_retry_count";
+    private static final int MAX_RETRY_COUNT = 10;
+    private static final double JITTER_FACTOR = 0.25; // ±25% jitter
 
     public SyncWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
@@ -22,8 +25,16 @@ public class SyncWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
+        // Check for cancellation
+        if (isStopped()) {
+            setWorkerStatus(getApplicationContext(), "CANCELLED");
+            return Result.failure();
+        }
+
         Context app = getApplicationContext();
         String targetProjectId = getInputData().getString(EXTRA_PROJECT_ID);
+        int retryCount = getInputData().getInt(EXTRA_RETRY_COUNT, 0);
+
         if (targetProjectId != null && !targetProjectId.trim().isEmpty()) {
             if (Projects.isDeleted(app, targetProjectId)) {
                 Store.quarantineDeletedProject(app, targetProjectId);
@@ -50,6 +61,7 @@ public class SyncWorker extends Worker {
         }
 
         String msg = res.message != null ? res.message : "";
+        // Non-retryable errors: fail permanently
         if (msg.contains(BackendAuthorization.CODE_BLOCKED)
                 || msg.contains(BackendAuthorization.CODE_REAUTH_REQUIRED)
                 || msg.contains(BackendAuthorization.CODE_INSTALLATION_REVOKED)
@@ -62,8 +74,19 @@ public class SyncWorker extends Worker {
             return Result.failure();
         }
 
+        // Check max retry count
+        if (retryCount >= MAX_RETRY_COUNT) {
+            setWorkerStatus(app, "MAX_RETRIES_EXCEEDED");
+            return Result.failure();
+        }
+
+        // Add jitter to backoff: ±25%
+        long baseBackoffMs = 15_000L; // 15 seconds base
+        long jitterMs = (long) (baseBackoffMs * JITTER_FACTOR * (Math.random() * 2 - 1));
+        long backoffMs = Math.max(5_000L, baseBackoffMs + jitterMs); // Min 5 seconds
+
         setWorkerStatus(app, "RETRY_SCHEDULED");
-        return Result.retry();
+        return Result.retry().setBackoffCriteria(BackoffPolicy.EXPONENTIAL, backoffMs, TimeUnit.MILLISECONDS);
     }
 
     static void setWorkerStatus(Context c, String state) {

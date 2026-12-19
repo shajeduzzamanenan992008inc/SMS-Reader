@@ -166,6 +166,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         Api.initAuthContext(this);
         ThemeManager.configureSystemBars(this);
+        Brand.validateReleaseCertOrThrow(this);
         if (!Brand.valid(this)) { tamper(); return; }
 
         root = findViewById(R.id.root);
