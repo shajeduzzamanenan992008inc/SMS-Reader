@@ -405,8 +405,14 @@ public final class Projects {
             if (p.id.equals(id)) {
                 p.dbUrl = dbUrl != null ? dbUrl : "";
                 p.key = key != null ? key : "";
+                // hasValidCredentials() returns false while requiresReauth is true, so clear the
+                // flag first before re-evaluating; otherwise a re-auth can never resume sync.
+                p.requiresReauth = false;
                 p.requiresReauth = !p.hasValidCredentials();
                 p.lastError = p.requiresReauth ? BackendAuthorization.CODE_REAUTH_REQUIRED : "";
+                if (!p.requiresReauth && BackendAuthorization.CODE_REAUTH_REQUIRED.equals(p.syncStateLabel)) {
+                    p.syncStateLabel = "IDLE";
+                }
                 save(c);
                 return;
             }
@@ -444,6 +450,28 @@ public final class Projects {
         }
     }
 
+    /**
+     * Fail-closed Supabase re-authentication: an authoritative 401 after token refresh means the
+     * session is no longer valid. Clears the stale bearer token and blocks sync until re-auth.
+     */
+    public static synchronized void requireSupabaseReauth(Context c, String projectId, String errorCode) {
+        if (c == null || projectId == null || projectId.trim().isEmpty()) return;
+        String cleanErr = (errorCode != null && !errorCode.trim().isEmpty())
+                ? errorCode.trim()
+                : BackendAuthorization.CODE_REAUTH_REQUIRED;
+        for (Project p : load(c)) {
+            if (p.id.equals(projectId)) {
+                p.authToken = "";
+                p.requiresReauth = true;
+                p.lastError = cleanErr;
+                p.syncStateLabel = BackendAuthorization.CODE_REAUTH_REQUIRED;
+                p.updatedAt = System.currentTimeMillis();
+                save(c);
+                return;
+            }
+        }
+    }
+
     /** Updates encrypted bearer tokens for Supabase projects matching a refreshed Auth endpoint. */
     public static synchronized void refreshSupabaseBearerToken(Context c, String endpointBaseUrl, String newToken) {
         if (c == null || endpointBaseUrl == null || endpointBaseUrl.trim().isEmpty()
@@ -456,9 +484,18 @@ public final class Projects {
         for (Project p : load(c)) {
             if (p.isSupabaseBackend()) {
                 String ep = SupabaseAuthManager.normalizeUrl(p.resolvedHttpsEndpoint());
-                if (normTarget.equalsIgnoreCase(ep) && !cleanToken.equals(p.authToken)) {
+                if (normTarget.equalsIgnoreCase(ep) && (!cleanToken.equals(p.authToken) || p.requiresReauth)) {
                     p.authToken = cleanToken;
+                    // A successful sign-in or token refresh is authoritative re-authentication:
+                    // clear the REAUTH_REQUIRED block before checking credential completeness.
+                    p.requiresReauth = false;
                     p.requiresReauth = !p.hasValidCredentials();
+                    if (!p.requiresReauth) {
+                        p.lastError = "";
+                        if (BackendAuthorization.CODE_REAUTH_REQUIRED.equals(p.syncStateLabel)) {
+                            p.syncStateLabel = "IDLE";
+                        }
+                    }
                     changed = true;
                 }
             }

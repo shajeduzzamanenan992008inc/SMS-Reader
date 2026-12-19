@@ -31,6 +31,19 @@ public final class Sync {
     private static final ReentrantLock LOCK = new ReentrantLock();
     private static final int SUPABASE_BATCH_SIZE = 40;
     private static final long SCHEMA_CHECK_TTL_MS = 300_000L;
+    private static final int MIN_SCHEMA_VERSION = 6;
+    private static final int PREFLIGHT_SCHEMA_VERSION = 7;
+    private static final String PREF_RETRY_AFTER_PREFIX = "sync_retry_after_";
+
+    static String retryAfterKey(String projectId) {
+        return PREF_RETRY_AFTER_PREFIX + (projectId != null ? projectId.trim() : "");
+    }
+
+    static long retryAfterRemainingMs(Context ctx, String projectId) {
+        if (ctx == null || projectId == null || projectId.trim().isEmpty()) return 0L;
+        long until = Prefs.sp(ctx).getLong(retryAfterKey(projectId), 0L);
+        return Math.max(0L, until - System.currentTimeMillis());
+    }
 
     static {
         Projects.setDeletionObserver((c, projectId) -> {
@@ -178,14 +191,64 @@ public final class Sync {
                 continue;
             }
 
+            long retryRemaining = retryAfterRemainingMs(ctx, p.id);
+            if (retryRemaining > 0L) {
+                final String m = loc.getString(R.string.err_rate_limited_retry_fmt,
+                        Ui.count(loc, (int) ((retryRemaining + 999L) / 1000L)));
+                errors.add(loc.getString(R.string.sync_project_error_fmt, p.name, m));
+                Projects.update(ctx, p.id, x -> {
+                    x.lastError = m;
+                    x.syncStateLabel = "RETRY_REQUIRED";
+                });
+                continue;
+            }
+
             try {
                 sent += syncAuthorizedProject(ctx, p, snapshot);
                 if (!Projects.isDeleted(ctx, p.id)) {
+                    Prefs.sp(ctx).edit().remove(retryAfterKey(p.id)).apply();
                     Projects.update(ctx, p.id, x -> {
                         x.lastOk = System.currentTimeMillis();
                         x.lastError = "";
                         x.syncStateLabel = "SYNCED";
                     });
+                }
+            } catch (HttpError he) {
+                if (Projects.isDeleted(ctx, p.id)) {
+                    Store.quarantineDeletedProject(ctx, p.id);
+                } else if (he.code == 401) {
+                    // Authoritative 401 means the credential is no longer valid: block sync
+                    // until re-authentication; pending SMS stay queued locally.
+                    Projects.requireSupabaseReauth(ctx, p.id, BackendAuthorization.CODE_REAUTH_REQUIRED);
+                    errors.add(loc.getString(R.string.sync_project_error_fmt, p.name, BackendAuthorization.CODE_REAUTH_REQUIRED));
+                } else if (he.code == 403) {
+                    // 403 is an authorization/permission denial, NOT an expired login. Never
+                    // clear the token or treat it as ordinary re-auth expiry.
+                    final String m = BackendAuthorization.CODE_PERMISSION_DENIED;
+                    Projects.update(ctx, p.id, x -> {
+                        x.lastError = m;
+                        x.syncStateLabel = "AUTH_BLOCKED";
+                    });
+                    errors.add(loc.getString(R.string.sync_project_error_fmt, p.name, m));
+                } else if (he.code == 429) {
+                    if (he.retryAfterSeconds > 0) {
+                        Prefs.sp(ctx).edit().putLong(
+                                retryAfterKey(p.id),
+                                System.currentTimeMillis() + he.retryAfterSeconds * 1000L).apply();
+                    }
+                    final String m = errorText(loc, he);
+                    Projects.update(ctx, p.id, x -> {
+                        x.lastError = m;
+                        x.syncStateLabel = "RETRY_REQUIRED";
+                    });
+                    errors.add(loc.getString(R.string.sync_project_error_fmt, p.name, m));
+                } else {
+                    final String m = errorText(loc, he);
+                    Projects.update(ctx, p.id, x -> {
+                        x.lastError = m;
+                        x.syncStateLabel = "RETRY_REQUIRED";
+                    });
+                    errors.add(loc.getString(R.string.sync_project_error_fmt, p.name, m));
                 }
             } catch (IOException e) {
                 final String m = errorText(loc, e);
@@ -244,84 +307,102 @@ public final class Sync {
                     ? BackendAuthorization.CODE_SCHEMA_INVALID
                     : BackendAuthorization.CODE_SCHEMA_INVALID + ": " + diag);
         }
-        int ver = res.optInt("schema_version", p.schemaVersion);
-        JSONObject idObj = res.optJSONObject("identity");
-        if (idObj != null) {
-            String serverProjId = ReaderActivation.optNullableString(idObj, "project_id");
-            String serverProjName = ReaderActivation.optNullableString(idObj, "project_name");
-            String serverReaderId = ReaderActivation.optNullableString(idObj, "reader_id");
-            // Keep nullable reader_name strictly empty if omitted; never fabricate
-            String serverReaderName = ReaderActivation.optNullableString(idObj, "reader_name");
-            String serverKeyId = ReaderActivation.optNullableString(idObj, "reader_key_id");
-            String serverActStatus = ReaderActivation.optNullableString(idObj, "activation_status");
-            String serverKeyStatus = ReaderActivation.optNullableString(idObj, "key_status");
-            String serverProvider = ReaderActivation.optNullableString(idObj, "database_provider");
-
-            if (!serverProjId.isEmpty() && !serverProjId.equals(p.backendProjectId)) {
-                Projects.update(ctx, p.id, x -> {
-                    x.schemaCheckStatus = "MISMATCH";
-                    x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
-                });
-                throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
-            }
-            if (!serverProjName.isEmpty() && p.name != null && !serverProjName.equals(p.name.trim())) {
-                Projects.update(ctx, p.id, x -> {
-                    x.canonicalProjectName = serverProjName;
-                    x.schemaCheckStatus = "MISMATCH";
-                    x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
-                });
-                throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
-            }
-            if (!serverReaderId.isEmpty() && p.readerId != null && !p.readerId.trim().isEmpty()
-                    && !serverReaderId.equals(p.readerId.trim())) {
-                Projects.update(ctx, p.id, x -> {
-                    x.schemaCheckStatus = "MISMATCH";
-                    x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
-                });
-                throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
-            }
-            if (p.readerName != null && !p.readerName.trim().isEmpty()
-                    && !serverReaderName.equals(p.readerName.trim())) {
-                Projects.update(ctx, p.id, x -> {
-                    x.schemaCheckStatus = "MISMATCH";
-                    x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
-                });
-                throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
-            }
-            if ("REVOKED".equalsIgnoreCase(serverKeyStatus)
-                    || "DELETED".equalsIgnoreCase(serverActStatus)
-                    || "INACTIVE".equalsIgnoreCase(serverActStatus)) {
-                Projects.update(ctx, p.id, x -> {
-                    x.activationStatus = serverActStatus;
-                    x.keyStatus = serverKeyStatus;
-                    x.schemaCheckStatus = "MISMATCH";
-                    x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
-                });
-                throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
-            }
-
-            Projects.update(ctx, p.id, x -> {
-                if (!serverProjName.isEmpty()) x.canonicalProjectName = serverProjName;
-                if (!serverReaderId.isEmpty()) x.readerId = serverReaderId;
-                x.readerName = serverReaderName;
-                if (!serverKeyId.isEmpty()) x.readerKeyId = serverKeyId;
-                if (!serverActStatus.isEmpty()) x.activationStatus = serverActStatus;
-                if (!serverKeyStatus.isEmpty()) x.keyStatus = serverKeyStatus;
-                if (!serverProvider.isEmpty()) x.databaseProvider = serverProvider;
-                x.schemaVersion = ver;
-                x.lastValidatedAt = System.currentTimeMillis();
-                x.schemaCheckStatus = "VERIFIED";
-                x.updatedAt = System.currentTimeMillis();
-            });
-            return true;
+        // Never assume schema version 0 is valid. A required schema_version and identity
+        // object must be present in the server response; otherwise fail closed.
+        if (!res.has("schema_version") || res.isNull("schema_version")) {
+            throw schemaVerificationFailure(ctx, p, BackendAuthorization.CODE_SCHEMA_INVALID);
         }
+        int ver = res.optInt("schema_version", -1);
+        if (ver < MIN_SCHEMA_VERSION) {
+            throw schemaVerificationFailure(ctx, p, BackendAuthorization.CODE_SCHEMA_INVALID);
+        }
+        JSONObject idObj = res.optJSONObject("identity");
+        if (idObj == null) {
+            throw schemaVerificationFailure(ctx, p, BackendAuthorization.CODE_SCHEMA_INVALID);
+        }
+        String serverProjId = ReaderActivation.optNullableString(idObj, "project_id");
+        String serverProjName = ReaderActivation.optNullableString(idObj, "project_name");
+        String serverReaderId = ReaderActivation.optNullableString(idObj, "reader_id");
+        // Keep nullable reader_name strictly empty if omitted; never fabricate
+        String serverReaderName = ReaderActivation.optNullableString(idObj, "reader_name");
+        String serverKeyId = ReaderActivation.optNullableString(idObj, "reader_key_id");
+        String serverActStatus = ReaderActivation.optNullableString(idObj, "activation_status");
+        String serverKeyStatus = ReaderActivation.optNullableString(idObj, "key_status");
+        String serverProvider = ReaderActivation.optNullableString(idObj, "database_provider");
+
+        if (serverProjId.isEmpty() || serverProjName.isEmpty()) {
+            throw schemaVerificationFailure(ctx, p, BackendAuthorization.CODE_SCHEMA_INVALID);
+        }
+        // Migration 0007 enforces a non-empty canonical reader_name; version 6 deployments
+        // may still omit it (kept strictly empty, never fabricated).
+        if (ver >= PREFLIGHT_SCHEMA_VERSION && serverReaderName.isEmpty()) {
+            throw schemaVerificationFailure(ctx, p, BackendAuthorization.CODE_SCHEMA_INVALID);
+        }
+        if (!serverProjId.equals(p.backendProjectId)) {
+            Projects.update(ctx, p.id, x -> {
+                x.schemaCheckStatus = "MISMATCH";
+                x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
+            });
+            throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
+        }
+        if (p.name != null && !serverProjName.equals(p.name.trim())) {
+            Projects.update(ctx, p.id, x -> {
+                x.canonicalProjectName = serverProjName;
+                x.schemaCheckStatus = "MISMATCH";
+                x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
+            });
+            throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
+        }
+        if (!serverReaderId.isEmpty() && p.readerId != null && !p.readerId.trim().isEmpty()
+                && !serverReaderId.equals(p.readerId.trim())) {
+            Projects.update(ctx, p.id, x -> {
+                x.schemaCheckStatus = "MISMATCH";
+                x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
+            });
+            throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
+        }
+        if (p.readerName != null && !p.readerName.trim().isEmpty()
+                && !serverReaderName.equals(p.readerName.trim())) {
+            Projects.update(ctx, p.id, x -> {
+                x.schemaCheckStatus = "MISMATCH";
+                x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
+            });
+            throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
+        }
+        if ("REVOKED".equalsIgnoreCase(serverKeyStatus)
+                || "DELETED".equalsIgnoreCase(serverActStatus)
+                || "INACTIVE".equalsIgnoreCase(serverActStatus)) {
+            Projects.update(ctx, p.id, x -> {
+                x.activationStatus = serverActStatus;
+                x.keyStatus = serverKeyStatus;
+                x.schemaCheckStatus = "MISMATCH";
+                x.lastError = BackendAuthorization.CODE_IDENTITY_MISMATCH;
+            });
+            throw new SecurityException(BackendAuthorization.CODE_IDENTITY_MISMATCH);
+        }
+
         Projects.update(ctx, p.id, x -> {
+            x.canonicalProjectName = serverProjName;
+            if (!serverReaderId.isEmpty()) x.readerId = serverReaderId;
+            x.readerName = serverReaderName;
+            if (!serverKeyId.isEmpty()) x.readerKeyId = serverKeyId;
+            if (!serverActStatus.isEmpty()) x.activationStatus = serverActStatus;
+            if (!serverKeyStatus.isEmpty()) x.keyStatus = serverKeyStatus;
+            if (!serverProvider.isEmpty()) x.databaseProvider = serverProvider;
             x.schemaVersion = ver;
             x.lastValidatedAt = System.currentTimeMillis();
             x.schemaCheckStatus = "VERIFIED";
             x.updatedAt = System.currentTimeMillis();
         });
         return true;
+    }
+
+    private static SecurityException schemaVerificationFailure(Context ctx, Project p, String code) {
+        Projects.update(ctx, p.id, x -> {
+            x.schemaCheckStatus = "FAILED";
+            x.lastError = code;
+        });
+        return new SecurityException(code);
     }
 
     static String summarizeSchemaDiagnostics(JSONObject res) {

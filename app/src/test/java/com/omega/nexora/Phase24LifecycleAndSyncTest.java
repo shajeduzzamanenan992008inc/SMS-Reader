@@ -99,6 +99,8 @@ public class Phase24LifecycleAndSyncTest {
     private final AtomicInteger failConsumeHttp500Count = new AtomicInteger(0);
     private final AtomicInteger consumeStillPersistOn500 = new AtomicInteger(0);
     private final AtomicInteger batchHttp503Count = new AtomicInteger(0);
+    private volatile String alphaDisplayName = "Alpha Shop";
+    private volatile String betaDisplayName = "Beta Shop";
 
     @Before
     public void setUp() throws Exception {
@@ -124,6 +126,8 @@ public class Phase24LifecycleAndSyncTest {
         failConsumeHttp500Count.set(0);
         consumeStillPersistOn500.set(0);
         batchHttp503Count.set(0);
+        alphaDisplayName = "Alpha Shop";
+        betaDisplayName = "Beta Shop";
 
         keyStatus.put("RK-ONCE-1001", "UNUSED");
         keyProject.put("RK-ONCE-1001", "supa-proj-alpha");
@@ -192,7 +196,11 @@ public class Phase24LifecycleAndSyncTest {
         int code = 200;
         String resp = "{}";
         try {
-            if (path.endsWith("/rest/v1/rpc/consume_nexora_reader_key")) {
+            if (path.endsWith("/rest/v1/rpc/preflight_nexora_reader_key")) {
+                // Simulates a pre-0007 deployment where the preflight RPC does not exist yet.
+                code = 404;
+                resp = "{\"message\":\"PRE_0007_SERVER\"}";
+            } else if (path.endsWith("/rest/v1/rpc/consume_nexora_reader_key")) {
                 JSONObject req = new JSONObject(body);
                 String rk = req.optString("p_reader_key", "");
                 String dev = req.optString("p_device_id", "");
@@ -221,6 +229,12 @@ public class Phase24LifecycleAndSyncTest {
                                 .put("activated", true)
                                 .put("recovered", false)
                                 .put("project_id", pid)
+                                .put("project_name", "supa-proj-alpha".equals(pid) ? alphaDisplayName : betaDisplayName)
+                                .put("reader_name", JSONObject.NULL)
+                                .put("activation_status", "ACTIVE")
+                                .put("key_status", "USED")
+                                .put("database_provider", "SUPABASE_TRANSACTION_POOLER")
+                                .put("schema_version", 6)
                                 .put("key_prefix", ReaderActivation.safePrefix(rk))
                                 .put("status", "USED")
                                 .put("consumed_at", "2026-12-18T00:00:00Z")).toString();
@@ -231,6 +245,12 @@ public class Phase24LifecycleAndSyncTest {
                                 .put("activated", true)
                                 .put("recovered", true)
                                 .put("project_id", pid)
+                                .put("project_name", "supa-proj-alpha".equals(pid) ? alphaDisplayName : betaDisplayName)
+                                .put("reader_name", JSONObject.NULL)
+                                .put("activation_status", "ACTIVE")
+                                .put("key_status", "USED")
+                                .put("database_provider", "SUPABASE_TRANSACTION_POOLER")
+                                .put("schema_version", 6)
                                 .put("key_prefix", ReaderActivation.safePrefix(rk))
                                 .put("status", "USED")
                                 .put("consumed_at", "2026-12-18T00:00:00Z")).toString();
@@ -291,7 +311,7 @@ public class Phase24LifecycleAndSyncTest {
                 } else {
                     JSONObject identity = new JSONObject()
                             .put("project_id", pid)
-                            .put("project_name", "")
+                            .put("project_name", "supa-proj-alpha".equals(pid) ? alphaDisplayName : betaDisplayName)
                             .put("reader_id", "rdr-" + pid)
                             .put("reader_name", JSONObject.NULL)
                             .put("reader_key_id", "rk-id-" + pid)
@@ -537,6 +557,8 @@ public class Phase24LifecycleAndSyncTest {
 
     @Test
     public void workManagerConstraintsBatchPartialAcksAndDeletedProjectQuarantine() throws Exception {
+        alphaDisplayName = "Project A";
+        betaDisplayName = "Project B";
         Project pA = new Project("p_a", "Project A", PG_SCHEME + "postgres.abcdefghijklmnop:Pw@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres", "", 1, "bkash");
         pA.connectionType = SupabasePoolerConfig.ConnectionType.SUPABASE_TRANSACTION_POOLER.wireName;
         pA.effectiveHttpsUrl = baseUrl;
@@ -629,6 +651,7 @@ public class Phase24LifecycleAndSyncTest {
         pBatch.authToken = "jwt-alpha";
         pBatch.keyFingerprint = Projects.fingerprintReaderKey("RK-BATCH-1");
         Projects.add(ctx, pBatch);
+        alphaDisplayName = "Batch";
 
         Sms bgood = new Sms("bg", "bKash", "raw", 1794535001000L, "bkash", "GOODTRX01", 500.0, "01711", 1,
                 Sms.OwnershipState.ASSIGNED, "p_batch", Sms.SYNC_PENDING, 1);

@@ -72,9 +72,11 @@ export function resolveAndroidTools({
   }
 
   const btPath = path.join(buildToolsDir, latestBt);
+  // On Windows, invoke apksigner's JAR directly through java.exe. Batch files require
+  // cmd.exe with a dynamically built command string, which is unsafe for untrusted paths.
   const apksignerNames = platform === 'win32'
-    ? ['apksigner.bat', 'apksigner.exe', 'apksigner']
-    : ['apksigner'];
+    ? ['lib/apksigner.jar']
+    : ['apksigner', 'lib/apksigner.jar'];
   const aapt2Names = platform === 'win32'
     ? ['aapt2.exe', 'aapt2']
     : ['aapt2'];
@@ -110,7 +112,19 @@ export function resolveAndroidTools({
 }
 
 export function runAndroidTool(toolPath, args, { platform = process.platform, env = process.env } = {}) {
-  const res = spawnSync(toolPath, args, { encoding: 'utf8', env, shell: false });
+  // Node on Windows rejects direct spawn of .bat/.cmd files (EINVAL since libuv 1.48).
+  // Never build a cmd.exe command string. Run JAR tools with java.exe and native
+  // executables directly, so arguments stay in an argv array with shell: false.
+  if (/\.(bat|cmd)$/i.test(toolPath)) {
+    throw new Error(`Batch tool '${path.basename(toolPath)}' is not supported; use the JAR entry point instead.`);
+  }
+  const isJar = /\.jar$/i.test(toolPath);
+  const javaBin = env.JAVA_HOME
+    ? path.join(env.JAVA_HOME, 'bin', platform === 'win32' ? 'java.exe' : 'java')
+    : 'java';
+  const res = isJar
+    ? spawnSync(javaBin, ['-jar', toolPath, ...args], { encoding: 'utf8', env, shell: false })
+    : spawnSync(toolPath, args, { encoding: 'utf8', env, shell: false });
 
   if (res.error) {
     throw new Error(`Failed to execute '${toolPath}': ${res.error.message}`);
@@ -515,22 +529,23 @@ test('10. Valid debug-only verification with --allow-debug and debug keystore PA
   assert.match(res.stdout, /Signing verification completed cleanly/);
 });
 
-test('11. Cross-platform tool discovery resolves Windows apksigner.bat and Linux/macOS apksigner', (t) => {
+test('11. Cross-platform tool discovery resolves apksigner.jar on Windows and apksigner on Linux/macOS', (t) => {
   const mockSdk = fs.mkdtempSync(path.join(os.tmpdir(), 'nexora-sdk-discover-'));
   t.after(() => fs.rmSync(mockSdk, { recursive: true, force: true }));
 
   const bt = path.join(mockSdk, 'build-tools', '36.1.0');
   const plat = path.join(mockSdk, 'platforms', 'android-36');
-  fs.mkdirSync(bt, { recursive: true });
+  fs.mkdirSync(path.join(bt, 'lib'), { recursive: true });
   fs.mkdirSync(plat, { recursive: true });
   fs.writeFileSync(path.join(plat, 'android.jar'), 'jar');
+  fs.writeFileSync(path.join(bt, 'lib', 'apksigner.jar'), 'jar');
   fs.writeFileSync(path.join(bt, 'apksigner.bat'), '@echo off\r\n');
   fs.writeFileSync(path.join(bt, 'aapt2.exe'), 'exe');
   fs.writeFileSync(path.join(bt, 'apksigner'), '#!/bin/sh\n');
   fs.writeFileSync(path.join(bt, 'aapt2'), '#!/bin/sh\n');
 
   const winTools = resolveAndroidTools({ platform: 'win32', sdkRoot: mockSdk });
-  assert.equal(path.basename(winTools.apksigner), 'apksigner.bat');
+  assert.equal(path.basename(winTools.apksigner), 'apksigner.jar');
   assert.equal(path.basename(winTools.aapt2), 'aapt2.exe');
 
   const linuxTools = resolveAndroidTools({ platform: 'linux', sdkRoot: mockSdk });
@@ -555,7 +570,7 @@ test('12. Missing Android SDK or missing apksigner produces clear diagnostics', 
   fs.mkdirSync(bt, { recursive: true });
   assert.throws(
     () => resolveAndroidTools({ platform: 'win32', sdkRoot: emptySdk }),
-    /Missing apksigner .*apksigner\.bat/,
+    /Missing apksigner .*apksigner\.jar/,
   );
 });
 
@@ -563,16 +578,11 @@ test('13. Process exit-code handling propagates tool failure cleanly', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexora-tool-rc-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const isWin = process.platform === 'win32';
-  const failingScript = path.join(dir, isWin ? 'fail-tool.cmd' : 'fail-tool.sh');
-  if (isWin) {
-    fs.writeFileSync(failingScript, '@echo off\r\necho simulated failure 1>&2\r\nexit /b 7\r\n');
-  } else {
-    fs.writeFileSync(failingScript, '#!/usr/bin/env bash\necho "simulated failure" >&2\nexit 7\n');
-    fs.chmodSync(failingScript, 0o755);
-  }
 
   assert.throws(
-    () => runAndroidTool(failingScript, [], { platform: isWin ? 'win32' : 'linux' }),
+    () => runAndroidTool(process.execPath, ['-e', 'process.stderr.write("simulated failure\\n"); process.exit(7)'], {
+      platform: isWin ? 'win32' : 'linux',
+    }),
     (err) => err.exitCode === 7 && /exited with status 7/.test(err.message),
   );
 });

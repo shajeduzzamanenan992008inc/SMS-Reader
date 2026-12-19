@@ -167,7 +167,11 @@ public class ProductionUpgradeVerificationTest {
         int code = 200;
         String resp = "{}";
         try {
-            if (path.endsWith("/rest/v1/rpc/consume_nexora_reader_key")) {
+            if (path.endsWith("/rest/v1/rpc/preflight_nexora_reader_key")) {
+                // Simulates a pre-0007 deployment where the preflight RPC does not exist yet.
+                code = 404;
+                resp = "{\"message\":\"PRE_0007_SERVER\"}";
+            } else if (path.endsWith("/rest/v1/rpc/consume_nexora_reader_key")) {
                 JSONObject row = new JSONObject()
                         .put("activated", true)
                         .put("recovered", false)
