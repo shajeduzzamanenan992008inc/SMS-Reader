@@ -25,6 +25,12 @@ android {
         test.assets.srcDirs += files("$projectDir/schemas")
     }
 
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     signingConfigs {
         debugConfig {
             storeFile file("${rootDir}/debug.keystore")

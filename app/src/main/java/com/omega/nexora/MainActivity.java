@@ -1587,7 +1587,8 @@ public class MainActivity extends AppCompatActivity {
             View row = getLayoutInflater().inflate(R.layout.item_project, projectList, false);
             String titleName = !p.canonicalProjectName.isEmpty() ? p.canonicalProjectName : p.name;
             ((TextView) row.findViewById(R.id.tvPrjName)).setText(titleName);
-            ((TextView) row.findViewById(R.id.tvPrjHost)).setText(p.providerLabel(this) + " • " + p.maskedEndpoint(this));
+            ((TextView) row.findViewById(R.id.tvPrjHost)).setText(
+                    getString(R.string.sync_last_summary_fmt, p.providerLabel(this), p.maskedEndpoint(this)));
             TextView tvIdentity = row.findViewById(R.id.tvPrjIdentity);
             if (tvIdentity != null) {
                 String readerLabel = !p.readerName.isEmpty()
@@ -1739,7 +1740,7 @@ public class MainActivity extends AppCompatActivity {
 
     private boolean batteryOk() {
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-        return pm.isIgnoringBatteryOptimizations(getPackageName());
+        return pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
     }
 
     private boolean notifOk() {

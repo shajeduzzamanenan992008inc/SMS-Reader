@@ -39,6 +39,7 @@ public final class GlowStyleHelper {
     private GlowStyleHelper() {}
 
     /** Attaches tactile press micro-feedback (scale 0.98f) to clickable cards and buttons. */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
     public static void attachPressFeedback(View view) {
         if (view == null) return;
         view.setOnTouchListener((v, event) -> {

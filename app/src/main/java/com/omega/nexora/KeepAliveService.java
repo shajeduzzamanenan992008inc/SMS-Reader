@@ -14,11 +14,15 @@ import android.os.IBinder;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 /** Keeps the app alive on aggressive phones and syncs every 20 seconds. */
 public class KeepAliveService extends Service {
     private static final String CHANNEL = "nexora_sms";
     private static final int NOTIF_ID = 1001;
     private volatile boolean running = false;
+    private Thread workerThread;
+    private final AtomicBoolean observerSyncInFlight = new AtomicBoolean(false);
     private android.database.ContentObserver observer;
 
     @Override
@@ -37,10 +41,18 @@ public class KeepAliveService extends Service {
         if (observer == null) {
             observer = new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
                 @Override public void onChange(boolean selfChange) {
+                    if (!running || !observerSyncInFlight.compareAndSet(false, true)) return;
                     final Context app = getApplicationContext();
-                    new Thread(new Runnable() { @Override public void run() {
-                        try { Sync.flush(app); } catch (Exception ignored) { }
-                    } }).start();
+                    Thread t = new Thread(() -> {
+                        try {
+                            if (running) Sync.flush(app);
+                        } catch (Exception ignored) {
+                        } finally {
+                            observerSyncInFlight.set(false);
+                        }
+                    }, "nexora-observer-sync");
+                    t.setDaemon(true);
+                    t.start();
                 }
             };
             try { getContentResolver().registerContentObserver(android.net.Uri.parse("content://sms"), true, observer); }
@@ -49,18 +61,19 @@ public class KeepAliveService extends Service {
         if (!running) {
             running = true;
             final Context app = getApplicationContext();
-            new Thread(new Runnable() {
-                @Override public void run() {
-                    while (running) {
-                        try {
-                            Sync.flush(app);
-                            Thread.sleep(20000);
-                        } catch (InterruptedException e) {
-                            break;
-                        } catch (Exception ignored) { }
-                    }
+            workerThread = new Thread(() -> {
+                while (running && !Thread.currentThread().isInterrupted()) {
+                    try {
+                        Sync.flush(app);
+                        Thread.sleep(20000);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    } catch (Exception ignored) { }
                 }
-            }).start();
+            }, "nexora-keepalive-sync");
+            workerThread.setDaemon(true);
+            workerThread.start();
         }
         return START_STICKY;
     }
@@ -80,18 +93,28 @@ public class KeepAliveService extends Service {
     @Override
     public void onDestroy() {
         running = false;
-        if (observer != null) { try { getContentResolver().unregisterContentObserver(observer); } catch (Exception ignored) { } }
+        if (workerThread != null) {
+            workerThread.interrupt();
+            workerThread = null;
+        }
+        if (observer != null) {
+            try { getContentResolver().unregisterContentObserver(observer); } catch (Exception ignored) { }
+            observer = null;
+        }
+        try { stopForeground(STOP_FOREGROUND_REMOVE); } catch (Exception ignored) { }
         super.onDestroy();
     }
 
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm == null) return;
             Context loc = LocaleManager.wrap(this);
             NotificationChannel ch = new NotificationChannel(
                     CHANNEL,
                     loc.getString(R.string.notif_channel_name),
                     NotificationManager.IMPORTANCE_LOW);
-            getSystemService(NotificationManager.class).createNotificationChannel(ch);
+            nm.createNotificationChannel(ch);
         }
     }
 
@@ -111,9 +134,14 @@ public class KeepAliveService extends Service {
     }
 
     public static void start(Context c) {
+        if (c == null) return;
         try { ContextCompat.startForegroundService(c, new Intent(c, KeepAliveService.class)); }
         catch (Exception ignored) { }
     }
 
-    public static void stop(Context c) { c.stopService(new Intent(c, KeepAliveService.class)); }
+    public static void stop(Context c) {
+        if (c == null) return;
+        try { c.stopService(new Intent(c, KeepAliveService.class)); }
+        catch (Exception ignored) { }
+    }
 }

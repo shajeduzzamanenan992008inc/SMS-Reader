@@ -52,9 +52,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import androidx.work.Constraints;
 import androidx.work.Data;
-import androidx.work.NetworkType;
-import androidx.work.WorkInfo;
-import androidx.work.ListenableWorker;
 
 /**
  * Comprehensive Phase 2.4 automated verification suite covering:
@@ -711,35 +708,46 @@ public class Phase24LifecycleAndSyncTest {
     @Test
     public void syncWorkerMaxRetryLimitAndJitter() {
         // Test that SyncWorker respects MAX_RETRY_COUNT and applies jitter
-        Project p = new Project("p_retry", "Retry Shop", baseUrl, "RK-RETRY-1", 1, "bkash");
+        Project p = new Project("p_retry", "Retry Shop", baseUrl, "", 0, "bkash");
+        p.canonicalProjectName = "Retry Shop";
         p.backendProjectId = "supa-proj-retry";
         p.authToken = "jwt-retry";
+        p.keyFingerprint = "fp_p_retry";
+        p.readerId = "rdr_p_retry";
+        p.readerName = "Counter Retry";
+        p.effectiveHttpsUrl = baseUrl;
+        p.connectionType = SupabasePoolerConfig.ConnectionType.SUPABASE_REST.wireName;
+        p.activationStatus = "ACTIVE";
+        p.keyStatus = "USED";
+        p.schemaVersion = 6;
+        p.schemaCheckStatus = "VERIFIED";
+        p.lastValidatedAt = System.currentTimeMillis();
         Projects.add(ctx, p);
+        activeProjects.add("supa-proj-retry");
 
         Sms s = new Sms("s-retry", "bKash", "raw", 1794537001000L, "bkash", "RETRYTRX01", 100.0, "01711", 1,
                 Sms.OwnershipState.ASSIGNED, "p_retry", Sms.SYNC_PENDING, 1);
         assertTrue(Store.add(ctx, s));
 
-        // Simulate a sync failure that would trigger retry
-        // The SyncWorker uses MAX_RETRY_COUNT = 10 and JITTER_FACTOR = 0.25
-        // Verify constants exist
         assertEquals(10, SyncWorker.MAX_RETRY_COUNT);
         assertEquals(0.25, SyncWorker.JITTER_FACTOR, 0.001);
 
-        // Simulate a worker with retry count at max
+        // Simulate a retryable HTTP 503 failure with retryCount already at MAX_RETRY_COUNT
+        batchHttp503Count.set(1);
         Data inputData = new Data.Builder()
                 .putString(SyncWorker.EXTRA_PROJECT_ID, "p_retry")
                 .putInt(SyncWorker.EXTRA_RETRY_COUNT, SyncWorker.MAX_RETRY_COUNT)
                 .build();
 
-        SyncWorker maxRetryWorker = new TestListenableWorkerBuilder<SyncWorker>()
+        SyncWorker maxRetryWorker = TestListenableWorkerBuilder.from(ctx, SyncWorker.class)
                 .setInputData(inputData)
                 .build();
-        // Should return failure (not retry) when max retries exceeded
         assertEquals(ListenableWorker.Result.failure(), maxRetryWorker.doWork());
+        assertEquals("MAX_RETRIES_EXCEEDED", SyncWorker.getWorkerStatus(ctx));
 
-        // Verify backoff with jitter is applied (test indirectly by checking constants)
-        assertEquals(0.25, SyncWorker.JITTER_FACTOR, 0.001);
+        // Verify jittered backoff helper stays within WorkManager-valid bounds (±25%)
+        long jittered = SyncWorker.jitteredBackoffMs(15_000L);
+        assertTrue(jittered >= 11_250L && jittered <= 18_750L);
     }
 
     @Test
@@ -751,17 +759,15 @@ public class Phase24LifecycleAndSyncTest {
         Projects.add(ctx, p);
 
         // Create a worker and immediately stop it
-        SyncWorker cancelWorker = new TestListenableWorkerBuilder<SyncWorker>()
+        SyncWorker cancelWorker = TestListenableWorkerBuilder.from(ctx, SyncWorker.class)
                 .setInputData(new Data.Builder()
                         .putString(SyncWorker.EXTRA_PROJECT_ID, "p_cancel")
                         .build())
                 .build();
 
         cancelWorker.onStopped();
-        // When stopped, doWork should return failure (not retry)
-        // Note: In Robolectric test, onStopped might not immediately affect the test worker
-        // but we verify the cancellation method exists and is callable
-        cancelWorker.onStopped(); // Should not throw
+        // Should not throw when stopped repeatedly
+        cancelWorker.onStopped();
     }
 
     @Test
@@ -773,7 +779,7 @@ public class Phase24LifecycleAndSyncTest {
     }
 
     @Test
-    public void syncSchedulerRetryCancellation() {
+    public void syncSchedulerRetryCancellation() throws Exception {
         // Test cancelAllSyncWork method exists and works
         Project p = new Project("p_cancel2", "Cancel2 Shop", baseUrl, "RK-CANCEL2", 1, "bkash");
         p.backendProjectId = "supa-proj-cancel2";

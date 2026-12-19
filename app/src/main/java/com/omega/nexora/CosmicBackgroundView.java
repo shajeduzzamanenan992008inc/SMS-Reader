@@ -242,6 +242,7 @@ public class CosmicBackgroundView extends View {
     }
 
     @Override
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
     public boolean onTouchEvent(MotionEvent event) {
         return false;
     }

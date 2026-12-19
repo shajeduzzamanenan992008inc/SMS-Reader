@@ -53,7 +53,7 @@ public final class SyncScheduler {
         try {
             OneTimeWorkRequest.Builder req = new OneTimeWorkRequest.Builder(SyncWorker.class)
                     .setConstraints(connectedConstraints())
-                    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS)
+                    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, SyncWorker.jitteredBackoffMs(15_000L), TimeUnit.MILLISECONDS)
                     .setInputData(new Data.Builder().putInt(SyncWorker.EXTRA_RETRY_COUNT, retryCount).build())
                     .addTag("nexora_sync_global");
             for (Project p : active) {
@@ -83,7 +83,7 @@ public final class SyncScheduler {
         try {
             OneTimeWorkRequest req = new OneTimeWorkRequest.Builder(SyncWorker.class)
                     .setConstraints(connectedConstraints())
-                    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS)
+                    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, SyncWorker.jitteredBackoffMs(15_000L), TimeUnit.MILLISECONDS)
                     .setInputData(new Data.Builder()
                             .putString(SyncWorker.EXTRA_PROJECT_ID, pid)
                             .putInt(SyncWorker.EXTRA_RETRY_COUNT, retryCount)

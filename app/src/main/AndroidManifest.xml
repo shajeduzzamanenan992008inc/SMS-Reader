@@ -18,13 +18,16 @@
 
     <application
         android:allowBackup="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:usesCleartextTraffic="false"
-        android:theme="@style/Theme.NexOra">
+        android:theme="@style/Theme.NexOra"
+        tools:ignore="UnusedAttribute,UnusedTranslation">
 
         <activity
             android:name=".MainActivity"

@@ -25,7 +25,10 @@ import java.util.Map;
 public final class Api {
     private Api() {}
 
+    private static final int MAX_RESPONSE_CHARS = 4 * 1024 * 1024;
     private static volatile boolean allowLoopbackForTesting = false;
+    /** Strictly holds getApplicationContext() to avoid leaking Activity instances. */
+    @android.annotation.SuppressLint("StaticFieldLeak")
     private static volatile Context authContext = null;
 
     static void setAllowLoopbackForTesting(boolean allow) {
@@ -580,9 +583,15 @@ public final class Api {
     private static String readStream(InputStream in) throws IOException {
         if (in == null) return "";
         StringBuilder sb = new StringBuilder();
+        char[] buf = new char[4096];
         try (BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = r.readLine()) != null) sb.append(line);
+            int n;
+            while ((n = r.read(buf)) != -1) {
+                if (sb.length() + n > MAX_RESPONSE_CHARS) {
+                    throw new IOException("HTTP response exceeded maximum safe size limit");
+                }
+                sb.append(buf, 0, n);
+            }
         }
         return sb.toString().trim();
     }

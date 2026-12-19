@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.content.res.Resources;
-import android.os.Build;
 import android.os.LocaleList;
 import android.text.TextUtils;
 import android.view.View;
@@ -164,19 +163,19 @@ public final class LocaleManager {
         if (tag == null) return Locale.ENGLISH;
         switch (tag) {
             case "bn":
-                return new Locale("bn", "BD");
+                return Locale.forLanguageTag("bn-BD");
             case "zh-CN":
                 return Locale.SIMPLIFIED_CHINESE;
             case "zh-TW":
                 return Locale.TRADITIONAL_CHINESE;
             case "id":
-                return new Locale("id");
+                return Locale.forLanguageTag("id");
             case "hi":
-                return new Locale("hi", "IN");
+                return Locale.forLanguageTag("hi-IN");
             case "th":
-                return new Locale("th", "TH");
+                return Locale.forLanguageTag("th-TH");
             default:
-                return new Locale(tag);
+                return Locale.forLanguageTag(tag);
         }
     }
 
@@ -191,12 +190,8 @@ public final class LocaleManager {
         Locale effective = target != null ? target : Locale.ENGLISH;
         Resources res = base.getResources();
         Configuration config = new Configuration(res.getConfiguration());
-        if (Build.VERSION.SDK_INT >= 24) {
-            config.setLocale(effective);
-            config.setLocales(new LocaleList(effective));
-        } else {
-            config.locale = effective;
-        }
+        config.setLocale(effective);
+        config.setLocales(new LocaleList(effective));
         config.setLayoutDirection(effective);
         return base.createConfigurationContext(config);
     }
