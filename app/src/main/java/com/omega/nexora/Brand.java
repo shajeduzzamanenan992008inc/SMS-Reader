@@ -67,8 +67,23 @@ public final class Brand {
     private static final String H3 = "aa08540e83ebc533";
     private static final String H4 = "788ea630d077536a";
 
-    /** Production release certificate SHA-256 (lowercase hex, no colons). Empty = not configured. */
+    /** Production release certificate SHA-256 (lowercase hex, no colons). Empty = not configured.
+     * To configure: run `keytool -list -v -keystore <release.keystore> -alias <alias>`
+     * and copy the SHA256 fingerprint (remove colons, lowercase). */
     private static final String CERT = "";
+
+    /** Validates that CERT is configured for release builds. Call during app startup. */
+    public static void validateReleaseCertOrThrow(Context ctx) {
+        boolean isDebuggable = (ctx.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        if (!isDebuggable) {
+            if (CERT == null || CERT.trim().isEmpty()) {
+                throw new IllegalStateException("RELEASE_CERTIFICATE_NOT_CONFIGURED: Brand.CERT must be configured with release certificate SHA-256 for production builds. Run `keytool -list -v -keystore <release.keystore> -alias <alias>` and set Brand.CERT.");
+            }
+            if (!isValidReleaseFingerprint(CERT)) {
+                throw new IllegalStateException("INVALID_CERTIFICATE_CONFIGURATION: Brand.CERT contains invalid or debug certificate fingerprint.");
+            }
+        }
+    }
 
     public static boolean isReleasePinningActive() {
         return isValidReleaseFingerprint(CERT);

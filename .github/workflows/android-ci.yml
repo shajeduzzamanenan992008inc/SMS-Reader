@@ -7,6 +7,7 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+# Least privilege: every job only reads the repository, and CI never touches release secrets.
 permissions:
   contents: read
 
@@ -14,40 +15,193 @@ concurrency:
   group: android-ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-jobs:
-  verify:
-    name: Test, Lint, Security, Debug & Release Verification
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+defaults:
+  run:
+    # `bash` == bash -eo pipefail: a failing command anywhere in a pipeline fails the step.
+    shell: bash
 
+env:
+  # Robolectric 4.16.1 Android 16 (sdk = [36]) framework JARs contain Java 21 bytecode
+  # (class file version 65.0), which fails with UnsupportedClassVersionError on JDK 17.
+  # The runner image's default JDK is newer than 21, so JDK 21 is always set up explicitly.
+  JAVA_VERSION: "21"
+  # Node 20 reached end-of-life on 2026-04-30. Node 24 is supported until 2028-04-30
+  # and is explicitly listed in firebase-tools' supported engines.
+  NODE_VERSION: "24"
+  FIREBASE_TOOLS_VERSION: "15.35.0"
+  # Every script the pipeline executes directly (made executable inside each job).
+  SCRIPTS_TO_CHMOD: >-
+    gradlew
+    scripts/verify-release-signing.sh
+    scripts/test-verify-release-signing.mjs
+    scripts/security-gate.sh
+    scripts/test-security-gate.mjs
+    scripts/filter-public-assets.mjs
+    scripts/run-firebase-emulator-ci.sh
+    scripts/test-supabase-postgres.sh
+    scripts/test-supabase-pglite.mjs
+    scripts/lib/check-executable-sms-refs.mjs
+
+jobs:
+  # ── 1. Fast static policy gates (no Android toolchain needed) ──────────────────────────────
+  static-gate:
+    name: Security, Privacy, Secret, Localization & Play Policy Gate
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      # Robolectric 4.16.1 Android 16 (sdk = [36]) framework JARs contain Java 21 bytecode
-      # (class file version 65.0), which fails with UnsupportedClassVersionError on JDK 17.
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: ${{ env.JAVA_VERSION }}
 
-      - name: Set up Node.js 20 for Security Policy Checks
-        uses: actions/setup-node@v4
+      - name: Set up Node.js ${{ env.NODE_VERSION }} for Security Policy Checks
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "20"
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-
-      - name: Validate Gradle Wrapper JAR
-        uses: gradle/actions/wrapper-validation@v4
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
 
       - name: Ensure scripts and Gradle Wrapper are executable
-        run: chmod +x gradlew scripts/verify-release-signing.sh scripts/test-verify-release-signing.mjs scripts/security-gate.sh scripts/test-security-gate.mjs scripts/filter-public-assets.mjs scripts/run-firebase-emulator-ci.sh scripts/test-supabase-postgres.sh scripts/test-supabase-pglite.mjs scripts/lib/check-executable-sms-refs.mjs
+        run: |
+          read -ra scripts <<<"$SCRIPTS_TO_CHMOD"
+          chmod +x "${scripts[@]}"
 
+      - name: Static Security, Privacy, Secret, Localization & Play Policy Hygiene Gate
+        run: |
+          set -euo pipefail
+          ./scripts/security-gate.sh --require-git
+          node --test scripts/test-security-gate.mjs
+          node scripts/validate-localization.mjs
+
+      # Same static checks the release workflow runs, so problems surface on the PR instead of at tag time.
+      - name: Validate Firebase RTDB Rules (static)
+        run: node scripts/validate-firebase-rules.mjs
+
+      - name: Verify Supabase Migration Invariants
+        run: node scripts/validate-supabase-migrations.mjs
+
+  # ── 2. Backend: Firebase RTDB emulator + real PostgreSQL (PGlite) ──────────────────────────
+  backend:
+    name: Firebase Emulator & Supabase (PGlite) Integration
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The Firebase emulators are Java programs.
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Set up Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - name: Ensure scripts are executable
+        run: |
+          read -ra scripts <<<"$SCRIPTS_TO_CHMOD"
+          chmod +x "${scripts[@]}"
+
+      # The emulator JARs (~100 MB) are downloaded on first use; caching them saves that download.
+      - name: Cache Firebase emulator binaries
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ runner.os }}-${{ env.FIREBASE_TOOLS_VERSION }}
+
+      - name: Install Pinned Firebase CLI for Database Emulator
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if npm install -g "firebase-tools@${FIREBASE_TOOLS_VERSION}" --no-audit --no-fund; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error title=npm install failed::firebase-tools@${FIREBASE_TOOLS_VERSION} could not be installed after 3 attempts."
+              exit 1
+            fi
+            echo "npm install failed (attempt ${attempt}); retrying in $((attempt * 15))s..."
+            sleep $((attempt * 15))
+          done
+          firebase --version
+
+      - name: Verify Firebase RTDB Rules & Run Live Firebase Database Emulator Suite
+        timeout-minutes: 12
+        run: ./scripts/run-firebase-emulator-ci.sh --report-dir app/build/reports/firebase
+
+      - name: Run Real PostgreSQL (PGlite) Migration, RLS & Bootstrap Integration Tests
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir -p app/build/reports/postgres
+          node scripts/test-supabase-pglite.mjs | tee app/build/reports/postgres/pglite-integration.log
+
+      - name: Upload Firebase & PostgreSQL Reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nexora-ci-backend-reports
+          path: |
+            app/build/reports/firebase/
+            app/build/reports/postgres/
+          retention-days: 14
+          if-no-files-found: warn
+
+  # ── 3. Android: unit tests, lint, debug APK, R8 release verification ───────────────────────
+  android:
+    name: Android Unit Tests, Lint, Debug APK & R8 Release Verification
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      # Needed by the .mjs verification scripts (and anything in the build that shells out to Node).
+      - name: Set up Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Validate Gradle Wrapper JAR
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Ensure scripts and Gradle Wrapper are executable
+        run: |
+          read -ra scripts <<<"$SCRIPTS_TO_CHMOD"
+          chmod +x "${scripts[@]}"
+
+      # gradle/actions v6 ships its default ("enhanced") cache as a proprietary component under separate
+      # Terms of Use. `basic` is the fully open-source (MIT) provider built on actions/cache.
+      # Switch to `enhanced` only if you have read and accept https://gradle.com/legal/terms-of-use/.
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+          validate-wrappers: false # already validated by the dedicated step above
 
       - name: Materialize debug keystore for CI signing verification
         run: |
@@ -67,28 +221,6 @@ jobs:
             fi
           fi
 
-      - name: Static Security, Privacy, Secret, Localization & Play Policy Hygiene Gate
-        run: |
-          set -euo pipefail
-          ./scripts/security-gate.sh --require-git
-          node --test scripts/test-security-gate.mjs
-          node scripts/validate-localization.mjs
-
-      - name: Install Pinned Firebase CLI for Database Emulator
-        run: npm install -g firebase-tools@15.35.0
-
-      - name: Verify Firebase RTDB Rules & Run Live Firebase Database Emulator Suite
-        run: ./scripts/run-firebase-emulator-ci.sh --report-dir app/build/reports/firebase
-
-      - name: Verify Supabase Migration Invariants
-        run: node scripts/validate-supabase-migrations.mjs
-
-      - name: Run Real PostgreSQL (PGlite) Migration, RLS & Bootstrap Integration Tests
-        run: |
-          set -euo pipefail
-          mkdir -p app/build/reports/postgres
-          node scripts/test-supabase-pglite.mjs | tee app/build/reports/postgres/pglite-integration.log
-
       - name: Run Release Certificate Signing Verifier Regression Suite
         run: node --test scripts/test-verify-release-signing.mjs
 
@@ -96,15 +228,19 @@ jobs:
         run: ./gradlew --version && ./gradlew :app:tasks --group="verification" --no-daemon --max-workers=1 --console=plain
 
       - name: Run Unit Tests
+        timeout-minutes: 20
         run: ./gradlew :app:testDebugUnitTest --no-daemon --max-workers=1 --console=plain --stacktrace
 
       - name: Run Android Lint
+        timeout-minutes: 15
         run: ./gradlew :app:lintDebug --no-daemon --max-workers=1 --console=plain --stacktrace
 
       - name: Assemble Debug APK
+        timeout-minutes: 15
         run: ./gradlew :app:assembleDebug --no-daemon --max-workers=1 --console=plain --stacktrace
 
       - name: Verify Release Java Compilation & R8 Shrinking (Unsigned)
+        timeout-minutes: 15
         run: ./gradlew :app:compileReleaseJavaWithJavac :app:minifyReleaseWithR8 --no-daemon --max-workers=1 --console=plain --stacktrace
 
       - name: Verify Debug APK Signature, Certificate Binding & Secret Absence
@@ -118,18 +254,155 @@ jobs:
             --alias androiddebugkey \
             --allow-debug
 
-      - name: Upload Test, Lint, Firebase, PostgreSQL & Mapping Reports
+      - name: Publish CI Summary (tests, lint, build outputs)
         if: always()
-        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python3 - <<'PY'
+          import glob
+          import hashlib
+          import os
+          import xml.etree.ElementTree as ET
+          from collections import Counter
+
+          summary = open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8")
+
+
+          def out(line=""):
+              print(line, file=summary)
+
+
+          def esc(text):
+              # GitHub workflow-command escaping
+              return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+          def one_line(text, limit=240):
+              return " ".join((text or "").split())[:limit]
+
+
+          def sha256(path):
+              digest = hashlib.sha256()
+              with open(path, "rb") as handle:
+                  for chunk in iter(lambda: handle.read(1 << 20), b""):
+                      digest.update(chunk)
+              return digest.hexdigest()
+
+
+          out("## Android CI summary")
+
+          # ---- Unit tests ------------------------------------------------------------
+          total = failed = errors = skipped = 0
+          failures = []
+          for path in sorted(glob.glob("app/build/test-results/testDebugUnitTest/*.xml")):
+              try:
+                  root = ET.parse(path).getroot()
+              except ET.ParseError:
+                  continue
+              suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
+              for suite in suites:
+                  total += int(suite.get("tests", 0))
+                  failed += int(suite.get("failures", 0))
+                  errors += int(suite.get("errors", 0))
+                  skipped += int(suite.get("skipped", 0))
+              for case in root.iter("testcase"):
+                  problem = case.find("failure")
+                  if problem is None:
+                      problem = case.find("error")
+                  if problem is not None:
+                      name = f'{case.get("classname")}.{case.get("name")}'
+                      failures.append((name, one_line(problem.get("message"))))
+
+          out()
+          out("### Unit tests")
+          if total:
+              out("| Total | Passed | Failed | Errors | Skipped |")
+              out("| ---: | ---: | ---: | ---: | ---: |")
+              out(f"| {total} | {total - failed - errors - skipped} | {failed} | {errors} | {skipped} |")
+              for name, message in failures[:20]:
+                  out(f"- `{name}` - {message}")
+              for name, message in failures[:10]:
+                  print(f"::error title=Unit test failed::{esc(name)}: {esc(message)}")
+          else:
+              out("_No unit-test results were produced._")
+
+          # ---- Lint ------------------------------------------------------------------
+          out()
+          out("### Android Lint")
+          lint_xml = "app/build/reports/lint-results-debug.xml"
+          if os.path.exists(lint_xml):
+              try:
+                  issues = ET.parse(lint_xml).getroot().findall("issue")
+                  severity = Counter(issue.get("severity", "Unknown") for issue in issues)
+                  out(" | ".join(f"**{name}**: {count}" for name, count in sorted(severity.items())) or "No lint issues.")
+                  worst = Counter(i.get("id") for i in issues if i.get("severity") in ("Fatal", "Error"))
+                  for issue_id, count in worst.most_common(5):
+                      out(f"- `{issue_id}` x {count}")
+              except ET.ParseError:
+                  out("_The lint report could not be parsed._")
+          else:
+              out("_No lint report was produced._")
+
+          # ---- Build outputs ---------------------------------------------------------
+          out()
+          out("### Build outputs")
+          out("| Artifact | Size | SHA-256 |")
+          out("| --- | ---: | --- |")
+          for label, path in (
+              ("Debug APK", "app/build/outputs/apk/debug/app-debug.apk"),
+              ("R8 mapping (release)", "app/build/outputs/mapping/release/mapping.txt"),
+          ):
+              if os.path.exists(path):
+                  out(f"| {label} | {os.path.getsize(path) / 1048576:.2f} MiB | `{sha256(path)}` |")
+              else:
+                  out(f"| {label} | - | _not produced_ |")
+          summary.close()
+          PY
+
+      - name: Upload Test, Lint & Mapping Reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nexora-ci-reports
           path: |
             app/build/reports/tests/testDebugUnitTest/
             app/build/test-results/testDebugUnitTest/
             app/build/reports/lint-results-debug.*
-            app/build/reports/firebase/
-            app/build/reports/postgres/
             app/build/outputs/mapping/release/mapping.txt
             app/build/outputs/apk/debug/app-debug.apk
             release-checksums.sha256
           retention-days: 14
+          if-no-files-found: warn
+
+  # ── 4. The single required check ───────────────────────────────────────────────────────────
+  # Keeps the ORIGINAL job name, so an existing branch-protection rule that requires
+  # "Test, Lint, Security, Debug & Release Verification" keeps working unchanged.
+  verify:
+    name: Test, Lint, Security, Debug & Release Verification
+    needs: [ static-gate, backend, android ]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every CI job to succeed
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          {
+            echo "### CI gate"
+            echo
+            echo "| Job | Result |"
+            echo "| --- | --- |"
+            jq -r 'to_entries[] | "| \(.key) | \(.value.result) |"' <<<"$NEEDS_JSON"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if jq -e 'to_entries | all(.value.result == "success")' <<<"$NEEDS_JSON" >/dev/null; then
+            echo "All required CI jobs passed."
+          else
+            echo "::error title=CI gate failed::At least one required job did not succeed."
+            jq -r 'to_entries[] | select(.value.result != "success") | "  - \(.key): \(.value.result)"' <<<"$NEEDS_JSON"
+            exit 1
+          fi

@@ -395,7 +395,7 @@ public final class Store {
         } catch (Exception ignored) { }
     }
 
-    private static void save(Context c) {
+    static void save(Context c) {
         if (integrityFailed) return;
         File dst = new File(c.getFilesDir(), ENC_FILE);
         try {

@@ -131,7 +131,7 @@
     <string name="section_actions">Actions</string>
     <string name="btn_sync_now">Sync Now</string>
     <string name="btn_clear_history">Clear Local History</string>
-    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nOnly encrypted bKash / Nagad / Rocket payment SMS records are stored locally.</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.2\nOMEGA Future Experience\nOnly encrypted bKash / Nagad / Rocket payment SMS records are stored locally.</string>
 
     <!-- Project Card & Filter Labels -->
     <string name="project_state_off">Paused</string>

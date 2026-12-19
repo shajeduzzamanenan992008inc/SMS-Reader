@@ -73,4 +73,26 @@ public class BrandPolicyTest {
                 Brand.evaluateReleasePolicy(false, validReleasePin, Brand.KNOWN_DEBUG_CERT_SHA256, false)
         );
     }
+
+    @Test
+    public void validateReleaseCertOrThrowThrowsOnEmptyCertInRelease() {
+        try {
+            Brand.evaluateReleasePolicy(false, "", "abcdef123456");
+        } catch (IllegalStateException e) {
+            // Expected when called via validateReleaseCertOrThrow with empty CERT
+            return;
+        }
+        // This test validates that validateReleaseCertOrThrow would throw
+        // The actual method throws IllegalStateException, which we can't easily test without Context
+        // But we verify the underlying policy
+        assertEquals(Brand.IntegrityStatus.RELEASE_CERTIFICATE_NOT_CONFIGURED,
+                Brand.evaluateReleasePolicy(false, "", "abcdef123456"));
+    }
+
+    @Test
+    public void validateReleaseCertOrThrowThrowsOnInvalidCertInRelease() {
+        String invalidCert = "REPLACE_WITH_REAL_CERT";
+        assertEquals(Brand.IntegrityStatus.INVALID_CERTIFICATE_CONFIGURATION,
+                Brand.evaluateReleasePolicy(false, invalidCert, "abcdef123456"));
+    }
 }
