@@ -24,7 +24,7 @@
 <p>
   <img src="https://img.shields.io/badge/PLATFORM-Android%2024%2B-22D3EE?style=for-the-badge&labelColor=07111F&logo=android&logoColor=22D3EE" alt="Android 24 and newer" />
   <img src="https://img.shields.io/badge/LANGUAGE-Java%2017-4D7CFF?style=for-the-badge&labelColor=07111F&logo=openjdk&logoColor=4D7CFF" alt="Java 17" />
-  <img src="https://img.shields.io/badge/BUILD-Gradle%209.3.1-3FFFA0?style=for-the-badge&labelColor=07111F&logo=gradle&logoColor=3FFFA0" alt="Gradle 9.3.1" />
+  <img src="https://img.shields.io/badge/BUILD-Gradle%209.9.4-3FFFA0?style=for-the-badge&labelColor=07111F&logo=gradle&logoColor=3FFFA0" alt="Gradle 9.9.4" />
   <img src="https://img.shields.io/badge/STORAGE-AES--256--GCM-FFC247?style=for-the-badge&labelColor=07111F" alt="AES 256 GCM local encrypted storage" />
 </p>
 
@@ -54,10 +54,10 @@
 
 <table align="center">
   <tr>
-    <td align="center"><h3>67</h3><sub>root design &amp;<br />icon assets</sub></td>
-    <td align="center"><h3>51</h3><sub>production Java<br />classes</sub></td>
-    <td align="center"><h3>20</h3><sub>Java test<br />classes</sub></td>
-    <td align="center"><h3>141</h3><sub>engineering<br />documents</sub></td>
+    <td align="center"><h3>68</h3><sub>root design &amp;<br />icon assets</sub></td>
+    <td align="center"><h3>52</h3><sub>production Java<br />classes</sub></td>
+    <td align="center"><h3>20</h3><sub>Java unit test<br />classes</sub></td>
+    <td align="center"><h3>192</h3><sub>engineering<br />documents</sub></td>
     <td align="center"><h3>7</h3><sub>Supabase SQL<br />migrations</sub></td>
     <td align="center"><h3>30</h3><sub>implemented<br />UI languages</sub></td>
   </tr>
@@ -107,19 +107,19 @@ The canonical Android implementation is **Java 17 with AndroidX and Material Com
 |---|---|
 | **Product name** | NexOra-SMS-Reader |
 | **Package / application ID** | `com.omega.nexora` |
-| **Build version** | `1.1` (`versionCode 2`, matching `app/build.gradle` and `about_text`) |
-| **About-screen label** | `v1.1` (synchronized with `app/build.gradle`) |
+| **Build version** | `1.2` (`versionCode 3`, matching `app/build.gradle` and `about_text`) |
+| **About-screen label** | `v1.2` (synchronized with `app/build.gradle`) |
 | **Category** | Android SMS Reader / MFS Payment Intake |
 | **Supported providers** | bKash · Nagad · Rocket (including Rocket/DBBL sender patterns) |
 | **Android** | `minSdk 24` · `compileSdk 36` · `targetSdk 36` |
 | **Language** | Java 17 |
 | **UI** | Android Views · AndroidX AppCompat · Material Components · RecyclerView |
-| **Build system** | Android Gradle Plugin `9.1.1` · Gradle Wrapper `9.3.1` |
+| **Build system** | Android Gradle Plugin `9.5.3` · Gradle Wrapper `9.9.4` |
 | **Local encryption** | Android Keystore-backed AES-256-GCM |
 | **Remote data contract** | Firebase Realtime Database REST, project-scoped payment path (requires authenticated scoped credentials) |
 | **Additional schema track** | Supabase PostgreSQL migrations with RLS and immutable payment facts |
 | **Founder / Builder** | Shajeduzzaman Enan |
-| **Repository** | [`SMS-Reader`](https://github.com/shajeduzzamanenan992008inc/SMS-Reader) (private) |
+| **Repository** | [`SMS-Reader`](https://github.com/shajeduzzamanenan992008inc/SMS-Reader) (public) |
 
 ### Core Principles
 
@@ -183,8 +183,8 @@ The redesigned app contains a non-blocking cold-start splash overlay, onboarding
 | **JDK** | JDK 21 for the Gradle / Android 16 Robolectric toolchain |
 | **Java source compatibility** | Java 17 |
 | **Android SDK** | Platform / Build Tools suitable for SDK 36 |
-| **Gradle** | Use the checked-in Wrapper (`9.3.1`) |
-| **Android Gradle Plugin** | `9.1.1` |
+| **Gradle** | Use the checked-in Wrapper (`9.9.4`) |
+| **Android Gradle Plugin** | `9.5.3` |
 | **IDE** | Android Studio with SDK 36 support (recommended) |
 | **Device** | Android 7.0 / API 24 or newer; SMS and telephony behavior requires a real telephony-capable device or suitable emulator setup |
 
@@ -239,7 +239,7 @@ app/build/outputs/apk/debug/app-debug.apk
 ```
 
 > [!WARNING]
-> `app/build.gradle` currently defines only `debugConfig`; it does not define `signingConfigs.release` or connect the `KEYSTORE_PATH`, `STORE_PASSWORD`, and `KEY_PASSWORD` environment variables to a release signing configuration. The separate Android release workflow expects a signed APK/AAB. Do not assume the current release pipeline is production-ready until those configurations are aligned.
+> `app/build.gradle` defines both `debugConfig` and `signingConfigs.release` and fails closed with `RELEASE_SIGNING_NOT_CONFIGURED` if `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_ALIAS`, or `KEY_PASSWORD` is missing. In GitHub Actions, `.github/workflows/android-release.yml` requires all four `ANDROID_UPLOAD_*` secrets for `signed_release` (and supports manual `build_mode: test_apk` for debug-signed test APKs). Production release signing remains blocked until owner-provided upload secrets and `Brand.CERT` certificate pinning are configured.
 
 ## Flowchart Atlas
 
@@ -422,7 +422,7 @@ flowchart TD
 flowchart TD
     RECORD["Accepted payment SMS record"] f05e01@--> STORE["Serialize local history"]
     STORE f05e02@--> ENC["AES-256-GCM<br/>Android Keystore key"]
-    ENC f05e03@--> FILE[("sms_store.enc<br/>max 500 records")]
+    ENC f05e03@--> FILE[("sms_store.enc + Room<br/>unbounded capacity")]
     LEGACY[("Legacy sms_store.json")] f05e04@--> MIGRATE["Read + validate legacy JSON"]
     MIGRATE f05e05@--> WRITE["Encrypt to temp file<br/>atomic rename + read-back"]
     WRITE f05e06@--> FILE
@@ -992,7 +992,7 @@ Previously observed CI failure (`Runner ID: 0`, `Steps: empty`, `Conclusion: fai
 
 1. **Implement authenticated project identity:** deploy Supabase migrations `0001`–`0007` and live `NexOra-Database-key-Gen` provisioning so `backendProjectId` + scoped tokens + `reader_name` are populated on live projects.
 2. **Configure `Brand.CERT`:** enter the actual production signing-certificate SHA-256 after release key creation and verify mismatch/tamper behavior.
-3. **Supply release signing secrets:** configure `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in protected CI secrets and verify the generated APK and AAB signatures.
+3. **Supply release signing secrets:** configure `ANDROID_UPLOAD_KEYSTORE_BASE64`, `ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS`, and `ANDROID_UPLOAD_KEY_PASSWORD` in protected GitHub Actions secrets (mapped to `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` inside `app/build.gradle`) and verify the generated APK and AAB signatures.
 4. **Restore GitHub Actions runner availability & re-run CI:** verify repository Actions permissions/runner quota so `.github/workflows/android-ci.yml` executes beyond `Runner ID: 0` on `main`.
 5. **Perform physical-device QA:** verify live visual rendering (Light/Dark + RTL), bKash/Nagad/Rocket sender formats, Bengali SMS parsing, SIM slot attribution, and OEM background behavior on supported Android devices.
 
@@ -1003,9 +1003,10 @@ Previously observed CI failure (`Runner ID: 0`, `Steps: empty`, `Conclusion: fai
 ```text
 SMS-Reader/
 ├── app/
-│   ├── src/main/java/com/omega/nexora/   # Java Android application (51 classes)
+│   ├── src/main/java/com/omega/nexora/   # Java Android application (52 classes)
 │   ├── src/main/res/                    # Cosmic UI layouts, Day/Night tokens, Orbitron/Inter fonts, 30 locales
-│   ├── src/test/java/com/omega/nexora/  # JUnit + Robolectric tests (18 suites)
+│   ├── src/test/java/com/omega/nexora/  # JUnit + Robolectric unit tests (20 suites)
+│   ├── src/androidTest/java/com/omega/nexora/ # Android instrumentation tests (3 classes)
 │   └── build.gradle
 ├── assets/                              # 35 root brand & README SVG/PNG/Web assets + assets/headers/
 ├── android/                             # Play Store icon, adaptive mipmap layers, themed icons & SVG sources
@@ -1027,8 +1028,8 @@ SMS-Reader/
 │   └── bootstrap/provisionProjectOwner.mjs
 ├── supabase/migrations/                 # Seven SQL migrations (0001–0007)
 ├── scripts/                             # Security, localization, emulator, migration, signing checks
-├── .github/workflows/                   # Android CI and signed release workflows
-├── gradle/wrapper/                      # Gradle 9.3.1 wrapper
+├── .github/workflows/                   # Android CI, signed release, emulator E2E & CodeQL workflows
+├── gradle/wrapper/                      # Gradle 9.9.4 wrapper
 ├── README-usage.md                      # Root asset guide
 ├── build.gradle
 ├── settings.gradle
