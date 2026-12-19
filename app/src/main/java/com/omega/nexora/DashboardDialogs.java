@@ -533,7 +533,8 @@ public final class DashboardDialogs {
         etReceiver.setText(s.receiverNumber);
         EditText etAccount = styledInput(act, R.string.hint_edit_account,
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        etAccount.setText(s.accountNumber);
+        final String originalAccountNumber = s.accountNumber != null ? s.accountNumber : "";
+        etAccount.setText("");
         TextView tvToggleAccount = new TextView(act);
         tvToggleAccount.setText("Show account number");
         tvToggleAccount.setTextColor(ContextCompat.getColor(act, R.color.neon_text_primary));
@@ -543,9 +544,13 @@ public final class DashboardDialogs {
             accountVisible[0] = !accountVisible[0];
             if (accountVisible[0]) {
                 etAccount.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                if ((etAccount.getText() == null || etAccount.getText().length() == 0) && !originalAccountNumber.isEmpty()) {
+                    etAccount.setText(originalAccountNumber);
+                }
                 tvToggleAccount.setText("Hide account number");
             } else {
                 etAccount.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                etAccount.setText("");
                 tvToggleAccount.setText("Show account number");
             }
             etAccount.setSelection(etAccount.getText() != null ? etAccount.getText().length() : 0);
