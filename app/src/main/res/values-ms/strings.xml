@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">Sahkan Semula Projek</string>
     <string name="dialog_project_edit_title">Sunting Projek</string>
     <string name="hint_project_name">Nama projek (cth. Kedai Saya)</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">Simpan</string>
     <string name="btn_cancel">Batal</string>
@@ -140,6 +140,8 @@
     <string name="err_project_duplicate">Projek ini telah ditambah</string>
     <string name="status_verifying">Mengesahkan...</string>
     <string name="err_activation_contract_blocked">%1$s: Sesi pengaktifan disahkan berskop projek diperlukan. Reader Key sahaja tidak boleh mengaktifkan akses projek.</string>
+    <string name="err_activation_firebase_blocked">%1$s: URL Firebase RTDB terus (*.firebaseio.com) memerlukan sesi Firebase Auth dan Project ID yang tidak dikonfigurasi di sini. Gunakan URL NexOra Key-Gen Platform (https://host/api/v1) atau URL HTTPS Supabase selepas menekan Sign In.</string>
+    <string name="err_activation_supabase_sign_in">%1$s: Tekan Sign In dahulu untuk mengesahkan sesi akaun Supabase anda sebelum mengaktifkan Reader Key ini.</string>
     <string name="err_reader_key_not_found">Kunci tidak sah (tiada dalam pangkalan data ini)</string>
     <string name="err_reader_key_disabled">Kunci ini dilumpuhkan</string>
     <string name="err_verification_failed">Pengesahan gagal</string>

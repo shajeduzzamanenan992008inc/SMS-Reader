@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">ยืนยันโปรเจกต์อีกครั้ง</string>
     <string name="dialog_project_edit_title">แก้ไขโปรเจกต์</string>
     <string name="hint_project_name">ชื่อโปรเจกต์ (เช่น ร้านของฉัน)</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">บันทึก</string>
     <string name="btn_cancel">ยกเลิก</string>
@@ -140,6 +140,8 @@
     <string name="err_project_duplicate">เพิ่มโปรเจกต์นี้แล้ว</string>
     <string name="status_verifying">กำลังตรวจสอบ...</string>
     <string name="err_activation_contract_blocked">%1$s: จำเป็นต้องมีเซสชันการเปิดใช้งานเฉพาะโปรเจกต์ที่ผ่านการยืนยันตัวตน ไม่สามารถเปิดใช้งานด้วย Reader Key เพียงอย่างเดียว</string>
+    <string name="err_activation_firebase_blocked">%1$s: URL ของ Firebase RTDB โดยตรง (*.firebaseio.com) ต้องใช้เซสชัน Firebase Auth และ Project ID ซึ่งยังไม่ได้ตั้งค่าที่นี่ โปรดใช้ URL ของ NexOra Key-Gen Platform (https://host/api/v1) หรือ Supabase HTTPS URL หลังแตะ Sign In</string>
+    <string name="err_activation_supabase_sign_in">%1$s: โปรดแตะ Sign In ก่อนเพื่อยืนยันเซสชันบัญชี Supabase ก่อนเปิดใช้งาน Reader Key นี้</string>
     <string name="err_reader_key_not_found">คีย์ไม่ถูกต้อง (ไม่พบในฐานข้อมูลนี้)</string>
     <string name="err_reader_key_disabled">คีย์นี้ถูกปิดใช้งาน</string>
     <string name="err_verification_failed">การตรวจสอบล้มเหลว</string>

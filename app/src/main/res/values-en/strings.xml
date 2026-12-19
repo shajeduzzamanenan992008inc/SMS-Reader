@@ -139,7 +139,7 @@
     <string name="dialog_project_reauth_title">Re-verify Project</string>
     <string name="dialog_project_edit_title">Edit Project</string>
     <string name="hint_project_name">Project name (e.g. My Shop)</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">Save</string>
     <string name="btn_cancel">Cancel</string>
@@ -151,6 +151,8 @@
     <string name="err_project_duplicate">This project is already added</string>
     <string name="status_verifying">Verifying...</string>
     <string name="err_activation_contract_blocked">%1$s: Authenticated project-scoped activation session is required. A Reader Key alone cannot activate project access.</string>
+    <string name="err_activation_firebase_blocked">%1$s: Direct Firebase RTDB URLs (*.firebaseio.com) require a Firebase Auth session and Project ID, which are not configured here. Use a NexOra Key-Gen Platform URL (https://host/api/v1) or a Supabase HTTPS URL after tapping Sign In.</string>
+    <string name="err_activation_supabase_sign_in">%1$s: Tap Sign In first to authenticate your Supabase account session before activating this Reader Key.</string>
     <string name="err_reader_key_not_found">Invalid key (not found in this database)</string>
     <string name="err_reader_key_disabled">This key is disabled</string>
     <string name="err_verification_failed">Verification failed</string>

@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">تأیید مجدد پروژه</string>
     <string name="dialog_project_edit_title">ویرایش پروژه</string>
     <string name="hint_project_name">نام پروژه (مثلاً فروشگاه من)</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">ذخیره</string>
     <string name="btn_cancel">لغو</string>
@@ -140,6 +140,8 @@
     <string name="err_project_duplicate">این پروژه قبلاً اضافه شده است</string>
     <string name="status_verifying">در حال تأیید...</string>
     <string name="err_activation_contract_blocked">%1$s: نشست فعال‌سازی احراز هویت‌شده و محدود به پروژه الزامی است. Reader Key به‌تنهایی نمی‌تواند دسترسی پروژه را فعال کند.</string>
+    <string name="err_activation_firebase_blocked">%1$s: نشانی‌های مستقیم Firebase RTDB (*.firebaseio.com) نیازمند نشست Firebase Auth و Project ID هستند که اینجا پیکربندی نشده‌اند. از نشانی NexOra Key-Gen Platform (https://host/api/v1) یا Supabase HTTPS پس از زدن Sign In استفاده کنید.</string>
+    <string name="err_activation_supabase_sign_in">%1$s: پیش از فعال‌سازی این Reader Key، ابتدا Sign In را بزنید تا نشست حساب Supabase احراز هویت شود.</string>
     <string name="err_reader_key_not_found">کلید نامعتبر است (در این پایگاه داده یافت نشد)</string>
     <string name="err_reader_key_disabled">این کلید غیرفعال است</string>
     <string name="err_verification_failed">تأیید ناموفق بود</string>

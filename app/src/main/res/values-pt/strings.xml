@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">Revalidar projeto</string>
     <string name="dialog_project_edit_title">Editar projeto</string>
     <string name="hint_project_name">Nome do projeto (ex.: Minha Loja)</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">Salvar</string>
     <string name="btn_cancel">Cancelar</string>
@@ -140,6 +140,8 @@
     <string name="err_project_duplicate">Este projeto já foi adicionado</string>
     <string name="status_verifying">Verificando...</string>
     <string name="err_activation_contract_blocked">%1$s: É necessária uma sessão de ativação autenticada por projeto. A Reader Key sozinha não ativa o acesso.</string>
+    <string name="err_activation_firebase_blocked">%1$s: URLs diretas do Firebase RTDB (*.firebaseio.com) exigem sessão Firebase Auth e Project ID não configurados aqui. Use uma URL da NexOra Key-Gen Platform (https://host/api/v1) ou uma URL HTTPS do Supabase após tocar em Sign In.</string>
+    <string name="err_activation_supabase_sign_in">%1$s: Toque primeiro em Sign In para autenticar sua sessão Supabase antes de ativar esta Reader Key.</string>
     <string name="err_reader_key_not_found">Chave inválida (não encontrada neste banco de dados)</string>
     <string name="err_reader_key_disabled">Esta chave está desativada</string>
     <string name="err_verification_failed">A verificação falhou</string>

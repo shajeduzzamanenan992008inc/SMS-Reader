@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">إعادة التحقق من المشروع</string>
     <string name="dialog_project_edit_title">تعديل المشروع</string>
     <string name="hint_project_name">اسم المشروع (مثال: متجري)</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">حفظ</string>
     <string name="btn_cancel">إلغاء</string>
@@ -140,6 +140,8 @@
     <string name="err_project_duplicate">تمت إضافة هذا المشروع بالفعل</string>
     <string name="status_verifying">جارٍ التحقق...</string>
     <string name="err_activation_contract_blocked">%1$s: مطلوب جلسة تفعيل مصادق عليها ومخصصة للمشروع. لا يمكن التفعيل باستخدام Reader Key وحده.</string>
+    <string name="err_activation_firebase_blocked">%1$s: تتطلب روابط Firebase RTDB المباشرة (*.firebaseio.com) جلسة Firebase Auth ومعرّف Project ID غير مُعدَّين هنا. استخدم رابط منصة NexOra Key-Gen (https://host/api/v1) أو رابط Supabase HTTPS بعد الضغط على Sign In.</string>
+    <string name="err_activation_supabase_sign_in">%1$s: اضغط على Sign In أولاً لمصادقة جلسة حساب Supabase قبل تفعيل Reader Key.</string>
     <string name="err_reader_key_not_found">مفتاح غير صالح (غير موجود في قاعدة البيانات هذه)</string>
     <string name="err_reader_key_disabled">هذا المفتاح معطّل</string>
     <string name="err_verification_failed">فشل التحقق</string>

@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">Xác minh lại dự án</string>
     <string name="dialog_project_edit_title">Chỉnh sửa dự án</string>
     <string name="hint_project_name">Tên dự án (vd: Cửa hàng của tôi)</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">Lưu</string>
     <string name="btn_cancel">Hủy</string>
@@ -140,6 +140,8 @@
     <string name="err_project_duplicate">Dự án này đã được thêm</string>
     <string name="status_verifying">Đang xác minh...</string>
     <string name="err_activation_contract_blocked">%1$s: Cần có phiên kích hoạt phạm vi dự án đã được xác thực. Chỉ riêng Reader Key không thể kích hoạt quyền truy cập dự án.</string>
+    <string name="err_activation_firebase_blocked">%1$s: URL Firebase RTDB trực tiếp (*.firebaseio.com) yêu cầu phiên Firebase Auth và Project ID chưa được cấu hình tại đây. Hãy dùng URL NexOra Key-Gen Platform (https://host/api/v1) hoặc URL HTTPS Supabase sau khi nhấn Sign In.</string>
+    <string name="err_activation_supabase_sign_in">%1$s: Hãy nhấn Sign In trước để xác thực phiên tài khoản Supabase trước khi kích hoạt Reader Key này.</string>
     <string name="err_reader_key_not_found">Khóa không hợp lệ (không tìm thấy trong cơ sở dữ liệu này)</string>
     <string name="err_reader_key_disabled">Khóa này đã bị vô hiệu hóa</string>
     <string name="err_verification_failed">Xác minh thất bại</string>

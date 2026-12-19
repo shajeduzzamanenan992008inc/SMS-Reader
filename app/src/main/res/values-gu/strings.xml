@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">પ્રોજેક્ટ ફરી ચકાસો</string>
     <string name="dialog_project_edit_title">પ્રોજેક્ટ સંપાદિત કરો</string>
     <string name="hint_project_name">પ્રોજેક્ટનું નામ (દા.ત. મારી દુકાન)</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">સાચવો</string>
     <string name="btn_cancel">રદ કરો</string>
@@ -140,6 +140,8 @@
     <string name="err_project_duplicate">આ પ્રોજેક્ટ પહેલેથી ઉમેરેલ છે</string>
     <string name="status_verifying">ચકાસી રહ્યું છે...</string>
     <string name="err_activation_contract_blocked">%1$s: પ્રમાણિત પ્રોજેક્ટ-મર્યાદિત સક્રિયકરણ સત્ર જરૂરી છે. માત્ર Reader Key થી પ્રોજેક્ટ ઍક્સેસ સક્રિય થઈ શકતો નથી.</string>
+    <string name="err_activation_firebase_blocked">%1$s: સીધા Firebase RTDB URL (*.firebaseio.com) માટે અહીં ગોઠવેલ ન હોય તેવું Firebase Auth સત્ર અને Project ID જરૂરી છે. NexOra Key-Gen Platform URL (https://host/api/v1) અથવા Sign In પછી Supabase HTTPS URL વાપરો.</string>
+    <string name="err_activation_supabase_sign_in">%1$s: આ Reader Key સક્રિય કરતા પહેલા Sign In કરીને તમારા Supabase ખાતાનું પ્રમાણીકરણ કરો.</string>
     <string name="err_reader_key_not_found">અમાન્ય કી (આ ડેટાબેઝમાં મળી નથી)</string>
     <string name="err_reader_key_disabled">આ કી અક્ષમ છે</string>
     <string name="err_verification_failed">ચકાસણી નિષ્ફળ ગઈ</string>

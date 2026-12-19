@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">Projeyi Yeniden Doğrula</string>
     <string name="dialog_project_edit_title">Projeyi Düzenle</string>
     <string name="hint_project_name">Proje adı (örn. Mağazam)</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">Kaydet</string>
     <string name="btn_cancel">İptal</string>
@@ -140,6 +140,8 @@
     <string name="err_project_duplicate">Bu proje zaten eklendi</string>
     <string name="status_verifying">Doğrulanıyor...</string>
     <string name="err_activation_contract_blocked">%1$s: Kimliği doğrulanmış, proje kapsamlı etkinleştirme oturumu gereklidir. Yalnızca Reader Key ile proje erişimi etkinleştirilemez.</string>
+    <string name="err_activation_firebase_blocked">%1$s: Doğrudan Firebase RTDB URL\'leri (*.firebaseio.com), burada yapılandırılmamış Firebase Auth oturumu ve Project ID gerektirir. NexOra Key-Gen Platform URL (https://host/api/v1) veya Sign In sonrası Supabase HTTPS URL kullanın.</string>
+    <string name="err_activation_supabase_sign_in">%1$s: Bu Reader Key\'i etkinleştirmeden önce Supabase oturumunuzu doğrulamak için Sign In\'e dokunun.</string>
     <string name="err_reader_key_not_found">Geçersiz anahtar (bu veritabanında bulunamadı)</string>
     <string name="err_reader_key_disabled">Bu anahtar devre dışı</string>
     <string name="err_verification_failed">Doğrulama başarısız oldu</string>

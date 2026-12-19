@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">Повторная проверка проекта</string>
     <string name="dialog_project_edit_title">Изменить проект</string>
     <string name="hint_project_name">Название проекта (напр. Мой магазин)</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">Сохранить</string>
     <string name="btn_cancel">Отмена</string>
@@ -140,6 +140,8 @@
     <string name="err_project_duplicate">Этот проект уже добавлен</string>
     <string name="status_verifying">Проверка...</string>
     <string name="err_activation_contract_blocked">%1$s: Требуется авторизованная сессия активации проекта. Одного Reader Key недостаточно.</string>
+    <string name="err_activation_firebase_blocked">%1$s: Прямые URL Firebase RTDB (*.firebaseio.com) требуют сессии Firebase Auth и Project ID, которые здесь не настроены. Используйте URL платформы NexOra Key-Gen (https://host/api/v1) или HTTPS URL Supabase после Sign In.</string>
+    <string name="err_activation_supabase_sign_in">%1$s: Сначала нажмите Sign In, чтобы войти в аккаунт Supabase перед активацией этого Reader Key.</string>
     <string name="err_reader_key_not_found">Неверный ключ (не найден в этой базе данных)</string>
     <string name="err_reader_key_disabled">Этот ключ отключён</string>
     <string name="err_verification_failed">Проверка не удалась</string>

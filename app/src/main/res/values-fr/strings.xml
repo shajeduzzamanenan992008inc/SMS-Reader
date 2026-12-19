@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">Revérifier le projet</string>
     <string name="dialog_project_edit_title">Modifier le projet</string>
     <string name="hint_project_name">Nom du projet (ex. Ma Boutique)</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">Enregistrer</string>
     <string name="btn_cancel">Annuler</string>
@@ -140,6 +140,8 @@
     <string name="err_project_duplicate">Ce projet est déjà ajouté</string>
     <string name="status_verifying">Vérification...</string>
     <string name="err_activation_contract_blocked">%1$s : Une session d\'activation authentifiée liée au projet est requise. Une Reader Key seule ne suffit pas.</string>
+    <string name="err_activation_firebase_blocked">%1$s: Les URL Firebase RTDB directes (*.firebaseio.com) nécessitent une session Firebase Auth et un Project ID non configurés ici. Utilisez une URL NexOra Key-Gen Platform (https://host/api/v1) ou une URL HTTPS Supabase après Sign In.</string>
+    <string name="err_activation_supabase_sign_in">%1$s: Appuyez d\'abord sur Sign In pour authentifier votre session Supabase avant d\'activer cette Reader Key.</string>
     <string name="err_reader_key_not_found">Clé invalide (introuvable dans cette base)</string>
     <string name="err_reader_key_disabled">Cette clé est désactivée</string>
     <string name="err_verification_failed">Échec de la vérification</string>

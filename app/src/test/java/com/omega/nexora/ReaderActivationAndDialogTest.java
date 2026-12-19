@@ -344,6 +344,62 @@ public class ReaderActivationAndDialogTest {
         ctrl2.pause().stop().destroy();
     }
 
+    @Test
+    public void firebaseAndSupabaseUnauthenticatedBlocksShowActionableGuidance() throws Exception {
+        ActivityController<MainActivity> ctrl = Robolectric.buildActivity(MainActivity.class).setup();
+        MainActivity act = ctrl.get();
+        act.findViewById(R.id.btnAddFirst).performClick();
+        ShadowLooper.shadowMainLooper().idle();
+
+        AlertDialog addDlg = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+        assertNotNull(addDlg);
+        View btnSignIn = addDlg.getButton(DialogInterface.BUTTON_NEUTRAL);
+        assertNotNull(btnSignIn);
+        assertEquals(View.GONE, btnSignIn.getVisibility());
+
+        // 1. Firebase RTDB URL shows Firebase-specific ACTIVATION_CONTRACT_BLOCKED guidance and keeps Sign In hidden
+        ((EditText) addDlg.findViewById(R.id.etPName)).setText("Test");
+        ((EditText) addDlg.findViewById(R.id.etPUrl)).setText("https://demo-1f458-default-rtdb.firebaseio.com");
+        ((EditText) addDlg.findViewById(R.id.etPKey)).setText("RH-XDWQG-U82LH-E9NKC-L37KG");
+        addDlg.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        ShadowLooper.shadowMainLooper().idle();
+
+        TextView msgView = addDlg.findViewById(R.id.tvPMsg);
+        long deadline = System.currentTimeMillis() + 3000L;
+        while (System.currentTimeMillis() < deadline
+                && !msgView.getText().toString().contains("firebaseio.com")) {
+            Thread.sleep(25);
+            ShadowLooper.shadowMainLooper().idle();
+        }
+        String fbMsg = msgView.getText().toString();
+        assertTrue("Expected ACTIVATION_CONTRACT_BLOCKED, got: " + fbMsg,
+                fbMsg.contains(ReaderActivation.CODE_ACTIVATION_BLOCKED));
+        assertTrue("Expected Firebase RTDB guidance, got: " + fbMsg, fbMsg.contains("firebaseio.com"));
+        assertEquals(View.GONE, btnSignIn.getVisibility());
+        assertEquals(0, capturedRequests.size());
+
+        // 2. Supabase HTTPS URL shows Sign In guidance and exposes one-tap Sign In neutral button
+        ((EditText) addDlg.findViewById(R.id.etPUrl)).setText("https://demoabcdef.supabase.co");
+        addDlg.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        ShadowLooper.shadowMainLooper().idle();
+
+        deadline = System.currentTimeMillis() + 3000L;
+        while (System.currentTimeMillis() < deadline
+                && !msgView.getText().toString().contains("Supabase")) {
+            Thread.sleep(25);
+            ShadowLooper.shadowMainLooper().idle();
+        }
+        String sbMsg = msgView.getText().toString();
+        assertTrue("Expected ACTIVATION_CONTRACT_BLOCKED, got: " + sbMsg,
+                sbMsg.contains(ReaderActivation.CODE_ACTIVATION_BLOCKED));
+        assertTrue("Expected Supabase Sign In guidance, got: " + sbMsg, sbMsg.contains("Supabase"));
+        assertEquals(View.VISIBLE, btnSignIn.getVisibility());
+        assertEquals(0, capturedRequests.size());
+
+        addDlg.dismiss();
+        ctrl.pause().stop().destroy();
+    }
+
     private static void deleteAllFiles(File dir) {
         if (dir == null || !dir.exists()) return;
         File[] files = dir.listFiles();

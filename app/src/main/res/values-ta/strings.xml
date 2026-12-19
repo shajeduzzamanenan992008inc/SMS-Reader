@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">திட்டத்தை மறு சரிபார்க்கவும்</string>
     <string name="dialog_project_edit_title">திட்டத்தைத் திருத்து</string>
     <string name="hint_project_name">திட்டப் பெயர் (எ.கா. என் கடை)</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">சேமி</string>
     <string name="btn_cancel">ரத்துசெய்</string>
@@ -140,6 +140,8 @@
     <string name="err_project_duplicate">இந்தத் திட்டம் ஏற்கனவே சேர்க்கப்பட்டுள்ளது</string>
     <string name="status_verifying">சரிபார்க்கிறது...</string>
     <string name="err_activation_contract_blocked">%1$s: அங்கீகரிக்கப்பட்ட திட்ட-வரம்பு செயல்பாட்டு அமர்வு தேவை. Reader Key மட்டும் திட்ட அணுகலை இயக்க முடியாது.</string>
+    <string name="err_activation_firebase_blocked">%1$s: நேரடி Firebase RTDB URL (*.firebaseio.com) க்கு இங்கு அமைக்கப்படாத Firebase Auth அமர்வு மற்றும் Project ID தேவை. NexOra Key-Gen Platform URL (https://host/api/v1) அல்லது Sign In செய்த பிறகு Supabase HTTPS URL ஐப் பயன்படுத்தவும்.</string>
+    <string name="err_activation_supabase_sign_in">%1$s: இந்த Reader Key ஐச் செயல்படுத்தும் முன் முதலில் Sign In தட்டி உங்கள் Supabase கணக்கைச் சரிபார்க்கவும்.</string>
     <string name="err_reader_key_not_found">தவறான விசை (இந்தத் தரவுத்தளத்தில் இல்லை)</string>
     <string name="err_reader_key_disabled">இந்த விசை முடக்கப்பட்டுள்ளது</string>
     <string name="err_verification_failed">சரிபார்ப்பு தோல்வி</string>

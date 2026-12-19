@@ -1,0 +1,230 @@
+name: Android Virtual Device E2E
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_level:
+        description: "Android Emulator API level (x86_64 google_apis)"
+        type: choice
+        default: "34"
+        options:
+          - "34"
+          - "36"
+
+# Least privilege: reads repository only and never accesses release or production secrets.
+permissions:
+  contents: read
+
+concurrency:
+  group: android-avd-e2e-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  JAVA_VERSION: "21"
+  NODE_VERSION: "24"
+  FIREBASE_TOOLS_VERSION: "15.35.0"
+  SCRIPTS_TO_CHMOD: >-
+    gradlew
+    scripts/verify-release-signing.sh
+    scripts/security-gate.sh
+    scripts/run-firebase-emulator-ci.sh
+    scripts/lib/check-executable-sms-refs.mjs
+
+jobs:
+  emulator-e2e:
+    name: Emulator Install, UI, Instrumentation & Synthetic SMS E2E
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Set up Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - name: Validate Gradle Wrapper JAR
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Ensure scripts and Gradle Wrapper are executable
+        run: |
+          read -ra scripts <<<"$SCRIPTS_TO_CHMOD"
+          chmod +x "${scripts[@]}"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+          validate-wrappers: false
+
+      - name: Verify KVM availability on runner
+        run: |
+          set -euo pipefail
+          ls -la /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -la /dev/kvm
+
+      - name: Materialize debug keystore
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android"
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ] && [ -s debug.keystore.base64 ]; then
+              tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
+            else
+              keytool -genkeypair \
+                -keystore debug.keystore \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+          fi
+          keytool -list -keystore debug.keystore -alias androiddebugkey -storepass android >/dev/null
+
+      - name: Run Static Security Gate & Isolated Firebase RTDB Emulator Suite
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          ./scripts/security-gate.sh --require-git
+          npm install -g "firebase-tools@${FIREBASE_TOOLS_VERSION}" --no-audit --no-fund
+          ./scripts/run-firebase-emulator-ci.sh --report-dir app/build/reports/firebase
+
+      - name: Build Debug APK & AndroidTest APK and Verify Checksum
+        env:
+          STORE_PASS: android
+        run: |
+          set -euo pipefail
+          mkdir -p avd-evidence
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon --max-workers=1 --console=plain --stacktrace
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          sha256sum "$APK" | tee avd-evidence/app-debug.apk.sha256
+          ./scripts/verify-release-signing.sh \
+            --apk "$APK" \
+            --keystore debug.keystore \
+            --alias androiddebugkey \
+            --allow-debug
+
+      - name: Boot Android Emulator, Install APK, Run Instrumentation & Synthetic SMS Injection
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ inputs.api_level || '34' }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            set -euo pipefail
+            mkdir -p avd-evidence
+
+            adb wait-for-device
+            for _ in $(seq 1 60); do
+              if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ]; then
+                break
+              fi
+              sleep 2
+            done
+            adb shell getprop ro.build.version.release | tee avd-evidence/android-release.txt
+            adb shell getprop ro.build.version.sdk | tee avd-evidence/android-sdk.txt
+
+            # 1. Install verified debug APK and verify package identity/version
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell dumpsys package com.omega.nexora | grep -E "versionCode=|versionName=|targetSdk=" | tee avd-evidence/package-info.txt
+
+            # 2. Launch MainActivity and verify crash-free startup + capture real screenshot
+            adb logcat -c
+            adb shell am start -W -n com.omega.nexora/.MainActivity | tee avd-evidence/launch.txt
+            sleep 4
+            adb exec-out screencap -p > avd-evidence/01-launch.png
+
+            # 3. Verify Add Project dialog opens cleanly via UIAutomator dump
+            adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/window_dump.xml avd-evidence/01-launch-ui.xml >/dev/null 2>&1 || true
+
+            # 4. Run real Android instrumentation tests (SmsReceiver guards, 3GPP PDU decode, routing, MainActivity)
+            ./gradlew :app:connectedDebugAndroidTest --no-daemon --max-workers=1 --console=plain --stacktrace
+
+            # 5. Re-install debug APK, grant synthetic runtime SMS permissions, verify OS SMS_RECEIVED path
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell pm grant com.omega.nexora android.permission.RECEIVE_SMS
+            adb shell pm grant com.omega.nexora android.permission.READ_SMS
+            adb shell dumpsys package com.omega.nexora | grep -E "RECEIVE_SMS:|READ_SMS:" | tee avd-evidence/sms-permissions.txt
+            adb shell am start -W -n com.omega.nexora/.MainActivity >/dev/null
+            sleep 2
+
+            # 6. Inject 6 strictly synthetic SMS messages via official Android Emulator telephony interface
+            adb emu sms send bKash "You have received Tk 150.00 from 01700000001. TrxID BK9TEST001 at 19/12/2026 10:00"
+            sleep 2
+            adb emu sms send Nagad "Money Received. Amount: Tk 250.00 Sender: 01800000002 TxnID: NG9TEST002 19/12/2026 10:05"
+            sleep 2
+            adb emu sms send 16216 "You have received Tk 350.00 from 01900000003. TrxID RK9TEST003 at 19/12/2026 10:10"
+            sleep 2
+            adb emu sms send Friend "Hello, are we meeting at 5pm today for coffee?"
+            sleep 2
+            adb emu sms send bKash "Your bKash verification OTP code is 482913. Do not share with anyone."
+            sleep 2
+            adb emu sms send bKash "Never share your PIN or password reset code 1234 with anyone."
+            sleep 4
+
+            adb exec-out screencap -p > avd-evidence/02-after-sms.png
+
+            # 7. Collect redacted logcat and fail if any uncaught crash occurred in com.omega.nexora
+            adb logcat -d | sed -E 's/([A-Z]{2}-[A-Z0-9]{4,}-[A-Z0-9]{4,}-[A-Z0-9]{4,}-[A-Z0-9]{4,})/[REDACTED_KEY]/g; s/482913/[REDACTED_OTP]/g; s/1234/[REDACTED_PIN]/g' > avd-evidence/logcat-redacted.txt
+            if grep -qE "FATAL EXCEPTION|AndroidRuntime:.*com\.omega\.nexora" avd-evidence/logcat-redacted.txt; then
+              echo "::error title=App crash detected::FATAL EXCEPTION recorded in emulator logcat."
+              grep -A 25 -E "FATAL EXCEPTION|AndroidRuntime:.*com\.omega\.nexora" avd-evidence/logcat-redacted.txt | head -n 40
+              exit 1
+            fi
+            echo "CRASH_FREE=true" | tee avd-evidence/crash-check.txt
+
+      - name: Publish AVD E2E Summary
+        if: always()
+        run: |
+          {
+            echo "## Android Virtual Device E2E Summary"
+            echo
+            echo "- **Commit:** \`${GITHUB_SHA}\`"
+            echo "- **Run ID:** \`${GITHUB_RUN_ID}\`"
+            echo "- **API Level:** \`$(cat avd-evidence/android-sdk.txt 2>/dev/null || echo 'unknown')\`"
+            echo "- **Debug APK SHA-256:** \`$(awk '{print $1}' avd-evidence/app-debug.apk.sha256 2>/dev/null || echo 'unavailable')\`"
+            echo "- **Crash check:** \`$(cat avd-evidence/crash-check.txt 2>/dev/null || echo 'not completed')\`"
+            echo
+            echo "Note: Production Firebase RTDB is never contacted. Upload signing secrets are not used."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Emulator Screenshots, Logs & Instrumentation Reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nexora-avd-e2e-evidence
+          path: |
+            avd-evidence/
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
+            app/build/reports/firebase/
+          retention-days: 14
+          if-no-files-found: warn

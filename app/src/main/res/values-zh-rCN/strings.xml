@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">重新验证项目</string>
     <string name="dialog_project_edit_title">编辑项目</string>
     <string name="hint_project_name">项目名称（例如：我的商店）</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">保存</string>
     <string name="btn_cancel">取消</string>
@@ -140,6 +140,8 @@
     <string name="err_project_duplicate">该项目已添加</string>
     <string name="status_verifying">正在验证...</string>
     <string name="err_activation_contract_blocked">%1$s：需要经过身份验证的项目级激活会话。仅凭 Reader Key 无法激活项目访问。</string>
+    <string name="err_activation_firebase_blocked">%1$s: 直接使用 Firebase RTDB URL (*.firebaseio.com) 需要此处未配置的 Firebase Auth 会话和 Project ID。请使用 NexOra Key-Gen Platform URL (https://host/api/v1)，或点击 Sign In 后使用 Supabase HTTPS URL。</string>
+    <string name="err_activation_supabase_sign_in">%1$s: 请先点击 Sign In 登录您的 Supabase 账户会话，然后再激活此 Reader Key。</string>
     <string name="err_reader_key_not_found">密钥无效（此数据库中未找到）</string>
     <string name="err_reader_key_disabled">此密钥已被禁用</string>
     <string name="err_verification_failed">验证失败</string>

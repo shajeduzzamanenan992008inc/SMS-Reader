@@ -918,14 +918,24 @@ public class MainActivity extends AppCompatActivity {
                 .setView(v)
                 .setPositiveButton(R.string.btn_save, null)
                 .setNegativeButton(R.string.btn_cancel, null)
+                .setNeutralButton(R.string.btn_auth_sign_in, null)
                 .create();
 
         dlg.setOnShowListener(d -> {
             final View btn = dlg.getButton(DialogInterface.BUTTON_POSITIVE);
+            final View btnSignIn = dlg.getButton(DialogInterface.BUTTON_NEUTRAL);
+            if (btnSignIn != null) {
+                btnSignIn.setVisibility(View.GONE);
+                btnSignIn.setOnClickListener(sv -> DashboardDialogs.showSupabaseAuthDialog(MainActivity.this, () -> {
+                    lastProjSig = "";
+                    renderAll();
+                }));
+            }
             btn.setOnClickListener(view -> {
                 final String name = etName.getText().toString().trim();
                 tvMsg.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.nx_error));
                 if (pbVerifying != null) pbVerifying.setVisibility(View.GONE);
+                if (btnSignIn != null) btnSignIn.setVisibility(View.GONE);
 
                 if (name.isEmpty()) { tvMsg.setText(R.string.err_project_name_empty); return; }
 
@@ -1067,7 +1077,13 @@ public class MainActivity extends AppCompatActivity {
                     } else if (res.status == ReaderActivation.Status.SERVER_CONFIGURATION_ERROR) {
                         msg = getString(R.string.err_server_configuration);
                     } else if (res.status == ReaderActivation.Status.ACTIVATION_CONTRACT_BLOCKED) {
-                        msg = getString(R.string.err_activation_contract_blocked, ReaderActivation.CODE_ACTIVATION_BLOCKED);
+                        if (cfg.isFirebase()) {
+                            msg = getString(R.string.err_activation_firebase_blocked, ReaderActivation.CODE_ACTIVATION_BLOCKED);
+                        } else if (cfg.isSupabase()) {
+                            msg = getString(R.string.err_activation_supabase_sign_in, ReaderActivation.CODE_ACTIVATION_BLOCKED);
+                        } else {
+                            msg = getString(R.string.err_activation_contract_blocked, ReaderActivation.CODE_ACTIVATION_BLOCKED);
+                        }
                     } else if (res.status == ReaderActivation.Status.INVALID_KEY_FORMAT) {
                         msg = getString(R.string.err_invalid_reader_key_format);
                     } else if (res.status == ReaderActivation.Status.INVALID_ENDPOINT) {
@@ -1170,6 +1186,11 @@ public class MainActivity extends AppCompatActivity {
                             }
                         } else {
                             btn.setEnabled(true);
+                            if (btnSignIn != null
+                                    && res.status == ReaderActivation.Status.ACTIVATION_CONTRACT_BLOCKED
+                                    && cfg.isSupabase()) {
+                                btnSignIn.setVisibility(View.VISIBLE);
+                            }
                             tvMsg.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.nx_error));
                             tvMsg.setText(msg);
                         }

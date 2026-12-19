@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">Thibitisha Mradi Tena</string>
     <string name="dialog_project_edit_title">Hariri Mradi</string>
     <string name="hint_project_name">Jina la mradi (mf. Duka Langu)</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">Hifadhi</string>
     <string name="btn_cancel">Ghairi</string>
@@ -140,6 +140,8 @@
     <string name="err_project_duplicate">Mradi huu tayari umeongezwa</string>
     <string name="status_verifying">Inathibitisha...</string>
     <string name="err_activation_contract_blocked">%1$s: Kipindi cha uanzishaji kilichothibitishwa cha mradi kinahitajika. Reader Key pekee haiwezi kuwasha ufikiaji wa mradi.</string>
+    <string name="err_activation_firebase_blocked">%1$s: Viungo vya moja kwa moja vya Firebase RTDB (*.firebaseio.com) vinahitaji kipindi cha Firebase Auth na Project ID ambavyo havijasanidiwa hapa. Tumia URL ya NexOra Key-Gen Platform (https://host/api/v1) au Supabase HTTPS baada ya kugusa Sign In.</string>
+    <string name="err_activation_supabase_sign_in">%1$s: Gusa Sign In kwanza ili kuthibitisha kipindi cha akaunti yako ya Supabase kabla ya kuwezesha Reader Key hii.</string>
     <string name="err_reader_key_not_found">Ufunguo batili (haupatikani kwenye hifadhidata hii)</string>
     <string name="err_reader_key_disabled">Ufunguo huu umezimwa</string>
     <string name="err_verification_failed">Uthibitishaji umeshindwa</string>

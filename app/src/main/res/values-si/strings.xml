@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">ව්‍යාපෘතිය නැවත සත්‍යාපනය කරන්න</string>
     <string name="dialog_project_edit_title">ව්‍යාපෘතිය සංස්කරණය කරන්න</string>
     <string name="hint_project_name">ව්‍යාපෘති නම (උදා. මගේ කඩය)</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">සුරකින්න</string>
     <string name="btn_cancel">අවලංගු කරන්න</string>
@@ -140,6 +140,8 @@
     <string name="err_project_duplicate">මෙම ව්‍යාපෘතිය දැනටමත් එක් කර ඇත</string>
     <string name="status_verifying">සත්‍යාපනය වෙමින්...</string>
     <string name="err_activation_contract_blocked">%1$s: සත්‍යාපිත ව්‍යාපෘති-සීමිත සක්‍රීය කිරීමේ සැසියක් අවශ්‍ය වේ. Reader Key එකකින් පමණක් ව්‍යාපෘති ප්‍රවේශය සක්‍රීය කළ නොහැක.</string>
+    <string name="err_activation_firebase_blocked">%1$s: සෘජු Firebase RTDB URL (*.firebaseio.com) සඳහා මෙහි වින්‍යාස කර නොමැති Firebase Auth සැසියක් සහ Project ID අවශ්‍ය වේ. NexOra Key-Gen Platform URL (https://host/api/v1) හෝ Sign In පසු Supabase HTTPS URL භාවිත කරන්න.</string>
+    <string name="err_activation_supabase_sign_in">%1$s: මෙම Reader Key සක්‍රිය කිරීමට පෙර Sign In ඔබා ඔබගේ Supabase ගිණුම සත්‍යාපනය කරන්න.</string>
     <string name="err_reader_key_not_found">වලංගු නොවන යතුර (මෙම දත්ත ගබඩාවේ හමු නොවීය)</string>
     <string name="err_reader_key_disabled">මෙම යතුර අබල කර ඇත</string>
     <string name="err_verification_failed">සත්‍යාපනය අසාර්ථක විය</string>

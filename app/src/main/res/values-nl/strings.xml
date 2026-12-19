@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">Project opnieuw verifiëren</string>
     <string name="dialog_project_edit_title">Project bewerken</string>
     <string name="hint_project_name">Projectnaam (bijv. Mijn Winkel)</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">Opslaan</string>
     <string name="btn_cancel">Annuleren</string>
@@ -140,6 +140,8 @@
     <string name="err_project_duplicate">Dit project is al toegevoegd</string>
     <string name="status_verifying">Verifiëren...</string>
     <string name="err_activation_contract_blocked">%1$s: Een geverifieerde activatiesessie met projectbereik is vereist. Een Reader Key alleen kan geen projecttoegang activeren.</string>
+    <string name="err_activation_firebase_blocked">%1$s: Directe Firebase RTDB-URL\'s (*.firebaseio.com) vereisen een Firebase Auth-sessie en Project ID die hier niet zijn geconfigureerd. Gebruik een NexOra Key-Gen Platform-URL (https://host/api/v1) of een Supabase HTTPS-URL na Sign In.</string>
+    <string name="err_activation_supabase_sign_in">%1$s: Tik eerst op Sign In om je Supabase-accountsessie te verifiëren voordat je deze Reader Key activeert.</string>
     <string name="err_reader_key_not_found">Ongeldige sleutel (niet gevonden in deze database)</string>
     <string name="err_reader_key_disabled">Deze sleutel is uitgeschakeld</string>
     <string name="err_verification_failed">Verificatie mislukt</string>

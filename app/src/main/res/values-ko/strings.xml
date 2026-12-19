@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">프로젝트 재확인</string>
     <string name="dialog_project_edit_title">프로젝트 편집</string>
     <string name="hint_project_name">프로젝트 이름 (예: 내 상점)</string>
-    <string name="hint_db_url">Database URL (https://xxxx.firebaseio.com)</string>
+    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">저장</string>
     <string name="btn_cancel">취소</string>
@@ -140,6 +140,8 @@
     <string name="err_project_duplicate">이 프로젝트는 이미 추가되었습니다</string>
     <string name="status_verifying">확인 중...</string>
     <string name="err_activation_contract_blocked">%1$s: 인증된 프로젝트별 활성화 세션이 필요합니다. Reader Key만으로는 접근을 활성화할 수 없습니다.</string>
+    <string name="err_activation_firebase_blocked">%1$s: 직접 Firebase RTDB URL(*.firebaseio.com)에는 여기에서 구성되지 않은 Firebase Auth 세션과 Project ID가 필요합니다. NexOra Key-Gen Platform URL(https://host/api/v1) 또는 Sign In 후 Supabase HTTPS URL을 사용하세요.</string>
+    <string name="err_activation_supabase_sign_in">%1$s: 이 Reader Key를 활성화하기 전에 먼저 Sign In을 눌러 Supabase 계정 세션을 인증하세요.</string>
     <string name="err_reader_key_not_found">유효하지 않은 키 (이 데이터베이스에 없음)</string>
     <string name="err_reader_key_disabled">이 키는 비활성화되었습니다</string>
     <string name="err_verification_failed">확인 실패</string>
