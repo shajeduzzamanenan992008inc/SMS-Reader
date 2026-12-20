@@ -38,6 +38,18 @@ import java.util.Set;
  * - Safe Verified Cleanup confirmation
  */
 public final class DashboardDialogs {
+
+    private static String maskAccountNumber(String accountNumber) {
+        if (accountNumber == null) return "";
+        String trimmed = accountNumber.trim();
+        if (trimmed.isEmpty()) return "";
+        int visible = Math.min(4, trimmed.length());
+        int maskedCount = trimmed.length() - visible;
+        StringBuilder sb = new StringBuilder(trimmed.length());
+        for (int i = 0; i < maskedCount; i++) sb.append('*');
+        sb.append(trimmed.substring(trimmed.length() - visible));
+        return sb.toString();
+    }
     private DashboardDialogs() {}
 
     public static void showActivationSuccessDialog(MainActivity act, Project p) {
@@ -336,7 +348,7 @@ public final class DashboardDialogs {
                 accountRevealedOrEdited[0] = true;
                 etAccount.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
                 if (etAccount.getText() == null || etAccount.getText().toString().trim().isEmpty()) {
-                    etAccount.setText(pendingAccount[0]);
+                    etAccount.setText(maskAccountNumber(pendingAccount[0]));
                 }
                 tvToggleAccount.setText("Hide account number");
             } else {
