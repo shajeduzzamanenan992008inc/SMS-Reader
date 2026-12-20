@@ -380,6 +380,64 @@ public final class Projects {
         save(c);
     }
 
+    /**
+     * Adds a project only when encrypted credentials and metadata both persist and
+     * verify. On any failure the in-memory list is left unchanged so callers can
+     * report a persistence failure instead of a false success.
+     */
+    public static synchronized boolean addVerified(Context c, Project p) {
+        if (c == null || p == null || p.id == null || p.id.trim().isEmpty()) return false;
+        List<Project> current = load(c);
+        for (Project existing : current) {
+            if (existing.id.equals(p.id)) return false;
+        }
+        List<Project> candidate = new ArrayList<>(current);
+        candidate.add(p);
+        File credsFile = new File(c.getFilesDir(), CREDS_FILE);
+        try {
+            writeAndVerifyCredentials(credsFile, candidate);
+        } catch (Exception e) {
+            try { writeAndVerifyCredentials(credsFile, current); } catch (Exception ignored) { }
+            return false;
+        }
+        if (!saveMetadataOnlyChecked(Prefs.sp(c), candidate)) {
+            try { writeAndVerifyCredentials(credsFile, current); } catch (Exception ignored) { }
+            saveMetadataOnly(Prefs.sp(c), current);
+            return false;
+        }
+        boolean found = false;
+        try {
+            JSONArray a = new JSONArray(Prefs.sp(c).getString(META_PREF_KEY, "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                if (p.id.equals(a.getJSONObject(i).optString("id", ""))) found = true;
+            }
+            if (a.length() != candidate.size() || !found) {
+                try { writeAndVerifyCredentials(credsFile, current); } catch (Exception ignored) { }
+                saveMetadataOnly(Prefs.sp(c), current);
+                return false;
+            }
+        } catch (Exception e) {
+            try { writeAndVerifyCredentials(credsFile, current); } catch (Exception ignored) { }
+            saveMetadataOnly(Prefs.sp(c), current);
+            return false;
+        }
+        unmarkDeleted(c, p.id);
+        cache = candidate;
+        return true;
+    }
+
+    private static boolean saveMetadataOnlyChecked(SharedPreferences sp, List<Project> projects) {
+        JSONArray a = new JSONArray();
+        for (Project p : projects) a.put(p.toMetadataJson());
+        if (!sp.edit().putString(META_PREF_KEY, a.toString()).commit()) return false;
+        try {
+            JSONArray readBack = new JSONArray(sp.getString(META_PREF_KEY, "[]"));
+            return readBack.length() == projects.size();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     public static synchronized void remove(Context c, String id) {
         if (id == null || id.isEmpty()) return;
         markDeletedInternal(c, id);

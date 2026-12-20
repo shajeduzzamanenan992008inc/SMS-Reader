@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">Revalidar proyecto</string>
     <string name="dialog_project_edit_title">Editar proyecto</string>
     <string name="hint_project_name">Nombre del proyecto (ej. Mi Tienda)</string>
-    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
+    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">Guardar</string>
     <string name="btn_cancel">Cancelar</string>

@@ -345,7 +345,7 @@ public class ReaderActivationAndDialogTest {
     }
 
     @Test
-    public void firebaseAndSupabaseUnauthenticatedBlocksShowActionableGuidance() throws Exception {
+    public void projectAddDialogHasNoSignInOrCredentialInputs() throws Exception {
         ActivityController<MainActivity> ctrl = Robolectric.buildActivity(MainActivity.class).setup();
         MainActivity act = ctrl.get();
         act.findViewById(R.id.btnAddFirst).performClick();
@@ -354,12 +354,18 @@ public class ReaderActivationAndDialogTest {
         AlertDialog addDlg = (AlertDialog) ShadowAlertDialog.getLatestDialog();
         assertNotNull(addDlg);
         View btnSignIn = addDlg.getButton(DialogInterface.BUTTON_NEUTRAL);
-        assertNotNull(btnSignIn);
-        assertEquals(View.GONE, btnSignIn.getVisibility());
+        assertTrue("Project Add must not expose a Sign In action",
+                btnSignIn == null || btnSignIn.getVisibility() != View.VISIBLE);
 
-        // 1. Firebase RTDB URL shows Firebase-specific ACTIVATION_CONTRACT_BLOCKED guidance and keeps Sign In hidden
+        // Exactly three inputs: project name, database URL, reader key.
+        View root = addDlg.findViewById(R.id.projectDialogContent);
+        assertEquals(3, countEditTexts(root));
+        assertNull(root.findViewWithTag("etEmail"));
+        assertNull(root.findViewWithTag("etPassword"));
+
+        // Non-Firebase activation stays fail-closed and gives no Sign In instruction.
         ((EditText) addDlg.findViewById(R.id.etPName)).setText("Test");
-        ((EditText) addDlg.findViewById(R.id.etPUrl)).setText("https://demo-1f458-default-rtdb.firebaseio.com");
+        ((EditText) addDlg.findViewById(R.id.etPUrl)).setText("https://demoabcdef.supabase.co");
         ((EditText) addDlg.findViewById(R.id.etPKey)).setText("RH-XDWQG-U82LH-E9NKC-L37KG");
         addDlg.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
         ShadowLooper.shadowMainLooper().idle();
@@ -367,37 +373,32 @@ public class ReaderActivationAndDialogTest {
         TextView msgView = addDlg.findViewById(R.id.tvPMsg);
         long deadline = System.currentTimeMillis() + 3000L;
         while (System.currentTimeMillis() < deadline
-                && !msgView.getText().toString().contains("firebaseio.com")) {
-            Thread.sleep(25);
-            ShadowLooper.shadowMainLooper().idle();
-        }
-        String fbMsg = msgView.getText().toString();
-        assertTrue("Expected ACTIVATION_CONTRACT_BLOCKED, got: " + fbMsg,
-                fbMsg.contains(ReaderActivation.CODE_ACTIVATION_BLOCKED));
-        assertTrue("Expected Firebase RTDB guidance, got: " + fbMsg, fbMsg.contains("firebaseio.com"));
-        assertEquals(View.GONE, btnSignIn.getVisibility());
-        assertEquals(0, capturedRequests.size());
-
-        // 2. Supabase HTTPS URL shows Sign In guidance and exposes one-tap Sign In neutral button
-        ((EditText) addDlg.findViewById(R.id.etPUrl)).setText("https://demoabcdef.supabase.co");
-        addDlg.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
-        ShadowLooper.shadowMainLooper().idle();
-
-        deadline = System.currentTimeMillis() + 3000L;
-        while (System.currentTimeMillis() < deadline
-                && !msgView.getText().toString().contains("Supabase")) {
+                && !msgView.getText().toString().contains(ReaderActivation.CODE_ACTIVATION_BLOCKED)) {
             Thread.sleep(25);
             ShadowLooper.shadowMainLooper().idle();
         }
         String sbMsg = msgView.getText().toString();
         assertTrue("Expected ACTIVATION_CONTRACT_BLOCKED, got: " + sbMsg,
                 sbMsg.contains(ReaderActivation.CODE_ACTIVATION_BLOCKED));
-        assertTrue("Expected Supabase Sign In guidance, got: " + sbMsg, sbMsg.contains("Supabase"));
-        assertEquals(View.VISIBLE, btnSignIn.getVisibility());
+        assertFalse("Project Add error must not instruct the user to sign in",
+                sbMsg.contains("Sign In"));
+        View btnSignInAfter = addDlg.getButton(DialogInterface.BUTTON_NEUTRAL);
+        assertTrue(btnSignInAfter == null || btnSignInAfter.getVisibility() != View.VISIBLE);
         assertEquals(0, capturedRequests.size());
 
         addDlg.dismiss();
         ctrl.pause().stop().destroy();
+    }
+
+    private static int countEditTexts(View root) {
+        int count = root instanceof EditText ? 1 : 0;
+        if (root instanceof android.view.ViewGroup) {
+            android.view.ViewGroup vg = (android.view.ViewGroup) root;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                count += countEditTexts(vg.getChildAt(i));
+            }
+        }
+        return count;
     }
 
     private static void deleteAllFiles(File dir) {

@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">إعادة التحقق من المشروع</string>
     <string name="dialog_project_edit_title">تعديل المشروع</string>
     <string name="hint_project_name">اسم المشروع (مثال: متجري)</string>
-    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
+    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">حفظ</string>
     <string name="btn_cancel">إلغاء</string>

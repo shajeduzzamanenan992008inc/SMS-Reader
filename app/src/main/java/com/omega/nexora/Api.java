@@ -90,6 +90,23 @@ public final class Api {
     }
 
     /**
+     * Firebase-first Project Add lookup matching the v1.2 reference contract:
+     * `GET {databaseUrl}/readers/{readerKey}.json`.
+     *
+     * This method never decides authorization on its own. Firebase Realtime Database
+     * security rules remain the only authority: a 401/403 response is thrown as
+     * HttpError and mapped to a fail-closed permission error by the caller.
+     */
+    public static String getFirebaseReaderRecord(String dbUrl, String rawKey) throws IOException {
+        String validatedUrl = validateEndpoint(dbUrl);
+        String key = rawKey != null ? rawKey.trim() : "";
+        if (!ReaderActivation.isValidReaderKey(key)) {
+            throw new IOException(ReaderActivation.CODE_INVALID_KEY_FORMAT);
+        }
+        return get(validatedUrl, "readers/" + key, null);
+    }
+
+    /**
      * Legacy root `/readers/{key}` is permanently blocked by Firebase RTDB rules.
      * Always fails closed without performing an unauthenticated network request.
      */

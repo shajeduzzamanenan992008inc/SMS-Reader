@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">પ્રોજેક્ટ ફરી ચકાસો</string>
     <string name="dialog_project_edit_title">પ્રોજેક્ટ સંપાદિત કરો</string>
     <string name="hint_project_name">પ્રોજેક્ટનું નામ (દા.ત. મારી દુકાન)</string>
-    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
+    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">સાચવો</string>
     <string name="btn_cancel">રદ કરો</string>
