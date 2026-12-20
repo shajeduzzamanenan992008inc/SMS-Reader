@@ -678,3 +678,87 @@ test('17. APK containing bundled .env or .keystore secret file FAILS verificatio
   assert.notEqual(res.status, 0);
   assert.match(res.stderr, /Sensitive file extension packaged inside/);
 });
+
+test('18. Large signed AAB (>64KB jarsigner -verbose output) verifies cleanly without Broken pipe', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexora-large-aab-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const srcDir = path.join(dir, 'aab-src');
+  const resDir = path.join(srcDir, 'base', 'res', 'drawable');
+  fs.mkdirSync(path.join(srcDir, 'base', 'manifest'), { recursive: true });
+  fs.mkdirSync(resDir, { recursive: true });
+  fs.writeFileSync(path.join(srcDir, 'BundleConfig.pb'), 'dummy-bundle-config');
+  fs.writeFileSync(path.join(srcDir, 'base', 'manifest', 'AndroidManifest.xml'), 'dummy-manifest');
+  // Create enough entries so `jarsigner -verify -verbose` exceeds the 64KB Linux pipe buffer
+  for (let i = 0; i < 1200; i += 1) {
+    fs.writeFileSync(
+      path.join(resDir, `nexora_large_archive_entry_padding_${String(i).padStart(4, '0')}.xml`),
+      '<x/>',
+    );
+  }
+  const aabPath = path.join(dir, 'large-release.aab');
+  if (process.platform === 'win32') {
+    execFileSync('jar', ['--create', '--file', aabPath, 'BundleConfig.pb', 'base'], { cwd: srcDir });
+  } else {
+    execFileSync('zip', ['-qr', aabPath, 'BundleConfig.pb', 'base'], { cwd: srcDir });
+  }
+  execFileSync('jarsigner', [
+    '-keystore', f.ksA,
+    '-storepass', f.storePassA,
+    '-keypass', f.storePassA,
+    aabPath,
+    'upload',
+  ]);
+  const res = runVerifier([
+    '--aab', aabPath,
+    '--mapping', f.validMapping,
+    '--keystore', f.ksA,
+    '--alias', 'upload',
+    '--checksums', path.join(dir, 'checksums.sha256'),
+  ], { storePass: f.storePassA });
+  assert.equal(res.status, 0, res.stderr);
+  assert.equal(/Broken pipe/i.test(res.stderr), false, res.stderr);
+  assert.match(res.stdout, /AAB signer certificate SHA-256:/);
+  assert.match(res.stdout, /RELEASE_SIGNING_STATUS=RELEASE_SIGNING_VERIFIED/);
+});
+
+test('19. Large signed AAB containing a .keystore secret still FAILS secret scan without Broken pipe', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexora-large-secret-aab-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const srcDir = path.join(dir, 'aab-src');
+  const resDir = path.join(srcDir, 'base', 'res', 'drawable');
+  fs.mkdirSync(path.join(srcDir, 'base', 'manifest'), { recursive: true });
+  fs.mkdirSync(resDir, { recursive: true });
+  fs.writeFileSync(path.join(srcDir, 'BundleConfig.pb'), 'dummy-bundle-config');
+  fs.writeFileSync(path.join(srcDir, 'base', 'manifest', 'AndroidManifest.xml'), 'dummy-manifest');
+  // Place secret near the beginning so early-exit grep would trigger SIGPIPE if piped
+  fs.writeFileSync(path.join(srcDir, 'base', 'leaked.keystore'), 'fake');
+  for (let i = 0; i < 1200; i += 1) {
+    fs.writeFileSync(
+      path.join(resDir, `nexora_large_archive_entry_padding_${String(i).padStart(4, '0')}.xml`),
+      '<x/>',
+    );
+  }
+  const aabPath = path.join(dir, 'large-tainted.aab');
+  if (process.platform === 'win32') {
+    execFileSync('jar', ['--create', '--file', aabPath, 'BundleConfig.pb', 'base'], { cwd: srcDir });
+  } else {
+    execFileSync('zip', ['-qr', aabPath, 'BundleConfig.pb', 'base'], { cwd: srcDir });
+  }
+  execFileSync('jarsigner', [
+    '-keystore', f.ksA,
+    '-storepass', f.storePassA,
+    '-keypass', f.storePassA,
+    aabPath,
+    'upload',
+  ]);
+  const res = runVerifier([
+    '--aab', aabPath,
+    '--mapping', f.validMapping,
+    '--keystore', f.ksA,
+    '--alias', 'upload',
+    '--checksums', path.join(dir, 'checksums.sha256'),
+  ], { storePass: f.storePassA });
+  assert.notEqual(res.status, 0);
+  assert.equal(/Broken pipe/i.test(res.stderr), false, res.stderr);
+  assert.match(res.stderr, /Sensitive file extension packaged inside/);
+});

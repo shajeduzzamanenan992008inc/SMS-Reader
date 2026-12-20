@@ -83,13 +83,13 @@ fi
 
 scan_archive_for_secrets() {
   local archive="$1"
-  local entries
-  entries="$(unzip -l "$archive" | awk '{print $4}')"
-  if echo "$entries" | grep -qiE '\.(jks|keystore|pepk|pem|p12|pfx|env)$'; then
+  local entries_file="$TMP_CERT_DIR/archive-entries.txt"
+  unzip -l "$archive" | awk '{print $4}' > "$entries_file"
+  if grep -qiE '\.(jks|keystore|pepk|pem|p12|pfx|env)$' "$entries_file"; then
     echo "ERROR: Sensitive file extension packaged inside $archive" >&2
     exit 1
   fi
-  if echo "$entries" | grep -qiE 'my-upload-key|service-account|firebase-adminsdk|google-services\.json|local\.properties|keystore\.properties'; then
+  if grep -qiE 'my-upload-key|service-account|firebase-adminsdk|google-services\.json|local\.properties|keystore\.properties' "$entries_file"; then
     echo "ERROR: Credential file packaged inside $archive" >&2
     exit 1
   fi
@@ -107,18 +107,19 @@ if [[ -n "$APK_PATH" ]]; then
     exit 1
   fi
 
-  if ! SIGN_INFO="$("$APKSIGNER_BIN" verify --verbose --print-certs "$APK_PATH" 2>&1)"; then
+  SIGN_INFO_FILE="$TMP_CERT_DIR/apk-sign-info.txt"
+  if ! "$APKSIGNER_BIN" verify --verbose --print-certs "$APK_PATH" > "$SIGN_INFO_FILE" 2>&1; then
     echo "RELEASE_SIGNING_NOT_CONFIGURED: APK is unsigned or failed signature verification ($APK_PATH)" >&2
-    echo "$SIGN_INFO" | head -n 20 >&2
+    head -n 20 "$SIGN_INFO_FILE" >&2
     exit 1
   fi
-  echo "$SIGN_INFO" | grep -E "Verifies|Verified using|(Signer #1|V[0-9]+ Signer:) certificate (DN|SHA-256)"
-  if [[ "$ALLOW_DEBUG" != "true" ]] && echo "$SIGN_INFO" | grep -qi "CN=Android Debug"; then
+  grep -E "Verifies|Verified using|(Signer #1|V[0-9]+ Signer:) certificate (DN|SHA-256)" "$SIGN_INFO_FILE" || true
+  if [[ "$ALLOW_DEBUG" != "true" ]] && grep -qi "CN=Android Debug" "$SIGN_INFO_FILE"; then
     echo "RELEASE_CERTIFICATE_MISMATCH: Release APK appears to be signed with the Android Debug certificate!" >&2
     exit 1
   fi
 
-  APK_CERT_SHA256="$(printf '%s\n' "$SIGN_INFO" | awk -F'certificate SHA-256 digest: ' '/certificate SHA-256 digest:/ {print tolower($2); exit}' | tr -d ':[:space:]')"
+  APK_CERT_SHA256="$(awk -F'certificate SHA-256 digest: ' '/certificate SHA-256 digest:/ {print tolower($2); exit}' "$SIGN_INFO_FILE" | tr -d ':[:space:]')"
   if [[ ! "$APK_CERT_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
     echo "ERROR: Failed to extract APK Signer #1 SHA-256 fingerprint from $APK_PATH" >&2
     exit 1
@@ -130,18 +131,20 @@ if [[ -n "$APK_PATH" ]]; then
   fi
 
   if [[ -n "$AAPT2_BIN" ]]; then
-    ALL_BADGING="$("$AAPT2_BIN" dump badging "$APK_PATH")"
-    BADGING="$(printf '%s\n' "$ALL_BADGING" | head -n 3)"
-    echo "$BADGING"
-    if ! echo "$BADGING" | grep -q "name='com.omega.nexora'"; then
+    BADGING_FILE="$TMP_CERT_DIR/apk-badging.txt"
+    BADGING_HEAD_FILE="$TMP_CERT_DIR/apk-badging-head.txt"
+    "$AAPT2_BIN" dump badging "$APK_PATH" > "$BADGING_FILE"
+    head -n 3 "$BADGING_FILE" > "$BADGING_HEAD_FILE"
+    cat "$BADGING_HEAD_FILE"
+    if ! grep -q "name='com.omega.nexora'" "$BADGING_HEAD_FILE"; then
       echo "ERROR: APK package name does not match com.omega.nexora" >&2
       exit 1
     fi
-    if ! echo "$BADGING" | grep -qE "versionCode='[0-9]+'" || ! echo "$BADGING" | grep -qE "versionName='[^']+'"; then
+    if ! grep -qE "versionCode='[0-9]+'" "$BADGING_HEAD_FILE" || ! grep -qE "versionName='[^']+'" "$BADGING_HEAD_FILE"; then
       echo "ERROR: APK missing valid versionCode / versionName metadata" >&2
       exit 1
     fi
-    if [[ "$ALLOW_DEBUG" != "true" ]] && echo "$ALL_BADGING" | grep -q "application-debuggable"; then
+    if [[ "$ALLOW_DEBUG" != "true" ]] && grep -q "application-debuggable" "$BADGING_FILE"; then
       echo "ERROR: Release APK must NOT have android:debuggable enabled!" >&2
       exit 1
     fi
@@ -155,32 +158,33 @@ if [[ -n "$AAB_PATH" ]]; then
     echo "ERROR: AAB not found at $AAB_PATH" >&2
     exit 1
   fi
-  AAB_VERIFY_OUT=""
-  if ! AAB_VERIFY_OUT="$(jarsigner -verify -verbose "$AAB_PATH" 2>&1)"; then
+  AAB_VERIFY_FILE="$TMP_CERT_DIR/aab-verify.txt"
+  if ! jarsigner -verify -verbose "$AAB_PATH" > "$AAB_VERIFY_FILE" 2>&1; then
     echo "ERROR: AAB signature verification failed for $AAB_PATH" >&2
-    echo "$AAB_VERIFY_OUT" | head -n 20 >&2
+    head -n 20 "$AAB_VERIFY_FILE" >&2
     exit 1
   fi
-  if printf '%s\n' "$AAB_VERIFY_OUT" | grep -qiE "jar is unsigned|unsigned entries which have not been integrity-checked"; then
+  if grep -qiE "jar is unsigned|unsigned entries which have not been integrity-checked" "$AAB_VERIFY_FILE"; then
     echo "RELEASE_SIGNING_NOT_CONFIGURED: AAB contains unsigned entries ($AAB_PATH)" >&2
     exit 1
   fi
-  if ! printf '%s\n' "$AAB_VERIFY_OUT" | grep -q "jar verified\."; then
+  if ! grep -q "jar verified\." "$AAB_VERIFY_FILE"; then
     echo "ERROR: AAB archive failed jarsigner verification for $AAB_PATH" >&2
     exit 1
   fi
-  if printf '%s\n' "$AAB_VERIFY_OUT" | grep -qiE "invalid signature|SHA-.* digest error"; then
+  if grep -qiE "invalid signature|SHA-.* digest error" "$AAB_VERIFY_FILE"; then
     echo "ERROR: AAB contains tampered entries: $AAB_PATH" >&2
     exit 1
   fi
 
-  AAB_PRINTCERT="$(keytool -printcert -jarfile "$AAB_PATH")"
-  if [[ "$ALLOW_DEBUG" != "true" ]] && echo "$AAB_PRINTCERT" | grep -qi "CN=Android Debug"; then
+  AAB_CERT_FILE="$TMP_CERT_DIR/aab-cert.txt"
+  keytool -printcert -jarfile "$AAB_PATH" > "$AAB_CERT_FILE"
+  if [[ "$ALLOW_DEBUG" != "true" ]] && grep -qi "CN=Android Debug" "$AAB_CERT_FILE"; then
     echo "RELEASE_CERTIFICATE_MISMATCH: Release AAB appears to be signed with the Android Debug certificate!" >&2
     exit 1
   fi
 
-  AAB_CERT_SHA256="$(printf '%s\n' "$AAB_PRINTCERT" | awk '/SHA256:/ {print tolower($2); exit}' | tr -d ':[:space:]')"
+  AAB_CERT_SHA256="$(awk '/SHA256:/ {print tolower($2); exit}' "$AAB_CERT_FILE" | tr -d ':[:space:]')"
   if [[ ! "$AAB_CERT_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
     echo "ERROR: Failed to extract AAB signer certificate SHA-256 fingerprint from $AAB_PATH" >&2
     exit 1
