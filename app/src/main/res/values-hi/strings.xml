@@ -140,8 +140,6 @@
     <string name="err_project_duplicate">यह प्रोजेक्ट पहले ही जोड़ा जा चुका है</string>
     <string name="status_verifying">सत्यापित किया जा रहा है...</string>
     <string name="err_activation_contract_blocked">%1$s: प्रमाणित प्रोजेक्ट-आधारित सक्रियण सत्र आवश्यक है। केवल Reader Key से प्रोजेक्ट सक्रिय नहीं हो सकता।</string>
-    <string name="err_activation_firebase_blocked">%1$s: सीधे Firebase RTDB URL (*.firebaseio.com) के लिए Firebase Auth सत्र और Project ID आवश्यक हैं, जो यहाँ कॉन्फ़िगर नहीं हैं। NexOra Key-Gen Platform URL (https://host/api/v1) या Sign In के बाद Supabase HTTPS URL का उपयोग करें।</string>
-    <string name="err_activation_supabase_sign_in">%1$s: इस Reader Key को सक्रिय करने से पहले पहले Sign In करके अपने Supabase खाते से प्रमाणित हों।</string>
     <string name="err_reader_key_not_found">अमान्य Key (इस डेटाबेस में नहीं मिली)</string>
     <string name="err_reader_key_disabled">यह Key अक्षम है</string>
     <string name="err_verification_failed">सत्यापन विफल रहा</string>
@@ -346,29 +344,6 @@
     <string name="tx_type_confirmation">लेनदेन पुष्टि</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">क्लाउड खाता</string>
-    <string name="row_cloud_auth_title">Supabase खाता सत्र</string>
-    <string name="row_cloud_auth_sub">स्कोप्ड टोकन प्राप्त करने के लिए ईमेल व पासवर्ड से साइन इन करें</string>
-    <string name="cd_cloud_auth_icon">क्लाउड खाता सत्र आइकन</string>
-    <string name="auth_status_signed_out">साइन आउट</string>
-    <string name="auth_status_signed_in_fmt">साइन इन: %1$s</string>
-    <string name="auth_dialog_title">Supabase खाता सत्र</string>
-    <string name="auth_dialog_status_out">स्थिति: साइन इन नहीं है</string>
-    <string name="auth_dialog_status_in_fmt">%1$s (%2$s) के रूप में साइन इन</string>
-    <string name="hint_auth_supabase_url">Supabase HTTPS पता (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">Supabase पब्लिशेबल / एनॉन की</string>
-    <string name="hint_auth_email">खाता ईमेल</string>
-    <string name="hint_auth_password">खाता पासवर्ड</string>
-    <string name="btn_auth_sign_in">साइन इन</string>
-    <string name="btn_auth_sign_up">खाता बनाएँ</string>
-    <string name="btn_auth_sign_out">साइन आउट</string>
-    <string name="btn_auth_refresh">सत्र रीफ़्रेश करें</string>
-    <string name="toast_auth_signed_in">Supabase सत्र प्रमाणित और एन्क्रिप्ट हो गया</string>
-    <string name="toast_auth_signup_confirm">पुष्टिकरण ईमेल भेजा गया। साइन इन करने से पहले इनबॉक्स सत्यापित करें</string>
-    <string name="toast_auth_refreshed">Supabase सत्र टोकन रीफ़्रेश हो गया</string>
-    <string name="toast_auth_signed_out">Supabase सत्र से साइन आउट हो गया</string>
-    <string name="toast_auth_failed_fmt">प्रमाणीकरण विफल: %1$s</string>
-    <string name="err_auth_fields_required">Supabase URL, पब्लिशेबल की, ईमेल और पासवर्ड दर्ज करें</string>
     <string name="err_project_name_mismatch_fmt">दर्ज प्रोजेक्ट नाम कैनोनिकल प्रोजेक्ट \"%1$s\" से मेल नहीं खाता। रीडर की उपयोग नहीं की गई।</string>
     <string name="err_project_name_mismatch">दर्ज प्रोजेक्ट नाम कैनोनिकल बैकएंड प्रोजेक्ट से मेल नहीं खाता। रीडर की उपयोग नहीं की गई।</string>
     <string name="err_reader_name_not_configured">रीडर की में सर्वर-कॉन्फ़िगर रीडर नाम अनुपस्थित है। रीडर की उपयोग नहीं की गई।</string>

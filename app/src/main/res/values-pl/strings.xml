@@ -140,8 +140,6 @@
     <string name="err_project_duplicate">Ten projekt został już dodany</string>
     <string name="status_verifying">Weryfikacja...</string>
     <string name="err_activation_contract_blocked">%1$s: Wymagana jest uwierzytelniona sesja aktywacji przypisana do projektu. Sam Reader Key nie może aktywować dostępu do projektu.</string>
-    <string name="err_activation_firebase_blocked">%1$s: Bezpośrednie adresy Firebase RTDB (*.firebaseio.com) wymagają sesji Firebase Auth i Project ID, które nie są tu skonfigurowane. Użyj adresu NexOra Key-Gen Platform (https://host/api/v1) lub Supabase HTTPS po kliknięciu Sign In.</string>
-    <string name="err_activation_supabase_sign_in">%1$s: Najpierw kliknij Sign In, aby uwierzytelnić sesję konta Supabase przed aktywacją tego Reader Key.</string>
     <string name="err_reader_key_not_found">Nieprawidłowy klucz (nie znaleziono w tej bazie danych)</string>
     <string name="err_reader_key_disabled">Ten klucz jest wyłączony</string>
     <string name="err_verification_failed">Weryfikacja nie powiodła się</string>
@@ -354,29 +352,6 @@
     <string name="tx_type_confirmation">Potwierdzenie transakcji</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">Konto w chmurze</string>
-    <string name="row_cloud_auth_title">Sesja konta Supabase</string>
-    <string name="row_cloud_auth_sub">Zaloguj się adresem e-mail i hasłem, aby uzyskać ograniczone tokeny</string>
-    <string name="cd_cloud_auth_icon">Ikona sesji konta w chmurze</string>
-    <string name="auth_status_signed_out">Wylogowano</string>
-    <string name="auth_status_signed_in_fmt">Zalogowano: %1$s</string>
-    <string name="auth_dialog_title">Sesja konta Supabase</string>
-    <string name="auth_dialog_status_out">Status: Niezalogowano</string>
-    <string name="auth_dialog_status_in_fmt">Zalogowano jako %1$s (%2$s)</string>
-    <string name="hint_auth_supabase_url">Adres HTTPS Supabase (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">Klucz publiczny / Anon Supabase</string>
-    <string name="hint_auth_email">E-mail konta</string>
-    <string name="hint_auth_password">Hasło konta</string>
-    <string name="btn_auth_sign_in">Zaloguj się</string>
-    <string name="btn_auth_sign_up">Utwórz konto</string>
-    <string name="btn_auth_sign_out">Wyloguj się</string>
-    <string name="btn_auth_refresh">Odśwież sesję</string>
-    <string name="toast_auth_signed_in">Sesja Supabase uwierzytelniona i zaszyfrowana</string>
-    <string name="toast_auth_signup_confirm">Wysłano e-mail potwierdzający. Zweryfikuj skrzynkę przed logowaniem</string>
-    <string name="toast_auth_refreshed">Odświeżono token sesji Supabase</string>
-    <string name="toast_auth_signed_out">Wylogowano z sesji Supabase</string>
-    <string name="toast_auth_failed_fmt">Błąd uwierzytelniania: %1$s</string>
-    <string name="err_auth_fields_required">Podaj URL Supabase, klucz publiczny, e-mail i hasło</string>
     <string name="err_project_name_mismatch_fmt">Wpisana nazwa projektu nie pasuje do kanonicznego projektu \"%1$s\". Klucz czytnika NIE został zużyty.</string>
     <string name="err_project_name_mismatch">Wpisana nazwa projektu nie pasuje do kanonicznego projektu na serwerze. Klucz czytnika NIE został zużyty.</string>
     <string name="err_reader_name_not_configured">Klucz czytnika nie ma skonfigurowanej nazwy czytnika na serwerze. Klucz czytnika NIE został zużyty.</string>

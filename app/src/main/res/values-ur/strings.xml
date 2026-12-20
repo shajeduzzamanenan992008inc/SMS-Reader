@@ -140,8 +140,6 @@
     <string name="err_project_duplicate">یہ پروجیکٹ پہلے ہی شامل ہے</string>
     <string name="status_verifying">تصدیق ہو رہی ہے...</string>
     <string name="err_activation_contract_blocked">%1$s: تصدیق شدہ پروجیکٹ پر مبنی سیشن درکار ہے۔ صرف Reader Key سے پروجیکٹ فعال نہیں ہو سکتا۔</string>
-    <string name="err_activation_firebase_blocked">%1$s: براہ راست Firebase RTDB URL (*.firebaseio.com) کے لیے Firebase Auth سیشن اور Project ID درکار ہیں جو یہاں سیٹ اپ نہیں ہیں۔ NexOra Key-Gen Platform URL (https://host/api/v1) یا Sign In کے بعد Supabase HTTPS URL استعمال کریں۔</string>
-    <string name="err_activation_supabase_sign_in">%1$s: اس Reader Key کو فعال کرنے سے پہلے Sign In کر کے اپنے Supabase اکاؤنٹ سے تصدیق کریں۔</string>
     <string name="err_reader_key_not_found">غلط Key (اس ڈیٹابیس میں نہیں ملی)</string>
     <string name="err_reader_key_disabled">یہ Key غیر فعال ہے</string>
     <string name="err_verification_failed">تصدیق ناکام ہو گئی</string>
@@ -346,29 +344,6 @@
     <string name="tx_type_confirmation">لین دین کی تصدیق</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">کلاؤڈ اکاؤنٹ</string>
-    <string name="row_cloud_auth_title">Supabase اکاؤنٹ سیشن</string>
-    <string name="row_cloud_auth_sub">اسکوپڈ ٹوکن حاصل کرنے کے لیے ای میل اور پاس ورڈ سے سائن ان کریں</string>
-    <string name="cd_cloud_auth_icon">کلاؤڈ اکاؤنٹ سیشن آئیکن</string>
-    <string name="auth_status_signed_out">سائن آؤٹ</string>
-    <string name="auth_status_signed_in_fmt">سائن ان: %1$s</string>
-    <string name="auth_dialog_title">Supabase اکاؤنٹ سیشن</string>
-    <string name="auth_dialog_status_out">حالت: سائن ان نہیں</string>
-    <string name="auth_dialog_status_in_fmt">%1$s (%2$s) کے طور پر سائن ان</string>
-    <string name="hint_auth_supabase_url">Supabase HTTPS پتہ (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">Supabase پبلش ایبل / اینون کی</string>
-    <string name="hint_auth_email">اکاؤنٹ ای میل</string>
-    <string name="hint_auth_password">اکاؤنٹ پاس ورڈ</string>
-    <string name="btn_auth_sign_in">سائن ان</string>
-    <string name="btn_auth_sign_up">اکاؤنٹ بنائیں</string>
-    <string name="btn_auth_sign_out">سائن آؤٹ</string>
-    <string name="btn_auth_refresh">سیشن ریفریش کریں</string>
-    <string name="toast_auth_signed_in">Supabase سیشن کی تصدیق اور انکرپشن ہو گئی</string>
-    <string name="toast_auth_signup_confirm">تصدیقی ای میل بھیج دی گئی۔ سائن ان کرنے سے پہلے ان باکس کی تصدیق کریں</string>
-    <string name="toast_auth_refreshed">Supabase سیشن ٹوکن ریفریش ہو گیا</string>
-    <string name="toast_auth_signed_out">Supabase سیشن سے سائن آؤٹ ہو گیا</string>
-    <string name="toast_auth_failed_fmt">توثیق ناکام: %1$s</string>
-    <string name="err_auth_fields_required">Supabase URL، پبلش ایبل کی، ای میل اور پاس ورڈ درج کریں</string>
     <string name="err_project_name_mismatch_fmt">درج کردہ پروجیکٹ نام مستند پروجیکٹ \"%1$s\" سے مطابقت نہیں رکھتا۔ ریڈر کی استعمال نہیں ہوئی۔</string>
     <string name="err_project_name_mismatch">درج کردہ پروجیکٹ نام مستند بیک اینڈ پروجیکٹ سے مطابقت نہیں رکھتا۔ ریڈر کی استعمال نہیں ہوئی۔</string>
     <string name="err_reader_name_not_configured">ریڈر کی میں سرور پر ترتیب دیا گیا ریڈر نام موجود نہیں ہے۔ ریڈر کی استعمال نہیں ہوئی۔</string>

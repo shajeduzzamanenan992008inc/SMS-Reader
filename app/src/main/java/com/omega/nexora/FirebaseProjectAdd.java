@@ -303,6 +303,10 @@ public final class FirebaseProjectAdd {
             created.activatedAt = now;
             created.createdAt = now;
             created.updatedAt = now;
+            if (!created.hasProjectScopedAuth()) {
+                created.lastError = BackendAuthorization.CODE_BLOCKED;
+                created.syncStateLabel = "AUTH_BLOCKED";
+            }
             if (!Projects.addVerified(ctx, created)) {
                 return new AddOutcome(ReaderActivation.Result.fail(
                         ReaderActivation.Status.PERSISTENCE_FAILED, 0, CODE_PERSISTENCE_FAILED, null), null);

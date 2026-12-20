@@ -163,8 +163,6 @@
     <string name="err_project_duplicate">This project is already added</string>
     <string name="status_verifying">Verifying...</string>
     <string name="err_activation_contract_blocked">%1$s: Authenticated project-scoped activation session is required. A Reader Key alone cannot activate project access.</string>
-    <string name="err_activation_firebase_blocked">%1$s: Direct Firebase RTDB URLs (*.firebaseio.com) require a Firebase Auth session and Project ID, which are not configured here. Use a NexOra Key-Gen Platform URL (https://host/api/v1) or a Supabase HTTPS URL after tapping Sign In.</string>
-    <string name="err_activation_supabase_sign_in">%1$s: Tap Sign In first to authenticate your Supabase account session before activating this Reader Key.</string>
     <string name="err_reader_key_not_found">Invalid key (not found in this database)</string>
     <string name="err_reader_key_disabled">This key is disabled</string>
     <string name="err_verification_failed">Verification failed</string>
@@ -369,29 +367,6 @@
     <string name="tx_type_confirmation">Transaction Confirmation</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">Cloud Account</string>
-    <string name="row_cloud_auth_title">Supabase Account Session</string>
-    <string name="row_cloud_auth_sub">Sign in with email &amp; password to issue scoped tokens</string>
-    <string name="cd_cloud_auth_icon">Cloud account session icon</string>
-    <string name="auth_status_signed_out">Signed out</string>
-    <string name="auth_status_signed_in_fmt">Signed in: %1$s</string>
-    <string name="auth_dialog_title">Supabase Account Session</string>
-    <string name="auth_dialog_status_out">Status: Not signed in</string>
-    <string name="auth_dialog_status_in_fmt">Signed in as %1$s (%2$s)</string>
-    <string name="hint_auth_supabase_url">Supabase HTTPS URL (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">Supabase Anon / Publishable Key</string>
-    <string name="hint_auth_email">Account Email</string>
-    <string name="hint_auth_password">Account Password</string>
-    <string name="btn_auth_sign_in">Sign In</string>
-    <string name="btn_auth_sign_up">Create Account</string>
-    <string name="btn_auth_sign_out">Sign Out</string>
-    <string name="btn_auth_refresh">Refresh Session</string>
-    <string name="toast_auth_signed_in">Supabase session authenticated and encrypted</string>
-    <string name="toast_auth_signup_confirm">Confirmation email sent. Verify your inbox before signing in</string>
-    <string name="toast_auth_refreshed">Supabase session token refreshed</string>
-    <string name="toast_auth_signed_out">Signed out of Supabase session</string>
-    <string name="toast_auth_failed_fmt">Authentication failed: %1$s</string>
-    <string name="err_auth_fields_required">Enter Supabase URL, publishable key, email, and password</string>
     <string name="err_project_name_mismatch_fmt">Entered project name does not match canonical project \"%1$s\". Reader Key was NOT consumed.</string>
     <string name="err_project_name_mismatch">Entered project name does not match canonical backend project. Reader Key was NOT consumed.</string>
     <string name="err_reader_name_not_configured">Reader Key is missing a server-configured Reader Name. Reader Key was NOT consumed.</string>

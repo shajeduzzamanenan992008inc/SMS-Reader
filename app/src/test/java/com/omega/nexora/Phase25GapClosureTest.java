@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
@@ -529,39 +530,16 @@ public class Phase25GapClosureTest {
 
         MotionHelper.setReducedMotionForTesting(true);
         try {
-            // Signed-out onboarding renders btnAuthLogin & signed-out status
+            // Sign-in UI must be completely removed from onboarding and Settings
             ActivityController<MainActivity> ctrl = Robolectric.buildActivity(MainActivity.class).setup();
             MainActivity act = ctrl.get();
-            View btnAuthLogin = act.findViewById(R.id.btnAuthLogin);
-            TextView tvAuthLogin = act.findViewById(R.id.tvAuthLogin);
-            assertNotNull(btnAuthLogin);
-            assertNotNull(tvAuthLogin);
-            assertEquals(View.VISIBLE, btnAuthLogin.getVisibility());
-            assertEquals(act.getString(R.string.btn_auth_sign_in), tvAuthLogin.getText().toString());
-
-            // Clicking Settings Cloud Auth card opens Supabase Auth dialog cleanly
-            View cardCloudAuth = act.findViewById(R.id.cardCloudAuth);
-            assertNotNull(cardCloudAuth);
-            act.findViewById(R.id.rowCloudAuth).performClick();
-            ShadowLooper.shadowMainLooper().idle();
-            Dialog dlg = ShadowDialog.getLatestDialog();
-            assertNotNull(dlg);
-            assertTrue(dlg.isShowing());
-            dlg.dismiss();
+            assertNull(act.findViewById(act.getResources().getIdentifier("btnAuthLogin", "id", act.getPackageName())));
+            assertNull(act.findViewById(act.getResources().getIdentifier("tvAuthLogin", "id", act.getPackageName())));
+            assertNull(act.findViewById(act.getResources().getIdentifier("cardCloudAuth", "id", act.getPackageName())));
+            assertNull(act.findViewById(act.getResources().getIdentifier("rowCloudAuth", "id", act.getPackageName())));
+            assertNotNull(act.findViewById(R.id.btnLangLogin));
+            assertNotNull(act.findViewById(R.id.btnAddFirst));
             ctrl.pause().stop().destroy();
-
-            // Saving an authenticated session renders masked email on Onboarding and ON badge in Settings
-            SupabaseAuthManager.saveSession(ctx, new SupabaseAuthManager.Session(
-                    baseUrl, "sb_pub", "jwt-tok", "ref-tok",
-                    System.currentTimeMillis() + 3_600_000L, "uid-1", "merchant@nexora.example"));
-            ActivityController<MainActivity> ctrl2 = Robolectric.buildActivity(MainActivity.class).setup();
-            MainActivity act2 = ctrl2.get();
-            TextView tvAuthLogin2 = act2.findViewById(R.id.tvAuthLogin);
-            TextView tvCloudStatus2 = act2.findViewById(R.id.tvCloudAuthStatus);
-            assertNotEquals(act2.getString(R.string.btn_auth_sign_in), tvAuthLogin2.getText().toString());
-            assertTrue(tvAuthLogin2.getText().toString().contains("m***@nexora.example"));
-            assertEquals(act2.getString(R.string.perm_badge_on), tvCloudStatus2.getText().toString());
-            ctrl2.pause().stop().destroy();
         } finally {
             MotionHelper.setReducedMotionForTesting(null);
         }

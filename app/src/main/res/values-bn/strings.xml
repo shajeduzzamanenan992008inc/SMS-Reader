@@ -150,8 +150,6 @@
     <string name="err_project_duplicate">এই প্রজেক্ট আগেই যোগ করা আছে</string>
     <string name="status_verifying">যাচাই করা হচ্ছে...</string>
     <string name="err_activation_contract_blocked">%1$s: প্রজেক্ট-ভিত্তিক অনুমোদিত সেশন প্রয়োজন। শুধু Reader Key দিয়ে অ্যাক্টিভেট করা যাবে না।</string>
-    <string name="err_activation_firebase_blocked">%1$s: সরাসরি Firebase RTDB URL (*.firebaseio.com) ব্যবহারের জন্য Firebase Auth সেশন ও Project ID প্রয়োজন, যা এখানে কনফিগার করা নেই। Sign In করে Supabase HTTPS URL অথবা NexOra Key-Gen Platform URL (https://host/api/v1) ব্যবহার করুন।</string>
-    <string name="err_activation_supabase_sign_in">%1$s: এই Reader Key সক্রিয় করার আগে Sign In করে আপনার Supabase অ্যাকাউন্টে লগইন করুন।</string>
     <string name="err_reader_key_not_found">ভুল Key (এই ডাটাবেসে পাওয়া যায়নি)</string>
     <string name="err_reader_key_disabled">এই Key বন্ধ করা আছে</string>
     <string name="err_verification_failed">যাচাই ব্যর্থ হয়েছে</string>
@@ -366,29 +364,6 @@
     <string name="tx_type_confirmation">লেনদেন নিশ্চিতকরণ</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">ক্লাউড অ্যাকাউন্ট</string>
-    <string name="row_cloud_auth_title">Supabase অ্যাকাউন্ট সেশন</string>
-    <string name="row_cloud_auth_sub">স্কোপড টোকেন পেতে ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন</string>
-    <string name="cd_cloud_auth_icon">ক্লাউড অ্যাকাউন্ট সেশন আইকন</string>
-    <string name="auth_status_signed_out">সাইন আউট করা</string>
-    <string name="auth_status_signed_in_fmt">সাইন ইন করা হয়েছে: %1$s</string>
-    <string name="auth_dialog_title">Supabase অ্যাকাউন্ট সেশন</string>
-    <string name="auth_dialog_status_out">অবস্থা: সাইন ইন করা নেই</string>
-    <string name="auth_dialog_status_in_fmt">%1$s (%2$s) হিসেবে সাইন ইন করা</string>
-    <string name="hint_auth_supabase_url">Supabase HTTPS ইউআরএল (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">Supabase Anon / Publishable কী</string>
-    <string name="hint_auth_email">অ্যাকাউন্ট ইমেইল</string>
-    <string name="hint_auth_password">অ্যাকাউন্ট পাসওয়ার্ড</string>
-    <string name="btn_auth_sign_in">সাইন ইন</string>
-    <string name="btn_auth_sign_up">অ্যাকাউন্ট তৈরি করুন</string>
-    <string name="btn_auth_sign_out">সাইন আউট</string>
-    <string name="btn_auth_refresh">সেশন রিফ্রেশ করুন</string>
-    <string name="toast_auth_signed_in">Supabase সেশন যাচাইকৃত ও এনক্রিপ্ট করা হয়েছে</string>
-    <string name="toast_auth_signup_confirm">নিশ্চিতকরণ ইমেইল পাঠানো হয়েছে। সাইন ইন করার আগে ইনবক্স যাচাই করুন</string>
-    <string name="toast_auth_refreshed">Supabase সেশন টোকেন রিফ্রেশ হয়েছে</string>
-    <string name="toast_auth_signed_out">Supabase সেশন থেকে সাইন আউট হয়েছে</string>
-    <string name="toast_auth_failed_fmt">প্রমাণীকরণ ব্যর্থ: %1$s</string>
-    <string name="err_auth_fields_required">Supabase ইউআরএল, পাবলিশেবল কী, ইমেইল এবং পাসওয়ার্ড দিন</string>
     <string name="err_project_name_mismatch_fmt">প্রবেশ করা প্রজেক্টের নাম ক্যানোনিকাল প্রজেক্ট \"%1$s\"-এর সাথে মেলে না। রিডার কী ব্যবহৃত হয়নি।</string>
     <string name="err_project_name_mismatch">প্রবেশ করা প্রজেক্টের নাম ক্যানোনিকাল ব্যাকএন্ড প্রজেক্টের সাথে মেলে না। রিডার কী ব্যবহৃত হয়নি।</string>
     <string name="err_reader_name_not_configured">রিডার কী-তে সার্ভার-নির্ধারিত রিডারের নাম অনুপস্থিত। রিডার কী ব্যবহৃত হয়নি।</string>

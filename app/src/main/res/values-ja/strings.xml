@@ -140,8 +140,6 @@
     <string name="err_project_duplicate">このプロジェクトは既に追加されています</string>
     <string name="status_verifying">検証中...</string>
     <string name="err_activation_contract_blocked">%1$s: 認証済みのプロジェクト単位の有効化セッションが必要です。Reader Key のみではアクセスを有効化できません。</string>
-    <string name="err_activation_firebase_blocked">%1$s: 直接の Firebase RTDB URL (*.firebaseio.com) には、ここで未設定の Firebase Auth セッションと Project ID が必要です。NexOra Key-Gen Platform URL (https://host/api/v1) または Sign In 後の Supabase HTTPS URL を使用してください。</string>
-    <string name="err_activation_supabase_sign_in">%1$s: この Reader Key を有効化する前に、まず Sign In をタップして Supabase アカウントを認証してください。</string>
     <string name="err_reader_key_not_found">無効なキー（このデータベースに見つかりません）</string>
     <string name="err_reader_key_disabled">このキーは無効化されています</string>
     <string name="err_verification_failed">検証に失敗しました</string>
@@ -342,29 +340,6 @@
     <string name="tx_type_confirmation">取引確認</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">クラウドアカウント</string>
-    <string name="row_cloud_auth_title">Supabase アカウントセッション</string>
-    <string name="row_cloud_auth_sub">メールとパスワードでサインインしてスコープ付きトークンを発行</string>
-    <string name="cd_cloud_auth_icon">クラウドアカウントセッションアイコン</string>
-    <string name="auth_status_signed_out">サインアウト済み</string>
-    <string name="auth_status_signed_in_fmt">サインイン中: %1$s</string>
-    <string name="auth_dialog_title">Supabase アカウントセッション</string>
-    <string name="auth_dialog_status_out">状態: 未サインイン</string>
-    <string name="auth_dialog_status_in_fmt">%1$s (%2$s) としてサインイン中</string>
-    <string name="hint_auth_supabase_url">Supabase HTTPS アドレス (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">Supabase 公開 / Publishable キー</string>
-    <string name="hint_auth_email">アカウントメール</string>
-    <string name="hint_auth_password">アカウントパスワード</string>
-    <string name="btn_auth_sign_in">サインイン</string>
-    <string name="btn_auth_sign_up">アカウント作成</string>
-    <string name="btn_auth_sign_out">サインアウト</string>
-    <string name="btn_auth_refresh">セッション更新</string>
-    <string name="toast_auth_signed_in">Supabase セッションを認証し暗号化しました</string>
-    <string name="toast_auth_signup_confirm">確認メールを送信しました。サインイン前に受信トレイを確認してください</string>
-    <string name="toast_auth_refreshed">Supabase セッショントークンを更新しました</string>
-    <string name="toast_auth_signed_out">Supabase セッションからサインアウトしました</string>
-    <string name="toast_auth_failed_fmt">認証失敗: %1$s</string>
-    <string name="err_auth_fields_required">Supabase URL、公開キー、メール、パスワードを入力してください</string>
     <string name="err_project_name_mismatch_fmt">入力されたプロジェクト名が正規プロジェクト「%1$s」と一致しません。リーダーキーは消費されませんでした。</string>
     <string name="err_project_name_mismatch">入力されたプロジェクト名がサーバーの正規プロジェクトと一致しません。リーダーキーは消費されませんでした。</string>
     <string name="err_reader_name_not_configured">リーダーキーにサーバー設定済みのリーダー名がありません。リーダーキーは消費されませんでした。</string>

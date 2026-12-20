@@ -140,8 +140,6 @@
     <string name="err_project_duplicate">Mradi huu tayari umeongezwa</string>
     <string name="status_verifying">Inathibitisha...</string>
     <string name="err_activation_contract_blocked">%1$s: Kipindi cha uanzishaji kilichothibitishwa cha mradi kinahitajika. Reader Key pekee haiwezi kuwasha ufikiaji wa mradi.</string>
-    <string name="err_activation_firebase_blocked">%1$s: Viungo vya moja kwa moja vya Firebase RTDB (*.firebaseio.com) vinahitaji kipindi cha Firebase Auth na Project ID ambavyo havijasanidiwa hapa. Tumia URL ya NexOra Key-Gen Platform (https://host/api/v1) au Supabase HTTPS baada ya kugusa Sign In.</string>
-    <string name="err_activation_supabase_sign_in">%1$s: Gusa Sign In kwanza ili kuthibitisha kipindi cha akaunti yako ya Supabase kabla ya kuwezesha Reader Key hii.</string>
     <string name="err_reader_key_not_found">Ufunguo batili (haupatikani kwenye hifadhidata hii)</string>
     <string name="err_reader_key_disabled">Ufunguo huu umezimwa</string>
     <string name="err_verification_failed">Uthibitishaji umeshindwa</string>
@@ -346,29 +344,6 @@
     <string name="tx_type_confirmation">Uthibitisho wa Muamala</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">Akaunti ya Wingu</string>
-    <string name="row_cloud_auth_title">Kipindi cha Akaunti ya Supabase</string>
-    <string name="row_cloud_auth_sub">Ingia kwa barua pepe na nenosiri ili kutoa tokeni zenye wigo</string>
-    <string name="cd_cloud_auth_icon">Ikoni ya kipindi cha akaunti ya wingu</string>
-    <string name="auth_status_signed_out">Umetoka</string>
-    <string name="auth_status_signed_in_fmt">Umeingia: %1$s</string>
-    <string name="auth_dialog_title">Kipindi cha Akaunti ya Supabase</string>
-    <string name="auth_dialog_status_out">Hali: Hujaingia</string>
-    <string name="auth_dialog_status_in_fmt">Umeingia kama %1$s (%2$s)</string>
-    <string name="hint_auth_supabase_url">URL ya HTTPS ya Supabase (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">Ufunguo wa Umma / Anon wa Supabase</string>
-    <string name="hint_auth_email">Barua Pepe ya Akaunti</string>
-    <string name="hint_auth_password">Nenosiri la Akaunti</string>
-    <string name="btn_auth_sign_in">Ingia</string>
-    <string name="btn_auth_sign_up">Fungua Akaunti</string>
-    <string name="btn_auth_sign_out">Toka</string>
-    <string name="btn_auth_refresh">Onyesha Upya Kipindi</string>
-    <string name="toast_auth_signed_in">Kipindi cha Supabase kimethibitishwa na kusimbwa</string>
-    <string name="toast_auth_signup_confirm">Barua pepe ya uthibitisho imetumwa. Thibitisha kikasha chako kabla ya kuingia</string>
-    <string name="toast_auth_refreshed">Tokeni ya kipindi cha Supabase imeonyeshwa upya</string>
-    <string name="toast_auth_signed_out">Umetoka kwenye kipindi cha Supabase</string>
-    <string name="toast_auth_failed_fmt">Uthibitishaji umeshindwa: %1$s</string>
-    <string name="err_auth_fields_required">Ingiza URL ya Supabase, ufunguo wa umma, barua pepe na nenosiri</string>
     <string name="err_project_name_mismatch_fmt">Jina la mradi lililoingizwa halilingani na mradi halisi \"%1$s\". Ufunguo wa Kisomaji HAUKUTUMIKA.</string>
     <string name="err_project_name_mismatch">Jina la mradi lililoingizwa halilingani na mradi halisi wa seva. Ufunguo wa Kisomaji HAUKUTUMIKA.</string>
     <string name="err_reader_name_not_configured">Ufunguo wa Kisomaji hauna Jina la Kisomaji lililowekwa kwenye seva. Ufunguo wa Kisomaji HAUKUTUMIKA.</string>

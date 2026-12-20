@@ -140,8 +140,6 @@
     <string name="err_project_duplicate">เพิ่มโปรเจกต์นี้แล้ว</string>
     <string name="status_verifying">กำลังตรวจสอบ...</string>
     <string name="err_activation_contract_blocked">%1$s: จำเป็นต้องมีเซสชันการเปิดใช้งานเฉพาะโปรเจกต์ที่ผ่านการยืนยันตัวตน ไม่สามารถเปิดใช้งานด้วย Reader Key เพียงอย่างเดียว</string>
-    <string name="err_activation_firebase_blocked">%1$s: URL ของ Firebase RTDB โดยตรง (*.firebaseio.com) ต้องใช้เซสชัน Firebase Auth และ Project ID ซึ่งยังไม่ได้ตั้งค่าที่นี่ โปรดใช้ URL ของ NexOra Key-Gen Platform (https://host/api/v1) หรือ Supabase HTTPS URL หลังแตะ Sign In</string>
-    <string name="err_activation_supabase_sign_in">%1$s: โปรดแตะ Sign In ก่อนเพื่อยืนยันเซสชันบัญชี Supabase ก่อนเปิดใช้งาน Reader Key นี้</string>
     <string name="err_reader_key_not_found">คีย์ไม่ถูกต้อง (ไม่พบในฐานข้อมูลนี้)</string>
     <string name="err_reader_key_disabled">คีย์นี้ถูกปิดใช้งาน</string>
     <string name="err_verification_failed">การตรวจสอบล้มเหลว</string>
@@ -342,29 +340,6 @@
     <string name="tx_type_confirmation">ยืนยันธุรกรรม</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">บัญชีคลาวด์</string>
-    <string name="row_cloud_auth_title">เซสชันบัญชี Supabase</string>
-    <string name="row_cloud_auth_sub">ลงชื่อเข้าใช้ด้วยอีเมลและรหัสผ่านเพื่อรับโทเค็นแบบกำหนดขอบเขต</string>
-    <string name="cd_cloud_auth_icon">ไอคอนเซสชันบัญชีคลาวด์</string>
-    <string name="auth_status_signed_out">ออกจากระบบแล้ว</string>
-    <string name="auth_status_signed_in_fmt">เข้าสู่ระบบ: %1$s</string>
-    <string name="auth_dialog_title">เซสชันบัญชี Supabase</string>
-    <string name="auth_dialog_status_out">สถานะ: ยังไม่ได้เข้าสู่ระบบ</string>
-    <string name="auth_dialog_status_in_fmt">เข้าสู่ระบบเป็น %1$s (%2$s)</string>
-    <string name="hint_auth_supabase_url">URL HTTPS ของ Supabase (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">คีย์สาธารณะ / Anon ของ Supabase</string>
-    <string name="hint_auth_email">อีเมลบัญชี</string>
-    <string name="hint_auth_password">รหัสผ่านบัญชี</string>
-    <string name="btn_auth_sign_in">เข้าสู่ระบบ</string>
-    <string name="btn_auth_sign_up">สร้างบัญชี</string>
-    <string name="btn_auth_sign_out">ออกจากระบบ</string>
-    <string name="btn_auth_refresh">รีเฟรชเซสชัน</string>
-    <string name="toast_auth_signed_in">ยืนยันตัวตนและเข้ารหัสเซสชัน Supabase แล้ว</string>
-    <string name="toast_auth_signup_confirm">ส่งอีเมลยืนยันแล้ว โปรดตรวจสอบกล่องจดหมายก่อนเข้าสู่ระบบ</string>
-    <string name="toast_auth_refreshed">รีเฟรชโทเค็นเซสชัน Supabase แล้ว</string>
-    <string name="toast_auth_signed_out">ออกจากเซสชัน Supabase แล้ว</string>
-    <string name="toast_auth_failed_fmt">การยืนยันตัวตนล้มเหลว: %1$s</string>
-    <string name="err_auth_fields_required">กรอก Supabase URL, คีย์สาธารณะ, อีเมล และรหัสผ่าน</string>
     <string name="err_project_name_mismatch_fmt">ชื่อโปรเจกต์ที่กรอกไม่ตรงกับโปรเจกต์มาตรฐาน \"%1$s\" คีย์ตัวอ่านไม่ได้ถูกใช้งาน</string>
     <string name="err_project_name_mismatch">ชื่อโปรเจกต์ที่กรอกไม่ตรงกับโปรเจกต์มาตรฐานบนเซิร์ฟเวอร์ คีย์ตัวอ่านไม่ได้ถูกใช้งาน</string>
     <string name="err_reader_name_not_configured">คีย์ตัวอ่านไม่มีชื่อตัวอ่านที่กำหนดไว้บนเซิร์ฟเวอร์ คีย์ตัวอ่านไม่ได้ถูกใช้งาน</string>

@@ -168,7 +168,11 @@ public final class NexoraTypography {
     public static void applyDisplayTitle(TextView tv, boolean glow) {
         if (tv == null) return;
         Context ctx = tv.getContext();
-        tv.setTypeface(resolveDisplayTypeface(ctx, tv.getText()));
+        Typeface tf = resolveDisplayTypeface(ctx, tv.getText());
+        tv.setTypeface(tf);
+        if (!isLatinLocale(ctx) || tf != cachedOrbitronBold) {
+            tv.setLetterSpacing(0f);
+        }
         applyHeadingGlow(tv, glow);
     }
 
@@ -261,6 +265,10 @@ public final class NexoraTypography {
                 applyDisplayTitle(tv, true);
             } else if ("nx_display".equals(tag)) {
                 applyDisplayTitle(tv, false);
+            } else if ("nx_title_glow".equals(tag)) {
+                tv.setTypeface(resolveUiTypeface(ctx, tv.getText(), true));
+                tv.setLetterSpacing(0f);
+                applyHeadingGlow(tv, true);
             } else if ("nx_stat_gradient".equals(tag)) {
                 applyNumericStat(tv, true);
             } else if ("nx_stat".equals(tag)) {

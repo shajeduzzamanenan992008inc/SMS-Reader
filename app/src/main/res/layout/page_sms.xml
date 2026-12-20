@@ -17,14 +17,16 @@
         android:orientation="horizontal">
 
         <TextView
+            android:id="@+id/tvTransactionsTitle"
             style="@style/IosLargeTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:ellipsize="end"
+            android:letterSpacing="0"
             android:maxLines="2"
-            android:tag="nx_display_glow"
+            android:tag="nx_title_glow"
             android:text="@string/title_transactions" />
 
         <LinearLayout

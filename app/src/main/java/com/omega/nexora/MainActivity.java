@@ -91,7 +91,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvGreeting, tvStatus, tvError, tvToday, tvUnused, tvUsed, tvTaka, tvPending, tvLastSync;
     private TextView tvDbTotal, tvDbPending, tvDbSynced, tvDbBlocked, tvWorkerState;
     private TextView tvDbBreakdown, tvDbProviders, tvDbStorage, tvActiveIdentity;
-    private TextView tvLangLogin, tvLangHome, tvLangSms, tvAuthLogin;
+    private TextView tvLangLogin, tvLangHome, tvLangSms;
     private RingView ring;
     private BarChartView chart;
     private EditText etSearch;
@@ -101,7 +101,6 @@ public class MainActivity extends AppCompatActivity {
     private RecyclerView rvSms;
     private LinearLayout projectList;
     private TextView stSms, stBattery, stNotif, tvAbout, tvLanguageValue, tvThemeValue, tvSmsScopeValue;
-    private TextView tvCloudAuthSub, tvCloudAuthStatus;
     private SwitchCompat swKeepAlive, swReducedMotion;
     private final DashboardFilter dashboardFilter = new DashboardFilter();
 
@@ -226,7 +225,6 @@ public class MainActivity extends AppCompatActivity {
         tvActiveIdentity = findViewById(R.id.tvActiveIdentity);
         tvWorkerState = findViewById(R.id.tvWorkerState);
         tvLangLogin = findViewById(R.id.tvLangLogin);
-        tvAuthLogin = findViewById(R.id.tvAuthLogin);
         tvLangHome = findViewById(R.id.tvLangHome);
         tvLangSms = findViewById(R.id.tvLangSms);
 
@@ -240,8 +238,6 @@ public class MainActivity extends AppCompatActivity {
         emptyStateContainer = findViewById(R.id.emptyStateContainer);
 
         projectList = findViewById(R.id.projectList);
-        tvCloudAuthSub = findViewById(R.id.tvCloudAuthSub);
-        tvCloudAuthStatus = findViewById(R.id.tvCloudAuthStatus);
         tvThemeValue = findViewById(R.id.tvThemeValue);
         tvLanguageValue = findViewById(R.id.tvLanguageValue);
         stSms = findViewById(R.id.stSms);
@@ -273,11 +269,9 @@ public class MainActivity extends AppCompatActivity {
 
         View btnAddFirst = findViewById(R.id.btnAddFirst);
         View btnSync = findViewById(R.id.btnSync);
-        View btnAuthLogin = findViewById(R.id.btnAuthLogin);
         View btnLangLogin = findViewById(R.id.btnLangLogin);
         View btnLangHome = findViewById(R.id.btnLangHome);
         View btnLangSms = findViewById(R.id.btnLangSms);
-        View rowCloudAuth = findViewById(R.id.rowCloudAuth);
         View rowLanguage = findViewById(R.id.rowLanguage);
         View btnTxFilter = findViewById(R.id.btnTxFilter);
         View btnAddManual = findViewById(R.id.btnAddManual);
@@ -336,12 +330,6 @@ public class MainActivity extends AppCompatActivity {
         if (rowReducedMotion != null && swReducedMotion != null) {
             rowReducedMotion.setOnClickListener(v -> swReducedMotion.toggle());
         }
-        if (btnAuthLogin != null) {
-            btnAuthLogin.setOnClickListener(v -> DashboardDialogs.showSupabaseAuthDialog(this, this::renderCloudAuthStatus));
-        }
-        if (rowCloudAuth != null) {
-            rowCloudAuth.setOnClickListener(v -> DashboardDialogs.showSupabaseAuthDialog(this, this::renderCloudAuthStatus));
-        }
         if (btnLangLogin != null) btnLangLogin.setOnClickListener(v -> showLanguageDialog());
         if (btnLangHome != null) btnLangHome.setOnClickListener(v -> showLanguageDialog());
         if (btnLangSms != null) btnLangSms.setOnClickListener(v -> showLanguageDialog());
@@ -369,9 +357,9 @@ public class MainActivity extends AppCompatActivity {
 
         // Apply Phase 2.3.2 cosmic glow cards, tactile feedback, input focus halos & multilingual-safe typography
         applyPhase232Styling(
-                btnAddFirst, btnSync, btnAuthLogin, btnLangLogin, btnLangHome, btnLangSms,
+                btnAddFirst, btnSync, btnLangLogin, btnLangHome, btnLangSms,
                 btnTxFilter, btnAddManual, btnRetryFailed, btnSafeCleanup, btnBulkSelect,
-                rowCloudAuth, rowLanguage, rowTheme, rowReducedMotion, rowAbout, btnShutdown,
+                rowLanguage, rowTheme, rowReducedMotion, rowAbout, btnShutdown,
                 findViewById(R.id.btnAddProject), findViewById(R.id.btnAllPerm), rowPrivacyDisclosures,
                 findViewById(R.id.btnSyncNow), findViewById(R.id.btnClear),
                 findViewById(R.id.rowSms), rowSmsScope, findViewById(R.id.rowBattery),
@@ -494,7 +482,7 @@ public class MainActivity extends AppCompatActivity {
         }
         int[] standardCardIds = {
                 R.id.cardUnused, R.id.cardUsed, R.id.cardWeekly, R.id.cardAmount, R.id.cardPending,
-                R.id.cardDbTelemetry, R.id.cardSmsList, R.id.cardProjects, R.id.cardCloudAuth, R.id.cardAppearance,
+                R.id.cardDbTelemetry, R.id.cardSmsList, R.id.cardProjects, R.id.cardAppearance,
                 R.id.cardLanguage, R.id.cardPermissions, R.id.cardActions, R.id.cardAbout
         };
         for (int id : standardCardIds) {
@@ -625,7 +613,6 @@ public class MainActivity extends AppCompatActivity {
         loginRoot.setVisibility(has ? View.GONE : View.VISIBLE);
         mainRoot.setVisibility(has ? View.VISIBLE : View.GONE);
         renderLanguageBadges();
-        renderCloudAuthStatus();
         if (cosmicBackground != null) {
             cosmicBackground.setScreenOffset(has ? selectedPage * 0.5f : 0f);
         }
@@ -637,35 +624,6 @@ public class MainActivity extends AppCompatActivity {
             MotionHelper.animateEmblemPop(ivLoginLogo);
         }
         syncAmbientVisuals();
-    }
-
-    private void renderCloudAuthStatus() {
-        SupabaseAuthManager.Session s = SupabaseAuthManager.loadSession(this);
-        if (tvAuthLogin != null) {
-            if (s.isSignedIn()) {
-                String label = !s.email.isEmpty() ? s.maskedEmail() : getString(R.string.auth_status_signed_in_fmt, "");
-                tvAuthLogin.setText(label);
-            } else {
-                tvAuthLogin.setText(R.string.btn_auth_sign_in);
-            }
-        }
-        if (tvCloudAuthStatus != null) {
-            if (s.isSignedIn()) {
-                tvCloudAuthStatus.setText(R.string.perm_badge_on);
-                GlowStyleHelper.styleGlowPill(tvCloudAuthStatus, R.color.nx_mint, R.color.nx_mint_surface);
-            } else {
-                tvCloudAuthStatus.setText(R.string.auth_status_signed_out);
-                GlowStyleHelper.styleGlowPill(tvCloudAuthStatus, R.color.nx_text_muted, R.color.nx_neutral_surface);
-            }
-        }
-        if (tvCloudAuthSub != null) {
-            if (s.isSignedIn()) {
-                tvCloudAuthSub.setText(getString(R.string.auth_status_signed_in_fmt,
-                        !s.email.isEmpty() ? s.email : s.userId));
-            } else {
-                tvCloudAuthSub.setText(R.string.row_cloud_auth_sub);
-            }
-        }
     }
 
     private void showPage(int i, boolean animate) {
@@ -1631,7 +1589,6 @@ public class MainActivity extends AppCompatActivity {
 
     private void renderSettings() {
         renderProjects();
-        renderCloudAuthStatus();
         if (tvThemeValue != null) {
             tvThemeValue.setText(ThemeManager.label(this, ThemeManager.getStoredMode(this)));
         }
@@ -1692,8 +1649,11 @@ public class MainActivity extends AppCompatActivity {
             if (!p.active) {
                 st.setText(R.string.project_state_off);
                 Ui.pillRes(st, R.color.nx_text_muted, R.color.nx_neutral_surface);
-            } else if (p.requiresReauth) {
+            } else if (p.requiresReauth || BackendAuthorization.CODE_REAUTH_REQUIRED.equals(p.lastError)) {
                 st.setText(R.string.project_state_reauth);
+                Ui.pillRes(st, R.color.nx_error, R.color.nx_error_surface);
+            } else if (BackendAuthorization.CODE_BLOCKED.equals(p.lastError)) {
+                st.setText(R.string.state_auth_blocked);
                 Ui.pillRes(st, R.color.nx_error, R.color.nx_error_surface);
             } else if (!p.lastError.isEmpty()) {
                 st.setText(p.lastError);
@@ -1705,8 +1665,15 @@ public class MainActivity extends AppCompatActivity {
                 st.setText(R.string.project_state_verifying);
                 Ui.pillRes(st, R.color.nx_gold, R.color.nx_gold_surface);
             }
-            row.setOnClickListener(v -> projectOptions(p));
-            GlowStyleHelper.attachPressFeedback(row);
+            View rowContent = row.findViewById(R.id.projectRowContent);
+            View clickTarget = rowContent != null ? rowContent : row;
+            clickTarget.setOnClickListener(v -> projectOptions(p));
+            GlowStyleHelper.attachPressFeedback(clickTarget);
+            View btnDelete = row.findViewById(R.id.btnDeleteProject);
+            if (btnDelete != null) {
+                btnDelete.setOnClickListener(v -> confirmDelete(p));
+                GlowStyleHelper.attachPressFeedback(btnDelete);
+            }
             NexoraTypography.applyToTree(row);
             projectList.addView(row);
             MotionHelper.animateRowEntrance(row, idx++);

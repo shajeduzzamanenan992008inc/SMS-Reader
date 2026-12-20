@@ -140,8 +140,6 @@
     <string name="err_project_duplicate">Этот проект уже добавлен</string>
     <string name="status_verifying">Проверка...</string>
     <string name="err_activation_contract_blocked">%1$s: Требуется авторизованная сессия активации проекта. Одного Reader Key недостаточно.</string>
-    <string name="err_activation_firebase_blocked">%1$s: Прямые URL Firebase RTDB (*.firebaseio.com) требуют сессии Firebase Auth и Project ID, которые здесь не настроены. Используйте URL платформы NexOra Key-Gen (https://host/api/v1) или HTTPS URL Supabase после Sign In.</string>
-    <string name="err_activation_supabase_sign_in">%1$s: Сначала нажмите Sign In, чтобы войти в аккаунт Supabase перед активацией этого Reader Key.</string>
     <string name="err_reader_key_not_found">Неверный ключ (не найден в этой базе данных)</string>
     <string name="err_reader_key_disabled">Этот ключ отключён</string>
     <string name="err_verification_failed">Проверка не удалась</string>
@@ -354,29 +352,6 @@
     <string name="tx_type_confirmation">Подтверждение транзакции</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">Облачный аккаунт</string>
-    <string name="row_cloud_auth_title">Сессия аккаунта Supabase</string>
-    <string name="row_cloud_auth_sub">Войдите по e-mail и паролю для получения ограниченных токенов</string>
-    <string name="cd_cloud_auth_icon">Значок сессии облачного аккаунта</string>
-    <string name="auth_status_signed_out">Выход выполнен</string>
-    <string name="auth_status_signed_in_fmt">Вход: %1$s</string>
-    <string name="auth_dialog_title">Сессия аккаунта Supabase</string>
-    <string name="auth_dialog_status_out">Статус: вход не выполнен</string>
-    <string name="auth_dialog_status_in_fmt">Выполнен вход как %1$s (%2$s)</string>
-    <string name="hint_auth_supabase_url">HTTPS URL Supabase (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">Публичный / Anon ключ Supabase</string>
-    <string name="hint_auth_email">E-mail аккаунта</string>
-    <string name="hint_auth_password">Пароль аккаунта</string>
-    <string name="btn_auth_sign_in">Войти</string>
-    <string name="btn_auth_sign_up">Создать аккаунт</string>
-    <string name="btn_auth_sign_out">Выйти</string>
-    <string name="btn_auth_refresh">Обновить сессию</string>
-    <string name="toast_auth_signed_in">Сессия Supabase подтверждена и зашифрована</string>
-    <string name="toast_auth_signup_confirm">Письмо подтверждения отправлено. Подтвердите почту перед входом</string>
-    <string name="toast_auth_refreshed">Токен сессии Supabase обновлён</string>
-    <string name="toast_auth_signed_out">Выход из сессии Supabase выполнен</string>
-    <string name="toast_auth_failed_fmt">Ошибка аутентификации: %1$s</string>
-    <string name="err_auth_fields_required">Введите URL Supabase, публичный ключ, e-mail и пароль</string>
     <string name="err_project_name_mismatch_fmt">Введённое имя проекта не совпадает с каноническим проектом \"%1$s\". Ключ ридера НЕ использован.</string>
     <string name="err_project_name_mismatch">Введённое имя проекта не совпадает с каноническим проектом сервера. Ключ ридера НЕ использован.</string>
     <string name="err_reader_name_not_configured">В ключе ридера отсутствует заданное на сервере имя ридера. Ключ ридера НЕ использован.</string>

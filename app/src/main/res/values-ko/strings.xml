@@ -140,8 +140,6 @@
     <string name="err_project_duplicate">이 프로젝트는 이미 추가되었습니다</string>
     <string name="status_verifying">확인 중...</string>
     <string name="err_activation_contract_blocked">%1$s: 인증된 프로젝트별 활성화 세션이 필요합니다. Reader Key만으로는 접근을 활성화할 수 없습니다.</string>
-    <string name="err_activation_firebase_blocked">%1$s: 직접 Firebase RTDB URL(*.firebaseio.com)에는 여기에서 구성되지 않은 Firebase Auth 세션과 Project ID가 필요합니다. NexOra Key-Gen Platform URL(https://host/api/v1) 또는 Sign In 후 Supabase HTTPS URL을 사용하세요.</string>
-    <string name="err_activation_supabase_sign_in">%1$s: 이 Reader Key를 활성화하기 전에 먼저 Sign In을 눌러 Supabase 계정 세션을 인증하세요.</string>
     <string name="err_reader_key_not_found">유효하지 않은 키 (이 데이터베이스에 없음)</string>
     <string name="err_reader_key_disabled">이 키는 비활성화되었습니다</string>
     <string name="err_verification_failed">확인 실패</string>
@@ -342,29 +340,6 @@
     <string name="tx_type_confirmation">거래 확인</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">클라우드 계정</string>
-    <string name="row_cloud_auth_title">Supabase 계정 세션</string>
-    <string name="row_cloud_auth_sub">범위 제한 토큰을 발급하려면 이메일과 비밀번호로 로그인하세요</string>
-    <string name="cd_cloud_auth_icon">클라우드 계정 세션 아이콘</string>
-    <string name="auth_status_signed_out">로그아웃됨</string>
-    <string name="auth_status_signed_in_fmt">로그인됨: %1$s</string>
-    <string name="auth_dialog_title">Supabase 계정 세션</string>
-    <string name="auth_dialog_status_out">상태: 로그인되지 않음</string>
-    <string name="auth_dialog_status_in_fmt">%1$s (%2$s) 계정으로 로그인됨</string>
-    <string name="hint_auth_supabase_url">Supabase HTTPS 주소 (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">Supabase 공개 / Anon 키</string>
-    <string name="hint_auth_email">계정 이메일</string>
-    <string name="hint_auth_password">계정 비밀번호</string>
-    <string name="btn_auth_sign_in">로그인</string>
-    <string name="btn_auth_sign_up">계정 만들기</string>
-    <string name="btn_auth_sign_out">로그아웃</string>
-    <string name="btn_auth_refresh">세션 새로고침</string>
-    <string name="toast_auth_signed_in">Supabase 세션이 인증 및 암호화되었습니다</string>
-    <string name="toast_auth_signup_confirm">확인 이메일이 전송되었습니다. 로그인하기 전에 받은편지함을 확인하세요</string>
-    <string name="toast_auth_refreshed">Supabase 세션 토큰이 새로고침되었습니다</string>
-    <string name="toast_auth_signed_out">Supabase 세션에서 로그아웃되었습니다</string>
-    <string name="toast_auth_failed_fmt">인증 실패: %1$s</string>
-    <string name="err_auth_fields_required">Supabase URL, 공개 키, 이메일 및 비밀번호를 입력하세요</string>
     <string name="err_project_name_mismatch_fmt">입력한 프로젝트 이름이 정규 프로젝트 \"%1$s\"와 일치하지 않습니다. 리더 키가 사용되지 않았습니다.</string>
     <string name="err_project_name_mismatch">입력한 프로젝트 이름이 서버 정규 프로젝트와 일치하지 않습니다. 리더 키가 사용되지 않았습니다.</string>
     <string name="err_reader_name_not_configured">리더 키에 서버에서 구성된 리더 이름이 없습니다. 리더 키가 사용되지 않았습니다.</string>

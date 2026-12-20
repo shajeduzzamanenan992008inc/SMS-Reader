@@ -140,8 +140,6 @@
     <string name="err_project_duplicate">该项目已添加</string>
     <string name="status_verifying">正在验证...</string>
     <string name="err_activation_contract_blocked">%1$s：需要经过身份验证的项目级激活会话。仅凭 Reader Key 无法激活项目访问。</string>
-    <string name="err_activation_firebase_blocked">%1$s: 直接使用 Firebase RTDB URL (*.firebaseio.com) 需要此处未配置的 Firebase Auth 会话和 Project ID。请使用 NexOra Key-Gen Platform URL (https://host/api/v1)，或点击 Sign In 后使用 Supabase HTTPS URL。</string>
-    <string name="err_activation_supabase_sign_in">%1$s: 请先点击 Sign In 登录您的 Supabase 账户会话，然后再激活此 Reader Key。</string>
     <string name="err_reader_key_not_found">密钥无效（此数据库中未找到）</string>
     <string name="err_reader_key_disabled">此密钥已被禁用</string>
     <string name="err_verification_failed">验证失败</string>
@@ -342,29 +340,6 @@
     <string name="tx_type_confirmation">交易确认</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">云账户</string>
-    <string name="row_cloud_auth_title">Supabase 账户会话</string>
-    <string name="row_cloud_auth_sub">使用邮箱和密码登录以签发作用域令牌</string>
-    <string name="cd_cloud_auth_icon">云账户会话图标</string>
-    <string name="auth_status_signed_out">已登出</string>
-    <string name="auth_status_signed_in_fmt">已登录: %1$s</string>
-    <string name="auth_dialog_title">Supabase 账户会话</string>
-    <string name="auth_dialog_status_out">状态: 未登录</string>
-    <string name="auth_dialog_status_in_fmt">已登录为 %1$s (%2$s)</string>
-    <string name="hint_auth_supabase_url">Supabase HTTPS 地址 (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">Supabase 公开 / 可发布密钥</string>
-    <string name="hint_auth_email">账户邮箱</string>
-    <string name="hint_auth_password">账户密码</string>
-    <string name="btn_auth_sign_in">登录</string>
-    <string name="btn_auth_sign_up">创建账户</string>
-    <string name="btn_auth_sign_out">登出</string>
-    <string name="btn_auth_refresh">刷新会话</string>
-    <string name="toast_auth_signed_in">Supabase 会话已验证并加密</string>
-    <string name="toast_auth_signup_confirm">确认邮件已发送。请在登录前验证您的收件箱</string>
-    <string name="toast_auth_refreshed">Supabase 会话令牌已刷新</string>
-    <string name="toast_auth_signed_out">已登出 Supabase 会话</string>
-    <string name="toast_auth_failed_fmt">身份验证失败: %1$s</string>
-    <string name="err_auth_fields_required">请输入 Supabase URL、可发布密钥、邮箱和密码</string>
     <string name="err_project_name_mismatch_fmt">输入的项目名称与规范项目 \"%1$s\" 不匹配。读取器密钥未被消耗。</string>
     <string name="err_project_name_mismatch">输入的项目名称与服务器规范项目不匹配。读取器密钥未被消耗。</string>
     <string name="err_reader_name_not_configured">读取器密钥缺少服务器配置的读取器名称。读取器密钥未被消耗。</string>

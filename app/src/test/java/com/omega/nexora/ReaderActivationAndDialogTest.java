@@ -319,7 +319,9 @@ public class ReaderActivationAndDialogTest {
         // Click the first rendered project row to open options dialog, then click "Edit Project" (index 0)
         View projectRow = ((android.view.ViewGroup) act2.findViewById(R.id.projectList)).getChildAt(0);
         assertNotNull(projectRow);
-        projectRow.performClick();
+        View rowContent = projectRow.findViewById(R.id.projectRowContent);
+        assertNotNull(rowContent);
+        rowContent.performClick();
         ShadowLooper.shadowMainLooper().idle();
 
         AlertDialog optionsDlg = (AlertDialog) ShadowAlertDialog.getLatestDialog();
@@ -366,7 +368,7 @@ public class ReaderActivationAndDialogTest {
         // Non-Firebase activation stays fail-closed and gives no Sign In instruction.
         ((EditText) addDlg.findViewById(R.id.etPName)).setText("Test");
         ((EditText) addDlg.findViewById(R.id.etPUrl)).setText("https://demoabcdef.supabase.co");
-        ((EditText) addDlg.findViewById(R.id.etPKey)).setText("RH-XDWQG-U82LH-E9NKC-L37KG");
+        ((EditText) addDlg.findViewById(R.id.etPKey)).setText("RH-SYNTH-TEST1-MOCK2-00001");
         addDlg.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
         ShadowLooper.shadowMainLooper().idle();
 

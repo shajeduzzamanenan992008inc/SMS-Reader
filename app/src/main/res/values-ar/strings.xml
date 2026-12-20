@@ -140,8 +140,6 @@
     <string name="err_project_duplicate">تمت إضافة هذا المشروع بالفعل</string>
     <string name="status_verifying">جارٍ التحقق...</string>
     <string name="err_activation_contract_blocked">%1$s: مطلوب جلسة تفعيل مصادق عليها ومخصصة للمشروع. لا يمكن التفعيل باستخدام Reader Key وحده.</string>
-    <string name="err_activation_firebase_blocked">%1$s: تتطلب روابط Firebase RTDB المباشرة (*.firebaseio.com) جلسة Firebase Auth ومعرّف Project ID غير مُعدَّين هنا. استخدم رابط منصة NexOra Key-Gen (https://host/api/v1) أو رابط Supabase HTTPS بعد الضغط على Sign In.</string>
-    <string name="err_activation_supabase_sign_in">%1$s: اضغط على Sign In أولاً لمصادقة جلسة حساب Supabase قبل تفعيل Reader Key.</string>
     <string name="err_reader_key_not_found">مفتاح غير صالح (غير موجود في قاعدة البيانات هذه)</string>
     <string name="err_reader_key_disabled">هذا المفتاح معطّل</string>
     <string name="err_verification_failed">فشل التحقق</string>
@@ -362,29 +360,6 @@
     <string name="tx_type_confirmation">تأكيد المعاملة</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">حساب السحابة</string>
-    <string name="row_cloud_auth_title">جلسة حساب Supabase</string>
-    <string name="row_cloud_auth_sub">سجّل الدخول بالبريد الإلكتروني وكلمة المرور لإصدار رموز بنطاق محدد</string>
-    <string name="cd_cloud_auth_icon">أيقونة جلسة حساب السحابة</string>
-    <string name="auth_status_signed_out">تم تسجيل الخروج</string>
-    <string name="auth_status_signed_in_fmt">مسجّل الدخول: %1$s</string>
-    <string name="auth_dialog_title">جلسة حساب Supabase</string>
-    <string name="auth_dialog_status_out">الحالة: غير مسجّل الدخول</string>
-    <string name="auth_dialog_status_in_fmt">مسجّل الدخول كـ %1$s (%2$s)</string>
-    <string name="hint_auth_supabase_url">رابط Supabase HTTPS (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">مفتاح Supabase العام / القابل للنشر</string>
-    <string name="hint_auth_email">البريد الإلكتروني للحساب</string>
-    <string name="hint_auth_password">كلمة مرور الحساب</string>
-    <string name="btn_auth_sign_in">تسجيل الدخول</string>
-    <string name="btn_auth_sign_up">إنشاء حساب</string>
-    <string name="btn_auth_sign_out">تسجيل الخروج</string>
-    <string name="btn_auth_refresh">تحديث الجلسة</string>
-    <string name="toast_auth_signed_in">تمت مصادقة جلسة Supabase وتشفيرها</string>
-    <string name="toast_auth_signup_confirm">تم إرسال بريد التأكيد. تحقّق من بريدك قبل تسجيل الدخول</string>
-    <string name="toast_auth_refreshed">تم تحديث رمز جلسة Supabase</string>
-    <string name="toast_auth_signed_out">تم تسجيل الخروج من جلسة Supabase</string>
-    <string name="toast_auth_failed_fmt">فشلت المصادقة: %1$s</string>
-    <string name="err_auth_fields_required">أدخل رابط Supabase والمفتاح العام والبريد الإلكتروني وكلمة المرور</string>
     <string name="err_project_name_mismatch_fmt">اسم المشروع المدخل لا يطابق المشروع المعياري \"%1$s\". لم يُستهلك مفتاح القارئ.</string>
     <string name="err_project_name_mismatch">اسم المشروع المدخل لا يطابق المشروع المعياري في الخادم. لم يُستهلك مفتاح القارئ.</string>
     <string name="err_reader_name_not_configured">مفتاح القارئ يفتقد اسم القارئ المُعدّ على الخادم. لم يُستهلك مفتاح القارئ.</string>

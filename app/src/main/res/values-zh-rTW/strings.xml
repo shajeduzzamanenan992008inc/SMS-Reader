@@ -140,8 +140,6 @@
     <string name="err_project_duplicate">此專案已新增</string>
     <string name="status_verifying">正在驗證...</string>
     <string name="err_activation_contract_blocked">%1$s：需要通過驗證的專案級啟用工作階段。僅憑 Reader Key 無法啟用專案存取。</string>
-    <string name="err_activation_firebase_blocked">%1$s: 直接使用 Firebase RTDB URL (*.firebaseio.com) 需要此處未設定的 Firebase Auth 工作階段與 Project ID。請使用 NexOra Key-Gen Platform URL (https://host/api/v1)，或點擊 Sign In 後使用 Supabase HTTPS URL。</string>
-    <string name="err_activation_supabase_sign_in">%1$s: 請先點擊 Sign In 登入您的 Supabase 帳戶工作階段，再啟用此 Reader Key。</string>
     <string name="err_reader_key_not_found">金鑰無效（在此資料庫中找不到）</string>
     <string name="err_reader_key_disabled">此金鑰已停用</string>
     <string name="err_verification_failed">驗證失敗</string>
@@ -342,29 +340,6 @@
     <string name="tx_type_confirmation">交易確認</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">雲端帳戶</string>
-    <string name="row_cloud_auth_title">Supabase 帳戶工作階段</string>
-    <string name="row_cloud_auth_sub">使用電子郵件與密碼登入以核發限定權杖</string>
-    <string name="cd_cloud_auth_icon">雲端帳戶工作階段圖示</string>
-    <string name="auth_status_signed_out">已登出</string>
-    <string name="auth_status_signed_in_fmt">已登入: %1$s</string>
-    <string name="auth_dialog_title">Supabase 帳戶工作階段</string>
-    <string name="auth_dialog_status_out">狀態: 尚未登入</string>
-    <string name="auth_dialog_status_in_fmt">已登入為 %1$s (%2$s)</string>
-    <string name="hint_auth_supabase_url">Supabase HTTPS 位址 (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">Supabase 公開 / 可發布金鑰</string>
-    <string name="hint_auth_email">帳戶電子郵件</string>
-    <string name="hint_auth_password">帳戶密碼</string>
-    <string name="btn_auth_sign_in">登入</string>
-    <string name="btn_auth_sign_up">建立帳戶</string>
-    <string name="btn_auth_sign_out">登出</string>
-    <string name="btn_auth_refresh">重新整理工作階段</string>
-    <string name="toast_auth_signed_in">Supabase 工作階段已驗證並加密</string>
-    <string name="toast_auth_signup_confirm">確認電子郵件已寄出。登入前請先驗證您的收件匣</string>
-    <string name="toast_auth_refreshed">Supabase 工作階段權杖已重新整理</string>
-    <string name="toast_auth_signed_out">已登出 Supabase 工作階段</string>
-    <string name="toast_auth_failed_fmt">驗證失敗: %1$s</string>
-    <string name="err_auth_fields_required">請輸入 Supabase URL、可發布金鑰、電子郵件和密碼</string>
     <string name="err_project_name_mismatch_fmt">輸入的專案名稱與標準專案 \"%1$s\" 不符。讀取器金鑰未被消耗。</string>
     <string name="err_project_name_mismatch">輸入的專案名稱與伺服器標準專案不符。讀取器金鑰未被消耗。</string>
     <string name="err_reader_name_not_configured">讀取器金鑰缺少伺服器設定的讀取器名稱。讀取器金鑰未被消耗。</string>

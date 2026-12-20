@@ -140,8 +140,6 @@
     <string name="err_project_duplicate">این پروژه قبلاً اضافه شده است</string>
     <string name="status_verifying">در حال تأیید...</string>
     <string name="err_activation_contract_blocked">%1$s: نشست فعال‌سازی احراز هویت‌شده و محدود به پروژه الزامی است. Reader Key به‌تنهایی نمی‌تواند دسترسی پروژه را فعال کند.</string>
-    <string name="err_activation_firebase_blocked">%1$s: نشانی‌های مستقیم Firebase RTDB (*.firebaseio.com) نیازمند نشست Firebase Auth و Project ID هستند که اینجا پیکربندی نشده‌اند. از نشانی NexOra Key-Gen Platform (https://host/api/v1) یا Supabase HTTPS پس از زدن Sign In استفاده کنید.</string>
-    <string name="err_activation_supabase_sign_in">%1$s: پیش از فعال‌سازی این Reader Key، ابتدا Sign In را بزنید تا نشست حساب Supabase احراز هویت شود.</string>
     <string name="err_reader_key_not_found">کلید نامعتبر است (در این پایگاه داده یافت نشد)</string>
     <string name="err_reader_key_disabled">این کلید غیرفعال است</string>
     <string name="err_verification_failed">تأیید ناموفق بود</string>
@@ -346,29 +344,6 @@
     <string name="tx_type_confirmation">تایید تراکنش</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">حساب ابری</string>
-    <string name="row_cloud_auth_title">نشست حساب Supabase</string>
-    <string name="row_cloud_auth_sub">برای دریافت توکن‌های محدود شده با ایمیل و رمز عبور وارد شوید</string>
-    <string name="cd_cloud_auth_icon">نماد نشست حساب ابری</string>
-    <string name="auth_status_signed_out">خارج شده</string>
-    <string name="auth_status_signed_in_fmt">وارد شده: %1$s</string>
-    <string name="auth_dialog_title">نشست حساب Supabase</string>
-    <string name="auth_dialog_status_out">وضعیت: وارد نشده</string>
-    <string name="auth_dialog_status_in_fmt">وارد شده با %1$s (%2$s)</string>
-    <string name="hint_auth_supabase_url">نشانی HTTPS سوپابیس (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">کلید عمومی / قابل انتشار Supabase</string>
-    <string name="hint_auth_email">ایمیل حساب</string>
-    <string name="hint_auth_password">رمز عبور حساب</string>
-    <string name="btn_auth_sign_in">ورود</string>
-    <string name="btn_auth_sign_up">ایجاد حساب</string>
-    <string name="btn_auth_sign_out">خروج</string>
-    <string name="btn_auth_refresh">تازه‌سازی نشست</string>
-    <string name="toast_auth_signed_in">نشست Supabase احراز هویت و رمزگذاری شد</string>
-    <string name="toast_auth_signup_confirm">ایمیل تایید ارسال شد. پیش از ورود صندوق پیام خود را تایید کنید</string>
-    <string name="toast_auth_refreshed">توکن نشست Supabase تازه‌سازی شد</string>
-    <string name="toast_auth_signed_out">از نشست Supabase خارج شدید</string>
-    <string name="toast_auth_failed_fmt">احراز هویت ناموفق: %1$s</string>
-    <string name="err_auth_fields_required">نشانی Supabase، کلید قابل انتشار، ایمیل و رمز عبور را وارد کنید</string>
     <string name="err_project_name_mismatch_fmt">نام پروژه واردشده با پروژه متعارف \"%1$s\" مطابقت ندارد. کلید خواننده مصرف نشد.</string>
     <string name="err_project_name_mismatch">نام پروژه واردشده با پروژه متعارف سرور مطابقت ندارد. کلید خواننده مصرف نشد.</string>
     <string name="err_reader_name_not_configured">کلید خواننده فاقد نام خواننده تنظیم‌شده در سرور است. کلید خواننده مصرف نشد.</string>

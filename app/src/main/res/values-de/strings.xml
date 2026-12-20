@@ -140,8 +140,6 @@
     <string name="err_project_duplicate">Dieses Projekt ist bereits vorhanden</string>
     <string name="status_verifying">Wird überprüft...</string>
     <string name="err_activation_contract_blocked">%1$s: Authentifizierte projektbezogene Aktivierungssitzung erforderlich. Ein Reader Key allein reicht nicht aus.</string>
-    <string name="err_activation_firebase_blocked">%1$s: Direkte Firebase-RTDB-URLs (*.firebaseio.com) erfordern eine Firebase-Auth-Sitzung und eine Project ID, die hier nicht konfiguriert sind. Verwende eine NexOra Key-Gen Platform URL (https://host/api/v1) oder eine Supabase-HTTPS-URL nach Sign In.</string>
-    <string name="err_activation_supabase_sign_in">%1$s: Tippe zuerst auf Sign In, um deine Supabase-Sitzung zu authentifizieren, bevor du diesen Reader Key aktivierst.</string>
     <string name="err_reader_key_not_found">Ungültiger Key (in dieser Datenbank nicht gefunden)</string>
     <string name="err_reader_key_disabled">Dieser Key ist deaktiviert</string>
     <string name="err_verification_failed">Überprüfung fehlgeschlagen</string>
@@ -346,29 +344,6 @@
     <string name="tx_type_confirmation">Transaktionsbestätigung</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">Cloud-Konto</string>
-    <string name="row_cloud_auth_title">Supabase-Kontositzung</string>
-    <string name="row_cloud_auth_sub">Mit E-Mail &amp; Passwort anmelden, um bereichsbezogene Tokens auszustellen</string>
-    <string name="cd_cloud_auth_icon">Cloud-Kontositzungssymbol</string>
-    <string name="auth_status_signed_out">Abgemeldet</string>
-    <string name="auth_status_signed_in_fmt">Angemeldet: %1$s</string>
-    <string name="auth_dialog_title">Supabase-Kontositzung</string>
-    <string name="auth_dialog_status_out">Status: Nicht angemeldet</string>
-    <string name="auth_dialog_status_in_fmt">Angemeldet als %1$s (%2$s)</string>
-    <string name="hint_auth_supabase_url">Supabase HTTPS-URL (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">Veröffentlichbarer Supabase- / Anon-Schlüssel</string>
-    <string name="hint_auth_email">Konto-E-Mail</string>
-    <string name="hint_auth_password">Konto-Passwort</string>
-    <string name="btn_auth_sign_in">Anmelden</string>
-    <string name="btn_auth_sign_up">Konto erstellen</string>
-    <string name="btn_auth_sign_out">Abmelden</string>
-    <string name="btn_auth_refresh">Sitzung aktualisieren</string>
-    <string name="toast_auth_signed_in">Supabase-Sitzung authentifiziert und verschlüsselt</string>
-    <string name="toast_auth_signup_confirm">Bestätigungs-E-Mail gesendet. Postfach vor der Anmeldung prüfen</string>
-    <string name="toast_auth_refreshed">Supabase-Sitzungstoken aktualisiert</string>
-    <string name="toast_auth_signed_out">Von Supabase-Sitzung abgemeldet</string>
-    <string name="toast_auth_failed_fmt">Authentifizierung fehlgeschlagen: %1$s</string>
-    <string name="err_auth_fields_required">Supabase-URL, öffentlichen Schlüssel, E-Mail und Passwort eingeben</string>
     <string name="err_project_name_mismatch_fmt">Der eingegebene Projektname stimmt nicht mit dem kanonischen Projekt \"%1$s\" überein. Reader-Key wurde NICHT verbraucht.</string>
     <string name="err_project_name_mismatch">Der eingegebene Projektname stimmt nicht mit dem kanonischen Server-Projekt überein. Reader-Key wurde NICHT verbraucht.</string>
     <string name="err_reader_name_not_configured">Dem Reader-Key fehlt ein serverseitig konfigurierter Reader-Name. Reader-Key wurde NICHT verbraucht.</string>

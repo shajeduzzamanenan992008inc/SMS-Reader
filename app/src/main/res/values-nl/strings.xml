@@ -140,8 +140,6 @@
     <string name="err_project_duplicate">Dit project is al toegevoegd</string>
     <string name="status_verifying">Verifiëren...</string>
     <string name="err_activation_contract_blocked">%1$s: Een geverifieerde activatiesessie met projectbereik is vereist. Een Reader Key alleen kan geen projecttoegang activeren.</string>
-    <string name="err_activation_firebase_blocked">%1$s: Directe Firebase RTDB-URL\'s (*.firebaseio.com) vereisen een Firebase Auth-sessie en Project ID die hier niet zijn geconfigureerd. Gebruik een NexOra Key-Gen Platform-URL (https://host/api/v1) of een Supabase HTTPS-URL na Sign In.</string>
-    <string name="err_activation_supabase_sign_in">%1$s: Tik eerst op Sign In om je Supabase-accountsessie te verifiëren voordat je deze Reader Key activeert.</string>
     <string name="err_reader_key_not_found">Ongeldige sleutel (niet gevonden in deze database)</string>
     <string name="err_reader_key_disabled">Deze sleutel is uitgeschakeld</string>
     <string name="err_verification_failed">Verificatie mislukt</string>
@@ -346,29 +344,6 @@
     <string name="tx_type_confirmation">Transactiebevestiging</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">Cloudaccount</string>
-    <string name="row_cloud_auth_title">Supabase-accountsessie</string>
-    <string name="row_cloud_auth_sub">Meld u aan met e-mailadres &amp; wachtwoord voor beperkte tokens</string>
-    <string name="cd_cloud_auth_icon">Pictogram cloudaccountsessie</string>
-    <string name="auth_status_signed_out">Afgemeld</string>
-    <string name="auth_status_signed_in_fmt">Aangemeld: %1$s</string>
-    <string name="auth_dialog_title">Supabase-accountsessie</string>
-    <string name="auth_dialog_status_out">Status: Niet aangemeld</string>
-    <string name="auth_dialog_status_in_fmt">Aangemeld als %1$s (%2$s)</string>
-    <string name="hint_auth_supabase_url">Supabase HTTPS-URL (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">Openbare / publiceerbare Supabase-sleutel</string>
-    <string name="hint_auth_email">E-mailadres account</string>
-    <string name="hint_auth_password">Wachtwoord account</string>
-    <string name="btn_auth_sign_in">Aanmelden</string>
-    <string name="btn_auth_sign_up">Account aanmaken</string>
-    <string name="btn_auth_sign_out">Afmelden</string>
-    <string name="btn_auth_refresh">Sessie vernieuwen</string>
-    <string name="toast_auth_signed_in">Supabase-sessie geverifieerd en versleuteld</string>
-    <string name="toast_auth_signup_confirm">Bevestigingsmail verzonden. Controleer uw inbox voordat u inlogt</string>
-    <string name="toast_auth_refreshed">Supabase-sessietoken vernieuwd</string>
-    <string name="toast_auth_signed_out">Afgemeld van Supabase-sessie</string>
-    <string name="toast_auth_failed_fmt">Authenticatie mislukt: %1$s</string>
-    <string name="err_auth_fields_required">Voer Supabase-URL, publiceerbare sleutel, e-mail en wachtwoord in</string>
     <string name="err_project_name_mismatch_fmt">Ingevoerde projectnaam komt niet overeen met canoniek project \"%1$s\". Lezersleutel is NIET verbruikt.</string>
     <string name="err_project_name_mismatch">Ingevoerde projectnaam komt niet overeen met canoniek serverproject. Lezersleutel is NIET verbruikt.</string>
     <string name="err_reader_name_not_configured">Lezersleutel mist een op de server ingestelde lezernaam. Lezersleutel is NIET verbruikt.</string>

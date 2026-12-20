@@ -16,54 +16,12 @@
         android:paddingEnd="24dp"
         android:paddingBottom="12dp">
 
-        <!-- Prominent visible Cloud Auth & Language switchers on Onboarding -->
+        <!-- Prominent visible Language switcher on Onboarding -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
+            android:gravity="end|center_vertical"
             android:orientation="horizontal">
-
-            <LinearLayout
-                android:id="@+id/btnAuthLogin"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_glow_chip"
-                android:clickable="true"
-                android:contentDescription="@string/cd_cloud_auth_icon"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:minHeight="48dp"
-                android:orientation="horizontal"
-                android:paddingStart="12dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="8dp">
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_key"
-                    app:tint="@color/nx_mint" />
-
-                <TextView
-                    android:id="@+id/tvAuthLogin"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:maxWidth="140dp"
-                    android:text="@string/btn_auth_sign_in"
-                    android:textColor="@color/nx_text_primary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
 
             <LinearLayout
                 android:id="@+id/btnLangLogin"

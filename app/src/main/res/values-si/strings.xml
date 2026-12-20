@@ -140,8 +140,6 @@
     <string name="err_project_duplicate">මෙම ව්‍යාපෘතිය දැනටමත් එක් කර ඇත</string>
     <string name="status_verifying">සත්‍යාපනය වෙමින්...</string>
     <string name="err_activation_contract_blocked">%1$s: සත්‍යාපිත ව්‍යාපෘති-සීමිත සක්‍රීය කිරීමේ සැසියක් අවශ්‍ය වේ. Reader Key එකකින් පමණක් ව්‍යාපෘති ප්‍රවේශය සක්‍රීය කළ නොහැක.</string>
-    <string name="err_activation_firebase_blocked">%1$s: සෘජු Firebase RTDB URL (*.firebaseio.com) සඳහා මෙහි වින්‍යාස කර නොමැති Firebase Auth සැසියක් සහ Project ID අවශ්‍ය වේ. NexOra Key-Gen Platform URL (https://host/api/v1) හෝ Sign In පසු Supabase HTTPS URL භාවිත කරන්න.</string>
-    <string name="err_activation_supabase_sign_in">%1$s: මෙම Reader Key සක්‍රිය කිරීමට පෙර Sign In ඔබා ඔබගේ Supabase ගිණුම සත්‍යාපනය කරන්න.</string>
     <string name="err_reader_key_not_found">වලංගු නොවන යතුර (මෙම දත්ත ගබඩාවේ හමු නොවීය)</string>
     <string name="err_reader_key_disabled">මෙම යතුර අබල කර ඇත</string>
     <string name="err_verification_failed">සත්‍යාපනය අසාර්ථක විය</string>
@@ -346,29 +344,6 @@
     <string name="tx_type_confirmation">ගනුදෙනු තහවුරුව</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">වලාකුළු ගිණුම</string>
-    <string name="row_cloud_auth_title">Supabase ගිණුම් සැසිය</string>
-    <string name="row_cloud_auth_sub">විෂය පථගත ටෝකන ලබා ගැනීමට විද්‍යුත් තැපෑල සහ මුරපදයෙන් පිවිසෙන්න</string>
-    <string name="cd_cloud_auth_icon">වලාකුළු ගිණුම් සැසි නිරූපකය</string>
-    <string name="auth_status_signed_out">පිටවී ඇත</string>
-    <string name="auth_status_signed_in_fmt">පිවිසී ඇත: %1$s</string>
-    <string name="auth_dialog_title">Supabase ගිණුම් සැසිය</string>
-    <string name="auth_dialog_status_out">තත්ත්වය: පිවිසී නැත</string>
-    <string name="auth_dialog_status_in_fmt">%1$s (%2$s) ලෙස පිවිසී ඇත</string>
-    <string name="hint_auth_supabase_url">Supabase HTTPS ලිපිනය (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">Supabase ප්‍රකාශිත / Anon යතුර</string>
-    <string name="hint_auth_email">ගිණුම් විද්‍යුත් තැපෑල</string>
-    <string name="hint_auth_password">ගිණුම් මුරපදය</string>
-    <string name="btn_auth_sign_in">පිවිසෙන්න</string>
-    <string name="btn_auth_sign_up">ගිණුම සාදන්න</string>
-    <string name="btn_auth_sign_out">පිටවන්න</string>
-    <string name="btn_auth_refresh">සැසිය නැවුම් කරන්න</string>
-    <string name="toast_auth_signed_in">Supabase සැසිය සත්‍යාපනය කර සංකේතනය කරන ලදී</string>
-    <string name="toast_auth_signup_confirm">තහවුරු කිරීමේ විද්‍යුත් තැපෑල යවන ලදී. පිවිසීමට පෙර ඔබගේ එන ලිපි පරීක්ෂා කරන්න</string>
-    <string name="toast_auth_refreshed">Supabase සැසි ටෝකනය නැවුම් කරන ලදී</string>
-    <string name="toast_auth_signed_out">Supabase සැසියෙන් පිටවිය</string>
-    <string name="toast_auth_failed_fmt">සත්‍යාපනය අසාර්ථකයි: %1$s</string>
-    <string name="err_auth_fields_required">Supabase URL, ප්‍රකාශිත යතුර, විද්‍යුත් තැපෑල සහ මුරපදය ඇතුළත් කරන්න</string>
     <string name="err_project_name_mismatch_fmt">ඇතුළත් කළ ව්‍යාපෘති නම සම්මත ව්‍යාපෘතිය \"%1$s\" සමඟ නොගැලපේ. කියවන යතුර භාවිතා නොකළේය.</string>
     <string name="err_project_name_mismatch">ඇතුළත් කළ ව්‍යාපෘති නම සම්මත සේවාදායක ව්‍යාපෘතිය සමඟ නොගැලපේ. කියවන යතුර භාවිතා නොකළේය.</string>
     <string name="err_reader_name_not_configured">කියවන යතුරේ සේවාදායකයේ සැකසූ කියවන නම නොමැත. කියවන යතුර භාවිතා නොකළේය.</string>

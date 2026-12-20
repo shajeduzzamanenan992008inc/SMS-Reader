@@ -140,8 +140,6 @@
     <string name="err_project_duplicate">Dự án này đã được thêm</string>
     <string name="status_verifying">Đang xác minh...</string>
     <string name="err_activation_contract_blocked">%1$s: Cần có phiên kích hoạt phạm vi dự án đã được xác thực. Chỉ riêng Reader Key không thể kích hoạt quyền truy cập dự án.</string>
-    <string name="err_activation_firebase_blocked">%1$s: URL Firebase RTDB trực tiếp (*.firebaseio.com) yêu cầu phiên Firebase Auth và Project ID chưa được cấu hình tại đây. Hãy dùng URL NexOra Key-Gen Platform (https://host/api/v1) hoặc URL HTTPS Supabase sau khi nhấn Sign In.</string>
-    <string name="err_activation_supabase_sign_in">%1$s: Hãy nhấn Sign In trước để xác thực phiên tài khoản Supabase trước khi kích hoạt Reader Key này.</string>
     <string name="err_reader_key_not_found">Khóa không hợp lệ (không tìm thấy trong cơ sở dữ liệu này)</string>
     <string name="err_reader_key_disabled">Khóa này đã bị vô hiệu hóa</string>
     <string name="err_verification_failed">Xác minh thất bại</string>
@@ -342,29 +340,6 @@
     <string name="tx_type_confirmation">Xác nhận giao dịch</string>
 
     <!-- Phase 2.5: Encrypted Supabase Auth, Preflight Validation, Identity & Confirmation -->
-    <string name="section_cloud_account">Tài khoản đám mây</string>
-    <string name="row_cloud_auth_title">Phiên tài khoản Supabase</string>
-    <string name="row_cloud_auth_sub">Đăng nhập bằng email &amp; mật khẩu để cấp mã thông báo giới hạn phạm vi</string>
-    <string name="cd_cloud_auth_icon">Biểu tượng phiên tài khoản đám mây</string>
-    <string name="auth_status_signed_out">Đã đăng xuất</string>
-    <string name="auth_status_signed_in_fmt">Đã đăng nhập: %1$s</string>
-    <string name="auth_dialog_title">Phiên tài khoản Supabase</string>
-    <string name="auth_dialog_status_out">Trạng thái: Chưa đăng nhập</string>
-    <string name="auth_dialog_status_in_fmt">Đăng nhập với %1$s (%2$s)</string>
-    <string name="hint_auth_supabase_url">URL HTTPS Supabase (https://xxx.supabase.co)</string>
-    <string name="hint_auth_publishable_key">Khóa công khai / Anon Supabase</string>
-    <string name="hint_auth_email">Email tài khoản</string>
-    <string name="hint_auth_password">Mật khẩu tài khoản</string>
-    <string name="btn_auth_sign_in">Đăng nhập</string>
-    <string name="btn_auth_sign_up">Tạo tài khoản</string>
-    <string name="btn_auth_sign_out">Đăng xuất</string>
-    <string name="btn_auth_refresh">Làm mới phiên</string>
-    <string name="toast_auth_signed_in">Phiên Supabase đã được xác thực và mã hóa</string>
-    <string name="toast_auth_signup_confirm">Đã gửi email xác nhận. Vui lòng kiểm tra hộp thư trước khi đăng nhập</string>
-    <string name="toast_auth_refreshed">Đã làm mới mã phiên Supabase</string>
-    <string name="toast_auth_signed_out">Đã đăng xuất khỏi phiên Supabase</string>
-    <string name="toast_auth_failed_fmt">Xác thực thất bại: %1$s</string>
-    <string name="err_auth_fields_required">Nhập URL Supabase, khóa công khai, email và mật khẩu</string>
     <string name="err_project_name_mismatch_fmt">Tên dự án đã nhập không khớp với dự án chuẩn \"%1$s\". Khóa Trình đọc KHÔNG bị tiêu thụ.</string>
     <string name="err_project_name_mismatch">Tên dự án đã nhập không khớp với dự án chuẩn trên máy chủ. Khóa Trình đọc KHÔNG bị tiêu thụ.</string>
     <string name="err_reader_name_not_configured">Khóa Trình đọc thiếu Tên Trình đọc do máy chủ cấu hình. Khóa Trình đọc KHÔNG bị tiêu thụ.</string>

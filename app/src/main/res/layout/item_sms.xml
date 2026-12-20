@@ -40,6 +40,7 @@
                 android:id="@+id/tvMethodName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:letterSpacing="0"
                 android:textColor="@color/nx_text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -51,6 +52,7 @@
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:fontFamily="monospace"
+                android:letterSpacing="0"
                 android:maxLines="1"
                 android:tag="nx_mono"
                 android:textColor="@color/nx_text_secondary"
@@ -62,6 +64,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
+                android:letterSpacing="0"
                 android:maxLines="1"
                 android:textColor="@color/nx_text_muted"
                 android:textSize="11sp" />
@@ -71,6 +74,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:letterSpacing="0"
                 android:textColor="@color/nx_text_muted"
                 android:textSize="12sp" />
 
@@ -79,6 +83,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
+                android:letterSpacing="0"
                 android:textColor="@color/nx_primary_cyan"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -94,8 +99,8 @@
                 android:id="@+id/tvAmount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:tag="nx_stat"
+                android:fontFeatureSettings="tnum"
+                android:letterSpacing="0"
                 android:textColor="@color/nx_gold"
                 android:textSize="17sp"
                 android:textStyle="bold" />
@@ -105,6 +110,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
+                android:letterSpacing="0"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
