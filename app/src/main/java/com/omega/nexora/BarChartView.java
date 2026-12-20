@@ -138,9 +138,13 @@ public class BarChartView extends View {
             float top = bottom - bh;
             float r = Math.min(bw / 2, bh / 2);
 
-            if (i == n - 1 || values[i] > 0) {
+            if (i == n - 1) {
                 barGlow.setColor(glowColor);
-                float pad = i == n - 1 ? 3f * d : 1.5f * d;
+                float pad = 3f * d;
+                c.drawRoundRect(cx - bw / 2 - pad, top - pad * 0.5f, cx + bw / 2 + pad, bottom, r + pad, r + pad, barGlow);
+            } else if (values[i] > 0) {
+                barGlow.setColor((inactiveColor & 0x00FFFFFF) | 0x26000000);
+                float pad = 1.5f * d;
                 c.drawRoundRect(cx - bw / 2 - pad, top - pad * 0.5f, cx + bw / 2 + pad, bottom, r + pad, r + pad, barGlow);
             }
 

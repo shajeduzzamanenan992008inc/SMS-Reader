@@ -25,7 +25,7 @@ public final class SmsInbox {
 
     /** Returns how many new SMS were found. */
     public static synchronized int scan(Context ctx) {
-        if (!canRead(ctx)) return 0;
+        if (!canRead(ctx) || !Projects.hasAny(ctx)) return 0;
         long last = Prefs.sp(ctx).getLong(KEY, 0L);
         long now = System.currentTimeMillis();
         if (last == 0L) last = now - 3L * 86400000L;          // first run: look back 3 days
@@ -45,6 +45,7 @@ public final class SmsInbox {
             if (cur == null) return 0;
             int iA = cur.getColumnIndex("address"), iB = cur.getColumnIndex("body"),
                     iD = cur.getColumnIndex("date"), iS = cur.getColumnIndex("sub_id");
+            if (iA < 0 || iB < 0 || iD < 0) return 0;
             while (cur.moveToNext()) {
                 String address = cur.getString(iA);
                 String body = cur.getString(iB);
@@ -52,7 +53,7 @@ public final class SmsInbox {
                 if (date > newest) newest = date;
                 if (address == null || body == null) continue;
                 int slot = 0;
-                if (iS >= 0) slot = SimSlot.fromSubId(ctx, cur.getInt(iS));
+                if (iS >= 0 && !cur.isNull(iS)) slot = SimSlot.fromSubId(ctx, cur.getInt(iS));
                 if (Sync.ingest(ctx, address, body, date, slot)) added++;
             }
         } catch (Exception ignored) {

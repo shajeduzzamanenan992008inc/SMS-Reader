@@ -3,6 +3,7 @@ package com.omega.nexora;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.text.InputType;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
@@ -228,9 +229,10 @@ public final class DashboardDialogs {
         tvErr.setPadding(0, Ui.dp(act, 6), 0, 0);
         box.addView(tvErr);
 
+        ScrollView sv = wrapInScrollView(act, box);
         AlertDialog dlg = new MaterialAlertDialogBuilder(act)
                 .setTitle(R.string.manual_dialog_title)
-                .setView(box)
+                .setView(sv)
                 .setPositiveButton(R.string.btn_save, null)
                 .setNegativeButton(R.string.btn_cancel, null)
                 .create();
@@ -321,15 +323,29 @@ public final class DashboardDialogs {
         etAccount.setText("");
         TextView tvToggleAccount = new TextView(act);
         tvToggleAccount.setText("Show account number");
-        tvToggleAccount.setTextColor(ContextCompat.getColor(act, R.color.nx_text_primary));
-        tvToggleAccount.setPadding(0, Ui.dp(act, 6), 0, Ui.dp(act, 4));
+        tvToggleAccount.setTextColor(ContextCompat.getColor(act, R.color.nx_primary_cyan));
+        tvToggleAccount.setGravity(Gravity.CENTER_VERTICAL);
+        tvToggleAccount.setMinHeight(Ui.dp(act, 48));
+        tvToggleAccount.setPadding(Ui.dp(act, 4), Ui.dp(act, 6), Ui.dp(act, 4), Ui.dp(act, 6));
         final boolean[] accountVisible = new boolean[]{false};
+        final boolean[] accountRevealedOrEdited = new boolean[]{false};
+        final String[] pendingAccount = new String[]{originalAccountNumber};
         tvToggleAccount.setOnClickListener(v -> {
             accountVisible[0] = !accountVisible[0];
             if (accountVisible[0]) {
+                accountRevealedOrEdited[0] = true;
                 etAccount.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                if (etAccount.getText() == null || etAccount.getText().toString().trim().isEmpty()) {
+                    etAccount.setText(pendingAccount[0]);
+                }
                 tvToggleAccount.setText("Hide account number");
             } else {
+                String current = etAccount.getText() != null ? etAccount.getText().toString().trim() : "";
+                if (!current.isEmpty()) {
+                    pendingAccount[0] = current;
+                } else if (accountRevealedOrEdited[0]) {
+                    pendingAccount[0] = "";
+                }
                 etAccount.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
                 etAccount.setText("");
                 tvToggleAccount.setText("Show account number");
@@ -351,13 +367,17 @@ public final class DashboardDialogs {
             etAmount = null;
         }
 
+        ScrollView sv = wrapInScrollView(act, box);
         AlertDialog dlg = new MaterialAlertDialogBuilder(act)
                 .setTitle(R.string.edit_tx_title)
-                .setView(box)
+                .setView(sv)
                 .setPositiveButton(R.string.btn_save, (d, w) -> {
                     final String newFrom = etFrom.getText().toString().trim();
                     final String newRecv = etReceiver.getText().toString().trim();
-                    final String newAcc = etAccount.getText().toString().trim();
+                    final String typedAcc = etAccount.getText() != null ? etAccount.getText().toString().trim() : "";
+                    final String newAcc = resolveEditedAccountNumber(
+                            originalAccountNumber, pendingAccount[0], typedAcc,
+                            accountVisible[0], accountRevealedOrEdited[0]);
                     double parsedAmt = s.amount;
                     if (etAmount != null) {
                         try {
@@ -389,6 +409,7 @@ public final class DashboardDialogs {
                             }
                             final String fErr = remoteErr;
                             act.runOnUiThread(() -> {
+                                if (act.isFinishing() || act.isDestroyed()) return;
                                 if (fErr.isEmpty()) {
                                     Toast.makeText(act, R.string.toast_tx_updated, Toast.LENGTH_SHORT).show();
                                 } else {
@@ -500,9 +521,10 @@ public final class DashboardDialogs {
         if (filter.minAmount > 0.0) etMinAmt.setText(Ui.money(filter.minAmount));
         box.addView(etMinAmt);
 
+        ScrollView sv = wrapInScrollView(act, box);
         AlertDialog dlg = new MaterialAlertDialogBuilder(act)
                 .setTitle(R.string.filter_dialog_title)
-                .setView(box)
+                .setView(sv)
                 .setPositiveButton(R.string.btn_apply_filters, (d, w) -> {
                     filter.projectId = projIds.get(Math.max(0, spProj.getSelectedItemPosition()));
                     filter.provider = provIds[Math.max(0, spProv.getSelectedItemPosition())];
@@ -606,6 +628,7 @@ public final class DashboardDialogs {
             final int rDel = remoteDeleted;
             final int rFail = remoteSkippedOrFailed;
             act.runOnUiThread(() -> {
+                if (act.isFinishing() || act.isDestroyed()) return;
                 if (rDel == 0 && !alsoDeleteLocal && rFail > 0) {
                     Toast.makeText(act, R.string.toast_remote_delete_unsupported, Toast.LENGTH_LONG).show();
                 } else {
@@ -620,15 +643,55 @@ public final class DashboardDialogs {
         t.start();
     }
 
+    /**
+     * Resolves the saved accountNumber without silently wiping an existing value when the field
+     * stays masked/untouched. Clears only when the user explicitly revealed and emptied it.
+     */
+    static String resolveEditedAccountNumber(
+            String originalAccountNumber,
+            String pendingAccountValue,
+            String typedText,
+            boolean isVisible,
+            boolean wasRevealed) {
+        String safeOrig = originalAccountNumber != null ? originalAccountNumber : "";
+        String safePending = pendingAccountValue != null ? pendingAccountValue : safeOrig;
+        String safeTyped = typedText != null ? typedText.trim() : "";
+        if (!safeTyped.isEmpty()) {
+            return safeTyped;
+        }
+        if (isVisible) {
+            return "";
+        }
+        if (wasRevealed) {
+            return safePending;
+        }
+        return safeOrig;
+    }
+
+    private static ScrollView wrapInScrollView(Context ctx, View content) {
+        ScrollView sv = new ScrollView(ctx);
+        sv.setFillViewport(true);
+        sv.addView(content);
+        return sv;
+    }
+
     private static EditText styledInput(Context ctx, int hintRes, int inputType) {
         EditText et = new EditText(ctx);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Ui.dp(ctx, 8);
+        et.setLayoutParams(lp);
         et.setHint(hintRes);
         et.setInputType(inputType);
         et.setSingleLine(true);
         et.setMinHeight(Ui.dp(ctx, 48));
         et.setTextColor(ContextCompat.getColor(ctx, R.color.nx_text_primary));
-        et.setHintTextColor(ContextCompat.getColor(ctx, R.color.nx_text_muted));
+        et.setHintTextColor(ContextCompat.getColor(ctx, R.color.nx_text_hint));
         et.setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 8), Ui.dp(ctx, 12), Ui.dp(ctx, 8));
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            et.setTextCursorDrawable(R.drawable.bg_cursor_cyan);
+        }
         GlowStyleHelper.attachInputFocusGlow(et, null);
         return et;
     }

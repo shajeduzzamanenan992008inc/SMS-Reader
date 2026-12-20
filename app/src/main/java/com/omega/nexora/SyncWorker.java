@@ -80,8 +80,9 @@ public class SyncWorker extends Worker {
             return Result.failure();
         }
 
-        // Check max retry count
-        if (retryCount >= MAX_RETRY_COUNT) {
+        // Check max retry count (combine explicit input extra with WorkManager run attempt count)
+        int effectiveAttempt = Math.max(retryCount, getRunAttemptCount());
+        if (effectiveAttempt >= MAX_RETRY_COUNT) {
             setWorkerStatus(app, "MAX_RETRIES_EXCEEDED");
             return Result.failure();
         }

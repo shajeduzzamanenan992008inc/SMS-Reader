@@ -40,32 +40,40 @@
                 <TextView
                     android:id="@+id/tvPrjName"
                     style="@style/IosRowTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
 
                 <TextView
                     android:id="@+id/tvPrjHost"
                     style="@style/IosRowSub"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:ellipsize="end"
                     android:fontFamily="monospace"
+                    android:maxLines="1"
                     android:tag="nx_mono"
                     android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/tvPrjIdentity"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:textColor="@color/nx_text_secondary"
                     android:textSize="11sp" />
 
                 <TextView
                     android:id="@+id/tvPrjFilter"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:textColor="@color/nx_primary_cyan"
                     android:textSize="12sp" />
             </LinearLayout>

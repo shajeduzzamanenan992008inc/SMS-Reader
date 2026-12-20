@@ -128,7 +128,7 @@
                 app:cardBackgroundColor="@color/nx_cta_bg"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="6dp"
-                app:strokeColor="@color/nx_aqua_glow"
+                app:strokeColor="@color/nx_glow_stroke_strong"
                 app:strokeWidth="1.2dp">
 
                 <LinearLayout
@@ -200,14 +200,19 @@
 
                 <TextView
                     android:id="@+id/tvToday"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
+                    android:maxLines="1"
                     android:tag="nx_stat_gradient"
                     android:text="@string/default_zero"
                     android:textColor="#E9FBFF"
                     android:textSize="48sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    app:autoSizeMaxTextSize="48sp"
+                    app:autoSizeMinTextSize="26sp"
+                    app:autoSizeStepGranularity="2sp"
+                    app:autoSizeTextType="uniform" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -369,15 +374,20 @@
 
                     <TextView
                         android:id="@+id/tvTaka"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:fontFamily="monospace"
+                        android:maxLines="1"
                         android:tag="nx_stat_gradient"
                         android:text="@string/default_currency_zero"
                         android:textColor="@color/nx_gold"
                         android:textSize="22sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        app:autoSizeMaxTextSize="22sp"
+                        app:autoSizeMinTextSize="14sp"
+                        app:autoSizeStepGranularity="1sp"
+                        app:autoSizeTextType="uniform" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

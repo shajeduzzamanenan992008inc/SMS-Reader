@@ -2,7 +2,9 @@ package com.omega.nexora;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -102,7 +104,12 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
     @NonNull
     @Override
     public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new VH(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_sms, parent, false));
+        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_sms, parent, false);
+        TypedValue tv = new TypedValue();
+        if (parent.getContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) {
+            v.setForeground(ContextCompat.getDrawable(parent.getContext(), tv.resourceId));
+        }
+        return new VH(v);
     }
 
     @Override
@@ -140,13 +147,15 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
 
         boolean isSelected = selectionMode && selectedIds.contains(s.id);
         h.method.setText(isSelected ? "\u2713" : (mn.isEmpty() ? "" : mn.substring(0, 1).toUpperCase(Locale.ROOT)));
-        h.method.setTypeface(NexoraTypography.getOrbitron(ctx, true));
+        h.method.setTypeface(isSelected
+                ? Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+                : NexoraTypography.getOrbitron(ctx, true));
         h.method.setLetterSpacing(0f);
         GradientDrawable circle = new GradientDrawable();
         circle.setShape(GradientDrawable.OVAL);
         int mColor = isSelected ? ContextCompat.getColor(ctx, R.color.nx_primary_cyan) : Color.parseColor(Ui.methodColor(s.method));
         circle.setColor(mColor);
-        circle.setStroke(Math.max(1, Ui.dp(ctx, 1)), (mColor & 0x00FFFFFF) | 0x88FFFFFF);
+        circle.setStroke(Math.max(1, Ui.dp(ctx, 1)), 0x66FFFFFF);
         h.method.setBackground(circle);
         h.method.setPadding(0, 0, 0, 0);
         h.itemView.setBackgroundColor(isSelected

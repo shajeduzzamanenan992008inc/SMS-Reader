@@ -165,7 +165,7 @@
                     app:iconGravity="textStart"
                     app:iconPadding="8dp"
                     app:iconTint="@color/nx_cta_text"
-                    app:strokeColor="@color/nx_aqua_glow"
+                    app:strokeColor="@color/nx_glow_stroke_strong"
                     app:strokeWidth="1.2dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

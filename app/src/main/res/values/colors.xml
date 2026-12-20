@@ -35,6 +35,7 @@
     <color name="nx_text_primary">#06202A</color>
     <color name="nx_text_secondary">#284B59</color>
     <color name="nx_text_muted">#527584</color>
+    <color name="nx_text_hint">#7A96A3</color>
 
     <!-- Charts, Hero Card, Chips & Controls -->
     <color name="nx_bar_inactive">#C5DCE5</color>

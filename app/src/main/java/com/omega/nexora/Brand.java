@@ -67,10 +67,10 @@ public final class Brand {
     private static final String H3 = "aa08540e83ebc533";
     private static final String H4 = "788ea630d077536a";
 
-    /** Production release certificate SHA-256 (lowercase hex, no colons). Empty = not configured.
-     * To configure: run `keytool -list -v -keystore <release.keystore> -alias <alias>`
-     * and copy the SHA256 fingerprint (remove colons, lowercase). */
-    private static final String CERT = "";
+    /** Production release certificate SHA-256 (lowercase hex, no colons).
+     * Normalized from: 47:E7:42:B4:90:95:B2:7C:C6:DB:7E:D8:19:DA:EE:3C:49:51:36:7D:A6:1E:68:E1:B8:F0:E4:D9:2D:F8:AC:B3 */
+    private static final String CERT =
+            "47e742b49095b27cc6db7ed819daee3c4951367da61e68e1b8f0e4d92df8acb3";
 
     /** Validates that CERT is configured for release builds. Call during app startup. */
     public static void validateReleaseCertOrThrow(Context ctx) {

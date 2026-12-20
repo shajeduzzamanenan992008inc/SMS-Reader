@@ -148,7 +148,7 @@ public final class GlowStyleHelper {
         return anim;
     }
 
-    /** Attaches an animated focus glow halo to EditText containers or direct EditTexts. */
+    /** Attaches a calm border and icon focus highlight to EditText containers or direct EditTexts. */
     public static void attachInputFocusGlow(EditText input, View containerOverride) {
         if (input == null) return;
         final View target = containerOverride != null ? containerOverride : input;
@@ -156,15 +156,6 @@ public final class GlowStyleHelper {
         tintInputIcon(target, input.hasFocus());
 
         input.setOnFocusChangeListener((v, hasFocus) -> {
-            Context ctx = v.getContext();
-            if (!MotionHelper.isReducedMotion(ctx)) {
-                target.animate()
-                        .scaleX(hasFocus ? 1.015f : 1f)
-                        .scaleY(hasFocus ? 1.015f : 1f)
-                        .setDuration(180L)
-                        .setInterpolator(MotionHelper.easeOutExpo())
-                        .start();
-            }
             applyInputDrawableState(target, hasFocus);
             tintInputIcon(target, hasFocus);
         });
@@ -176,17 +167,12 @@ public final class GlowStyleHelper {
         GradientDrawable gd = new GradientDrawable();
         gd.setCornerRadius(Ui.dp(ctx, 14));
         gd.setColor(ContextCompat.getColor(ctx, R.color.nx_input_bg));
-        int strokeColor = ContextCompat.getColor(ctx,
-                focused ? R.color.nx_electric_cyan : R.color.nx_glow_stroke);
-        gd.setStroke(Math.max(1, Math.round(Ui.dp(ctx, 1) * (focused ? 2f : 1.2f))), strokeColor);
+        int strokeColor = focused
+                ? withAlpha(ContextCompat.getColor(ctx, R.color.nx_primary_cyan), dark ? 200 : 230)
+                : ContextCompat.getColor(ctx, R.color.nx_input_stroke);
+        gd.setStroke(Math.max(1, Math.round(Ui.dp(ctx, 1) * (focused ? 1.5f : 1f))), strokeColor);
         target.setBackground(gd);
-        if (android.os.Build.VERSION.SDK_INT >= 28) {
-            int glow = ContextCompat.getColor(ctx,
-                    dark ? R.color.nx_electric_cyan : R.color.nx_primary_cyan);
-            target.setOutlineAmbientShadowColor(glow);
-            target.setOutlineSpotShadowColor(glow);
-            target.setElevation(Ui.dp(ctx, focused ? (dark ? 6 : 4) : 1));
-        }
+        target.setElevation(0f);
     }
 
     private static void tintInputIcon(View container, boolean focused) {
@@ -195,7 +181,7 @@ public final class GlowStyleHelper {
         if (iconView instanceof ImageView) {
             Context ctx = container.getContext();
             int tint = ContextCompat.getColor(ctx,
-                    focused ? R.color.nx_aqua_glow : R.color.nx_electric_cyan);
+                    focused ? R.color.nx_primary_cyan : R.color.nx_text_muted);
             ImageViewCompat.setImageTintList((ImageView) iconView, ColorStateList.valueOf(tint));
         }
     }

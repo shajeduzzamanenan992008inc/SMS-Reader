@@ -2,6 +2,7 @@ package com.omega.nexora;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -11,8 +12,10 @@ import org.junit.Test;
 public class BrandPolicyTest {
 
     @Test
-    public void releasePinningExplicitlyReportsNotConfiguredWhenCertEmpty() {
-        assertFalse(Brand.isReleasePinningActive());
+    public void releasePinningIsActiveAndEmptyCertStillReportsNotConfigured() {
+        assertTrue(Brand.isReleasePinningActive());
+        assertTrue(Brand.isValidReleaseFingerprint(
+                "47e742b49095b27cc6db7ed819daee3c4951367da61e68e1b8f0e4d92df8acb3"));
         assertEquals(
                 Brand.IntegrityStatus.RELEASE_CERTIFICATE_NOT_CONFIGURED,
                 Brand.evaluateReleasePolicy(false, "", "abcdef123456")

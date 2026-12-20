@@ -137,7 +137,6 @@ public final class Sync {
     private static SyncResult flushLocked(Context ctx) {
         Api.initAuthContext(ctx);
         Context loc = LocaleManager.wrap(ctx);
-        try { SmsInbox.scan(ctx); } catch (Exception ignored) { }
 
         Brand.IntegrityStatus brandStatus = Brand.status(ctx);
         if (brandStatus == Brand.IntegrityStatus.RELEASE_CERTIFICATE_NOT_CONFIGURED) {
@@ -167,6 +166,12 @@ public final class Sync {
             Prefs.setError(ctx, m);
             return new SyncResult(false, m);
         }
+
+        try {
+            if (SmsInbox.scan(ctx) > 0) {
+                snapshot = Store.all(ctx);
+            }
+        } catch (Exception ignored) { }
 
         int sent = 0;
         List<String> errors = new ArrayList<>();

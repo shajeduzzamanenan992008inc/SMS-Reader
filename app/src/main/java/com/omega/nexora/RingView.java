@@ -77,7 +77,10 @@ public class RingView extends View {
 
     @Override
     protected void onDetachedFromWindow() {
-        if (animator != null) animator.cancel();
+        if (animator != null) {
+            animator.cancel();
+            animator = null;
+        }
         super.onDetachedFromWindow();
     }
 

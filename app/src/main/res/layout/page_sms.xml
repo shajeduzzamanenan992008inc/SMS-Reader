@@ -96,6 +96,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:background="@null"
+            android:ellipsize="end"
             android:hint="@string/hint_search_sms"
             android:imeOptions="actionSearch"
             android:inputType="text"
@@ -103,7 +104,8 @@
             android:singleLine="true"
             android:textAlignment="viewStart"
             android:textColor="@color/nx_text_primary"
-            android:textColorHint="@color/nx_text_muted"
+            android:textColorHint="@color/nx_text_hint"
+            android:textCursorDrawable="@drawable/bg_cursor_cyan"
             android:textSize="15sp" />
     </LinearLayout>
 

@@ -62,10 +62,12 @@
             android:layout_height="wrap_content"
             android:background="@drawable/bg_input"
             android:gravity="center_vertical"
-            android:minHeight="52dp"
+            android:minHeight="58dp"
             android:orientation="horizontal"
             android:paddingStart="12dp"
-            android:paddingEnd="14dp">
+            android:paddingTop="4dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="4dp">
 
             <ImageView
                 android:layout_width="18dp"
@@ -74,24 +76,51 @@
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_bolt"
                 android:tag="nx_input_icon"
-                app:tint="@color/nx_electric_cyan" />
+                app:tint="@color/nx_text_muted" />
 
-            <EditText
-                android:id="@+id/etPName"
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="@null"
-                android:hint="@string/hint_project_name"
-                android:inputType="textCapWords"
-                android:minHeight="48dp"
-                android:paddingTop="10dp"
-                android:paddingBottom="10dp"
-                android:singleLine="true"
-                android:textAlignment="viewStart"
-                android:textColor="@color/nx_text_primary"
-                android:textColorHint="@color/nx_text_muted"
-                android:textSize="15sp" />
+                android:minHeight="52dp">
+
+                <TextView
+                    android:id="@+id/tvHintPName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical|start"
+                    android:ellipsize="end"
+                    android:importantForAccessibility="no"
+                    android:maxLines="1"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
+                    android:singleLine="true"
+                    android:text="@string/hint_project_name"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/nx_text_hint"
+                    android:textSize="14sp" />
+
+                <EditText
+                    android:id="@+id/etPName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:ellipsize="end"
+                    android:gravity="bottom|start"
+                    android:hint="@string/hint_project_name"
+                    android:inputType="textCapWords"
+                    android:minHeight="50dp"
+                    android:paddingStart="2dp"
+                    android:paddingTop="18dp"
+                    android:paddingEnd="2dp"
+                    android:paddingBottom="7dp"
+                    android:singleLine="true"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/nx_text_primary"
+                    android:textColorHint="@color/nx_text_hint"
+                    android:textCursorDrawable="@drawable/bg_cursor_cyan"
+                    android:textSize="14.5sp" />
+            </FrameLayout>
         </LinearLayout>
 
         <LinearLayout
@@ -108,10 +137,12 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_input"
                 android:gravity="center_vertical"
-                android:minHeight="52dp"
+                android:minHeight="58dp"
                 android:orientation="horizontal"
                 android:paddingStart="12dp"
-                android:paddingEnd="14dp">
+                android:paddingTop="4dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="4dp">
 
                 <ImageView
                     android:layout_width="18dp"
@@ -120,25 +151,52 @@
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_language"
                     android:tag="nx_input_icon"
-                    app:tint="@color/nx_electric_cyan" />
+                    app:tint="@color/nx_text_muted" />
 
-                <EditText
-                    android:id="@+id/etPUrl"
+                <FrameLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:background="@null"
-                    android:hint="@string/hint_db_url"
-                    android:inputType="textUri"
-                    android:minHeight="48dp"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="10dp"
-                    android:singleLine="true"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/nx_text_primary"
-                    android:textColorHint="@color/nx_text_muted"
-                    android:textDirection="ltr"
-                    android:textSize="15sp" />
+                    android:minHeight="52dp">
+
+                    <TextView
+                        android:id="@+id/tvHintPUrl"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical|start"
+                        android:ellipsize="end"
+                        android:importantForAccessibility="no"
+                        android:maxLines="1"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp"
+                        android:singleLine="true"
+                        android:text="@string/hint_db_url"
+                        android:textAlignment="viewStart"
+                        android:textColor="@color/nx_text_hint"
+                        android:textSize="14sp" />
+
+                    <EditText
+                        android:id="@+id/etPUrl"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@null"
+                        android:ellipsize="end"
+                        android:gravity="bottom|start"
+                        android:hint="@string/hint_db_url"
+                        android:inputType="textUri"
+                        android:minHeight="50dp"
+                        android:paddingStart="2dp"
+                        android:paddingTop="18dp"
+                        android:paddingEnd="2dp"
+                        android:paddingBottom="7dp"
+                        android:singleLine="true"
+                        android:textAlignment="viewStart"
+                        android:textColor="@color/nx_text_primary"
+                        android:textColorHint="@color/nx_text_hint"
+                        android:textCursorDrawable="@drawable/bg_cursor_cyan"
+                        android:textDirection="ltr"
+                        android:textSize="14.5sp" />
+                </FrameLayout>
             </LinearLayout>
 
             <!-- Control 3: Reader Key -->
@@ -149,10 +207,12 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_input"
                 android:gravity="center_vertical"
-                android:minHeight="52dp"
+                android:minHeight="58dp"
                 android:orientation="horizontal"
                 android:paddingStart="12dp"
-                android:paddingEnd="14dp">
+                android:paddingTop="4dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="4dp">
 
                 <ImageView
                     android:layout_width="18dp"
@@ -161,27 +221,52 @@
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_key"
                     android:tag="nx_input_icon"
-                    app:tint="@color/nx_electric_cyan" />
+                    app:tint="@color/nx_text_muted" />
 
-                <EditText
-                    android:id="@+id/etPKey"
+                <FrameLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:background="@null"
-                    android:fontFamily="monospace"
-                    android:hint="@string/hint_reader_key"
-                    android:inputType="textCapCharacters|textNoSuggestions"
-                    android:minHeight="48dp"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="10dp"
-                    android:singleLine="true"
-                    android:tag="nx_mono"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/nx_text_primary"
-                    android:textColorHint="@color/nx_text_muted"
-                    android:textDirection="ltr"
-                    android:textSize="15sp" />
+                    android:minHeight="52dp">
+
+                    <TextView
+                        android:id="@+id/tvHintPKey"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical|start"
+                        android:ellipsize="end"
+                        android:importantForAccessibility="no"
+                        android:maxLines="1"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp"
+                        android:singleLine="true"
+                        android:text="@string/hint_reader_key"
+                        android:textAlignment="viewStart"
+                        android:textColor="@color/nx_text_hint"
+                        android:textSize="14sp" />
+
+                    <EditText
+                        android:id="@+id/etPKey"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@null"
+                        android:ellipsize="end"
+                        android:gravity="bottom|start"
+                        android:hint="@string/hint_reader_key"
+                        android:inputType="textCapCharacters|textNoSuggestions"
+                        android:minHeight="50dp"
+                        android:paddingStart="2dp"
+                        android:paddingTop="18dp"
+                        android:paddingEnd="2dp"
+                        android:paddingBottom="7dp"
+                        android:singleLine="true"
+                        android:textAlignment="viewStart"
+                        android:textColor="@color/nx_text_primary"
+                        android:textColorHint="@color/nx_text_hint"
+                        android:textCursorDrawable="@drawable/bg_cursor_cyan"
+                        android:textDirection="ltr"
+                        android:textSize="14.5sp" />
+                </FrameLayout>
             </LinearLayout>
         </LinearLayout>
 

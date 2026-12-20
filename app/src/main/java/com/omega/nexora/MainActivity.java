@@ -403,8 +403,7 @@ public class MainActivity extends AppCompatActivity {
                     splashOverlay, splashEmblem, startupProgress, footerContainer, null);
             if (!Projects.hasAny(this)) {
                 MotionHelper.animateEmblemPop(ivLoginLogo);
-                MotionHelper.animateRowEntrance(findViewById(R.id.tvLoginTitle), 0);
-                MotionHelper.animateRowEntrance(findViewById(R.id.btnAddFirst), 2);
+                MotionHelper.animateRowEntrance(findViewById(R.id.cardLogin), 0);
             }
         } else if (footerContainer != null) {
             footerContainer.setVisibility(View.VISIBLE);
@@ -644,7 +643,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void animateDashboardEntrance() {
-        int[] cardIds = {R.id.heroCard, R.id.cardUnused, R.id.cardUsed, R.id.cardWeekly, R.id.cardAmount, R.id.cardPending};
+        int[] cardIds = {R.id.heroCard, R.id.cardUnused, R.id.cardUsed, R.id.cardWeekly,
+                R.id.cardAmount, R.id.cardPending, R.id.cardDbTelemetry};
         for (int idx = 0; idx < cardIds.length; idx++) {
             MotionHelper.animateRowEntrance(findViewById(cardIds[idx]), idx);
         }
@@ -723,7 +723,10 @@ public class MainActivity extends AppCompatActivity {
         etSearchLang.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
         etSearchLang.setBackgroundResource(R.drawable.bg_input);
         etSearchLang.setTextColor(ContextCompat.getColor(this, R.color.nx_text_primary));
-        etSearchLang.setHintTextColor(ContextCompat.getColor(this, R.color.nx_text_muted));
+        etSearchLang.setHintTextColor(ContextCompat.getColor(this, R.color.nx_text_hint));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            etSearchLang.setTextCursorDrawable(R.drawable.bg_cursor_cyan);
+        }
         GlowStyleHelper.attachInputFocusGlow(etSearchLang, null);
         container.addView(etSearchLang);
 
@@ -855,14 +858,20 @@ public class MainActivity extends AppCompatActivity {
         View boxName = v.findViewById(R.id.boxPName);
         View boxUrl = v.findViewById(R.id.boxPUrl);
         View boxKey = v.findViewById(R.id.boxPKey);
+        TextView tvHintName = v.findViewById(R.id.tvHintPName);
+        TextView tvHintUrl = v.findViewById(R.id.tvHintPUrl);
+        TextView tvHintKey = v.findViewById(R.id.tvHintPKey);
         if (existing != null) {
             etName.setText(existing.name);
             v.findViewById(R.id.boxConn).setVisibility(existing.requiresReauth ? View.VISIBLE : View.GONE);
         }
-        GlowStyleHelper.attachInputFocusGlow(etName, boxName);
-        GlowStyleHelper.attachInputFocusGlow(etUrl, boxUrl);
-        GlowStyleHelper.attachInputFocusGlow(etKey, boxKey);
         NexoraTypography.applyToTree(v);
+        final FuturisticFieldEffect.Controller fxName =
+                FuturisticFieldEffect.attach(boxName, etName, tvHintName, 0, false);
+        final FuturisticFieldEffect.Controller fxUrl =
+                FuturisticFieldEffect.attach(boxUrl, etUrl, tvHintUrl, 1, false);
+        final FuturisticFieldEffect.Controller fxKey =
+                FuturisticFieldEffect.attach(boxKey, etKey, tvHintKey, 2, true);
         MotionHelper.animateRowEntrance(v.findViewById(R.id.projectDialogAccent), 0);
         MotionHelper.animateRowEntrance(boxName, 1);
         if (existing == null || existing.requiresReauth) {
@@ -977,6 +986,7 @@ public class MainActivity extends AppCompatActivity {
                         FirebaseProjectAdd.AddOutcome outcome =
                                 FirebaseProjectAdd.addProject(MainActivity.this, name, rawConn, key);
                         runOnUiThread(() -> {
+                            if (isFinishing() || isDestroyed()) return;
                             if (pbVerifying != null) pbVerifying.setVisibility(View.GONE);
                             if (outcome.result.isActivated() && outcome.project != null) {
                                 lastProjSig = ""; lastListSig = "";
@@ -1079,6 +1089,7 @@ public class MainActivity extends AppCompatActivity {
                         msg = getString(R.string.err_verification_failed);
                     }
                     runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
                         if (pbVerifying != null) pbVerifying.setVisibility(View.GONE);
                         if (ok) {
                             if (existing != null) {
@@ -1170,6 +1181,11 @@ public class MainActivity extends AppCompatActivity {
                     });
                 }).start();
             });
+        });
+        dlg.setOnDismissListener(d -> {
+            fxName.cancel();
+            fxUrl.cancel();
+            fxKey.cancel();
         });
         dlg.show();
         GlowStyleHelper.styleDialog(dlg);
@@ -1307,6 +1323,7 @@ public class MainActivity extends AppCompatActivity {
             syncing.set(false);
             final SyncResult fr = r;
             runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
                 MotionHelper.stopSyncSpin(syncSpinAnim, ivSyncIcon);
                 syncSpinAnim = null;
                 renderAll();
@@ -1746,8 +1763,10 @@ public class MainActivity extends AppCompatActivity {
         if (s.isPayment()) {
             b.setPositiveButton(R.string.btn_copy_trx, (d, w) -> {
                 ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                cm.setPrimaryClip(ClipData.newPlainText("trx", s.trx));
-                toast(getString(R.string.toast_copied));
+                if (cm != null) {
+                    cm.setPrimaryClip(ClipData.newPlainText("trx", s.trx));
+                    toast(getString(R.string.toast_copied));
+                }
             });
         }
         AlertDialog dlg = b.show();

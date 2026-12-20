@@ -40,7 +40,9 @@
                 android:id="@+id/tvMethodName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
                 android:letterSpacing="0"
+                android:maxLines="1"
                 android:textColor="@color/nx_text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -83,7 +85,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
+                android:ellipsize="end"
                 android:letterSpacing="0"
+                android:maxLines="1"
                 android:textColor="@color/nx_primary_cyan"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -101,6 +105,7 @@
                 android:layout_height="wrap_content"
                 android:fontFeatureSettings="tnum"
                 android:letterSpacing="0"
+                android:maxLines="1"
                 android:textColor="@color/nx_gold"
                 android:textSize="17sp"
                 android:textStyle="bold" />
