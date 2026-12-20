@@ -537,7 +537,7 @@ public final class DashboardDialogs {
         etAccount.setText("");
         TextView tvToggleAccount = new TextView(act);
         tvToggleAccount.setText("Show account number");
-        tvToggleAccount.setTextColor(ContextCompat.getColor(act, R.color.neon_text_primary));
+        tvToggleAccount.setTextColor(ContextCompat.getColor(act, R.color.nx_text_primary));
         tvToggleAccount.setPadding(0, Ui.dp(act, 6), 0, Ui.dp(act, 4));
         final boolean[] accountVisible = new boolean[]{false};
         tvToggleAccount.setOnClickListener(v -> {
