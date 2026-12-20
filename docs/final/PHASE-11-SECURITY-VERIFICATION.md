@@ -18,7 +18,7 @@
 
 ## 2. P0 — Live Firebase Production Security Audit (Read-Only, Zero Writes)
 
-Target host: `https://rh-esports-1f458-default-rtdb.firebaseio.com`
+Target host: `https://<target-firebase-rtdb>.firebaseio.com`
 
 | Read-Only Probe | HTTP Status | Meaning & Distinction |
 | --- | ---: | --- |

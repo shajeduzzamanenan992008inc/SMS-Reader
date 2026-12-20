@@ -191,7 +191,7 @@ public class ReaderActivationAndDialogTest {
 
     @Test
     public void unauthenticatedActivationFailsClosedWithZeroNetworkRequests() {
-        ReaderActivation.Result res = ReaderActivation.verify(sentinelBaseUrl, "RH-ALPHA-01", "", "");
+        ReaderActivation.Result res = ReaderActivation.verify(sentinelBaseUrl, "NX-ALPHA-01", "", "");
         assertFalse(res.isActivated());
         assertEquals(ReaderActivation.Status.ACTIVATION_CONTRACT_BLOCKED, res.status);
         assertEquals(ReaderActivation.CODE_ACTIVATION_BLOCKED, res.errorCode);
@@ -200,7 +200,7 @@ public class ReaderActivationAndDialogTest {
 
     @Test
     public void invalidReaderKeysAndPathTraversalRejectedBeforeNetwork() {
-        for (String badKey : new String[]{"", "ab", "../evil", "a/b", "RH-1?auth=foo", "RH 12345"}) {
+        for (String badKey : new String[]{"", "ab", "../evil", "a/b", "NX-1?auth=foo", "NX 12345"}) {
             ReaderActivation.Result res = ReaderActivation.verify(sentinelBaseUrl, badKey, "proj-alpha", "tok-123");
             assertEquals(ReaderActivation.Status.INVALID_KEY_FORMAT, res.status);
         }
@@ -210,11 +210,11 @@ public class ReaderActivationAndDialogTest {
     @Test
     public void legacyUnauthenticatedReaderApisFailClosed() {
         SecurityException e1 = assertThrows(SecurityException.class,
-                () -> Api.isReaderActive(sentinelBaseUrl, "RH-ALPHA-01"));
+                () -> Api.isReaderActive(sentinelBaseUrl, "NX-ALPHA-01"));
         assertTrue(e1.getMessage().contains(BackendAuthorization.CODE_ACTIVATION_BLOCKED));
 
         SecurityException e2 = assertThrows(SecurityException.class,
-                () -> Api.sendHeartbeat(sentinelBaseUrl, "RH-ALPHA-01", "17/12/2026 02:00:00"));
+                () -> Api.sendHeartbeat(sentinelBaseUrl, "NX-ALPHA-01", "17/12/2026 02:00:00"));
         assertTrue(e2.getMessage().contains(BackendAuthorization.CODE_ACTIVATION_BLOCKED));
 
         assertEquals(0, capturedRequests.size());
@@ -225,35 +225,35 @@ public class ReaderActivationAndDialogTest {
         nextResponseStatus = 200;
         nextResponseBody = "{\"active\":true,\"lastSeen\":1794531000000}";
         ReaderActivation.Result okRes = ReaderActivation.verify(
-                sentinelBaseUrl, "RH-ALPHA-01", "proj-alpha", "token-alpha");
+                sentinelBaseUrl, "NX-ALPHA-01", "proj-alpha", "token-alpha");
         assertTrue(okRes.isActivated());
         assertEquals(1, capturedRequests.size());
-        assertEquals("/projects/proj-alpha/readers/RH-ALPHA-01.json", capturedRequests.get(0).path);
+        assertEquals("/projects/proj-alpha/readers/NX-ALPHA-01.json", capturedRequests.get(0).path);
         assertEquals("auth=token-alpha", capturedRequests.get(0).query);
 
         nextResponseBody = "{\"active\":false}";
         ReaderActivation.Result disabledRes = ReaderActivation.verify(
-                sentinelBaseUrl, "RH-ALPHA-02", "proj-alpha", "token-alpha");
+                sentinelBaseUrl, "NX-ALPHA-02", "proj-alpha", "token-alpha");
         assertEquals(ReaderActivation.Status.KEY_DISABLED, disabledRes.status);
 
         nextResponseBody = "null";
         ReaderActivation.Result missingRes = ReaderActivation.verify(
-                sentinelBaseUrl, "RH-MISSING", "proj-alpha", "token-alpha");
+                sentinelBaseUrl, "NX-MISSING", "proj-alpha", "token-alpha");
         assertEquals(ReaderActivation.Status.KEY_NOT_FOUND, missingRes.status);
 
         nextResponseStatus = 401;
         nextResponseBody = "{\"error\":\"Permission denied\"}";
         ReaderActivation.Result deniedRes = ReaderActivation.verify(
-                sentinelBaseUrl, "RH-ALPHA-01", "proj-alpha", "token-revoked");
+                sentinelBaseUrl, "NX-ALPHA-01", "proj-alpha", "token-revoked");
         assertEquals(ReaderActivation.Status.ACTIVATION_CONTRACT_BLOCKED, deniedRes.status);
 
         nextResponseStatus = 200;
         nextResponseBody = "true";
-        assertTrue(Api.isReaderActive(sentinelBaseUrl, "proj-alpha", "RH-ALPHA-01", "token-alpha"));
-        Api.sendHeartbeat(sentinelBaseUrl, "proj-alpha", "RH-ALPHA-01", "17/12/2026 02:05:00", "token-alpha");
+        assertTrue(Api.isReaderActive(sentinelBaseUrl, "proj-alpha", "NX-ALPHA-01", "token-alpha"));
+        Api.sendHeartbeat(sentinelBaseUrl, "proj-alpha", "NX-ALPHA-01", "17/12/2026 02:05:00", "token-alpha");
         CapturedRequest hbReq = capturedRequests.get(capturedRequests.size() - 1);
         assertEquals("PUT", hbReq.method);
-        assertEquals("/projects/proj-alpha/readers/RH-ALPHA-01/lastSeen.json", hbReq.path);
+        assertEquals("/projects/proj-alpha/readers/NX-ALPHA-01/lastSeen.json", hbReq.path);
         assertEquals("auth=token-alpha", hbReq.query);
     }
 
@@ -286,7 +286,7 @@ public class ReaderActivationAndDialogTest {
         assertNotNull(addDlg);
         ((EditText) addDlg.findViewById(R.id.etPName)).setText("Shop Alpha");
         ((EditText) addDlg.findViewById(R.id.etPUrl)).setText("https://shop-alpha.example.invalid");
-        ((EditText) addDlg.findViewById(R.id.etPKey)).setText("RH-ALPHA-01");
+        ((EditText) addDlg.findViewById(R.id.etPKey)).setText("NX-ALPHA-01");
         addDlg.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
         ShadowLooper.shadowMainLooper().idle();
 
@@ -307,7 +307,7 @@ public class ReaderActivationAndDialogTest {
 
         // 2. Edit Project on an existing migrated project updates name while preserving internal SIM/method routing
         Project migrated = new Project("proj_mig", "Old Name",
-                "https://shop-alpha.example.invalid", "RH-ALPHA-01", 2, "nagad");
+                "https://shop-alpha.example.invalid", "NX-ALPHA-01", 2, "nagad");
         Projects.add(ctx, migrated);
         Projects.resetCacheForTesting();
 
@@ -368,7 +368,7 @@ public class ReaderActivationAndDialogTest {
         // Non-Firebase activation stays fail-closed and gives no Sign In instruction.
         ((EditText) addDlg.findViewById(R.id.etPName)).setText("Test");
         ((EditText) addDlg.findViewById(R.id.etPUrl)).setText("https://demoabcdef.supabase.co");
-        ((EditText) addDlg.findViewById(R.id.etPKey)).setText("RH-SYNTH-TEST1-MOCK2-00001");
+        ((EditText) addDlg.findViewById(R.id.etPKey)).setText("NX-SYNTH-TEST1-MOCK2-00001");
         addDlg.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
         ShadowLooper.shadowMainLooper().idle();
 

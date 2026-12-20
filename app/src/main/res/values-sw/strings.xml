@@ -113,7 +113,7 @@
     <string name="section_actions">Vitendo</string>
     <string name="btn_sync_now">Sawazisha Sasa</string>
     <string name="btn_clear_history">Futa Historia ya Ndani</string>
-    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nNi rekodi za SMS za malipo za bKash / Nagad / Rocket zilizosimbwa pekee zinazohifadhiwa ndani.</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.2\nOMEGA Future Experience\nMwanzilishi na Mjenzi: Shajeduzzaman Enan\nNi rekodi za SMS za malipo za bKash / Nagad / Rocket zilizosimbwa pekee zinazohifadhiwa ndani.</string>
 
     <string name="project_state_off">Imesimamishwa</string>
     <string name="project_state_reauth">Thibitisha Tena</string>
@@ -127,9 +127,15 @@
     <string name="dialog_project_add_title">Mradi Mpya</string>
     <string name="dialog_project_reauth_title">Thibitisha Mradi Tena</string>
     <string name="dialog_project_edit_title">Hariri Mradi</string>
-    <string name="hint_project_name">Jina la mradi (mf. Duka Langu)</string>
-    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
-    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="label_project_name">Jina la Mradi</string>
+    <string name="hint_project_name">Weka jina la mradi wako</string>
+    <string name="helper_project_name">Tumia jina kutambua mradi huu.</string>
+    <string name="label_db_url">URL ya Hifadhidata</string>
+    <string name="hint_db_url">Weka URL ya Hifadhidata ya Firebase</string>
+    <string name="helper_db_url">Bandika URL ya hifadhidata iliyotolewa kwa mradi wako.</string>
+    <string name="label_reader_key">Ufunguo wa Msomaji</string>
+    <string name="hint_reader_key">Weka Ufunguo wako wa Msomaji</string>
+    <string name="helper_reader_key">Bandika Ufunguo wa Msomaji uliotolewa kwa mradi huu.</string>
     <string name="btn_save">Hifadhi</string>
     <string name="btn_cancel">Ghairi</string>
 

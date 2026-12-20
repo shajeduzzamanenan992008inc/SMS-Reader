@@ -121,7 +121,7 @@
     <string name="section_actions">অ্যাকশন</string>
     <string name="btn_sync_now">এখনই সিঙ্ক করুন</string>
     <string name="btn_clear_history">লোকাল হিস্টোরি মুছুন</string>
-    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nশুধু bKash / Nagad / Rocket-এর পেমেন্ট SMS এনক্রিপ্টেড অবস্থায় সংরক্ষণ করা হয়।</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.2\nOMEGA Future Experience\nপ্রতিষ্ঠাতা ও নির্মাতা: Shajeduzzaman Enan\nশুধু bKash / Nagad / Rocket-এর পেমেন্ট SMS এনক্রিপ্টেড অবস্থায় সংরক্ষণ করা হয়।</string>
 
     <!-- Project Card & Filter Labels -->
     <string name="project_state_off">বন্ধ</string>
@@ -137,9 +137,15 @@
     <string name="dialog_project_add_title">নতুন প্রজেক্ট</string>
     <string name="dialog_project_reauth_title">প্রজেক্ট পুনরায় যাচাই</string>
     <string name="dialog_project_edit_title">প্রজেক্ট সম্পাদনা</string>
-    <string name="hint_project_name">প্রজেক্টের নাম (যেমন: আমার দোকান)</string>
-    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
-    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="label_project_name">প্রজেক্টের নাম</string>
+    <string name="hint_project_name">আপনার প্রজেক্টের নাম লিখুন</string>
+    <string name="helper_project_name">প্রজেক্টটি চেনার জন্য একটি নাম দিন।</string>
+    <string name="label_db_url">ডেটাবেস URL</string>
+    <string name="hint_db_url">আপনার Firebase Database URL লিখুন</string>
+    <string name="helper_db_url">আপনার প্রজেক্টের জন্য দেওয়া ডেটাবেস URL পেস্ট করুন।</string>
+    <string name="label_reader_key">রিডার কী</string>
+    <string name="hint_reader_key">আপনার রিডার কী লিখুন</string>
+    <string name="helper_reader_key">এই প্রজেক্টের জন্য ইস্যু করা রিডার কী পেস্ট করুন।</string>
     <string name="btn_save">সংরক্ষণ</string>
     <string name="btn_cancel">বাতিল</string>
 

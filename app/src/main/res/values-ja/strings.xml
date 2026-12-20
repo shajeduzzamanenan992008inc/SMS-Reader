@@ -113,7 +113,7 @@
     <string name="section_actions">操作</string>
     <string name="btn_sync_now">今すぐ同期</string>
     <string name="btn_clear_history">ローカル履歴を削除</string>
-    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\n暗号化された bKash / Nagad / Rocket の決済 SMS 記録のみ端末に保存されます。</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.2\nOMEGA Future Experience\n創設者・開発者: Shajeduzzaman Enan\n暗号化された bKash / Nagad / Rocket の決済 SMS 記録のみ端末に保存されます。</string>
 
     <string name="project_state_off">一時停止</string>
     <string name="project_state_reauth">再認証</string>
@@ -127,9 +127,15 @@
     <string name="dialog_project_add_title">新規プロジェクト</string>
     <string name="dialog_project_reauth_title">プロジェクトを再検証</string>
     <string name="dialog_project_edit_title">プロジェクトを編集</string>
-    <string name="hint_project_name">プロジェクト名（例：マイショップ）</string>
-    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
-    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="label_project_name">プロジェクト名</string>
+    <string name="hint_project_name">プロジェクト名を入力してください</string>
+    <string name="helper_project_name">このプロジェクトを識別する名前を使用します。</string>
+    <string name="label_db_url">データベース URL</string>
+    <string name="hint_db_url">Firebase データベース URL を入力してください</string>
+    <string name="helper_db_url">プロジェクト用に提供されたデータベース URL を貼り付けてください。</string>
+    <string name="label_reader_key">リーダーキー</string>
+    <string name="hint_reader_key">リーダーキーを入力してください</string>
+    <string name="helper_reader_key">このプロジェクトに発行されたリーダーキーを貼り付けてください。</string>
     <string name="btn_save">保存</string>
     <string name="btn_cancel">キャンセル</string>
 

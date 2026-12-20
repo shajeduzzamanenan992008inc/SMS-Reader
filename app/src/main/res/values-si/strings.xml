@@ -113,7 +113,7 @@
     <string name="section_actions">ක්‍රියා</string>
     <string name="btn_sync_now">දැන් සමමුහුර්ත කරන්න</string>
     <string name="btn_clear_history">දේශීය ඉතිහාසය මකන්න</string>
-    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nසංකේතාංකිත bKash / Nagad / Rocket ගෙවීම් SMS වාර්තා පමණක් දේශීයව ගබඩා කෙරේ.</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.2\nOMEGA Future Experience\nනිර්මාතෘ සහ ගොඩනඟන්නා: Shajeduzzaman Enan\nසංකේතාංකිත bKash / Nagad / Rocket ගෙවීම් SMS වාර්තා පමණක් දේශීයව ගබඩා කෙරේ.</string>
 
     <string name="project_state_off">විරාම ගැන්වූ</string>
     <string name="project_state_reauth">නැවත සත්‍යාපනය</string>
@@ -127,9 +127,15 @@
     <string name="dialog_project_add_title">නව ව්‍යාපෘතිය</string>
     <string name="dialog_project_reauth_title">ව්‍යාපෘතිය නැවත සත්‍යාපනය කරන්න</string>
     <string name="dialog_project_edit_title">ව්‍යාපෘතිය සංස්කරණය කරන්න</string>
-    <string name="hint_project_name">ව්‍යාපෘති නම (උදා. මගේ කඩය)</string>
-    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
-    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="label_project_name">ව්‍යාපෘතියේ නම</string>
+    <string name="hint_project_name">ඔබගේ ව්‍යාපෘතියේ නම ඇතුළත් කරන්න</string>
+    <string name="helper_project_name">මෙම ව්‍යාපෘතිය හඳුනා ගැනීමට නමක් භාවිතා කරන්න.</string>
+    <string name="label_db_url">දත්ත ගබඩා URL</string>
+    <string name="hint_db_url">ඔබගේ Firebase දත්ත ගබඩා URL ඇතුළත් කරන්න</string>
+    <string name="helper_db_url">ඔබගේ ව්‍යාපෘතිය සඳහා ලබාදුන් දත්ත ගබඩා URL අලවන්න.</string>
+    <string name="label_reader_key">කියවන යතුර</string>
+    <string name="hint_reader_key">ඔබගේ කියවන යතුර ඇතුළත් කරන්න</string>
+    <string name="helper_reader_key">මෙම ව්‍යාපෘතිය සඳහා නිකුත් කළ කියවන යතුර අලවන්න.</string>
     <string name="btn_save">සුරකින්න</string>
     <string name="btn_cancel">අවලංගු කරන්න</string>
 

@@ -205,15 +205,33 @@ public final class FuturisticFieldEffect {
                 @Override public void afterTextChanged(Editable s) {
                     if (cancelled) return;
                     boolean hasText = s != null && s.length() > 0;
-                    if (monoWhenFilled && hasText != showingMono) {
-                        showingMono = hasText;
-                        int selStart = input.getSelectionStart();
-                        int selEnd = input.getSelectionEnd();
-                        input.setTypeface(hasText ? Typeface.MONOSPACE : uiHintTypeface);
-                        if (selStart >= 0 && selEnd >= 0) {
-                            int max = input.length();
-                            input.setSelection(Math.min(selStart, max), Math.min(selEnd, max));
+                    if (monoWhenFilled) {
+                        if (hasText != showingMono) {
+                            showingMono = hasText;
+                            int selStart = input.getSelectionStart();
+                            int selEnd = input.getSelectionEnd();
+                            input.setTypeface(hasText ? Typeface.MONOSPACE : uiHintTypeface);
+                            input.setLetterSpacing(0f);
+                            input.setTextScaleX(1f);
+                            if (selStart >= 0 && selEnd >= 0) {
+                                int max = input.length();
+                                input.setSelection(Math.min(selStart, max), Math.min(selEnd, max));
+                            }
                         }
+                    } else {
+                        Typeface target = NexoraTypography.resolveEditTextTypeface(
+                                container.getContext(), s, originalHint, false);
+                        if (input.getTypeface() != target) {
+                            int selStart = input.getSelectionStart();
+                            int selEnd = input.getSelectionEnd();
+                            input.setTypeface(target);
+                            if (selStart >= 0 && selEnd >= 0) {
+                                int max = input.length();
+                                input.setSelection(Math.min(selStart, max), Math.min(selEnd, max));
+                            }
+                        }
+                        input.setLetterSpacing(0f);
+                        input.setTextScaleX(1f);
                     }
                     frameDrawable.setFilled(hasText);
                     onStateChanged(input.hasFocus(), hasText, false);

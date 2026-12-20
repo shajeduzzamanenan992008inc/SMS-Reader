@@ -113,7 +113,7 @@
     <string name="section_actions">Acties</string>
     <string name="btn_sync_now">Nu synchroniseren</string>
     <string name="btn_clear_history">Lokale geschiedenis wissen</string>
-    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nAlleen versleutelde betaal-SMS-records van bKash / Nagad / Rocket worden lokaal opgeslagen.</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.2\nOMEGA Future Experience\nOprichter &amp; Bouwer: Shajeduzzaman Enan\nAlleen versleutelde betaal-SMS-records van bKash / Nagad / Rocket worden lokaal opgeslagen.</string>
 
     <string name="project_state_off">Gepauzeerd</string>
     <string name="project_state_reauth">Opnieuw verifiëren</string>
@@ -127,9 +127,15 @@
     <string name="dialog_project_add_title">Nieuw project</string>
     <string name="dialog_project_reauth_title">Project opnieuw verifiëren</string>
     <string name="dialog_project_edit_title">Project bewerken</string>
-    <string name="hint_project_name">Projectnaam (bijv. Mijn Winkel)</string>
-    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
-    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="label_project_name">Projectnaam</string>
+    <string name="hint_project_name">Voer je projectnaam in</string>
+    <string name="helper_project_name">Gebruik een naam om dit project te herkennen.</string>
+    <string name="label_db_url">Database-URL</string>
+    <string name="hint_db_url">Voer je Firebase-database-URL in</string>
+    <string name="helper_db_url">Plak de database-URL die voor dit project is verstrekt.</string>
+    <string name="label_reader_key">Lezersleutel</string>
+    <string name="hint_reader_key">Voer je lezersleutel in</string>
+    <string name="helper_reader_key">Plak de lezersleutel die voor dit project is uitgegeven.</string>
     <string name="btn_save">Opslaan</string>
     <string name="btn_cancel">Annuleren</string>
 

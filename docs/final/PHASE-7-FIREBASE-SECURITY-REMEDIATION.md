@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-19  
 **Repository:** `NexOra-SMS-Reader` (`com.omega.nexora`, `versionCode 3`, `versionName 1.2`)  
-**Previous Report:** `docs/final/RH-ESPORTS-E2E-TEST-REPORT.md` (50% completion)  
-**Target Live Firebase RTDB:** `https://rh-esports-1f458-default-rtdb.firebaseio.com`  
+**Previous Report:** `docs/final/FIREBASE-E2E-TEST-REPORT.md` (50% completion)  
+**Target Live Firebase RTDB:** `https://<target-firebase-rtdb>.firebaseio.com`  
 **Secret Credential Handling:** Test Reader Key is strictly redacted as `[REDACTED_READER_KEY]`. Zero credentials were logged, printed, committed, or sent to any server.  
 **Production Changes Made:** **NONE** (strictly read-only `?shallow=true` metadata probes only; zero writes, zero deletions, zero rule deployments).
 
@@ -15,12 +15,12 @@
 
 | Aspect | Status | Evidence |
 |---|---|---|
-| Unauthenticated root read access | **FAIL (CRITICAL)** | `GET https://rh-esports-1f458-default-rtdb.firebaseio.com/.json?shallow=true` returned **`HTTP 200`** with **45 visible root nodes** without any auth token. |
+| Unauthenticated root read access | **FAIL (CRITICAL)** | `GET https://<target-firebase-rtdb>.firebaseio.com/.json?shallow=true` returned **`HTTP 200`** with **45 visible root nodes** without any auth token. |
 | Unauthenticated read access to sensitive paths | **FAIL (CRITICAL)** | 21 of 21 existing paths checked with `?shallow=true` returned **`HTTP 200`** without authentication (Section 2). |
 | Unauthenticated write access on production | **NOT TESTED** | Strictly prohibited on production (`PUT`/`PATCH`/`POST`/`DELETE` were **never** executed against the live database). Suspicious existing probe nodes (`/_pwn17459`, `/_hunt`, `/_tg17_probe`) strongly suggest prior unauthorized probing or writes. |
 | Legacy `/readers` & `/sms_inbox` exposure | **FAIL (CRITICAL)** | `/readers` (`46` children) and `/sms_inbox` (`28` children) are both publicly readable with `?shallow=true` returning `HTTP 200`. |
 | Project-scoped `/projects` node presence | **FAIL (MISSING)** | `GET /projects.json?shallow=true` returned `HTTP 200`, value `null` (`EXISTS=false`). |
-| Repo hardcoded credential / log-leak scan | **PASS** | `grep` across `app/src/main/java/` found **zero** `Log.*`, `System.out`, `System.err`, `printStackTrace`, `AIza...` keys, `service_role` tokens, or hardcoded `RH-` Reader Keys. No `google-services.json` exists in the repo. `bash scripts/security-gate.sh` returned `EXIT=0`. |
+| Repo hardcoded credential / log-leak scan | **PASS** | `grep` across `app/src/main/java/` found **zero** `Log.*`, `System.out`, `System.err`, `printStackTrace`, `AIza...` keys, `service_role` tokens, or hardcoded legacy-prefix Reader Keys. No `google-services.json` exists in the repo. `bash scripts/security-gate.sh` returned `EXIT=0`. |
 
 ---
 
@@ -67,7 +67,7 @@ Additional root keys visible in `/` shallow listing (24 more keys, **not** indiv
    - `Api.java:115-117` (`sendHeartbeat(db, key, time)`) throws `SecurityException("ACTIVATION_CONTRACT_BLOCKED")` unconditionally.
    - `Api.java:385` explicitly prohibits writing to legacy `/sms_inbox/`.
    - `ReaderActivation.java:323-325` and `:475-477` reject unauthenticated activation with zero network calls.
-   - **External Warning:** Other external clients (e.g., an existing `RH ESPORTS` website, admin panel, or older APK) **may** still depend on unauthenticated `/users`, `/transactions`, `/readers`, or `/sms_inbox` access. Deploying strict rules without migrating those clients will break them — coordinate cutover carefully.
+   - **External Warning:** Other external clients (e.g., an existing `TARGET-PROJECT` website, admin panel, or older APK) **may** still depend on unauthenticated `/users`, `/transactions`, `/readers`, or `/sms_inbox` access. Deploying strict rules without migrating those clients will break them — coordinate cutover carefully.
 
 ---
 
@@ -87,7 +87,7 @@ The repository already contains a hardened ruleset at **`firebase/database.rules
 ### Verification Status
 - `node scripts/validate-firebase-rules.mjs` → **PASS** (`EXIT=0`, 18+ policy checks)
 - `bash scripts/run-firebase-emulator-ci.sh` → **PASS** (`EMUL_EXIT=0`, **42/42 live emulator assertions passed**)
-- **Production Deployment Status:** **NOT DEPLOYED** (requires explicit owner approval and coordination with any legacy `RH ESPORTS` web/admin clients).
+- **Production Deployment Status:** **NOT DEPLOYED** (requires explicit owner approval and coordination with any legacy `TARGET-PROJECT` web/admin clients).
 
 ---
 
@@ -100,7 +100,7 @@ The repository already contains a hardened ruleset at **`firebase/database.rules
 | Credential Storage at Rest | `Projects.java:47-51` (`project_creds.enc` via Android Keystore AES-256-GCM) | **PASS** — never stored in `projects_meta_v2` `SharedPreferences` |
 | Revocation Handling (Client-Side) | `Projects.java:423-451` (`revokePlatformSession`) clears `deviceCredential`, `authToken`, `key`, sets `requiresReauth = true`, `activationStatus = "REVOKED"` | **PASS** — triggered by `Sync.java:372,441,458,476,490,513,531,553,560` on `REVOKED` / `401` / `403` / `410` |
 | Key Status Detection | `ReaderActivation.java:340-341` (`REVOKED` → `READER_KEY_REVOKED`), `:955` (`KEY_REVOKED` / `KEY_DEACTIVATED`), `:972` (`DEVICE_REVOKED`) | **PASS** |
-| Logging / APK Exposure | Zero `Log.*`, `System.out`, `printStackTrace`, or hardcoded `RH-` keys in `app/src/main/java/` | **PASS** |
+| Logging / APK Exposure | Zero `Log.*`, `System.out`, `printStackTrace`, or hardcoded legacy-prefix keys in `app/src/main/java/` | **PASS** |
 | **Query-String Token Note** | `Api.java:67` appends `?auth=<token>` to Firebase RTDB REST URLs | **MINOR HARDENING NOTE** — TLS protects transit, though query tokens may appear in intermediary logs; prefer `Authorization: Bearer` if Firebase ID tokens are migrated later. |
 | **Key Rotation API (Server / Client)** | `grep` confirmed **zero** rotation endpoints or methods (`rotateKey`, `rotateReader`, `/rotate`) in `app/src/main/` | **BLOCKED (MISSING CONTRACT)** |
 
@@ -122,7 +122,7 @@ Because `[REDACTED_READER_KEY]` was used against an unauthenticated, publicly re
 | 4. Reader Key Validation Gate | `ReaderActivation.java:310-325, 411-477`; `BackendAuthorization.java:69-73` | `canActivateReader(backendProjectId, authToken)` requires valid `projectId` (`^[A-Za-z0-9_-]{3,64}$`) **and** non-empty token. Fails closed with `ACTIVATION_CONTRACT_BLOCKED`. | No Firebase Auth session provider exists in the client. |
 | 5. Admin Activation | `ReaderActivation.java:469-492` (`activateViaNexoraPlatform` vs `activateViaSupabaseRpc` vs `verify`) | Firebase RTDB calls `ReaderActivation.verify()` (`GET /projects/{pid}/readers/{key}.json?auth={tok}`), **not** `/api/v1/reader/activate`. | Live DB has **no `/projects` node** and **no** Firebase RTDB activation endpoint for minting a scoped session/projectId. |
 | 6. Heartbeat & Status | `Api.java:96-132` | Project-scoped `isReaderActive(db, pid, key, tok)` & `sendHeartbeat(db, pid, key, time, tok)` hit `/projects/{pid}/readers/{key}/{active|lastSeen}.json?auth={tok}`. Legacy overloads throw `SecurityException`. | Live DB uses legacy `/readers` (no `/projects/{pid}/readers`). |
-| 7. Project ID Generation | `MainActivity.java:1110, 1157`; `firebase/bootstrap/provisionProjectOwner.mjs:60-79` | Client expects server-returned `backendProjectId` matching `^[A-Za-z0-9_-]{3,64}$`; bootstrap script accepts caller-supplied `projectId` only on a trusted server with Firebase Admin SDK. | No deployed server endpoint creates `/projects/{projectId}` for `RH ESPORTS`. |
+| 7. Project ID Generation | `MainActivity.java:1110, 1157`; `firebase/bootstrap/provisionProjectOwner.mjs:60-79` | Client expects server-returned `backendProjectId` matching `^[A-Za-z0-9_-]{3,64}$`; bootstrap script accepts caller-supplied `projectId` only on a trusted server with Firebase Admin SDK. | No deployed server endpoint creates `/projects/{projectId}` for `TARGET-PROJECT`. |
 | 8. Firebase Path Resolution & Upload | `Sync.java:602`; `Api.java:387-407`; `PaymentPayload.java:62-114` | Writes sanitized JSON via `PUT /projects/{backendProjectId}/payments/{trx}.json?auth={tok}` with `If-Match: null_etag`. | Incompatible with live DB's `/sms_inbox` & `/transactions` schema and missing `/projects`. |
 | 9. Error Messaging | `MainActivity.java:1079-1086` | Displays `err_activation_firebase_blocked` with `ACTIVATION_CONTRACT_BLOCKED` explaining Firebase Auth + Project ID are not configured. | Accurate and fail-closed. |
 
@@ -142,7 +142,7 @@ To securely connect `NexOra-SMS-Reader` without exposing Firebase Admin credenti
    - Calls `provisionProjectOwner` (`firebase/bootstrap/provisionProjectOwner.mjs`) to create `/projects/{projectId}/ownerUid` and `/members/{uid} = "owner"`.
    - Validates and consumes the Reader Key atomically server-side, writing `/projects/{projectId}/readers/{keyHash}/active = true`, returning `{ project_id, reader_id, key_status }` over HTTPS.
    - Exposes a key-revocation/rotation endpoint to flip `active = false` / `status = "REVOKED"` and issue a replacement key.
-2. **Firebase Security Rules:** Deploy `firebase/database.rules.json` (plus separate authenticated rules for any remaining `RH ESPORTS` website paths so legitimate game/shop features are not exposed or silently broken).
+2. **Firebase Security Rules:** Deploy `firebase/database.rules.json` (plus separate authenticated rules for any remaining `TARGET-PROJECT` website paths so legitimate game/shop features are not exposed or silently broken).
 3. **Android Client Additions:** Add Firebase Auth email/password REST sign-in (equivalent to `SupabaseAuthManager`, storing ID/refresh tokens in Keystore AES-256-GCM) and wire server-issued `backendProjectId` into `MainActivity.showProjectDialog()` — never bypass `BackendAuthorization.canActivateReader()`.
 4. **Hardening:** Switch Firebase REST auth from `?auth=<token>` query string (`Api.java:67`) to server-side or header-based auth where supported, keeping zero tokens in logs/URLs.
 
@@ -188,7 +188,7 @@ To securely connect `NexOra-SMS-Reader` without exposing Firebase Admin credenti
 
 ## 9. Remaining Owner Actions (Prioritized)
 
-1. **P0 — Immediate Containment:** In Firebase Console for `rh-esports-1f458`, export a private backup, investigate `/_pwn17459` (825 children), `/_hunt`, and `/_tg17_probe`, and replace open rules with deny-by-default rules immediately (coordinating authenticated rules for any active `RH ESPORTS` web/admin users so legitimate traffic is migrated safely).
+1. **P0 — Immediate Containment:** In Firebase Console for `<target-firebase-project>`, export a private backup, investigate `/_pwn17459` (825 children), `/_hunt`, and `/_tg17_probe`, and replace open rules with deny-by-default rules immediately (coordinating authenticated rules for any active `TARGET-PROJECT` web/admin users so legitimate traffic is migrated safely).
 2. **P0 — Rotate Exposed Credentials:** Revoke `[REDACTED_READER_KEY]` and audit/rotate any tokens, API keys, or admin credentials stored under `/admin`, `/adminConfig`, `/apis`, `/config`, or `/readers`.
 3. **P1 — Choose & Deploy One Backend Contract:** Either deploy the supported **NexOra Key-Gen Platform + Supabase HTTPS** stack (Path A), or build the trusted server activation/rotation Cloud Function + Firebase Auth client flow with `firebase/database.rules.json` (Path B).
 4. **P2 — Resolve Robolectric Cache Alignment:** Align `robolectric` version and cached `android-all-instrumented` jar (or run `./gradlew :app:testDebugUnitTest` on GitHub Actions CI) so all 18 Robolectric suites execute and report real pass/fail evidence.

@@ -113,7 +113,7 @@
     <string name="section_actions">Tindakan</string>
     <string name="btn_sync_now">Sinkronkan Sekarang</string>
     <string name="btn_clear_history">Hapus Riwayat Lokal</string>
-    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nHanya catatan SMS pembayaran bKash / Nagad / Rocket terenkripsi yang disimpan secara lokal.</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.2\nOMEGA Future Experience\nPendiri &amp; Pengembang: Shajeduzzaman Enan\nHanya catatan SMS pembayaran bKash / Nagad / Rocket terenkripsi yang disimpan secara lokal.</string>
 
     <string name="project_state_off">Dijeda</string>
     <string name="project_state_reauth">Verifikasi Ulang</string>
@@ -127,9 +127,15 @@
     <string name="dialog_project_add_title">Proyek Baru</string>
     <string name="dialog_project_reauth_title">Verifikasi Ulang Proyek</string>
     <string name="dialog_project_edit_title">Edit Proyek</string>
-    <string name="hint_project_name">Nama proyek (mis. Toko Saya)</string>
-    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
-    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="label_project_name">Nama Proyek</string>
+    <string name="hint_project_name">Masukkan nama proyek Anda</string>
+    <string name="helper_project_name">Gunakan nama untuk mengidentifikasi proyek ini.</string>
+    <string name="label_db_url">URL Basis Data</string>
+    <string name="hint_db_url">Masukkan URL Basis Data Firebase Anda</string>
+    <string name="helper_db_url">Tempel URL basis data yang disediakan untuk proyek Anda.</string>
+    <string name="label_reader_key">Kunci Pembaca</string>
+    <string name="hint_reader_key">Masukkan Kunci Pembaca Anda</string>
+    <string name="helper_reader_key">Tempel Kunci Pembaca yang diterbitkan untuk proyek ini.</string>
     <string name="btn_save">Simpan</string>
     <string name="btn_cancel">Batal</string>
 

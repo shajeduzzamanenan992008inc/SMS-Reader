@@ -219,7 +219,7 @@ public class Phase13RemediationTest {
     @Test
     public void directFirebaseProjectWithoutAuthSessionImmediatelyMarksAuthBlockedAndNeverUploads() {
         FirebaseProjectAdd.AddOutcome out =
-                FirebaseProjectAdd.addProject(ctx, "Shop Direct", server.baseUrl(), "RH-AUTH-0001");
+                FirebaseProjectAdd.addProject(ctx, "Shop Direct", server.baseUrl(), "NX-AUTH-0001");
         assertTrue(out.result.isActivated());
         Project saved = Projects.findById(ctx, out.project.id);
         assertNotNull(saved);
@@ -241,7 +241,7 @@ public class Phase13RemediationTest {
     @Test
     public void authorizedFirebaseProjectPersistsUploadsSanitizedPayloadChecksUsedAndSendsHeartbeat()
             throws Exception {
-        Project p = new Project("fb-auth-1", "Authorized Shop", server.baseUrl(), "RH-GOOD-0001", 0, "");
+        Project p = new Project("fb-auth-1", "Authorized Shop", server.baseUrl(), "NX-GOOD-0001", 0, "");
         p.active = true;
         p.connectionType = SupabasePoolerConfig.ConnectionType.FIREBASE_RTDB.wireName;
         p.databaseProvider = SupabasePoolerConfig.ConnectionType.FIREBASE_RTDB.wireName;
@@ -285,7 +285,7 @@ public class Phase13RemediationTest {
                     && req.target.startsWith("/projects/proj-alpha-99/payments/FBUPL0001/used.json")) {
                 sawUsedGet = true;
             } else if ("PUT".equals(req.method)
-                    && req.target.startsWith("/projects/proj-alpha-99/readers/RH-GOOD-0001/lastSeen.json")) {
+                    && req.target.startsWith("/projects/proj-alpha-99/readers/NX-GOOD-0001/lastSeen.json")) {
                 sawHeartbeatPut = true;
             }
         }
@@ -302,7 +302,7 @@ public class Phase13RemediationTest {
     @Test
     public void firebaseUpload401SetsReauthAnd403SetsPermissionDeniedWithoutClearingToken() {
         // Case 401 -> REAUTH_REQUIRED
-        Project p401 = new Project("fb-401", "Shop 401", server.baseUrl(), "RH-401-0001", 0, "");
+        Project p401 = new Project("fb-401", "Shop 401", server.baseUrl(), "NX-401-0001", 0, "");
         p401.connectionType = SupabasePoolerConfig.ConnectionType.FIREBASE_RTDB.wireName;
         p401.effectiveHttpsUrl = server.baseUrl();
         p401.backendProjectId = "proj-401";
@@ -321,7 +321,7 @@ public class Phase13RemediationTest {
         // Case 403 -> PERMISSION_DENIED (token preserved, requiresReauth remains false)
         Projects.remove(ctx, "fb-401");
         Store.clear(ctx);
-        Project p403 = new Project("fb-403", "Shop 403", server.baseUrl(), "RH-403-0001", 0, "");
+        Project p403 = new Project("fb-403", "Shop 403", server.baseUrl(), "NX-403-0001", 0, "");
         p403.connectionType = SupabasePoolerConfig.ConnectionType.FIREBASE_RTDB.wireName;
         p403.effectiveHttpsUrl = server.baseUrl();
         p403.backendProjectId = "proj-403";
@@ -345,11 +345,11 @@ public class Phase13RemediationTest {
 
     @Test
     public void projectCardRendersVisibleAccessibleDeleteButtonWithConfirmCancelAndIsolation() {
-        Project a = new Project("p-alpha", "Alpha Shop", server.baseUrl(), "RH-DEL-A-0001", 0, "");
+        Project a = new Project("p-alpha", "Alpha Shop", server.baseUrl(), "NX-DEL-A-0001", 0, "");
         a.connectionType = SupabasePoolerConfig.ConnectionType.FIREBASE_RTDB.wireName;
         a.effectiveHttpsUrl = server.baseUrl();
         a.lastError = BackendAuthorization.CODE_BLOCKED;
-        Project b = new Project("p-beta", "Beta Shop", server.baseUrl(), "RH-DEL-B-0002", 0, "");
+        Project b = new Project("p-beta", "Beta Shop", server.baseUrl(), "NX-DEL-B-0002", 0, "");
         b.connectionType = SupabasePoolerConfig.ConnectionType.FIREBASE_RTDB.wireName;
         b.effectiveHttpsUrl = server.baseUrl();
         b.lastError = BackendAuthorization.CODE_BLOCKED;
@@ -420,7 +420,7 @@ public class Phase13RemediationTest {
     public void transactionsTitleAndRecycledRowsUseCleanZeroLetterSpacingAcrossScriptsAndThemes() {
         for (String mode : new String[]{ThemeManager.MODE_LIGHT, ThemeManager.MODE_DARK}) {
             ThemeManager.setModeAndApply(ctx, mode);
-            Project p = new Project("p-typ", "Typo Shop", server.baseUrl(), "RH-TYP-0001", 0, "");
+            Project p = new Project("p-typ", "Typo Shop", server.baseUrl(), "NX-TYP-0001", 0, "");
             p.connectionType = SupabasePoolerConfig.ConnectionType.FIREBASE_RTDB.wireName;
             p.effectiveHttpsUrl = server.baseUrl();
             Projects.add(ctx, p);

@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-19  
 **Application:** `NexOra-SMS-Reader` (`com.omega.nexora`, `versionCode 3`, `versionName 1.2`)  
-**Target Project:** `RH ESPORTS` (`FIREBASE_RTDB`, `https://rh-esports-1f458-default-rtdb.firebaseio.com`)  
+**Target Project:** `TARGET-PROJECT` (`FIREBASE_RTDB`, `https://<target-firebase-rtdb>.firebaseio.com`)  
 **Reader Key:** `[REDACTED_READER_KEY]` (never printed, logged, or passed to external commands)  
 **Production Firebase Writes:** **NONE** (strictly prohibited)
 
@@ -62,11 +62,11 @@
 |---|---|---|---|
 | **A** | Virtual Phone Preparation | **BLOCKED** | No `emulator`, system image, AVD, or `/dev/kvm` in container. |
 | **B** | Install & Launch NexOra APK | **BLOCKED** (install/launch) / **PASS** (APK integrity) | APK verified (`74193e...6b379f`), no device to install onto. |
-| **C** | Actual Project Add UI (`RH ESPORTS`) | **BLOCKED** | No emulator UI. Code & bytecode confirm Firebase RTDB auto-detects (`FIREBASE_RTDB`) and fails closed with `ACTIVATION_CONTRACT_BLOCKED` because `MainActivity.showProjectDialog()` passes `backendProjectId=""` and `authToken=""` with no Firebase Auth flow. |
+| **C** | Actual Project Add UI (`TARGET-PROJECT`) | **BLOCKED** | No emulator UI. Code & bytecode confirm Firebase RTDB auto-detects (`FIREBASE_RTDB`) and fails closed with `ACTIVATION_CONTRACT_BLOCKED` because `MainActivity.showProjectDialog()` passes `backendProjectId=""` and `authToken=""` with no Firebase Auth flow. |
 | **D** | Android SMS Permission Testing (grant / deny / permanent deny) | **BLOCKED** | Requires real or emulated Android runtime permission controller. |
 | **E** | Virtual Incoming SMS Injection (6 synthetic messages) | **SIMULATED** (bytecode only) / **BLOCKED** (emulator SMS) | Real `SMS_RECEIVED` broadcast not executed (no emulator). All 6 synthetic messages executed against compiled production `.class` bytecode (Section 4). |
 | **F** | Verify Actual SMS Processing Pipeline | **SIMULATED** | Compiled bytecode verified parsing, exclusion, single-owner assignment, sanitized payload, and zero forbidden keys. Live Android `SmsReceiver` → Room persistence not executed on device. |
-| **G** | Firebase Emulator Synchronization | **PASS** (rules) / **SIMULATED** (loopback HTTP) / **BLOCKED** (live app-to-emulator) | `run-firebase-emulator-ci.sh`: **42/42 assertions passed** (`demo-nexora`). Loopback `Api.putProjectScopedPayment()` verified `PUT /projects/rh_esports/payments/BK9TEST001.json if-match=null_etag`, duplicate `412`, and denied `403`. |
+| **G** | Firebase Emulator Synchronization | **PASS** (rules) / **SIMULATED** (loopback HTTP) / **BLOCKED** (live app-to-emulator) | `run-firebase-emulator-ci.sh`: **42/42 assertions passed** (`demo-nexora`). Loopback `Api.putProjectScopedPayment()` verified `PUT /projects/demo_project/payments/BK9TEST001.json if-match=null_etag`, duplicate `412`, and denied `403`. |
 | **H** | UI Navigation & Restart Lifecycle | **BLOCKED** | Requires emulator/device restart and UI interaction. |
 | **I** | Robolectric Recovery (18 suites) | **BLOCKED** | `app/build.gradle:113-117` forces `robolectric.offline=true` against `16-robolectric-13921718-i7.jar`, while `robolectric:4.18.1` requires `16-robolectric-13921718-2-i7.jar`. |
 | **J** | Real Emulator Screenshots | **BLOCKED** | Zero screenshots captured or fabricated (no emulator). |
@@ -79,8 +79,8 @@ Executed directly against compiled production classes (`app/build/intermediates/
 
 | Test Case | Input Summary | Status | Actual Output |
 |---|---|---|---|
-| Provider Detection | `https://rh-esports-1f458-default-rtdb.firebaseio.com` | **SIMULATED** (`PASS`) | `type=FIREBASE_RTDB` |
-| Unauth Activation Gate | Synthetic key (`RH-SYNTH-...`), empty `backendProjectId` & token | **SIMULATED** (`PASS`) | `status=ACTIVATION_CONTRACT_BLOCKED` |
+| Provider Detection | `https://<target-firebase-rtdb>.firebaseio.com` | **SIMULATED** (`PASS`) | `type=FIREBASE_RTDB` |
+| Unauth Activation Gate | Synthetic key (`NX-SYNTH-...`), empty `backendProjectId` & token | **SIMULATED** (`PASS`) | `status=ACTIVATION_CONTRACT_BLOCKED` |
 | **Test 1 — bKash** | `BK9TEST001`, BDT `150.00` (synthetic) | **SIMULATED** (`PASS`) | `provider=bkash`, `trx=BK9TEST001`, `amount=150.0`, `type=PAYMENT_RECEIVED` |
 | **Test 2 — Nagad** | `NG9TEST002`, BDT `250.00` (synthetic) | **SIMULATED** (`PASS`) | `provider=nagad`, `trx=NG9TEST002`, `amount=250.0`, `type=PAYMENT_RECEIVED` |
 | **Test 3 — Rocket** | `RK9TEST003`, BDT `350.00` (synthetic) | **SIMULATED** (`PASS`) | `provider=rocket`, `trx=RK9TEST003`, `amount=350.0`, `type=PAYMENT_RECEIVED` |
@@ -89,7 +89,7 @@ Executed directly against compiled production classes (`app/build/intermediates/
 | **Test 6 — PIN/Password SMS** | Synthetic PIN reset / password / security code | **SIMULATED** (`PASS`) | `parsed=null`, `category=SENSITIVE_BLOCKED` (excluded) |
 | Single-Owner Routing | `bkash`, SIM 1, project `proj_rh` | **SIMULATED** (`PASS`) | `state=ASSIGNED`, `owner=proj_rh` |
 | Payload Sanitization | Built via `PaymentPayload.buildProjectScoped(...)` | **SIMULATED** (`PASS`) | Zero `body`/`otp`/`pin` keys; exact `trx=BK9TEST001`, `amount=150.0` |
-| Loopback HTTP Sync | `200`, duplicate `412`, permission denied `403` | **SIMULATED** (`PASS`) | `PUT /projects/rh_esports/payments/BK9TEST001.json if-match=null_etag`; `412` handled; `403` surfaced |
+| Loopback HTTP Sync | `200`, duplicate `412`, permission denied `403` | **SIMULATED** (`PASS`) | `PUT /projects/demo_project/payments/BK9TEST001.json if-match=null_etag`; `412` handled; `403` surfaced |
 
 **Summary:** `11/11` compiled-bytecode & loopback checks passed (`0` failed); temp harness deleted after execution.
 
@@ -124,7 +124,7 @@ Executed directly against compiled production classes (`app/build/intermediates/
 
 1. **No Android Emulator / Physical Device in Container:** Install/launch, UI interaction, SMS permissions, real `SMS_RECEIVED` broadcasts, Room restart persistence, and real screenshots must be executed on a local Android Studio AVD or physical Android phone (with `adb emu sms send` or Extended Controls → Phone → SMS).
 2. **Missing Firebase Auth / `backendProjectId` Flow in Client:** Needed if connecting directly to Firebase RTDB; alternatively use the supported **NexOra Key-Gen Platform (`/api/v1`) + Supabase HTTPS** backend.
-3. **Production Firebase Vulnerability Open:** Live `rh-esports-1f458-default-rtdb` must remain untouched for write tests until rules are locked down and `[REDACTED_READER_KEY]` is revoked.
+3. **Production Firebase Vulnerability Open:** Live `<target-firebase-rtdb>` must remain untouched for write tests until rules are locked down and `[REDACTED_READER_KEY]` is revoked.
 4. **Offline Robolectric Jar Mismatch:** Run `./gradlew :app:testDebugUnitTest` on GitHub Actions CI or align cached jar `16-robolectric-13921718-2-i7.jar`.
 
 ---

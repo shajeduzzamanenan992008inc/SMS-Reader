@@ -144,6 +144,7 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
         h.methodName.setText(mn);
         h.methodName.setTypeface(NexoraTypography.resolveUiTypeface(ctx, mn, true));
         h.methodName.setLetterSpacing(0f);
+        h.methodName.setTextScaleX(1f);
 
         boolean isSelected = selectionMode && selectedIds.contains(s.id);
         h.method.setText(isSelected ? "\u2713" : (mn.isEmpty() ? "" : mn.substring(0, 1).toUpperCase(Locale.ROOT)));
@@ -151,6 +152,7 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
                 ? Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
                 : NexoraTypography.getOrbitron(ctx, true));
         h.method.setLetterSpacing(0f);
+        h.method.setTextScaleX(1f);
         GradientDrawable circle = new GradientDrawable();
         circle.setShape(GradientDrawable.OVAL);
         int mColor = isSelected ? ContextCompat.getColor(ctx, R.color.nx_primary_cyan) : Color.parseColor(Ui.methodColor(s.method));
@@ -165,14 +167,17 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
         h.time.setText(Ui.ltr(ctx, Ui.time(ctx, s.time)));
         h.time.setTypeface(NexoraTypography.resolveUiTypeface(ctx, h.time.getText(), false));
         h.time.setLetterSpacing(0f);
+        h.time.setTextScaleX(1f);
 
         if (s.isPayment()) {
             h.amount.setText(Ui.ltr(ctx, ctx.getString(R.string.currency_amount_fmt, Ui.money(ctx, s.amount))));
             h.amount.setTypeface(NexoraTypography.resolveUiTypeface(ctx, h.amount.getText(), true));
             h.amount.setFontFeatureSettings("tnum");
             h.amount.setLetterSpacing(0f);
+            h.amount.setTextScaleX(1f);
             h.trx.setText(ctx.getString(R.string.sms_trx_fmt, Ui.ltr(ctx, s.trx)));
             h.trx.setLetterSpacing(0f);
+            h.trx.setTextScaleX(1f);
 
             if (h.txMeta != null) {
                 String txLabel = DashboardDialogs.localizedTxType(ctx, s.transactionType);
@@ -189,6 +194,7 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
                 h.txMeta.setText(metaText);
                 h.txMeta.setTypeface(NexoraTypography.resolveUiTypeface(ctx, metaText, false));
                 h.txMeta.setLetterSpacing(0f);
+                h.txMeta.setTextScaleX(1f);
             }
 
             h.proj.setVisibility(View.VISIBLE);
@@ -207,6 +213,7 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
             }
             h.proj.setTypeface(NexoraTypography.resolveUiTypeface(ctx, h.proj.getText(), true));
             h.proj.setLetterSpacing(0f);
+            h.proj.setTextScaleX(1f);
 
             if (s.ownershipState != Sms.OwnershipState.ASSIGNED) {
                 h.state.setText(label);
@@ -228,6 +235,7 @@ public class SmsAdapter extends RecyclerView.Adapter<SmsAdapter.VH> {
             }
             h.state.setTypeface(NexoraTypography.resolveUiTypeface(ctx, h.state.getText(), true));
             h.state.setLetterSpacing(0f);
+            h.state.setTextScaleX(1f);
         }
         h.itemView.setOnClickListener(v -> {
             if (selectionMode) toggleSelection(s.id);

@@ -196,20 +196,20 @@ public class FirebaseProjectAddTest {
     @Test
     public void validActiveReaderKeyValidatesViaReadersPathAndPersistsProject() {
         FirebaseProjectAdd.AddOutcome outcome =
-                FirebaseProjectAdd.addProject(ctx, "Shop Alpha", server.baseUrl(), "rh-test-0001");
+                FirebaseProjectAdd.addProject(ctx, "Shop Alpha", server.baseUrl(), "nx-test-0001");
 
         assertTrue("Expected activation success: " + outcome.result.status, outcome.result.isActivated());
         assertNotNull(outcome.project);
         assertEquals(1, server.requestLines.size());
-        assertTrue("Expected GET /readers/RH-TEST-0001.json, got: " + server.requestLines.get(0),
-                server.requestLines.get(0).startsWith("GET /readers/RH-TEST-0001.json "));
+        assertTrue("Expected GET /readers/NX-TEST-0001.json, got: " + server.requestLines.get(0),
+                server.requestLines.get(0).startsWith("GET /readers/NX-TEST-0001.json "));
 
         List<Project> saved = Projects.all(ctx);
         assertEquals(1, saved.size());
         Project p = saved.get(0);
         assertEquals("Shop Alpha", p.name);
         assertEquals(server.baseUrl(), p.dbUrl);
-        assertEquals("RH-TEST-0001", p.key);
+        assertEquals("NX-TEST-0001", p.key);
         assertEquals(SupabasePoolerConfig.ConnectionType.FIREBASE_RTDB.wireName, p.connectionType);
         assertEquals("ACTIVE", p.activationStatus);
         assertEquals("ACTIVE", p.keyStatus);
@@ -218,31 +218,31 @@ public class FirebaseProjectAddTest {
 
         // Reader Key and URL must stay out of plaintext metadata SharedPreferences.
         String meta = Prefs.sp(ctx).getString("projects_meta_v2", "");
-        assertFalse(meta.contains("RH-TEST-0001"));
+        assertFalse(meta.contains("NX-TEST-0001"));
         assertFalse(meta.contains(server.baseUrl()));
 
         // Persistence survives a cold cache reload (decrypts from Keystore vault).
         Projects.resetCacheForTesting();
         List<Project> reloaded = Projects.all(ctx);
         assertEquals(1, reloaded.size());
-        assertEquals("RH-TEST-0001", reloaded.get(0).key);
+        assertEquals("NX-TEST-0001", reloaded.get(0).key);
         assertEquals(server.baseUrl(), reloaded.get(0).dbUrl);
     }
 
     @Test
     public void trailingSlashAndJsonSuffixAreNormalizedInStoredUrl() {
         FirebaseProjectAdd.AddOutcome outcome = FirebaseProjectAdd.addProject(
-                ctx, "Shop Slash", server.baseUrl() + "/.json", "RH-TEST-0002");
+                ctx, "Shop Slash", server.baseUrl() + "/.json", "NX-TEST-0002");
         assertTrue(outcome.result.isActivated());
         assertEquals(server.baseUrl(), Projects.all(ctx).get(0).dbUrl);
-        assertTrue(server.requestLines.get(0).startsWith("GET /readers/RH-TEST-0002.json "));
+        assertTrue(server.requestLines.get(0).startsWith("GET /readers/NX-TEST-0002.json "));
     }
 
     @Test
     public void missingReaderKeyFailsClosedWithoutCreatingProject() {
         server.responseBody = "null";
         FirebaseProjectAdd.AddOutcome outcome =
-                FirebaseProjectAdd.addProject(ctx, "Shop", server.baseUrl(), "RH-MISSING-01");
+                FirebaseProjectAdd.addProject(ctx, "Shop", server.baseUrl(), "NX-MISSING-01");
         assertEquals(ReaderActivation.Status.KEY_NOT_FOUND, outcome.result.status);
         assertNull(outcome.project);
         assertTrue(Projects.all(ctx).isEmpty());
@@ -263,7 +263,7 @@ public class FirebaseProjectAddTest {
             server.responseBody = (String) cases[i][0];
             ReaderActivation.Status expected = (ReaderActivation.Status) cases[i][1];
             FirebaseProjectAdd.AddOutcome outcome = FirebaseProjectAdd.addProject(
-                    ctx, "Shop " + i, server.baseUrl(), "RH-CASE-000" + i);
+                    ctx, "Shop " + i, server.baseUrl(), "NX-CASE-000" + i);
             assertEquals("Case " + i + " body " + cases[i][0],
                     expected, outcome.result.status);
             assertNull(outcome.project);
@@ -288,7 +288,7 @@ public class FirebaseProjectAddTest {
         for (int i = 0; i < badBodies.length; i++) {
             server.responseBody = badBodies[i];
             FirebaseProjectAdd.AddOutcome outcome = FirebaseProjectAdd.addProject(
-                    ctx, "Bad " + i, server.baseUrl(), "RH-BAD-000" + i);
+                    ctx, "Bad " + i, server.baseUrl(), "NX-BAD-000" + i);
             assertEquals("Body: " + badBodies[i],
                     ReaderActivation.Status.INVALID_RESPONSE, outcome.result.status);
             assertNull(outcome.project);
@@ -307,7 +307,7 @@ public class FirebaseProjectAddTest {
         };
         for (String bad : badUrls) {
             FirebaseProjectAdd.AddOutcome outcome =
-                    FirebaseProjectAdd.addProject(ctx, "Shop", bad, "RH-URL-0001");
+                    FirebaseProjectAdd.addProject(ctx, "Shop", bad, "NX-URL-0001");
             assertEquals("URL: " + bad,
                     ReaderActivation.Status.INVALID_ENDPOINT, outcome.result.status);
             assertNull(outcome.project);
@@ -322,7 +322,7 @@ public class FirebaseProjectAddTest {
             server.responseStatus = status;
             server.responseBody = "{\"error\":\"Permission denied\"}";
             FirebaseProjectAdd.AddOutcome outcome = FirebaseProjectAdd.addProject(
-                    ctx, "Shop", server.baseUrl(), "RH-PERM-" + status);
+                    ctx, "Shop", server.baseUrl(), "NX-PERM-" + status);
             assertEquals(status, outcome.result.httpCode);
             assertEquals(ReaderActivation.Status.PERMISSION_DENIED, outcome.result.status);
             assertNull(outcome.project);
@@ -336,7 +336,7 @@ public class FirebaseProjectAddTest {
         String deadUrl = dead.baseUrl();
         dead.close();
         FirebaseProjectAdd.AddOutcome outcome =
-                FirebaseProjectAdd.addProject(ctx, "Shop", deadUrl, "RH-NET-0001");
+                FirebaseProjectAdd.addProject(ctx, "Shop", deadUrl, "NX-NET-0001");
         assertEquals(ReaderActivation.Status.NETWORK_ERROR, outcome.result.status);
         assertNull(outcome.project);
         assertTrue(Projects.all(ctx).isEmpty());
@@ -345,12 +345,12 @@ public class FirebaseProjectAddTest {
     @Test
     public void duplicateSequentialAddCreatesOnlyOneProject() {
         FirebaseProjectAdd.AddOutcome first =
-                FirebaseProjectAdd.addProject(ctx, "Shop", server.baseUrl(), "RH-DUP-0001");
+                FirebaseProjectAdd.addProject(ctx, "Shop", server.baseUrl(), "NX-DUP-0001");
         assertTrue(first.result.isActivated());
         int requestsAfterFirst = server.requestLines.size();
 
         FirebaseProjectAdd.AddOutcome second =
-                FirebaseProjectAdd.addProject(ctx, "Shop Again", server.baseUrl(), "rh-dup-0001");
+                FirebaseProjectAdd.addProject(ctx, "Shop Again", server.baseUrl(), "nx-dup-0001");
         assertEquals(ReaderActivation.Status.DUPLICATE_PROJECT, second.result.status);
         assertNull(second.project);
         assertEquals("Duplicate must be rejected before any network call",
@@ -367,12 +367,12 @@ public class FirebaseProjectAddTest {
 
         final AtomicReference<FirebaseProjectAdd.AddOutcome> firstResult = new AtomicReference<>();
         Thread first = new Thread(() -> firstResult.set(
-                FirebaseProjectAdd.addProject(ctx, "Shop", server.baseUrl(), "RH-RACE-0001")));
+                FirebaseProjectAdd.addProject(ctx, "Shop", server.baseUrl(), "NX-RACE-0001")));
         first.start();
         assertTrue("First request never reached server", arrived.await(3, TimeUnit.SECONDS));
 
         FirebaseProjectAdd.AddOutcome second =
-                FirebaseProjectAdd.addProject(ctx, "Shop", server.baseUrl(), "RH-RACE-0001");
+                FirebaseProjectAdd.addProject(ctx, "Shop", server.baseUrl(), "NX-RACE-0001");
         assertEquals(ReaderActivation.Status.DUPLICATE_PROJECT, second.result.status);
         assertEquals(FirebaseProjectAdd.CODE_DUPLICATE_REQUEST, second.result.errorCode);
         assertNull(second.project);
@@ -390,13 +390,13 @@ public class FirebaseProjectAddTest {
         MockFirebaseServer serverB = new MockFirebaseServer();
         try {
             FirebaseProjectAdd.AddOutcome a = FirebaseProjectAdd.addProject(
-                    ctx, "Shop A", server.baseUrl(), "RH-SHOP-A-0001");
+                    ctx, "Shop A", server.baseUrl(), "NX-SHOP-A-0001");
             FirebaseProjectAdd.AddOutcome b = FirebaseProjectAdd.addProject(
-                    ctx, "Shop B", serverB.baseUrl(), "RH-SHOP-B-0002");
+                    ctx, "Shop B", serverB.baseUrl(), "NX-SHOP-B-0002");
             assertTrue(a.result.isActivated());
             assertTrue(b.result.isActivated());
-            assertTrue(server.requestLines.get(0).contains("/readers/RH-SHOP-A-0001.json"));
-            assertTrue(serverB.requestLines.get(0).contains("/readers/RH-SHOP-B-0002.json"));
+            assertTrue(server.requestLines.get(0).contains("/readers/NX-SHOP-A-0001.json"));
+            assertTrue(serverB.requestLines.get(0).contains("/readers/NX-SHOP-B-0002.json"));
 
             Projects.resetCacheForTesting();
             List<Project> saved = Projects.all(ctx);
@@ -407,10 +407,10 @@ public class FirebaseProjectAddTest {
             assertNotNull(pa);
             assertNotNull(pb);
             assertEquals(server.baseUrl(), pa.dbUrl);
-            assertEquals("RH-SHOP-A-0001", pa.key);
+            assertEquals("NX-SHOP-A-0001", pa.key);
             assertEquals("Shop A", pa.name);
             assertEquals(serverB.baseUrl(), pb.dbUrl);
-            assertEquals("RH-SHOP-B-0002", pb.key);
+            assertEquals("NX-SHOP-B-0002", pb.key);
             assertEquals("Shop B", pb.name);
         } finally {
             serverB.close();
@@ -433,7 +433,7 @@ public class FirebaseProjectAddTest {
         Projects.resetCacheForTesting();
 
         FirebaseProjectAdd.AddOutcome outcome =
-                FirebaseProjectAdd.addProject(ctx, "Shop", server.baseUrl(), "RH-PERSIST-0001");
+                FirebaseProjectAdd.addProject(ctx, "Shop", server.baseUrl(), "NX-PERSIST-0001");
         assertEquals(ReaderActivation.Status.PERSISTENCE_FAILED, outcome.result.status);
         assertNull(outcome.project);
         assertTrue(Projects.all(ctx).isEmpty());
@@ -456,7 +456,7 @@ public class FirebaseProjectAddTest {
 
         ((EditText) addDlg.findViewById(R.id.etPName)).setText("Firebase Shop");
         ((EditText) addDlg.findViewById(R.id.etPUrl)).setText(server.baseUrl());
-        ((EditText) addDlg.findViewById(R.id.etPKey)).setText("RH-UI-FIREBASE-0001");
+        ((EditText) addDlg.findViewById(R.id.etPKey)).setText("NX-UI-FIREBASE-0001");
         addDlg.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
 
         long deadline = System.currentTimeMillis() + 5000L;
@@ -470,10 +470,10 @@ public class FirebaseProjectAddTest {
         assertEquals(1, saved.size());
         assertEquals("Firebase Shop", saved.get(0).name);
         assertEquals(server.baseUrl(), saved.get(0).dbUrl);
-        assertEquals("RH-UI-FIREBASE-0001", saved.get(0).key);
+        assertEquals("NX-UI-FIREBASE-0001", saved.get(0).key);
         assertFalse("Add Project must not require or create a Supabase session",
                 SupabaseAuthManager.loadSession(act).isSignedIn());
-        assertTrue(server.requestLines.get(0).startsWith("GET /readers/RH-UI-FIREBASE-0001.json "));
+        assertTrue(server.requestLines.get(0).startsWith("GET /readers/NX-UI-FIREBASE-0001.json "));
 
         ctrl.pause().stop().destroy();
     }
@@ -491,7 +491,7 @@ public class FirebaseProjectAddTest {
         assertNotNull(addDlg);
         ((EditText) addDlg.findViewById(R.id.etPName)).setText("Firebase Shop");
         ((EditText) addDlg.findViewById(R.id.etPUrl)).setText(server.baseUrl());
-        ((EditText) addDlg.findViewById(R.id.etPKey)).setText("RH-UI-INACTIVE-0001");
+        ((EditText) addDlg.findViewById(R.id.etPKey)).setText("NX-UI-INACTIVE-0001");
         addDlg.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
 
         TextView msgView = addDlg.findViewById(R.id.tvPMsg);
@@ -509,9 +509,9 @@ public class FirebaseProjectAddTest {
 
     @Test
     public void newlyAddedFirebaseProjectsNeverCauseCrossProjectOrUnclassifiedSync() {
-        assertTrue(FirebaseProjectAdd.addProject(ctx, "Shop A", server.baseUrl(), "RH-ISO-A-0001")
+        assertTrue(FirebaseProjectAdd.addProject(ctx, "Shop A", server.baseUrl(), "NX-ISO-A-0001")
                 .result.isActivated());
-        assertTrue(FirebaseProjectAdd.addProject(ctx, "Shop B", server.baseUrl(), "RH-ISO-B-0002")
+        assertTrue(FirebaseProjectAdd.addProject(ctx, "Shop B", server.baseUrl(), "NX-ISO-B-0002")
                 .result.isActivated());
         assertEquals(2, Projects.all(ctx).size());
 

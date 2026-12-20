@@ -112,7 +112,7 @@ Crucial test-coverage finding: `grep -rnI 'SmsReceiver\|onReceive\|SMS_RECEIVED'
 | Command executed | `bash scripts/run-firebase-emulator-ci.sh --report-dir /tmp/p9-fb-report` | Exit code `0` (`FB_EMUL_EXIT=0`) |
 | Static rules & bootstrap policy checks | **PASS** | `ALL 18+ FIREBASE RTDB RULE & SERVER-SIDE OWNER BOOTSTRAP POLICY CHECKS PASSED` |
 | Live isolated emulator rules suite | **PASS** | `demo-nexora` — **42/42 assertions PASSED** (`emulator-startup.log`, `emulator-test.log`, `assertion-summary.txt`, `exit-code-summary.txt`, `rules-validation.log`; temp dir deleted after run) |
-| Production Firebase writes | **ZERO** | No connections or write requests sent to `rh-esports-1f458-default-rtdb.firebaseio.com` |
+| Production Firebase writes | **ZERO** | No connections or write requests sent to `<target-firebase-rtdb>.firebaseio.com` |
 | Authenticated app-in-emulator → Firebase Emulator E2E sync | **BLOCKED** | Requires running APK inside an Android emulator (and note: `MainActivity` intentionally enforces `usesCleartextTraffic="false"` and authenticated project-scoped sessions — no auth bypass or fake endpoint invented). |
 
 ---

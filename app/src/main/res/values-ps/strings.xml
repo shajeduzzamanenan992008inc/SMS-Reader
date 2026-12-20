@@ -113,7 +113,7 @@
     <string name="section_actions">کړنې</string>
     <string name="btn_sync_now">همدا اوس همغږي کړئ</string>
     <string name="btn_clear_history">محلي تاریخچه پاکه کړئ</string>
-    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nیوازې کوډ شوي د bKash / Nagad / Rocket تادیې SMS ریکارډونه په محلي ډول ساتل کیږي.</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.2\nOMEGA Future Experience\nبنسټ ایښودونکی او جوړونکی: Shajeduzzaman Enan\nیوازې کوډ شوي د bKash / Nagad / Rocket تادیې SMS ریکارډونه په محلي ډول ساتل کیږي.</string>
 
     <string name="project_state_off">ځنډول شوی</string>
     <string name="project_state_reauth">بیا تایید</string>
@@ -127,9 +127,15 @@
     <string name="dialog_project_add_title">نوې پروژه</string>
     <string name="dialog_project_reauth_title">پروژه بیا تایید کړئ</string>
     <string name="dialog_project_edit_title">پروژه سمه کړئ</string>
-    <string name="hint_project_name">د پروژې نوم (لکه زما پلورنځی)</string>
-    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
-    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="label_project_name">د پروژې نوم</string>
+    <string name="hint_project_name">د خپلې پروژې نوم دننه کړئ</string>
+    <string name="helper_project_name">د دې پروژې د پېژندلو لپاره یو نوم وکاروئ.</string>
+    <string name="label_db_url">د ډیټابیس URL</string>
+    <string name="hint_db_url">د خپل Firebase ډیټابیس URL دننه کړئ</string>
+    <string name="helper_db_url">د خپلې پروژې لپاره ورکړل شوی ډیټابیس URL ولګوئ.</string>
+    <string name="label_reader_key">د لوستونکي کیلي</string>
+    <string name="hint_reader_key">د خپل لوستونکي کیلي دننه کړئ</string>
+    <string name="helper_reader_key">د دې پروژې لپاره صادره شوې د لوستونکي کیلي ولګوئ.</string>
     <string name="btn_save">ساتل</string>
     <string name="btn_cancel">لغوه</string>
 

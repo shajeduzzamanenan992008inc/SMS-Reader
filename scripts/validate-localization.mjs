@@ -57,8 +57,6 @@ const SHARED_TECHNICAL_TOKENS = new Set([
   'default_currency_zero',
   'detail_trx_line_fmt',
   'detail_sim_line_fmt',
-  'hint_db_url',
-  'hint_reader_key',
 ]);
 
 // True linguistic cognates / standard local loanwords scoped strictly per language code.

@@ -113,7 +113,7 @@
     <string name="section_actions">Thao tác</string>
     <string name="btn_sync_now">Đồng bộ ngay</string>
     <string name="btn_clear_history">Xóa lịch sử cục bộ</string>
-    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nChỉ các bản ghi SMS thanh toán bKash / Nagad / Rocket được mã hóa mới được lưu cục bộ.</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.2\nOMEGA Future Experience\nNgười sáng lập &amp; Xây dựng: Shajeduzzaman Enan\nChỉ các bản ghi SMS thanh toán bKash / Nagad / Rocket được mã hóa mới được lưu cục bộ.</string>
 
     <string name="project_state_off">Đã tạm dừng</string>
     <string name="project_state_reauth">Xác thực lại</string>
@@ -127,9 +127,15 @@
     <string name="dialog_project_add_title">Dự án mới</string>
     <string name="dialog_project_reauth_title">Xác minh lại dự án</string>
     <string name="dialog_project_edit_title">Chỉnh sửa dự án</string>
-    <string name="hint_project_name">Tên dự án (vd: Cửa hàng của tôi)</string>
-    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
-    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="label_project_name">Tên dự án</string>
+    <string name="hint_project_name">Nhập tên dự án của bạn</string>
+    <string name="helper_project_name">Dùng một tên để nhận diện dự án này.</string>
+    <string name="label_db_url">URL cơ sở dữ liệu</string>
+    <string name="hint_db_url">Nhập URL cơ sở dữ liệu Firebase của bạn</string>
+    <string name="helper_db_url">Dán URL cơ sở dữ liệu được cung cấp cho dự án của bạn.</string>
+    <string name="label_reader_key">Khóa trình đọc</string>
+    <string name="hint_reader_key">Nhập khóa trình đọc của bạn</string>
+    <string name="helper_reader_key">Dán khóa trình đọc đã cấp cho dự án này.</string>
     <string name="btn_save">Lưu</string>
     <string name="btn_cancel">Hủy</string>
 

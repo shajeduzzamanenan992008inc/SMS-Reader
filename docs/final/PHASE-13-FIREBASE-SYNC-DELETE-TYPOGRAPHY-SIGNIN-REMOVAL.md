@@ -32,7 +32,7 @@
 ## 4. Upload Pipeline Verification Evidence (Unit-Tested Against Mock RTDB Server)
 Verified in `Phase13RemediationTest`:
 - Direct Firebase project without project-scoped auth: `AUTH_BLOCKED`, `canUploadSms == false`, **0 outbound writes** during `Sync.flush()`.
-- Authorized Firebase project (`backendProjectId` + `authToken`): persists across `Projects.resetCacheForTesting()`, uploads sanitized JSON payload via `PUT /projects/proj-alpha-99/payments/FBUPL0001.json?auth=...` with zero forbidden keys (`PaymentPayload.assertNoForbiddenKeys`), never writes to `/sms_inbox/`, checks `GET .../used.json`, marks `SYNC_USED`, updates `lastOk` / `SYNCED`, and sends `PUT .../readers/RH-GOOD-0001/lastSeen.json`.
+- Authorized Firebase project (`backendProjectId` + `authToken`): persists across `Projects.resetCacheForTesting()`, uploads sanitized JSON payload via `PUT /projects/proj-alpha-99/payments/FBUPL0001.json?auth=...` with zero forbidden keys (`PaymentPayload.assertNoForbiddenKeys`), never writes to `/sms_inbox/`, checks `GET .../used.json`, marks `SYNC_USED`, updates `lastOk` / `SYNCED`, and sends `PUT .../readers/NX-GOOD-0001/lastSeen.json`.
 - `401` sets `requiresReauth = true` and `REAUTH_REQUIRED`.
 - `403` sets `PERMISSION_DENIED` while keeping `requiresReauth = false` and preserving `authToken`.
 
@@ -71,7 +71,7 @@ Verified in `Phase13RemediationTest`:
 ---
 
 ## 8. Secret Hygiene Finding Fixed
-- Forensic grep caught a pre-existing real Reader Key literal in `app/src/test/java/com/omega/nexora/ReaderActivationAndDialogTest.java:371`. Replaced with synthetic placeholder `"RH-SYNTH-TEST1-MOCK2-00001"` so zero real/partial Reader Key tokens remain tracked in `app/`, `firebase/`, `scripts/`, or `docs/`.
+- Forensic grep caught a pre-existing real Reader Key literal in `app/src/test/java/com/omega/nexora/ReaderActivationAndDialogTest.java:371`. Replaced with synthetic placeholder `"NX-SYNTH-TEST1-MOCK2-00001"` so zero real/partial Reader Key tokens remain tracked in `app/`, `firebase/`, `scripts/`, or `docs/`.
 
 ---
 

@@ -113,7 +113,7 @@
     <string name="section_actions">कार्यहरू</string>
     <string name="btn_sync_now">अहिले सिङ्क गर्नुहोस्</string>
     <string name="btn_clear_history">स्थानीय इतिहास मेटाउनुहोस्</string>
-    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nकेवल इन्क्रिप्टेड bKash / Nagad / Rocket भुक्तानी SMS अभिलेखहरू स्थानीय रूपमा भण्डारण गरिन्छन्।</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.2\nOMEGA Future Experience\nसंस्थापक तथा निर्माता: Shajeduzzaman Enan\nकेवल इन्क्रिप्टेड bKash / Nagad / Rocket भुक्तानी SMS अभिलेखहरू स्थानीय रूपमा भण्डारण गरिन्छन्।</string>
 
     <string name="project_state_off">रोकिएको</string>
     <string name="project_state_reauth">पुनः प्रमाणित</string>
@@ -127,9 +127,15 @@
     <string name="dialog_project_add_title">नयाँ प्रोजेक्ट</string>
     <string name="dialog_project_reauth_title">प्रोजेक्ट पुनः प्रमाणित गर्नुहोस्</string>
     <string name="dialog_project_edit_title">प्रोजेक्ट सम्पादन गर्नुहोस्</string>
-    <string name="hint_project_name">प्रोजेक्टको नाम (उदा. मेरो पसल)</string>
-    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
-    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="label_project_name">प्रोजेक्टको नाम</string>
+    <string name="hint_project_name">आफ्नो प्रोजेक्टको नाम राख्नुहोस्</string>
+    <string name="helper_project_name">यो प्रोजेक्ट पहिचान गर्न एउटा नाम प्रयोग गर्नुहोस्।</string>
+    <string name="label_db_url">डाटाबेस URL</string>
+    <string name="hint_db_url">आफ्नो Firebase डाटाबेस URL राख्नुहोस्</string>
+    <string name="helper_db_url">आफ्नो प्रोजेक्टका लागि दिइएको डाटाबेस URL पेस्ट गर्नुहोस्।</string>
+    <string name="label_reader_key">रिडर की</string>
+    <string name="hint_reader_key">आफ्नो रिडर की राख्नुहोस्</string>
+    <string name="helper_reader_key">यो प्रोजेक्टका लागि जारी गरिएको रिडर की पेस्ट गर्नुहोस्।</string>
     <string name="btn_save">सुरक्षित गर्नुहोस्</string>
     <string name="btn_cancel">रद्द गर्नुहोस्</string>
 

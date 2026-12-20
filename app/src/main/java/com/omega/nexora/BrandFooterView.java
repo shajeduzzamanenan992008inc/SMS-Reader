@@ -41,8 +41,16 @@ public class BrandFooterView extends View {
     protected void onDraw(Canvas c) {
         String t = Brand.text(getContext());
         if (t == null) { drawnOk = false; return; }
-        soft.setColor(ContextCompat.getColor(getContext(), R.color.nx_text_muted));
-        bold.setColor(ContextCompat.getColor(getContext(), R.color.nx_primary_cyan));
+        Context ctx = getContext();
+        soft.setTypeface(NexoraTypography.resolveUiTypeface(ctx, t, false));
+        bold.setTypeface(NexoraTypography.resolveUiTypeface(ctx, t, true));
+        boolean safeLatin = NexoraTypography.isLatinLocale(ctx)
+                && NexoraTypography.canRenderCleanly(soft.getTypeface(), t);
+        soft.setLetterSpacing(0f);
+        bold.setLetterSpacing(0f);
+        bold.setFakeBoldText(!safeLatin);
+        soft.setColor(ContextCompat.getColor(ctx, R.color.nx_text_muted));
+        bold.setColor(ContextCompat.getColor(ctx, R.color.nx_primary_cyan));
         int i = t.lastIndexOf(' ') + 1;
         String left = t.substring(0, i);
         String right = t.substring(i);

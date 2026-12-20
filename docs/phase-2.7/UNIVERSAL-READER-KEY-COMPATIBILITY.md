@@ -7,7 +7,7 @@
 
 ## 1. Design Guarantee: Zero Client Prefix Inference
 
-`NexOra-SMS-Reader` MUST NEVER grant or deny permissions by inspecting key string prefixes (e.g., `NXR-RDR-...`, `NXR-LIC-...`, `RH-...`, `custom_*`). All capabilities, key type IDs, key type display names, permissions, and expiration timestamps come exclusively from authoritative backend JSON responses.
+`NexOra-SMS-Reader` MUST NEVER grant or deny permissions by inspecting key string prefixes (e.g., `NXR-RDR-...`, `NXR-LIC-...`, `PREFIX-...`, `custom_*`). All capabilities, key type IDs, key type display names, permissions, and expiration timestamps come exclusively from authoritative backend JSON responses.
 
 - **`SupabasePoolerConfig.ConnectionType.NEXORA_KEYGEN_API`:** Detects Key-Gen platform endpoints cleanly while preserving `https://<project>.supabase.co`, Supabase Pooler `postgres://`/`postgresql://` URLs, and legacy Firebase/custom HTTPS gateways.
 - **`ReaderActivation.authenticateUniversalKey(...)`:** Calls `POST /api/v1/access/authenticate`, reads `key.type`, `key.type_name`, `key.permissions[]`, `key.expires_at`, `project.id`, `project.name`, and enforces required permissions (`device_access`) fail-closed client-side **after** server verification.

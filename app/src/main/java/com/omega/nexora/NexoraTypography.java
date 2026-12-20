@@ -32,7 +32,7 @@ import java.util.Set;
 public final class NexoraTypography {
 
     private static final Set<String> LATIN_LOCALES = new HashSet<>(Arrays.asList(
-            "en", "es", "fr", "de", "pt", "tr", "id", "ms", "vi", "it", "nl", "pl", "sw"
+            "en", "es", "fr", "de", "pt", "tr", "id", "in", "ms", "vi", "it", "nl", "pl", "sw"
     ));
 
     private static volatile Typeface cachedOrbitron;
@@ -164,14 +164,30 @@ public final class NexoraTypography {
         return Typeface.create(Typeface.SANS_SERIF, bold ? Typeface.BOLD : Typeface.NORMAL);
     }
 
+    /** Picks Inter for Latin EditText content & hint, or native SANS_SERIF if either uses non-Latin glyphs. */
+    public static Typeface resolveEditTextTypeface(Context ctx, CharSequence text, CharSequence hint, boolean bold) {
+        ensureLoaded(ctx);
+        Typeface inter = bold ? cachedInterBold : cachedInter;
+        boolean hasText = text != null && text.length() > 0;
+        boolean hasHint = hint != null && hint.length() > 0;
+        boolean textOk = !hasText || canRenderCleanly(inter, text);
+        boolean hintOk = !hasHint || canRenderCleanly(inter, hint);
+        if (inter != null && isLatinLocale(ctx) && textOk && hintOk) {
+            return inter;
+        }
+        return Typeface.create(Typeface.SANS_SERIF, bold ? Typeface.BOLD : Typeface.NORMAL);
+    }
+
     /** Applies display typeface and subtle controlled cyan text glow to major headings. */
     public static void applyDisplayTitle(TextView tv, boolean glow) {
         if (tv == null) return;
         Context ctx = tv.getContext();
         Typeface tf = resolveDisplayTypeface(ctx, tv.getText());
         tv.setTypeface(tf);
+        tv.setTextScaleX(1f);
         if (!isLatinLocale(ctx) || tf != cachedOrbitronBold) {
             tv.setLetterSpacing(0f);
+            tv.setAllCaps(false);
         }
         applyHeadingGlow(tv, glow);
     }
@@ -266,22 +282,38 @@ public final class NexoraTypography {
             } else if ("nx_display".equals(tag)) {
                 applyDisplayTitle(tv, false);
             } else if ("nx_title_glow".equals(tag)) {
-                tv.setTypeface(resolveUiTypeface(ctx, tv.getText(), true));
+                Typeface tf = resolveUiTypeface(ctx, tv.getText(), true);
+                tv.setTypeface(tf);
                 tv.setLetterSpacing(0f);
+                tv.setTextScaleX(1f);
+                tv.setAllCaps(false);
                 applyHeadingGlow(tv, true);
             } else if ("nx_stat_gradient".equals(tag)) {
                 applyNumericStat(tv, true);
             } else if ("nx_stat".equals(tag)) {
                 applyNumericStat(tv, false);
             } else if (!"nx_mono".equals(tag)) {
-                tv.setTypeface(resolveUiTypeface(ctx, tv.getText(), bold));
+                Typeface tf = resolveUiTypeface(ctx, tv.getText(), bold);
+                tv.setTypeface(tf);
+                tv.setTextScaleX(1f);
+                if (!isLatinLocale(ctx) || !canRenderCleanly(tf, tv.getText())) {
+                    tv.setLetterSpacing(0f);
+                    tv.setAllCaps(false);
+                }
             }
         } else if (root instanceof EditText) {
             EditText et = (EditText) root;
             Object tagObj = et.getTag();
             String tag = tagObj instanceof String ? (String) tagObj : "";
             if (!"nx_mono".equals(tag)) {
-                et.setTypeface(resolveUiTypeface(ctx, et.getHint(), false));
+                Typeface tf = resolveEditTextTypeface(ctx, et.getText(), et.getHint(), false);
+                et.setTypeface(tf);
+                et.setTextScaleX(1f);
+                if (!isLatinLocale(ctx)
+                        || !canRenderCleanly(tf, et.getText())
+                        || !canRenderCleanly(tf, et.getHint())) {
+                    et.setLetterSpacing(0f);
+                }
             }
         }
         if (root instanceof ViewGroup) {

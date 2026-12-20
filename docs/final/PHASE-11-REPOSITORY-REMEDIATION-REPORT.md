@@ -35,7 +35,7 @@
 | `Android CI` | `#51` (`id=50505057613`) | `546ade1` | `completed/success` | All 4 jobs **SUCCESS** |
 
 ### Prior Reports Reviewed
-- `docs/final/RH-ESPORTS-E2E-TEST-REPORT.md`
+- `docs/final/FIREBASE-E2E-TEST-REPORT.md`
 - `docs/final/PHASE-7-FIREBASE-SECURITY-REMEDIATION.md`
 - `docs/final/PHASE-8-PRODUCTION-SECURITY-CLOSURE.md`
 - `docs/final/PHASE-8-VIRTUAL-ANDROID-E2E-TEST-REPORT.md`

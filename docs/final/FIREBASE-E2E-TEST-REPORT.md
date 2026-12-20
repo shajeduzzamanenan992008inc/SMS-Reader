@@ -1,10 +1,10 @@
-# RH ESPORTS — Virtual Project Add & SMS Read E2E Test Report
+# TARGET-PROJECT — Virtual Project Add & SMS Read E2E Test Report
 
 **Date:** 2026-12-19  
 **Application:** `NexOra-SMS-Reader` (`com.omega.nexora`, `versionCode 3`, `versionName 1.2`)  
-**Target Project Name:** `RH ESPORTS`  
+**Target Project Name:** `TARGET-PROJECT`  
 **Target Database Provider:** Firebase Realtime Database (`FIREBASE_RTDB`)  
-**Target Database URL:** `https://rh-esports-1f458-default-rtdb.firebaseio.com`  
+**Target Database URL:** `https://<target-firebase-rtdb>.firebaseio.com`  
 **Test Reader Key:** `[REDACTED_READER_KEY]` (secret credential — never printed, logged, or passed to external commands)  
 **Environment:** Headless cloud Linux build container (no Android Emulator, no ADB, no physical SIM/telephony hardware)
 
@@ -20,7 +20,7 @@
 | **Physical / Emulator Android SMS Lifecycle** | **BLOCKED** | No Android emulator, ADB, or telephony device available in container |
 
 **Critical Security Alert (Immediate Owner Action Required):**  
-A strictly read-only `?shallow=true` check against `https://rh-esports-1f458-default-rtdb.firebaseio.com/.json?shallow=true` returned **`HTTP 200` with NO authentication** and exposed **45 top-level root nodes** (including `readers`, `sms_inbox`, `users`, `transactions`, `deposit_requests`, `withdraw_requests`, `adminConfig`, plus suspicious probe-like node names `_hunt`, `_pwn17459`, `_tg17_probe`). **No record values were read, and zero writes were made.** Lock down Firebase Realtime Database Security Rules immediately.
+A strictly read-only `?shallow=true` check against `https://<target-firebase-rtdb>.firebaseio.com/.json?shallow=true` returned **`HTTP 200` with NO authentication** and exposed **45 top-level root nodes** (including `readers`, `sms_inbox`, `users`, `transactions`, `deposit_requests`, `withdraw_requests`, `adminConfig`, plus suspicious probe-like node names `_hunt`, `_pwn17459`, `_tg17_probe`). **No record values were read, and zero writes were made.** Lock down Firebase Realtime Database Security Rules immediately.
 
 ---
 
@@ -48,10 +48,10 @@ A strictly read-only `?shallow=true` check against `https://rh-esports-1f458-def
 
 | ID | Test Case | Status | Evidence / Result |
 |---|---|---|---|
-| A1 | Auto-detect Firebase RTDB from URL | **PASS** | `SupabasePoolerConfig.parse()` returned `type=FIREBASE_RTDB`, `host=rh-esports-1f458-default-rtdb.firebaseio.com`, `port=443`, `sslMode=require`. |
+| A1 | Auto-detect Firebase RTDB from URL | **PASS** | `SupabasePoolerConfig.parse()` returned `type=FIREBASE_RTDB`, `host=<target-firebase-rtdb>.firebaseio.com`, `port=443`, `sslMode=require`. |
 | A2 | Provider exclusivity (`!isSupabase && !isNexoraPlatform`) | **PASS** | Confirmed `isSupabase=false`, `isNexoraPlatform=false`, `requiresHttpsGateway=false`. |
-| A3 | Key format compatibility check (synthetic key only) | **PASS** | Verified `ReaderActivation.isValidReaderKey()` on synthetic key matching `RH-XXXXX-XXXXX-XXXXX-XXXXX`. Real key was never logged or passed to shell commands. |
-| A4 | Live HTTPS connectivity (read-only metadata) | **PASS** | `GET https://rh-esports-1f458-default-rtdb.firebaseio.com/.json` returned `HTTP_CODE=200` in `1.25s`. |
+| A3 | Key format compatibility check (synthetic key only) | **PASS** | Verified `ReaderActivation.isValidReaderKey()` on synthetic key matching `NX-XXXXX-XXXXX-XXXXX-XXXXX`. Real key was never logged or passed to shell commands. |
+| A4 | Live HTTPS connectivity (read-only metadata) | **PASS** | `GET https://<target-firebase-rtdb>.firebaseio.com/.json` returned `HTTP_CODE=200` in `1.25s`. |
 | A5 | Live security rules posture vs. repo contract | **FAIL** | Live DB returned `HTTP 200` unauthenticated on root (`?shallow=true`, 45 keys), `/readers` (46 entries), and `/sms_inbox` (28 entries). `/projects` does **not** exist (`exists=False`). Repo `firebase/database.rules.json` strictly forbids root/legacy access. |
 | A6 | Admin HTTPS REST / Reader Key activation contract | **BLOCKED** | No Firebase Auth session, no `backendProjectId`, and no `/projects` node exist on the live DB. Both `BackendAuthorization.canActivateReader("","")` and `ReaderActivation.activateOneTimeProject(...)` fail closed with `ACTIVATION_CONTRACT_BLOCKED`. Legacy `Api.isReaderActive()` and `Api.sendHeartbeat()` throw `SecurityException("ACTIVATION_CONTRACT_BLOCKED")`. |
 | A7 | Privileged credentials excluded | **PASS** | Zero Supabase `service_role`, PostgreSQL passwords, or Firebase database secrets used anywhere. |
@@ -60,7 +60,7 @@ A strictly read-only `?shallow=true` check against `https://rh-esports-1f458-def
 
 | ID | Test Case | Status | Evidence / Result |
 |---|---|---|---|
-| B1 | Create `RH ESPORTS` via live New Project dialog | **BLOCKED** | `MainActivity.showProjectDialog()` passes `backendProjectId=""` and `authToken=""` for new Firebase RTDB projects; dialog has no Firebase Auth or Project ID flow and rightly blocks creation with `ACTIVATION_CONTRACT_BLOCKED`. |
+| B1 | Create `TARGET-PROJECT` via live New Project dialog | **BLOCKED** | `MainActivity.showProjectDialog()` passes `backendProjectId=""` and `authToken=""` for new Firebase RTDB projects; dialog has no Firebase Auth or Project ID flow and rightly blocks creation with `ACTIVATION_CONTRACT_BLOCKED`. |
 | B2 | Fail-closed validation (no bypass / no duplicate) | **PASS** | Verified in compiled bytecode (`A5_ACTIVATE_FAILS_CLOSED`) and `MainActivity` code inspection: unauthenticated activation stops before any HTTP request and never saves the project. |
 | B3 | Project persistence architecture | **NOT TESTED** (live) / **BLOCKED** (Robolectric) | Code audit confirmed Projects persist in `SharedPreferences` (`projects_meta_v2`) + `project_creds.enc` (AES-256-GCM), **not** Room. Existing Robolectric test `Phase24LifecycleAndSyncTest` could not run due to missing offline Robolectric `4.18.1` jar (see Section 4). |
 
@@ -91,7 +91,7 @@ Executed directly against compiled production bytecode (`ProjectRouter`, `Paymen
 
 | ID | Test Case | Status | Result |
 |---|---|---|---|
-| E1 | Single matching project (`RH ESPORTS`) | **PASS** | `state=ASSIGNED`, `ownerProjectId=local_rh`. |
+| E1 | Single matching project (`TARGET-PROJECT`) | **PASS** | `state=ASSIGNED`, `ownerProjectId=local_project`. |
 | E2 | Zero matching projects | **PASS** | `state=UNASSIGNED`, `ownerProjectId=""`. |
 | E3 | Multiple matching projects (conflict) | **PASS** | `state=AMBIGUOUS`, `ownerProjectId=""`, `matchingCount=2` (fail closed). |
 | E4 | Unknown SIM (`slot=0`) with SIM-specific project (`slot=1`) | **PASS** | `state=UNASSIGNED` (never misattributed). |
@@ -103,7 +103,7 @@ Executed directly against compiled production bytecode (`ProjectRouter`, `Paymen
 | ID | Test Case | Status | Result |
 |---|---|---|---|
 | F1 | Payload schema & forbidden-key check | **PASS** | Sanitized payload keys: `[trx, method, amount, currency, receivedAt, used, projectId, integritySeal, direction, transactionType, sourceType, timeDisplay, simSlot, sender]`. Zero raw body/OTP/PIN fields. |
-| F2 | Request path, auth param & atomic ETag (`If-Match: null_etag`) | **SIMULATED** | Real `Api.putProjectScopedPayment()` against local loopback HTTP server emitted: `PUT /projects/rh_esports/payments/BK9TEST001.json?auth=sim-token [if-match=null_etag]` with `BODY_HAS_FORBIDDEN=false`. |
+| F2 | Request path, auth param & atomic ETag (`If-Match: null_etag`) | **SIMULATED** | Real `Api.putProjectScopedPayment()` against local loopback HTTP server emitted: `PUT /projects/demo_project/payments/BK9TEST001.json?auth=sim-token [if-match=null_etag]` with `BODY_HAS_FORBIDDEN=false`. |
 | F3 | Duplicate TrxID handling (`HTTP 412`) | **SIMULATED** | `HTTP 412 Precondition Failed` treated as idempotent non-duplicate success (no exception). |
 | F4 | Permission denied (`HTTP 403`) & server error (`HTTP 500`) | **SIMULATED** | `Api.putProjectScopedPayment()` surfaced `HttpError(403)` and `HttpError(500)` cleanly for `Sync` handling. |
 | F5 | Cleartext HTTP rejection when loopback flag is disabled | **PASS** | Threw `IOException` for non-HTTPS endpoint. |
@@ -133,7 +133,7 @@ Executed directly against compiled production bytecode (`ProjectRouter`, `Paymen
 
 ## 4. Exact Blockers & Missing Dependencies
 
-1. **Live Firebase RTDB Security Misconfiguration (CRITICAL):** `rh-esports-1f458-default-rtdb.firebaseio.com` allows unauthenticated read access across 45 root nodes and contains legacy `/readers` and `/sms_inbox` nodes plus probe nodes (`_hunt`, `_pwn17459`, `_tg17_probe`).
+1. **Live Firebase RTDB Security Misconfiguration (CRITICAL):** `<target-firebase-rtdb>.firebaseio.com` allows unauthenticated read access across 45 root nodes and contains legacy `/readers` and `/sms_inbox` nodes plus probe nodes (`_hunt`, `_pwn17459`, `_tg17_probe`).
 2. **Backend Schema Mismatch:** Live DB lacks `/projects/{projectId}/readers/{readerKey}` and `/projects/{projectId}/payments/{trx}` required by `firebase/database.rules.json` and `Api.java`.
 3. **Missing Firebase Auth UI / Project ID Contract in App:** `MainActivity.showProjectDialog()` and `DashboardDialogs` only support Supabase Auth (not Firebase Auth) and have no `backendProjectId` input for `FIREBASE_RTDB` projects.
 4. **No Android Emulator / ADB / Physical Device:** Blocks runtime SMS permission grant/deny testing, `SMS_RECEIVED` injection, dual-SIM hardware verification, and app-restart lifecycle QA.
@@ -144,7 +144,7 @@ Executed directly against compiled production bytecode (`ProjectRouter`, `Paymen
 
 ## 5. Remaining Production Certification Requirements
 
-1. **Immediately lock down `rh-esports-1f458-default-rtdb.firebaseio.com` security rules** (deny unauthenticated reads/writes, rotate any exposed keys/tokens, investigate `_hunt`, `_pwn17459`, `_tg17_probe` nodes).
+1. **Immediately lock down `<target-firebase-rtdb>.firebaseio.com` security rules** (deny unauthenticated reads/writes, rotate any exposed keys/tokens, investigate `_hunt`, `_pwn17459`, `_tg17_probe` nodes).
 2. **Align backend platform:** Either (a) migrate to a **NexOra Key-Gen Platform** (`/api/v1`) + **Supabase HTTPS** backend with deployed migrations and user Sign In, or (b) deploy `firebase/database.rules.json` to Firebase RTDB, create `/projects/{projectId}` structure with Firebase Auth members, and add Firebase Auth sign-in + project ID resolution to the Android client.
 3. **Fix Robolectric offline cache or run CI unit tests on GitHub Actions** where Maven Central can download `android-all-instrumented-16-robolectric-13921718-2-i7.jar`.
 4. **Execute live Android device / emulator E2E QA** covering runtime SMS permissions, real dual-SIM broadcasts, process kill/restart recovery, and isolated test-project live synchronization.

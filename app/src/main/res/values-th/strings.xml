@@ -113,7 +113,7 @@
     <string name="section_actions">การดำเนินการ</string>
     <string name="btn_sync_now">ซิงค์ทันที</string>
     <string name="btn_clear_history">ล้างประวัติในเครื่อง</string>
-    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nระบบจะจัดเก็บเฉพาะบันทึก SMS การชำระเงินของ bKash / Nagad / Rocket ที่เข้ารหัสไว้ในเครื่องเท่านั้น</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.2\nOMEGA Future Experience\nผู้ก่อตั้งและผู้พัฒนา: Shajeduzzaman Enan\nระบบจะจัดเก็บเฉพาะบันทึก SMS การชำระเงินของ bKash / Nagad / Rocket ที่เข้ารหัสไว้ในเครื่องเท่านั้น</string>
 
     <string name="project_state_off">หยุดชั่วคราว</string>
     <string name="project_state_reauth">ยืนยันอีกครั้ง</string>
@@ -127,9 +127,15 @@
     <string name="dialog_project_add_title">โปรเจกต์ใหม่</string>
     <string name="dialog_project_reauth_title">ยืนยันโปรเจกต์อีกครั้ง</string>
     <string name="dialog_project_edit_title">แก้ไขโปรเจกต์</string>
-    <string name="hint_project_name">ชื่อโปรเจกต์ (เช่น ร้านของฉัน)</string>
-    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
-    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="label_project_name">ชื่อโปรเจ็กต์</string>
+    <string name="hint_project_name">ป้อนชื่อโปรเจ็กต์ของคุณ</string>
+    <string name="helper_project_name">ใช้ชื่อเพื่อระบุโปรเจ็กต์นี้</string>
+    <string name="label_db_url">URL ฐานข้อมูล</string>
+    <string name="hint_db_url">ป้อน URL ฐานข้อมูล Firebase ของคุณ</string>
+    <string name="helper_db_url">วาง URL ฐานข้อมูลที่ให้ไว้สำหรับโปรเจ็กต์ของคุณ</string>
+    <string name="label_reader_key">คีย์ตัวอ่าน</string>
+    <string name="hint_reader_key">ป้อนคีย์ตัวอ่านของคุณ</string>
+    <string name="helper_reader_key">วางคีย์ตัวอ่านที่ออกให้สำหรับโปรเจ็กต์นี้</string>
     <string name="btn_save">บันทึก</string>
     <string name="btn_cancel">ยกเลิก</string>
 

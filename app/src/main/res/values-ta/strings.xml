@@ -113,7 +113,7 @@
     <string name="section_actions">செயல்கள்</string>
     <string name="btn_sync_now">இப்போது ஒத்திசை</string>
     <string name="btn_clear_history">உள்ளூர் வரலாற்றை அழி</string>
-    <string name="about_text">NexOra-SMS-Reader • v1.1\nOMEGA Future Experience\nகுறியாக்கப்பட்ட bKash / Nagad / Rocket கட்டண SMS பதிவுகள் மட்டுமே உள்ளூரில் சேமிக்கப்படுகின்றன.</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.2\nOMEGA Future Experience\nநிறுவனர் மற்றும் உருவாக்குநர்: Shajeduzzaman Enan\nகுறியாக்கப்பட்ட bKash / Nagad / Rocket கட்டண SMS பதிவுகள் மட்டுமே உள்ளூரில் சேமிக்கப்படுகின்றன.</string>
 
     <string name="project_state_off">இடைநிறுத்தப்பட்டது</string>
     <string name="project_state_reauth">மறு சரிபார்ப்பு</string>
@@ -127,9 +127,15 @@
     <string name="dialog_project_add_title">புதிய திட்டம்</string>
     <string name="dialog_project_reauth_title">திட்டத்தை மறு சரிபார்க்கவும்</string>
     <string name="dialog_project_edit_title">திட்டத்தைத் திருத்து</string>
-    <string name="hint_project_name">திட்டப் பெயர் (எ.கா. என் கடை)</string>
-    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
-    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="label_project_name">திட்டத்தின் பெயர்</string>
+    <string name="hint_project_name">உங்கள் திட்டத்தின் பெயரை உள்ளிடவும்</string>
+    <string name="helper_project_name">இந்தத் திட்டத்தை அடையாளம் காண ஒரு பெயரைப் பயன்படுத்தவும்.</string>
+    <string name="label_db_url">தரவுத்தள URL</string>
+    <string name="hint_db_url">உங்கள் Firebase தரவுத்தள URL ஐ உள்ளிடவும்</string>
+    <string name="helper_db_url">உங்கள் திட்டத்திற்காக வழங்கப்பட்ட தரவுத்தள URL ஐ ஒட்டவும்.</string>
+    <string name="label_reader_key">ரீடர் கீ</string>
+    <string name="hint_reader_key">உங்கள் ரீடர் கீயை உள்ளிடவும்</string>
+    <string name="helper_reader_key">இந்தத் திட்டத்திற்கு வழங்கப்பட்ட ரீடர் கீயை ஒட்டவும்.</string>
     <string name="btn_save">சேமி</string>
     <string name="btn_cancel">ரத்துசெய்</string>
 

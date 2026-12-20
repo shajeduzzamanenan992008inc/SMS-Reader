@@ -2,10 +2,10 @@
 
 **Date:** 2026-12-19  
 **Continued From:**
-- `docs/final/RH-ESPORTS-E2E-TEST-REPORT.md`
+- `docs/final/FIREBASE-E2E-TEST-REPORT.md`
 - `docs/final/PHASE-7-FIREBASE-SECURITY-REMEDIATION.md`
 
-**Target Live Firebase RTDB:** `https://rh-esports-1f458-default-rtdb.firebaseio.com`  
+**Target Live Firebase RTDB:** `https://<target-firebase-rtdb>.firebaseio.com`  
 **Hardened Rules File:** `firebase/database.rules.json` (SHA-256: `d4a934adae52661f3eeb389c7b3a171a774ca8a098f4924d3c8a14df5d1f5287`)  
 **Secret Handling:** `[REDACTED_READER_KEY]` — never printed, logged, or sent to any server.  
 **Production Writes / Rule Deployments Performed:** **NONE** (awaiting explicit owner approval).
@@ -27,14 +27,14 @@ Line-by-line inspection of `firebase/database.rules.json` (lines 1–79):
 | No public fallback rules | **PASS** (repo) | `$other` wildcards enforce `".validate": false` at project level (lines 64–66), reader level (lines 27–29), and payment level (line 61). |
 | Sensitive SMS payload blocked | **PASS** (repo) | Line 37 denies `body`, `sms_body`, `raw_body`, `message`, `otp`, `pin`, `auth_code`. |
 | Immutability & monotonic `used` flag | **PASS** (repo) | Line 37 permits updates only for `used: false -> true` while `projectId`, `trx`, `method`, `amount`, `receivedAt`, `integritySeal` stay identical. Deletes are denied (`newData.exists()`). |
-| Existing legitimate app contracts considered | **PASS** (NexOra v2) / **WARNING** (legacy `RH ESPORTS` clients) | Matches `Api.java` & `PaymentPayload.java`. **Caution:** Any external website/admin panel still reading/writing unauthenticated root nodes (`/users`, `/transactions`, `/readers`, `/sms_inbox`) will stop working upon deployment until migrated to Firebase Auth + scoped rules. |
+| Existing legitimate app contracts considered | **PASS** (NexOra v2) / **WARNING** (legacy `TARGET-PROJECT` clients) | Matches `Api.java` & `PaymentPayload.java`. **Caution:** Any external website/admin panel still reading/writing unauthenticated root nodes (`/users`, `/transactions`, `/readers`, `/sms_inbox`) will stop working upon deployment until migrated to Firebase Auth + scoped rules. |
 
 ### Production Deployment Checklist (Requires Explicit Owner Approval)
-1. [ ] Export a private snapshot backup of `rh-esports-1f458-default-rtdb` in Firebase Console (offline, access-restricted).
+1. [ ] Export a private snapshot backup of `<target-firebase-rtdb>` in Firebase Console (offline, access-restricted).
 2. [ ] Audit and preserve forensic evidence for IOC nodes (`/_pwn17459` [825], `/_hunt` [2], `/_tg17_probe` [1]).
-3. [ ] Inventory every external client (web app, admin panel, older APK) using `rh-esports-1f458-default-rtdb`.
+3. [ ] Inventory every external client (web app, admin panel, older APK) using `<target-firebase-rtdb>`.
 4. [ ] Draft scoped authenticated rules for legitimate non-NexOra nodes (e.g., `/users`, `/tournaments`, `/transactions`) **before** cutover — or temporarily apply deny-all rules during emergency containment.
-5. [ ] Deploy via Firebase CLI after owner sign-off: `firebase deploy --only database --project rh-esports-1f458`.
+5. [ ] Deploy via Firebase CLI after owner sign-off: `firebase deploy --only database --project <target-firebase-project>`.
 6. [ ] Immediately run the safe read-only post-deploy verification (Section 2).
 7. [ ] Revoke `[REDACTED_READER_KEY]` and rotate any exposed tokens/configs found under `/adminConfig`, `/apis`, `/config`, `/readers`.
 
@@ -44,7 +44,7 @@ Line-by-line inspection of `firebase/database.rules.json` (lines 1–79):
 
 Production checks remain strictly **read-only** (`GET ?shallow=true`). All negative and positive write tests ran strictly in the **local Firebase Database Emulator** (`bash scripts/run-firebase-emulator-ci.sh`, `demo-nexora`, 42/42 assertions passed).
 
-| # | Check | Local Emulator (`firebase/database.rules.json`) | Live Production (`rh-esports-1f458`) |
+| # | Check | Local Emulator (`firebase/database.rules.json`) | Live Production (`<target-firebase-project>`) |
 |---|---|---|---|
 | 1 | Unauthenticated root read (`GET /.json`) | **PASS** (`HTTP 401`, `test-firebase-emulator.mjs:129`) | **FAIL** (`HTTP 200`, 45 root keys exposed — Phase 7 audit) |
 | 2 | Unauthenticated `/users` read | **PASS** (inherits root deny `401`) | **FAIL** (`HTTP 200`, 1,106 children — Phase 7 audit) |
@@ -58,7 +58,7 @@ Production checks remain strictly **read-only** (`GET ?shallow=true`). All negat
 **Safe Post-Deploy Production Verification Command (read-only; run ONLY after owner deploys rules):**
 ```bash
 for p in "" "users" "transactions" "readers" "sms_inbox" "admin" "adminConfig"; do
-  code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 8 "https://rh-esports-1f458-default-rtdb.firebaseio.com/${p}.json?shallow=true")
+  code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 8 "https://<target-firebase-rtdb>.firebaseio.com/${p}.json?shallow=true")
   echo "/${p} -> HTTP ${code} (expected: 401)"
 done
 ```
@@ -116,7 +116,7 @@ done
 
 ## 6. Remaining Blockers & Owner Approvals
 
-1. **Production Firebase Rules Not Deployed:** Owner approval required to lock down `rh-esports-1f458-default-rtdb` after backing up data and migrating/scoping any legacy web/admin paths.
+1. **Production Firebase Rules Not Deployed:** Owner approval required to lock down `<target-firebase-rtdb>` after backing up data and migrating/scoping any legacy web/admin paths.
 2. **Production Write & Cross-Project Verification Pending:** Must be verified on live DB **only after** rules deployment and test-project provisioning.
 3. **Reader Key Revocation Unverified:** `[REDACTED_READER_KEY]` revocation must be confirmed in backend records (no automated rotation API exists in this client).
 4. **Robolectric 18 Suites Offline-Blocked:** Run on GitHub Actions CI or align cached jar version (`16-robolectric-13921718-2-i7.jar`).

@@ -5,7 +5,7 @@ Search date: 2026-12-17
 ## Case-Sensitive Search Commands
 
 ```bash
-grep -rnE "com\.ishan|SMS READER|SMSREADER|RHSmsReader|ishan_sms|Ishan|NEX-ORA|OMEGA NEXORA" \
+grep -rnE "com\.ishan|SMS READER|SMSREADER|LegacySmsReader|ishan_sms|Ishan|NEX-ORA|OMEGA NEXORA" \
   --exclude-dir=.git --exclude-dir=.gradle --exclude-dir=build --exclude-dir=.freebuff --exclude-dir=docs .
 ```
 

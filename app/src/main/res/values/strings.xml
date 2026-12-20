@@ -131,7 +131,7 @@
     <string name="section_actions">Actions</string>
     <string name="btn_sync_now">Sync Now</string>
     <string name="btn_clear_history">Clear Local History</string>
-    <string name="about_text">NexOra-SMS-Reader • v1.2\nOMEGA Future Experience\nOnly encrypted bKash / Nagad / Rocket payment SMS records are stored locally.</string>
+    <string name="about_text">NexOra-SMS-Reader • v1.2\nOMEGA Future Experience\nFounder &amp; Builder: Shajeduzzaman Enan\nOnly encrypted bKash / Nagad / Rocket payment SMS records are stored locally.</string>
 
     <!-- Project Card & Filter Labels -->
     <string name="project_state_off">Paused</string>
@@ -148,9 +148,15 @@
     <string name="dialog_project_add_title">New Project</string>
     <string name="dialog_project_reauth_title">Re-verify Project</string>
     <string name="dialog_project_edit_title">Edit Project</string>
-    <string name="hint_project_name">Project name (e.g. My Shop)</string>
-    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
-    <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
+    <string name="label_project_name">Project Name</string>
+    <string name="hint_project_name">Enter your project name</string>
+    <string name="helper_project_name">Use a name to identify this project.</string>
+    <string name="label_db_url">Database URL</string>
+    <string name="hint_db_url">Enter your Firebase Database URL</string>
+    <string name="helper_db_url">Paste the database URL provided for your project.</string>
+    <string name="label_reader_key">Reader Key</string>
+    <string name="hint_reader_key">Enter your Reader Key</string>
+    <string name="helper_reader_key">Paste the Reader Key issued for this project.</string>
     <string name="sim_option_1" translatable="false">SIM 1</string>
     <string name="sim_option_2" translatable="false">SIM 2</string>
     <string name="btn_save">Save</string>

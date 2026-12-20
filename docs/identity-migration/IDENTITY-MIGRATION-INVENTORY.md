@@ -17,8 +17,8 @@ Date: 2026-12-17
 | --- | --- | --- |
 | `app/build.gradle` | `namespace 'com.ishan.sms'`, `applicationId "com.ishan.sms"` | `com.omega.nexora` |
 | `app/src/main/java/com/ishan/sms/` (25 `.java` files) | `package com.ishan.sms;` | `app/src/main/java/com/omega/nexora/`, `package com.omega.nexora;` |
-| `AndroidManifest.xml` | label `SMS READER`, theme `@style/Theme.RHSmsReader`, comment `SMS READER • com.ishan.sms • © Ishan` | label `NexOra-SMS-Reader`, theme `@style/Theme.NexOra`, comment `NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan` |
-| `res/values/themes.xml` | `Theme.RHSmsReader`, light Material3 theme | `Theme.NexOra`, dark cosmic Material3 theme |
+| `AndroidManifest.xml` | label `SMS READER`, theme `@style/Theme.LegacySmsReader`, comment `SMS READER • com.ishan.sms • © Ishan` | label `NexOra-SMS-Reader`, theme `@style/Theme.NexOra`, comment `NexOra-SMS-Reader • com.omega.nexora • © Shajeduzzaman Enan` |
+| `res/values/themes.xml` | `Theme.LegacySmsReader`, light Material3 theme | `Theme.NexOra`, dark cosmic Material3 theme |
 | `res/values/colors.xml`, drawables, layouts | light iOS palette, `#007AFF` accents | dark cosmic palette, cyan `#22D3EE` / blue accents |
 | `Brand.java` | salt `ISHAN::SMS::READER::v1`, credit `Powered by Ishan`, encrypted with `com.ishan.sms` | salt `NEXORA::SMS::READER::v1`, credit `Powered by Shajeduzzaman Enan`, encrypted with `com.omega.nexora` |
 | `Prefs.java` | SharedPreferences file `ishan_sms` | `nexora_sms` |

@@ -118,7 +118,7 @@ The canonical Android implementation is **Java 17 with AndroidX and Material Com
 | **Local encryption** | Android Keystore-backed AES-256-GCM |
 | **Remote data contract** | Firebase Realtime Database REST, project-scoped payment path (requires authenticated scoped credentials) |
 | **Additional schema track** | Supabase PostgreSQL migrations with RLS and immutable payment facts |
-| **Founder / Builder** | Shajeduzzaman Enan |
+| **Founder & Builder** | Shajeduzzaman Enan |
 | **Repository** | [`SMS-Reader`](https://github.com/shajeduzzamanenan992008inc/SMS-Reader) (public) |
 
 ### Core Principles

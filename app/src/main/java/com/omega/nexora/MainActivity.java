@@ -773,6 +773,9 @@ public class MainActivity extends AppCompatActivity {
                     tv.setTextColor(ContextCompat.getColor(MainActivity.this,
                             selected ? R.color.nx_primary_cyan : R.color.nx_text_primary));
                     tv.setTypeface(NexoraTypography.resolveUiTypeface(MainActivity.this, labelText, selected));
+                    tv.setLetterSpacing(0f);
+                    tv.setTextScaleX(1f);
+                    tv.setAllCaps(false);
                 }
                 return row;
             }
