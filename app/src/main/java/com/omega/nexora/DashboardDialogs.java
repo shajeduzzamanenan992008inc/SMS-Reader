@@ -348,7 +348,7 @@ public final class DashboardDialogs {
                 accountRevealedOrEdited[0] = true;
                 etAccount.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
                 if (etAccount.getText() == null || etAccount.getText().toString().trim().isEmpty()) {
-                    etAccount.setText(maskAccountNumber(pendingAccount[0]));
+                    etAccount.setText("");
                 }
                 tvToggleAccount.setText("Hide account number");
             } else {
