@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">ยืนยันโปรเจกต์อีกครั้ง</string>
     <string name="dialog_project_edit_title">แก้ไขโปรเจกต์</string>
     <string name="hint_project_name">ชื่อโปรเจกต์ (เช่น ร้านของฉัน)</string>
-    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
+    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">บันทึก</string>
     <string name="btn_cancel">ยกเลิก</string>

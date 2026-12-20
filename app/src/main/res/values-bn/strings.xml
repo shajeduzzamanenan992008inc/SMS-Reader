@@ -138,7 +138,7 @@
     <string name="dialog_project_reauth_title">প্রজেক্ট পুনরায় যাচাই</string>
     <string name="dialog_project_edit_title">প্রজেক্ট সম্পাদনা</string>
     <string name="hint_project_name">প্রজেক্টের নাম (যেমন: আমার দোকান)</string>
-    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
+    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">সংরক্ষণ</string>
     <string name="btn_cancel">বাতিল</string>

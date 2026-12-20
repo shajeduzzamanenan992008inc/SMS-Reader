@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">پروجیکٹ کی دوبارہ تصدیق</string>
     <string name="dialog_project_edit_title">پروجیکٹ میں ترمیم</string>
     <string name="hint_project_name">پروجیکٹ کا نام (مثلاً میری دکان)</string>
-    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
+    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">محفوظ کریں</string>
     <string name="btn_cancel">منسوخ کریں</string>

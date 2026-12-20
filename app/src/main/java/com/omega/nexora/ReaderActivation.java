@@ -81,7 +81,11 @@ public final class ReaderActivation {
         INVALID_ENDPOINT,
         INVALID_KEY_FORMAT,
         ACTIVATION_CONTRACT_BLOCKED,
-        NETWORK_ERROR
+        NETWORK_ERROR,
+        DUPLICATE_PROJECT,
+        PERSISTENCE_FAILED,
+        INVALID_RESPONSE,
+        INVALID_PROJECT_NAME
     }
 
     public static final class Result {

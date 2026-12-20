@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">திட்டத்தை மறு சரிபார்க்கவும்</string>
     <string name="dialog_project_edit_title">திட்டத்தைத் திருத்து</string>
     <string name="hint_project_name">திட்டப் பெயர் (எ.கா. என் கடை)</string>
-    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
+    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">சேமி</string>
     <string name="btn_cancel">ரத்துசெய்</string>

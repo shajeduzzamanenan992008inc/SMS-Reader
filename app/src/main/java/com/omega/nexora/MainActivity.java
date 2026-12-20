@@ -918,24 +918,14 @@ public class MainActivity extends AppCompatActivity {
                 .setView(v)
                 .setPositiveButton(R.string.btn_save, null)
                 .setNegativeButton(R.string.btn_cancel, null)
-                .setNeutralButton(R.string.btn_auth_sign_in, null)
                 .create();
 
         dlg.setOnShowListener(d -> {
             final View btn = dlg.getButton(DialogInterface.BUTTON_POSITIVE);
-            final View btnSignIn = dlg.getButton(DialogInterface.BUTTON_NEUTRAL);
-            if (btnSignIn != null) {
-                btnSignIn.setVisibility(View.GONE);
-                btnSignIn.setOnClickListener(sv -> DashboardDialogs.showSupabaseAuthDialog(MainActivity.this, () -> {
-                    lastProjSig = "";
-                    renderAll();
-                }));
-            }
             btn.setOnClickListener(view -> {
                 final String name = etName.getText().toString().trim();
                 tvMsg.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.nx_error));
                 if (pbVerifying != null) pbVerifying.setVisibility(View.GONE);
-                if (btnSignIn != null) btnSignIn.setVisibility(View.GONE);
 
                 if (name.isEmpty()) { tvMsg.setText(R.string.err_project_name_empty); return; }
 
@@ -1017,6 +1007,34 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
 
+                // Firebase-first Project Add (v1.2 reference parity): validate `readers/{key}`
+                // directly and persist locally without any Sign-in, email or password step.
+                if (existing == null && FirebaseProjectAdd.isFirebaseEndpoint(cfg)) {
+                    final boolean first = !Projects.hasAny(MainActivity.this);
+                    btn.setEnabled(false);
+                    if (pbVerifying != null) pbVerifying.setVisibility(View.VISIBLE);
+                    tvMsg.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.nx_primary_cyan));
+                    tvMsg.setText(R.string.status_verifying);
+                    new Thread(() -> {
+                        FirebaseProjectAdd.AddOutcome outcome =
+                                FirebaseProjectAdd.addProject(MainActivity.this, name, rawConn, key);
+                        runOnUiThread(() -> {
+                            if (pbVerifying != null) pbVerifying.setVisibility(View.GONE);
+                            if (outcome.result.isActivated() && outcome.project != null) {
+                                lastProjSig = ""; lastListSig = "";
+                                dlg.dismiss();
+                                afterProjectAdded(first);
+                                DashboardDialogs.showActivationSuccessDialog(MainActivity.this, outcome.project);
+                            } else {
+                                btn.setEnabled(true);
+                                tvMsg.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.nx_error));
+                                tvMsg.setText(firebaseErrorMessage(outcome.result));
+                            }
+                        });
+                    }, "nexora-firebase-add").start();
+                    return;
+                }
+
                 final String backendProjectId = existing != null ? existing.backendProjectId : "";
                 final String explicitToken = existing != null ? existing.authToken : "";
                 final String nonce = existing != null ? existing.activationNonce : "";
@@ -1077,13 +1095,15 @@ public class MainActivity extends AppCompatActivity {
                     } else if (res.status == ReaderActivation.Status.SERVER_CONFIGURATION_ERROR) {
                         msg = getString(R.string.err_server_configuration);
                     } else if (res.status == ReaderActivation.Status.ACTIVATION_CONTRACT_BLOCKED) {
-                        if (cfg.isFirebase()) {
-                            msg = getString(R.string.err_activation_firebase_blocked, ReaderActivation.CODE_ACTIVATION_BLOCKED);
-                        } else if (cfg.isSupabase()) {
-                            msg = getString(R.string.err_activation_supabase_sign_in, ReaderActivation.CODE_ACTIVATION_BLOCKED);
-                        } else {
-                            msg = getString(R.string.err_activation_contract_blocked, ReaderActivation.CODE_ACTIVATION_BLOCKED);
-                        }
+                        msg = getString(R.string.err_activation_contract_blocked, ReaderActivation.CODE_ACTIVATION_BLOCKED);
+                    } else if (res.status == ReaderActivation.Status.PERSISTENCE_FAILED) {
+                        msg = getString(R.string.err_verification_failed);
+                    } else if (res.status == ReaderActivation.Status.DUPLICATE_PROJECT) {
+                        msg = getString(R.string.err_project_duplicate);
+                    } else if (res.status == ReaderActivation.Status.INVALID_RESPONSE) {
+                        msg = getString(R.string.err_verification_failed);
+                    } else if (res.status == ReaderActivation.Status.INVALID_PROJECT_NAME) {
+                        msg = getString(R.string.err_project_name_empty);
                     } else if (res.status == ReaderActivation.Status.INVALID_KEY_FORMAT) {
                         msg = getString(R.string.err_invalid_reader_key_format);
                     } else if (res.status == ReaderActivation.Status.INVALID_ENDPOINT) {
@@ -1186,11 +1206,6 @@ public class MainActivity extends AppCompatActivity {
                             }
                         } else {
                             btn.setEnabled(true);
-                            if (btnSignIn != null
-                                    && res.status == ReaderActivation.Status.ACTIVATION_CONTRACT_BLOCKED
-                                    && cfg.isSupabase()) {
-                                btnSignIn.setVisibility(View.VISIBLE);
-                            }
                             tvMsg.setTextColor(ContextCompat.getColor(MainActivity.this, R.color.nx_error));
                             tvMsg.setText(msg);
                         }
@@ -1200,6 +1215,37 @@ public class MainActivity extends AppCompatActivity {
         });
         dlg.show();
         GlowStyleHelper.styleDialog(dlg);
+    }
+
+    private String firebaseErrorMessage(ReaderActivation.Result res) {
+        if (res == null) return getString(R.string.err_verification_failed);
+        switch (res.status) {
+            case INVALID_PROJECT_NAME:
+                return getString(R.string.err_project_name_empty);
+            case INVALID_ENDPOINT:
+                return getString(R.string.err_invalid_db_url);
+            case INVALID_KEY_FORMAT:
+                return getString(R.string.err_invalid_reader_key_format);
+            case DUPLICATE_PROJECT:
+                return getString(R.string.err_project_duplicate);
+            case KEY_NOT_FOUND:
+                return getString(R.string.err_reader_key_not_found);
+            case KEY_DISABLED:
+                return getString(R.string.err_reader_key_disabled);
+            case KEY_EXPIRED:
+                return getString(R.string.err_key_expired);
+            case KEY_ALREADY_USED:
+                return getString(R.string.err_reader_key_already_used);
+            case PERMISSION_DENIED:
+                return getString(R.string.err_key_permission_denied);
+            case NETWORK_ERROR:
+                return res.ioError != null ? Sync.errorText(MainActivity.this, res.ioError)
+                        : getString(R.string.err_no_internet);
+            case PERSISTENCE_FAILED:
+            case INVALID_RESPONSE:
+            default:
+                return getString(R.string.err_verification_failed);
+        }
     }
 
     private void afterProjectAdded(boolean first) {

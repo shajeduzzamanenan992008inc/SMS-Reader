@@ -128,7 +128,7 @@
     <string name="dialog_project_reauth_title">Project opnieuw verifiëren</string>
     <string name="dialog_project_edit_title">Project bewerken</string>
     <string name="hint_project_name">Projectnaam (bijv. Mijn Winkel)</string>
-    <string name="hint_db_url">Key-Gen (/api/v1) or Supabase HTTPS URL</string>
+    <string name="hint_db_url">Firebase Database URL (https://xxxx.firebaseio.com)</string>
     <string name="hint_reader_key">Reader Key (RH-XXXXX-...)</string>
     <string name="btn_save">Opslaan</string>
     <string name="btn_cancel">Annuleren</string>
